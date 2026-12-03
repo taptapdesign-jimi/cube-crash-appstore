@@ -383,7 +383,7 @@
         "voice": "core-tnt-merge6-tnt3",
         "gain": 0.35,
         "rate": 1,
-        "delay": 0.5,
+        "delay": 0.2,
         "stopAfter": null,
         "fadeOut": 0
       },
@@ -457,7 +457,7 @@
         "voice": "barrel-merge6-tnt3",
         "gain": 0.35,
         "rate": 1,
-        "delay": 0.5,
+        "delay": 0.2,
         "stopAfter": null,
         "fadeOut": 0
       },

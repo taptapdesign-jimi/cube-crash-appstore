@@ -1,3 +1,19 @@
+## 2026-12-04 · Earlier Native Barrel and TNT explosion cues
+
+The Barrel and core TNT `tnt3.wav` layers now start 200ms after the accepted
+merge receipt, 300ms earlier than their previous onset. Both retain gain
+0.35 and the existing audio receipt and cleanup owners. The focused Native
+transport test verified both 200ms cues, one start each and gain 0.35.
+Audio runtime, Native identity, fast QA and full QA passed (530 suites,
+4011 tests, Native sync skipped).
+
+Normal Debug build installed in place on the retained iPhone 13 Simulator.
+Verified `com.taptapdesign.stacktosix.native` and installed dylib SHA-256
+`7016d0a6d691a56eff242550d2c36bf8b2a44b955afa24e6ac98d961219b95fb`.
+Process 49767 reached Home. Both save files were byte-identical after
+launch, and SpringBoard Silent Mode was Off for audio review. Physical
+speaker timing and mix remain open. Logs: `/tmp/stack-earlier-boom-*.log`.
+
 ## 2026-12-04 · Production ready v2 Git checkpoint
 
 User approved saving the current Native project locally and on the remote.

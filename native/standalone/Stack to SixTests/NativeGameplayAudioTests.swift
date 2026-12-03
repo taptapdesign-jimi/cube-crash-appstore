@@ -2001,7 +2001,7 @@ final class NativeGameplayAudioTests:XCTestCase {
         transport.cues.removeAll();owner.resultMoment("clean-star",index:2,receipt:3,generation:1)
         XCTAssertTrue(transport.cues.contains{$0.source.hasSuffix("harp3.wav")});owner.dispose()
     }
-    func testNativeTntAndBarrelExplosionsRetainTheirDelayAtHigherGain() throws {
+    func testNativeTntAndBarrelExplosionsStartAt200Milliseconds() throws {
         for (variant, voice, foundationGain) in [(nil as String?, "core-tnt-merge6-tnt3", 0.234),
                                                    ("barell", "barrel-merge6-tnt3", 0.3042)] {
             let transport = Transport()
@@ -2015,7 +2015,7 @@ final class NativeGameplayAudioTests:XCTestCase {
             let explosion = try XCTUnwrap(transport.cues.first { $0.voice == voice })
             XCTAssertEqual(transport.cues.filter { $0.voice == voice }.count, 1)
             XCTAssertEqual(explosion.gain, 0.35, accuracy: 0.000001)
-            XCTAssertEqual(explosion.delay, 0.5)
+            XCTAssertEqual(explosion.delay, 0.2, accuracy: 0.000001)
             XCTAssertTrue(explosion.source.hasSuffix("/tnt3.wav"))
             let foundation = try XCTUnwrap(transport.cues.first { $0.voice == "regular-merge6-boom" })
             XCTAssertEqual(foundation.gain, foundationGain, accuracy: 0.000001)
