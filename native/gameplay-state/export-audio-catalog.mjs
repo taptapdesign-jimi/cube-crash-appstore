@@ -43,6 +43,11 @@ for(const [key,[name,fn,...args]]of Object.entries(specs)){cues=[];clock=0;timer
 // Native board removal starts its existing three layers 100ms after visual exit.
 // Keep preserved web timing and Native board entry unchanged.
 for(const cue of catalog.boardExit)cue.delay+=0.1;
+// Raise only the existing Native TNT and Barrel explosion layers.
+for (const [group, voice] of [['tnt', 'core-tnt-merge6-tnt3'], ['barrel', 'barrel-merge6-tnt3']]) {
+  const explosion = catalog[group].find(cue => cue.voice === voice);
+  explosion.gain = 0.35;
+}
 // Execute every Fisher-Yates swap combination, preserving the real owner's per-slot mix.
 const tntOwner=load('src/modules/core-tnt-merge6-sound.ts');
 for(let a=0;a<5;a++)for(let b=0;b<4;b++)for(let c=0;c<3;c++)for(let d=0;d<2;d++) {

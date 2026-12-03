@@ -97,6 +97,7 @@ import UIKit
     private var canonicalMaximum=0.0
     private var closed=false,preloadPrimed=false,preloadSurfaceDetached=false
     private var preloadEntryRestart=false,preloadBubbleStep=0
+    private var carriedFillCancel:(()->Void)?
     private var tutorialPreloadReveal=1.0
     private var tutorialPreloadRevealCancel:(()->Void)?
     static let entryBubbleInterval=0.08
@@ -263,9 +264,15 @@ import UIKit
     func setProgress(_ ratio:Double,animated:Bool){
         guard !closed else{return}
         let fraction = animated && !owner.consumeActive ? preloadBar?.handEntryFillToGameplay():nil
+        if fraction != nil {cancelCarriedFillClock()}
         owner.setProgress(ratio,animated:animated,presentationWidth:fraction.map{owner.width*$0})
     }
-    func consume(_ ratio:Double,reducedMotion:Bool){guard !closed else{return};owner.consume(ratio,reducedMotion:reducedMotion)}
+    func consume(_ ratio:Double,reducedMotion:Bool){
+        guard !closed else{return}
+        let fraction=preloadBar?.isCarriedFillPending == true ? preloadBar?.handEntryFillToGameplay():nil
+        if fraction != nil {cancelCarriedFillClock()}
+        owner.consume(ratio,reducedMotion:reducedMotion,presentationWidth:fraction.map{owner.width*$0})
+    }
     func resize(maximum:Double,sourceOrigin:CGPoint,barHeight:CGFloat?=nil){
         guard !closed else{return};canonicalMaximum=maximum;if let barHeight {self.barHeight=barHeight};container.position=sourceToNative(sourceOrigin)
         if let base=tutorialPulseBase {tutorialPulseBase=(container.position,base.1,base.2)}
@@ -290,10 +297,36 @@ import UIKit
         preloadBar.container.zPosition=stage.zPosition-1
     }
     func takePreloadExitPresentation()->NativePreloadBarPresentation? {
-        guard !closed else{return nil};attachPreloadSurface();smoke.stopEmission();preloadSurfaceDetached=true;let visual=preloadBar;preloadBar=nil;return visual
+        guard !closed else{return nil};cancelCarriedFillClock();attachPreloadSurface();smoke.stopEmission();preloadSurfaceDetached=true;let visual=preloadBar;preloadBar=nil;return visual
     }
     func restorePreloadPresentation(_ visual:NativePreloadBarPresentation){
         guard !closed else{visual.dispose();return};preloadSurfaceDetached=false;preloadBar=visual;visual.onMotionChanged=onPreloadMotionChanged;preloadPrimed=false;attachPreloadSurface();visual.cancelBoardExit()
+    }
+    func primeCarriedFill(startingFraction:Double){preloadBar?.primeCarriedFill(startingFraction:startingFraction)}
+    #if DEBUG
+    var carriedFillSample:Double? {
+        guard let preloadBar,preloadBar.isCarriedFillPending else{return nil}
+        return preloadBar.liquidFillFraction
+    }
+    #endif
+    var isCarriedFillPending:Bool{preloadBar?.isCarriedFillPending == true}
+    func beginCarriedFill(onSettled:@escaping()->Void){
+        guard !closed,current(),carriedFillCancel==nil,let bar=preloadBar else{return}
+        guard bar.beginCarriedFill() else{onSettled();return}
+        let duration=NativePreloadBarPresentation.carriedFillDuration
+        carriedFillCancel=driver.start(duration:duration,paint:{[weak self] elapsed in
+            guard let self,!self.closed,self.current() else{return}
+            self.preloadBar?.paintCarriedFill(elapsed)
+        },completed:{[weak self] in
+            guard let self else{return};self.carriedFillCancel=nil;self.preloadBar?.paintCarriedFill(duration);onSettled()
+        },interrupted:{[weak self] in
+            guard let self,self.carriedFillCancel != nil else{return}
+            self.carriedFillCancel=nil;self.preloadBar?.paintCarriedFill(duration);onSettled()
+        })
+        if carriedFillCancel==nil {bar.paintCarriedFill(duration);onSettled()}
+    }
+    private func cancelCarriedFillClock(){
+        let cancel=carriedFillCancel;carriedFillCancel=nil;cancel?()
     }
     func primeBoardEntry(restart:Bool=false){guard !closed else{return};preloadEntryRestart=restart;preloadBubbleStep=0;preloadPrimed = !restart;attachPreloadSurface();preloadBar?.primeBoardEntry(restart:restart)}
     func beginBoardEntry(restart:Bool=false){guard !closed else{return};preloadEntryRestart=restart;preloadBubbleStep=0;preloadPrimed=false;attachPreloadSurface();preloadBar?.beginBoardEntry(restart:restart)}
@@ -333,12 +366,13 @@ import UIKit
         if tutorialPreloadRevealCancel==nil {tutorialPreloadReveal=1;synchronizePreloadSurfaceVisibility()}
     }
     func synchronizePreloadSurfaceVisibility(){guard !closed,let preloadBar else{return};let p=CGFloat(max(0,tutorialPreloadReveal));preloadBar.container.position=CGPoint(x:preloadDesignMeterPosition.x,y:preloadDesignMeterPosition.y-14*(1-p));preloadBar.container.xScale=container.xScale*(0.96+0.04*p);preloadBar.container.yScale=container.yScale*(0.96+0.04*p);preloadBar.container.alpha=container.alpha*min(1,p);preloadBar.container.isHidden=preloadPrimed || stage.isHidden}
-    func cancelBoardExit(){guard !closed else{return};preloadPrimed=false;preloadBar?.cancelBoardExit()}
+    func cancelBoardExit(){guard !closed else{return};cancelCarriedFillClock();preloadPrimed=false;preloadBar?.cancelBoardExit()}
     func stopSmoke(){smoke.stopSmoke()}
     func dispose(){
         guard !closed else{return};stopTutorialPulse();closed=true;smokeResources.curveBirthOffset=nil;smokeResources.birthColor=nil
+        cancelCarriedFillClock()
         tutorialPreloadRevealCancel?();tutorialPreloadRevealCancel=nil
         preloadBar?.dispose();preloadBar=nil;owner.dispose();smoke.dispose();container.removeFromParent()
     }
-    isolated deinit {stopTutorialPulse();preloadBar?.dispose();owner?.dispose();smoke?.dispose();container.removeFromParent()}
+    isolated deinit {stopTutorialPulse();cancelCarriedFillClock();preloadBar?.dispose();owner?.dispose();smoke?.dispose();container.removeFromParent()}
 }

@@ -199,7 +199,7 @@ final class NativeScoreModalTests:XCTestCase {
         var progression=NativeProgressionState()
         let now=Date().timeIntervalSince1970
         for (index,variant) in NativeArcadeVariant.allCases.enumerated() {
-            progression.finishAttempt(mode:.arcade,board:index+3,score:21399,longestCombo:8,cubesCracked:0,clean:true,arcadeVariant:variant,now:now-1260)
+            progression.finishAttempt(mode:.arcade,board:index+4,score:21399,longestCombo:8,cubesCracked:0,clean:false,arcadeVariant:variant,now:now-1260)
             progression.finishAttempt(mode:.arcade,board:1,score:16516,longestCombo:4,cubesCracked:0,clean:false,arcadeVariant:variant,now:now-2640)
         }
         let original=progression
@@ -261,6 +261,16 @@ final class NativeScoreModalTests:XCTestCase {
             }
         }
     }
+    func testJourneyHudShowsRecentClearsWhilePlayingAnotherStage() {
+        var progression=NativeProgressionState()
+        progression.finishAttempt(mode:.journey,board:1,score:900,longestCombo:0,cubesCracked:0,clean:true,now:10)
+        progression.finishAttempt(mode:.journey,board:2,score:600,longestCombo:0,cubesCracked:0,clean:true,now:20)
+        let board=NativeBoardFactory.make(mode:.journey,board:3)
+        let model=NativeScoreModalModel(state:board,progression:progression,combo:false)
+        XCTAssertEqual(model.currentScore,0)
+        XCTAssertEqual(model.history.map(\.value),[600,900])
+    }
+
     func testCommittedStatisticsStayScopedToModeAndBoard() {
         var progression=NativeProgressionState(),board=NativeBoardStats()
         board.highScore=1234;board.longestCombo=7;progression.boardStats[11]=board
@@ -276,7 +286,7 @@ final class NativeScoreModalTests:XCTestCase {
     func testArcadeModalReadsItsExactVariantRecord() {
         var progression = NativeProgressionState()
         for (index, variant) in NativeArcadeVariant.allCases.enumerated() {
-            progression.finishAttempt(mode: .arcade, board: index + 2, score: (index + 1) * 1234, longestCombo: index + 3, cubesCracked: 0, clean: true, arcadeVariant: variant)
+            progression.finishAttempt(mode: .arcade, board: index + 3, score: (index + 1) * 1234, longestCombo: index + 3, cubesCracked: 0, clean: false, arcadeVariant: variant)
         }
         for (index, variant) in NativeArcadeVariant.allCases.enumerated() {
             let state = NativeBoardFactory.make(mode: .arcade, board: 1, arcadeVariant: variant)

@@ -601,7 +601,8 @@ import StackToSixNativeState
         let saved=NativeBoardState(tiles:[
             .init(id:"continue-a",cell:sourceCell,value:3),
             .init(id:"continue-b",cell:destinationCell,value:3)],
-            mode:board==nil ? .arcade:.journey,board:number,stage:number,generation:9,moves:37,score:123)
+            mode:board==nil ? .arcade:.journey,board:number,stage:number,generation:9,moves:37,score:123,
+            wildMeter:verifyChrome ? 0.38:0)
         if let board {seed.journeyRuns[board]=saved;seed.journeyRunSavedAt[board]=Date().timeIntervalSince1970}
         else {seed.arcadeRun=saved;seed.arcadeRunSavedAt=Date().timeIntervalSince1970}
         if staleJourneySave {
@@ -640,7 +641,7 @@ import StackToSixNativeState
         guard Set(old.engine.state.tiles.map(\.id))==Set(saved.tiles.map(\.id)) else{return}
         var visibleTransitionFrames=0,sawTransitionMotion=false
         var transitionPoses:[ObjectIdentifier:CGAffineTransform]=[:]
-        var sawUpperHUDHidden=false,sawLowerHUDHidden=false,sawDividerHidden=false
+        var sawUpperHUDHidden=false,sawLowerHUDHidden=false,sawDividerHidden=false,sawCarriedFillTravel=false
         if verifyChrome {
             try await wait{scene.boardChromeReceipt.alpha==1 && scene.boardChromeReceipt.offset==0 && !scene.boardChromeReceipt.entering && scene.roundChromeReceipt.alpha==1 && !scene.roundChromeReceipt.animating}
             observeTransitionPaint={
@@ -653,6 +654,9 @@ import StackToSixNativeState
                     let hidden=surface.isHidden || surface.alpha<0.999 || divider.isHidden || divider.alpha<0.999 || abs(divider.xScale-1)>0.001 || abs(divider.yScale-1)>0.001
                     if hidden && !sawDividerHidden {print("ARCADE_DIVIDER_HANDOFF owner=\(visible === old ? "outgoing":"incoming") rootHidden=\(surface.isHidden) rootAlpha=\(surface.alpha) dividerHidden=\(divider.isHidden) dividerAlpha=\(divider.alpha) scale=\(divider.xScale),\(divider.yScale)")}
                     sawDividerHidden = sawDividerHidden || hidden
+                    if let visible,visible !== old,let fraction=visible.boardScene?.carriedArcadeMeterSample {
+                        sawCarriedFillTravel = sawCarriedFillTravel || (fraction>0.05 && fraction<0.95)
+                    }
                 }else{
                     if !sawDividerHidden {print("ARCADE_DIVIDER_HANDOFF owner=\(visible === old ? "outgoing":"incoming") missing-surface")}
                     sawDividerHidden=true
@@ -762,7 +766,14 @@ import StackToSixNativeState
         if verifyChrome {
             observeTransitionPaint?()
             XCTAssertFalse(sawUpperHUDHidden,"Arcade Round01→02 must keep upper HUD settled through clean cue and next-board entry")
-            XCTAssertFalse(sawDividerHidden,"Arcade continuation must retain the full divider/ribbon instead of replaying its exit/entry")
+            XCTAssertFalse(sawDividerHidden,"Arcade continuation must retain the divider and holder")
+            if !UIAccessibility.isReduceMotionEnabled {
+                let deadline=Date().addingTimeInterval(NativePreloadBarPresentation.carriedFillDuration)
+                while !sawCarriedFillTravel,Date()<deadline {
+                    try await Task.sleep(for:.milliseconds(20));observeTransitionPaint?()
+                }
+                XCTAssertTrue(sawCarriedFillTravel,"Visible Arcade successor must smoothly refill its retained charge")
+            }
             XCTAssertTrue(sawLowerHUDHidden,"Arcade Round01→02 must retire the old footer before the cue and reveal the successor footer afterwards")
         }
         if board != nil {

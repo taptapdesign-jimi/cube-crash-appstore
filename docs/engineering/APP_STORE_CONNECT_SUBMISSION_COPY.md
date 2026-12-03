@@ -69,7 +69,6 @@ PLAY YOUR WAY
 MADE TO FEEL ALIVE
 • Responsive drag-and-drop play
 • Expressive handcrafted animation
-• Optional on-device 3D Motion effects
 • Sound, music, and haptic controls
 
 NO ACCOUNT REQUIRED
@@ -116,7 +115,6 @@ Evidence in the current release source:
 - no analytics or crash-reporting SDK;
 - no server receiving gameplay data;
 - progress and preferences remain locally on the device;
-- optional device motion is processed on-device and is not recorded or transmitted;
 - Game Center and in-app purchases are not integrated.
 
 If Game Center, analytics, crash reporting, ads, cloud saves, accounts, sharing, or any networked
@@ -194,7 +192,7 @@ Stack to Six is a self-contained puzzle game. No account, sign-in, internet conn
 
 The app has two play modes: Journey and Arcade. Core gameplay uses drag and drop: move matching dice onto a stack to merge them and work toward a six. Journey can be opened from the main menu to review the staged world progression; Arcade provides open-ended rounds.
 
-The optional “3D Motion” setting uses device motion only for an on-device visual tilt effect. It can be disabled at any time in Settings → 3D Motion. Motion data is not recorded or transmitted.
+The app does not access device motion sensors.
 
 The Privacy Policy is available in Settings and at:
 https://taptapdesign.com/stacktosix-privacy-policy/
@@ -236,5 +234,5 @@ App previews are optional. A strong set of real screenshots is safer than a rush
 
 On the actual release candidate verify cold launch, offline launch, first-play tutorial, Journey,
 Arcade, drag and rapid drag, regular merge, each special archetype, final merge, NO MOVES, fail,
-Play Again, restart, save/load, background/foreground, sound, haptics, 3D Motion on/off, safe areas,
+Play Again, restart, save/load, background/foreground, sound, haptics, safe areas,
 sustained FPS, thermal state, memory behavior, and absence of crash/termination logs.

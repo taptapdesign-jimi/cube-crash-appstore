@@ -950,6 +950,7 @@ import StackToSixNativeState
         var seed=NativeSaveEnvelope(settings:.init(gameSoundsEnabled:false,musicEnabled:false,hapticsEnabled:false))
         seed.progression.firstPlayTutorialComplete=true
         seed.arcadeRun=NativeBoardFactory.make(mode:.arcade,board:1,columns:5,generation:9,seed:7)
+        seed.arcadeRun?.moves -= 1
         seed.pendingArcadeRound = .init(round:2,score:321,ownerID:"accepted-round-one")
         try store.save(seed)
         let host=NativeStandaloneViewController(resourceRoot:NativeTestResources.root,store:store,
@@ -970,10 +971,15 @@ import StackToSixNativeState
             XCTAssertTrue(entering.boardScene?.captureSourcePhysicalBoard()?.observedState.tiles.allSatisfy{!$0.visible} == true)
             return prepared()
         }
-        try await wait("arcade-entry"){entering.sourceInitialBoardSaveAccepted && entering.boardScene?.view != nil && entering.boardScene?.isBoardEntryComplete==true}
+        try await wait("arcade-entry"){entering.sourceInitialBoardSaveAccepted && entering.boardScene?.gameplayRenderHost != nil && entering.boardScene?.isBoardEntryComplete==true}
         XCTAssertEqual(receipts,1);XCTAssertTrue(entering.sourceInitialBoardSaveAccepted)
         let saved=try XCTUnwrap(store.load())
-        XCTAssertNil(saved.pendingArcadeRound);XCTAssertEqual(saved.arcadeRun?.board,2);XCTAssertEqual(saved.arcadeRun?.score,321)
+        XCTAssertNil(saved.arcadeRun)
+        XCTAssertEqual(saved.pendingArcadeRound?.round,2)
+        XCTAssertEqual(saved.pendingArcadeRound?.score,321)
+        XCTAssertEqual(saved.pendingArcadeRound?.meterProgress,0.25)
+        XCTAssertNil(saved.pendingArcadeRound?.ownerID)
+        XCTAssertEqual(entering.engine.state.wildMeter,0.25)
         try assertKnownIdleOwners(try XCTUnwrap(entering.boardScene))
     }
 }

@@ -30,6 +30,25 @@ transforming source assets. Transitional web builds/QA retain
 only when that separate PWA audit is requested. Do not use any PWA build/sync/
 install instructions below as a Native side effect.
 
+## Native DEV tools and shipping Release (2026-11-16)
+
+`NativeBuildMode.developerToolsAvailable` is a compile-time capability:
+Debug enables the existing DEV tools; Release (including Archive/TestFlight/App
+Store) disables their Settings entry, action handler and direct profile/tutorial/
+board mutation admission. It is never a saved preference or a hidden player
+unlock. Use the normal Debug configuration for development tools and the normal
+Release configuration for shipping; never add DEBUG to Release to regain tools.
+This does not create another bundle ID or authorize physical installation.
+
+## Native App Store / TestFlight export
+
+Use `release/StackToSix-AppStore-ExportOptions.plist` for Native local export,
+or `release/StackToSix-Native-TestFlight-UploadOptions.plist` for Native upload.
+Both select `com.taptapdesign.stacktosix.native`. The preserved PWA recipe is
+`release/StackToSix-PWA-AppStore-ExportOptions.plist`; never use it for Native.
+Verify the paid team, app record and remote build history before choosing the
+Native build number. Current account unblock state: APP_STORE_ACCOUNT_UNBLOCK.md.
+
 ## Historical preserved PWA workflow
 
 ## Explicit separate Native app exception (2026-10-06)

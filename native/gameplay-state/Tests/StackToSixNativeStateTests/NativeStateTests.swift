@@ -4,18 +4,39 @@ import StackToSixGameplay
 @testable import StackToSixNativeState
 
 final class NativeStateTests: XCTestCase {
+    func testLatestJourneyScoresAcrossStagesKeepLowerClearsAndExcludeFailedAttempts() throws {
+        var progression=NativeProgressionState()
+        var legacy=NativeBoardStats()
+        legacy.scoreHistory=[.init(value:900,date:10)]
+        progression.boardStats[1]=legacy
+        for n in 1...11 {
+            progression.finishAttempt(mode:.journey,board:2,score:1000-n,longestCombo:0,cubesCracked:0,clean:true,now:Double(10+n))
+        }
+        progression.finishAttempt(mode:.journey,board:11,score:25,longestCombo:0,cubesCracked:0,clean:true,now:22)
+        progression.finishAttempt(mode:.journey,board:11,score:500,longestCombo:0,cubesCracked:0,clean:false,now:23)
+        let loaded=try JSONDecoder().decode(NativeProgressionState.self,from:JSONEncoder().encode(progression))
+        XCTAssertEqual(loaded.latestJourneyScores.map(\.value),[25,989])
+        XCTAssertFalse(loaded.boardStats[2]?.scoreHistory?.contains(where:{$0.value==989}) ?? true)
+    }
+
     func testArcadeScoreRoundsArePerResultAndLegacyCompatible() throws {
         let old=try JSONDecoder().decode(NativeJourneyStatPoint.self,from:Data("{\"value\":123,\"date\":42}".utf8))
         XCTAssertNil(old.roundsWon)
         for variant in NativeArcadeVariant.allCases {
             var state=NativeProgressionState()
-            state.finishAttempt(mode:.arcade,board:7,score:900,longestCombo:2,cubesCracked:0,clean:true,arcadeVariant:variant,now:10)
-            state.finishAttempt(mode:.arcade,board:4,score:800,longestCombo:2,cubesCracked:0,clean:false,arcadeVariant:variant,now:20)
+            state.finishAttempt(mode:.arcade,board:1,score:400,longestCombo:2,cubesCracked:0,clean:true,arcadeVariant:variant,now:9)
+            state.finishAttempt(mode:.arcade,board:2,score:800,longestCombo:2,cubesCracked:0,clean:true,arcadeVariant:variant,now:10)
+            XCTAssertNil(state.arcadeStats(for:variant).scoreHistory)
+            XCTAssertEqual(state.arcadeStats(for:variant).highScore,0)
+            state=try JSONDecoder().decode(NativeProgressionState.self,from:JSONEncoder().encode(state))
+            state.finishAttempt(mode:.arcade,board:3,score:800,longestCombo:2,cubesCracked:0,clean:false,arcadeVariant:variant,now:20)
+            state.finishAttempt(mode:.arcade,board:1,score:800,longestCombo:2,cubesCracked:0,clean:false,arcadeVariant:variant,now:30)
             let stats=state.arcadeStats(for:variant)
-            XCTAssertEqual(stats.scoreHistory?.map(\.roundsWon),[7,3])
+            XCTAssertEqual(stats.scoreHistory?.map(\.roundsWon),[0,2])
+            XCTAssertEqual(stats.scoreHistory?.map(\.date),[30,20])
             let restored=try JSONDecoder().decode(NativeProgressionState.self,from:JSONEncoder().encode(state))
             XCTAssertEqual(restored.arcadeStats(for:variant).scoreHistory,stats.scoreHistory)
-            XCTAssertEqual(restored.arcadeStats(for:variant).highScore,900)
+            XCTAssertEqual(restored.arcadeStats(for:variant).highScore,800)
         }
     }
 
@@ -349,7 +370,7 @@ final class NativeStateTests: XCTestCase {
         XCTAssertTrue(state.completedJourneyBoards.isEmpty);XCTAssertEqual(state.arcadeStats.highestStageOpened,5)
         state.finishAttempt(mode:.journey,board:11,score:3000,longestCombo:4,cubesCracked:8,clean:true)
         XCTAssertEqual(state.interimBoard(world:1),1);XCTAssertEqual(state.interimBoard(world:2),12)
-        XCTAssertEqual(state.arcadeStats.highScore,9000);XCTAssertEqual(state.boardStats[11]?.highScore,3000)
+        XCTAssertEqual(state.arcadeStats.highScore,0);XCTAssertEqual(state.boardStats[11]?.highScore,3000)
     }
     func testAtomicSaveCoherentRecoveryAndResumeStreakBoundary() throws {
         let dir=try temporary(),store=NativeSaveStore(directory:dir)

@@ -2001,6 +2001,27 @@ final class NativeGameplayAudioTests:XCTestCase {
         transport.cues.removeAll();owner.resultMoment("clean-star",index:2,receipt:3,generation:1)
         XCTAssertTrue(transport.cues.contains{$0.source.hasSuffix("harp3.wav")});owner.dispose()
     }
+    func testNativeTntAndBarrelExplosionsRetainTheirDelayAtHigherGain() throws {
+        for (variant, voice, foundationGain) in [(nil as String?, "core-tnt-merge6-tnt3", 0.234),
+                                                   ("barell", "barrel-merge6-tnt3", 0.3042)] {
+            let transport = Transport()
+            let owner = NativeGameplayAudioOwner(root: NativeTestResources.root, sceneSpeech: [:],
+                                                  enabled: true, transport: transport, random: { 0 })
+            defer { owner.dispose() }
+
+            owner.onGameplayEvent(.init(.merged, value: 6, archetype: .tnt, variant: variant),
+                                  source: tile(.tnt, variant: variant), destination: tile(),
+                                  generation: 1, receipt: 1)
+            let explosion = try XCTUnwrap(transport.cues.first { $0.voice == voice })
+            XCTAssertEqual(transport.cues.filter { $0.voice == voice }.count, 1)
+            XCTAssertEqual(explosion.gain, 0.35, accuracy: 0.000001)
+            XCTAssertEqual(explosion.delay, 0.5)
+            XCTAssertTrue(explosion.source.hasSuffix("/tnt3.wav"))
+            let foundation = try XCTUnwrap(transport.cues.first { $0.voice == "regular-merge6-boom" })
+            XCTAssertEqual(foundation.gain, foundationGain, accuracy: 0.000001)
+        }
+    }
+
     func testTntUsesUniqueAuthoredPoolWithSlotSpecificGainAndKantaIndependentChoices() {
         let transport=Transport();var rolls=[0.01,0.01,0.01,0.01,0.01,0.75,0.76,0.25]
         let owner=NativeGameplayAudioOwner(root:URL(fileURLWithPath:"/unused"),sceneSpeech:[:],enabled:true,transport:transport,random:{rolls.isEmpty ? 0 : rolls.removeFirst()})

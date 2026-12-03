@@ -270,18 +270,10 @@ final class JimiNativeWorldView: UIView, UIScrollViewDelegate {
     private func playCardLandingImpact(delay:Double,returning:Bool = false) {
         guard active,!transition,!backRequested,!UIAccessibility.isReduceMotionEnabled else{return}
         guard returning ? (returningCard || (modal == nil && !cardReturns.isEmpty)) : modal != nil else{return}
-        // Stronger vertical recoil with a narrower horizontal sweep on both paths.
-        // Additive position leaves layout, scrolling and header motion intact.
-        let impact=CAKeyframeAnimation(keyPath:"position")
-        let offsets=NativeRewardMotion.screenShakeOffsets(strength:(returning ? 3.96:6.6)*1.40)
-        impact.values=offsets.map{NSValue(cgPoint:CGPoint(x:(returning ? -$0.x:$0.x)*0.60,y:$0.y))}
-        impact.keyTimes=(returning ? [0,0.16,0.32,0.50,0.70,1]:NativeRewardMotion.screenShakeTimes).map{NSNumber(value:$0)}
-        impact.calculationMode = .linear
-        impact.duration=returning ? 0.65/1.30:0.42/0.60;impact.isAdditive=true
+        let impact=NativeRewardMotion.infoCardLandingImpact(returning:returning)
         let epoch=CACurrentMediaTime()
         for layer in [scrollView.layer,header.layer] {
             impact.beginTime=layer.convertTime(epoch,from:nil)+delay
-            impact.fillMode = .backwards
             layer.add(impact,forKey:Self.cardLandingKey)
         }
     }

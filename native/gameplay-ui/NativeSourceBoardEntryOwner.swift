@@ -42,8 +42,25 @@ import SpriteKit
     }
     private func admitted()->Bool {guard phase != .finished else{return false};let value=current();return value && phase != .finished}
     private func bound(_ capture:Capture)->Bool {capture.node.sourceContactNodeAlive && capture.node.sourceGeneration==capture.generation && capture.node.parent === capture.parent && capture.node.sourceBoardEntryBinding==id && capture.node.sourceBoardEntryIdentityAdmitted && capture.node.kind==capture.kind && capture.node.variant==capture.variant}
-    @discardableResult func start(groupedHaptics:Bool)->Bool {
+    @discardableResult func start(groupedHaptics:Bool,reducedMotion:Bool=false)->Bool {
         guard phase == .idle,admitted(),phase == .idle else{return false};phase = .running
+        if reducedMotion {
+            // Skipping motion still owns the exact initial objects and the
+            // normal completion receipt. No wave RNG, audio, timer or ticker.
+            for capture in captures {
+                guard admitted(),capture.node.beginSourceBoardEntryPaint(id:id),
+                      phase == .running,admitted(),bound(capture) else{retire();return false}
+                capture.node.settleSourceBoardEntry(id:id,position:capture.nativePosition,rotation:-capture.sourceRotation)
+                guard phase == .running,admitted(),bound(capture) else{retire();return false}
+                syncZ(capture.node,false)
+            }
+            guard phase == .running,admitted() else{retire();return false}
+            fireHalf()
+            guard phase == .running,admitted() else{retire();return false}
+            fullOpacityFired=true;fullOpacity()
+            guard phase == .running,admitted() else{retire();return false}
+            finish(.normal);return true
+        }
         let next:()->Double? = {[weak self] in guard let self,self.phase == .running,self.admitted() else{return nil};let value=self.random();return self.phase == .running && self.admitted() ? value:nil}
         guard let plans=NativeSourceBoardEntryPlan.make(positions:captures.map(\.sourcePosition),maxOffset:128*0.42,random:next),phase == .running,admitted() else{retire();return false};self.plans=plans
         let release=acquireFrames();guard phase == .running,admitted(),let release else{release?();retire();return false};releaseFrames=release

@@ -1,3 +1,53 @@
+# Current Native signing status — 2026-11-16
+
+Verified live in App Store Connect and Xcode Apple Accounts during the user's
+Native TestFlight preparation request. The configured own account exposes only
+Personal Team / On Device Testing. Other available teams are unrelated employers
+and expose Marketing roles. No own paid team is available in App Store Connect.
+Local Keychain reports no Apple Distribution identity. No ASC API env/key is
+available in the documented local credential locations or current environment.
+
+**BLOCKED: Native TestFlight upload requires the user's paid Apple Developer
+Program team.** The user must enroll/activate that membership themselves, or
+identify/sign into an existing paid team with distribution access. No employer
+team was selected for Stack to Six. No payment/terms acceptance,
+certificate/key creation or external app record mutation was performed.
+User subsequently confirms no paid membership and selects their own company
+Organization. Initial identity and Company/Organization steps are complete;
+company verification accepted the DUNS and advanced to the signing-authority/
+work-email step in personal Chrome. User paused enrollment to prepare a real
+company homepage; local cPanel package is in output/taptapdesign-one-page-20261116/.
+No work-email OTP or final membership activation has been completed. DUNS was confirmed by
+the official Apple lookup email; its value stays in the private enrollment/chat
+context, not this repository. Company
+contact information was confirmed by the user; no personal/contact identifiers
+from enrollment forms are stored in this repository. No employer
+team may own or receive access to this game.
+
+After the correct paid team becomes available:
+
+1. Verify/register `com.taptapdesign.stacktosix.native` and its Native app record.
+2. Read that record's build history; select a new build number. Current source is
+   1.0 (1), intentionally unchanged while upload history cannot be verified.
+3. Configure/download the team's distribution signing/profile, archive current
+   Release, audit actual identity/privacy/assets/dependencies/entitlements and
+   export with `release/StackToSix-AppStore-ExportOptions.plist`.
+4. Upload using `release/StackToSix-Native-TestFlight-UploadOptions.plist`, verify
+   processing state and add What to Test. No public App Store submission is implied.
+
+The normal Native export and upload options now use the exact `.native` bundle.
+Historical PWA export options are retained separately as
+`release/StackToSix-PWA-AppStore-ExportOptions.plist`.
+
+Apple reference: https://developer.apple.com/help/account/basics/about-your-developer-account
+Personal Team denotes an account not associated with a developer program
+membership; App Store distribution and TestFlight need membership.
+
+---
+
+The following August record concerns the preserved PWA and is historical.
+Do not use its bundle, archive or build number for current Native distribution.
+
 # Stack to Six App Store Signing Unblock
 
 Observed: 2026-08-27

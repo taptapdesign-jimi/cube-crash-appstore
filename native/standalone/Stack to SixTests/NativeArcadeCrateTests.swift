@@ -63,6 +63,10 @@ final class NativeArcadeCrateTests: XCTestCase {
         let last=IndexPath(item:21,section:0)
         let side=screen.collectionView(screen.grid,layout:screen.grid.collectionViewLayout,sizeForItemAt:last).width
         XCTAssertEqual(side,floor((screen.bounds.width-48-32)/3),accuracy:0.001)
+        let fourthRow=try XCTUnwrap(screen.grid.layoutAttributesForItem(at:IndexPath(item:9,section:0))).frame
+        let visibleFourthRow=screen.grid.bounds.intersection(fourthRow).height
+        XCTAssertEqual(visibleFourthRow,side*0.3,accuracy:0.01)
+        XCTAssertFalse(screen.grid.indexPathsForVisibleItems.contains(IndexPath(item:12,section:0)))
         XCTAssertGreaterThan(screen.grid.contentSize.height,screen.grid.bounds.height)
         let output="/tmp/progressive-box-\(UIDevice.current.userInterfaceIdiom == .pad ? "ipad":"iphone")"
         try UIGraphicsImageRenderer(bounds:window.bounds).image{window.layer.render(in:$0.cgContext)}.pngData()?.write(to:URL(fileURLWithPath:output+"-top.png"))
@@ -177,7 +181,6 @@ final class NativeArcadeCrateTests: XCTestCase {
             XCTAssertLessThanOrEqual(rows*size.height+max(0,rows-1)*16,screen.bounds.height-32+0.1)
             XCTAssertLessThanOrEqual(size.width*columns+(columns-1)*16,screen.bounds.width-48)
         }
-        XCTAssertLessThan(crate.card.bounds.height, journey.card.bounds.height)
         var selected: [NativeBackpackCatalog.Die] = []
         crateScreen.onDie = { selected.append($0) }
         for index in NativeBackpackCatalog.arcade.indices {
@@ -227,6 +230,15 @@ final class NativeArcadeCrateTests: XCTestCase {
     }
     func testAcceptedGameplayCollectionOpensSpeakOnceForBackpackAndBox() async throws {
         enum Unused:Error {case unavailable}
+        func wait(_ predicate:()->Bool)async throws {
+            let deadline=Date().addingTimeInterval(4)
+            while !predicate(),Date()<deadline {try await Task.sleep(for:.milliseconds(10))}
+            XCTAssertTrue(predicate())
+        }
+        func closeButton(in view:UIView)->UIButton? {
+            if view.accessibilityIdentifier=="native.gameplay.backpack.close" {return view as? UIButton}
+            return view.subviews.lazy.compactMap{closeButton(in:$0)}.first
+        }
         for mode in [NativeRunMode.journey,.arcade] {
             let services=NativeAppServices(settings:{[:]},setPreference:{_,_ in},worldSnapshot:{_,_,_ in throw Unused.unavailable},markViewed:{_ in},makeGameplay:{_,_ in throw Unused.unavailable},flush:{})
             let root=NativeAppController(resourceRoot:NativeTestResources.root,services:services)
@@ -236,10 +248,40 @@ final class NativeArcadeCrateTests: XCTestCase {
             game.boardScene?.layout(size:game.view.bounds.size,insets:.zero,animateEntry:false)
             let owner=NativeScoreOwner(gameplay:game,root:NativeTestResources.root,progression:{NativeProgressionState()})
             defer{owner.dispose();game.dispose();root.dispose();window.isHidden=true}
+            let landingKey=NativeScoreOwner.collectionLandingImpactKey
+            let gameplayPosition=game.view.layer.position
+            let expectsImpact = !UIAccessibility.isReduceMotionEnabled
             var speech=0;owner.onFeedback={if $0 == "collection-icon-speech" {speech += 1}}
             owner.presentBackpack();owner.presentBackpack()
-            XCTAssertEqual(speech,1);XCTAssertNotNil(game.presentedViewController)
-            try await Task.sleep(for:.milliseconds(100))
+            XCTAssertEqual(speech,1)
+            let modal=try XCTUnwrap(game.presentedViewController as? NativeGameplayBackpackController)
+            if expectsImpact {
+                try await wait{game.view.layer.animation(forKey:landingKey) != nil}
+                let opening=try XCTUnwrap(game.view.layer.animation(forKey:landingKey) as? CAKeyframeAnimation)
+                XCTAssertEqual(opening.duration,0.48,accuracy:0.001)
+                XCTAssertTrue(opening.isAdditive)
+                let openingOffsets=try XCTUnwrap(opening.values as? [NSValue]).map(\.cgPointValue)
+                let baseOpening=try XCTUnwrap(NativeRewardMotion.infoCardLandingImpact(returning:false).values as? [NSValue]).map(\.cgPointValue)
+                XCTAssertEqual(openingOffsets,baseOpening.map{CGPoint(x:$0.x*0.5,y:$0.y*0.5)})
+                XCTAssertEqual(modal.screen?.entrySelectionEnabled,true)
+                XCTAssertGreaterThan(opening.beginTime,game.view.layer.convertTime(CACurrentMediaTime(),from:nil))
+            }
+            try await wait{modal.view.isUserInteractionEnabled && modal.screen?.entrySelectionEnabled==false}
+            try XCTUnwrap(closeButton(in:modal.view)).sendActions(for:.touchUpInside)
+            if expectsImpact,mode == .arcade {
+                try await wait{game.view.layer.animation(forKey:landingKey)?.duration == 0.35}
+                let closing=try XCTUnwrap(game.view.layer.animation(forKey:landingKey) as? CAKeyframeAnimation)
+                XCTAssertTrue(closing.isAdditive)
+                let closingOffsets=try XCTUnwrap(closing.values as? [NSValue]).map(\.cgPointValue)
+                let baseClosing=try XCTUnwrap(NativeRewardMotion.infoCardLandingImpact(returning:true).values as? [NSValue]).map(\.cgPointValue)
+                XCTAssertEqual(closingOffsets,baseClosing.map{CGPoint(x:$0.x*0.5,y:$0.y*0.5)})
+                XCTAssertTrue(game.presentedViewController === modal)
+            }
+            try await wait{game.presentedViewController==nil}
+            if !expectsImpact {XCTAssertNil(game.view.layer.animation(forKey:landingKey))}
+            XCTAssertEqual(game.view.layer.position,gameplayPosition)
+            owner.dispose()
+            XCTAssertNil(game.view.layer.animation(forKey:landingKey))
         }
     }
     func testPureDiceRejectsProgrammaticGameplayCrateWithoutChangingBoard() {

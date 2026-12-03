@@ -253,7 +253,7 @@ public final class NativeGameplayEngine {
         // retain that exact committed plan until its genuine release callback.
         if !plan.isDirect, pendingSpecial?.id==ownerID {pendingSpecial=nil;specialActivationCommitted=false}
         flags.pendingSpecialMutation=false;wildSourceResolutionBoundary=(ownerID,generation)
-        resetMeterAfterRound();state.bestScore=max(state.bestScore,state.score);noMovesSignature=nil
+        settleFinalMergeMeter(gainAlreadyEarned:true);state.bestScore=max(state.bestScore,state.score);noMovesSignature=nil
         let resolution=NativeResolution(.complete,reason:"final_single_merge6_guard",target:state.mode == .arcade ? "arcade-stage":"journey-board")
         state.terminal=resolution;pendingSourceLateFinalMerge=nil
         return .init(accepted:true,state:state,events:[.init(.removed,tileIDs:removed,reason:"source-late-final"),.init(.terminal,reason:resolution.reason)],resolution:resolution)
@@ -683,6 +683,20 @@ public final class NativeGameplayEngine {
             state.wildMeter = max(0,state.wildMeter-1)
         }
     }
+    /// The cleared board keeps its painted charge. The successor owns the
+    /// final gain and any resulting meter drop.
+    public private(set) var nextArcadeStageMeter: Double?
+    private func settleFinalMergeMeter(gainAlreadyEarned:Bool=false) {
+        guard state.mode == .arcade,state.effectiveArcadeVariant.carriesMeterBetweenStages,
+              state.tutorial == nil else {
+            resetMeterAfterRound()
+            return
+        }
+        let gain = gainAlreadyEarned ? 0 : arcadeChargeMultiplier * NativeWildMeterRules.increment(
+            base:0.22,mode:.arcade,board:state.stage,spawnCount:state.wildSpawnCount)
+        nextArcadeStageMeter=state.wildMeter+gain
+    }
+
     private func resetMeterAfterRound() {
         if state.effectiveArcadeVariant != .slowBurn { state.wildMeter = 0 }
     }
@@ -707,6 +721,7 @@ public final class NativeGameplayEngine {
     public func cancelDrag() { drag = nil }
     public func cancelNoMovesConfirmation() { noMovesSignature = nil }
     public func restart(state fresh: NativeBoardState) {
+        nextArcadeStageMeter=nil
         pendingSourceTutorialDemoActivation=nil;sourceTutorialDemoActivationSequence=0
         pendingSourceTutorialPresentationBarrier=nil;sourceTutorialWildReservation=nil;sourceTutorialFourthPreparation=nil
         sourceOrdinarySixSpawnBeginReceipts.removeAll();sourceOrdinaryFreshConstructorReceipt=nil
@@ -1029,7 +1044,7 @@ public final class NativeGameplayEngine {
                 deferredFinalMerge = resolution; state.bestScore = max(state.bestScore,state.score)
                 return NativeMoveResult(accepted:true,state:state,events:events,resolution:resolve())
             }
-            resetMeterAfterRound()
+            settleFinalMergeMeter()
             state.bestScore = max(state.bestScore,state.score)
             state.terminal = resolution; noMovesSignature = nil
             events.append(NativeGameplayEvent(.terminal, reason: resolution.reason))
@@ -1912,7 +1927,7 @@ public final class NativeGameplayEngine {
         guard !hasPendingSourceOrdinaryStackFace,pendingSpecial == nil,pendingMeterRewards.isEmpty,pendingOrdinaryStack == nil,pendingOrdinarySix == nil,pendingOrdinaryPostchecks.isEmpty,let captured = deferredFinalMerge else { return resolution }
         deferredFinalMerge = nil
         if resolution.kind == .complete {
-            resetMeterAfterRound(); state.terminal = captured; noMovesSignature = nil
+            settleFinalMergeMeter(); state.terminal = captured; noMovesSignature = nil
             events.append(NativeGameplayEvent(.terminal,reason:captured.reason)); return captured
         }
         return resolution
@@ -2816,7 +2831,7 @@ extension NativeGameplayEngine {
         if plan.isFinal {
             let terminal=NativeResolution(.complete,reason:"final_regular_merge6",target:state.mode == .arcade ? "arcade-stage":"journey-board")
             if pendingSpecial != nil || !pendingMeterRewards.isEmpty || !pendingOrdinaryPostchecks.isEmpty {deferredFinalMerge=terminal;return NativeMoveResult(accepted:true,state:state,events:events,resolution:resolve())}
-            resetMeterAfterRound();state.terminal=terminal;events.append(NativeGameplayEvent(.terminal,reason:terminal.reason))
+            settleFinalMergeMeter();state.terminal=terminal;events.append(NativeGameplayEvent(.terminal,reason:terminal.reason))
             return NativeMoveResult(accepted:true,state:state,events:events,resolution:terminal)
         }
         if sourcePreSpawnCaller {

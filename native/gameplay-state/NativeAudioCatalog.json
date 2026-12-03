@@ -381,7 +381,7 @@
       {
         "source": "assets/sound/Wild and special kockice/tnt/tnt3.wav",
         "voice": "core-tnt-merge6-tnt3",
-        "gain": 0.2184,
+        "gain": 0.35,
         "rate": 1,
         "delay": 0.5,
         "stopAfter": null,
@@ -455,7 +455,7 @@
       {
         "source": "assets/sound/Wild and special kockice/barell/tnt3.wav",
         "voice": "barrel-merge6-tnt3",
-        "gain": 0.2184,
+        "gain": 0.35,
         "rate": 1,
         "delay": 0.5,
         "stopAfter": null,

@@ -54,13 +54,21 @@ final class NativeArcadeVariantTests: XCTestCase {
             XCTAssertEqual(engine.state.wildMeter,0.046,accuracy:0.000001)
         }
     }
-    func testSlowBurnCompletionKeepsEarnedChargeWithoutFinalReward() {
+    func testCompletionCarriesExistingChargeAndFinalGainWithoutOldBoardDrop() {
         for variant in NativeArcadeVariant.allCases {
             let engine=make(variant,meter:0.7,final:true)
             XCTAssertTrue(engine.beginDrag(tileID:"a"))
             let result=engine.drop(target:.init(column:1,row:0))
             XCTAssertEqual(result.resolution.kind,.complete)
-            XCTAssertEqual(result.state.wildMeter,variant == .slowBurn ? 0.7:0)
+            XCTAssertEqual(result.state.wildMeter,variant.carriesMeterBetweenStages ? 0.7:0)
+            if variant.carriesMeterBetweenStages {
+                XCTAssertEqual(engine.nextArcadeStageMeter ?? -1,0.7+0.253*variant.meterMultiplier,accuracy:0.000001)
+            } else {
+                XCTAssertNil(engine.nextArcadeStageMeter)
+            }
+            XCTAssertFalse(engine.claimMeterReward().accepted)
+            engine.restart(state:make(variant).state)
+            XCTAssertNil(engine.nextArcadeStageMeter)
             XCTAssertFalse(result.events.contains{$0.kind == .spawned})
         }
     }

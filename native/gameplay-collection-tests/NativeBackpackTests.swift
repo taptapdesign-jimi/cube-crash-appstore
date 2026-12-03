@@ -1080,6 +1080,14 @@ final class NativeBackpackTests:XCTestCase {
             XCTAssertFalse(screen.grid.isScrollEnabled)
             XCTAssertFalse(screen.grid.bounces)
             XCTAssertLessThanOrEqual(screen.grid.collectionViewLayout.collectionViewContentSize.height+screen.grid.contentInset.top+screen.grid.contentInset.bottom,screen.grid.bounds.height)
+            let frames=try section.dice.indices.map {
+                try XCTUnwrap(screen.grid.layoutAttributesForItem(at:IndexPath(item:$0,section:0))).frame
+            }
+            for row in 0..<3 {
+                XCTAssertEqual(frames[row*2].minY,frames[row*2+1].minY)
+                XCTAssertGreaterThan(frames[row*2+1].minX,frames[row*2].minX)
+                if row>0 {XCTAssertGreaterThan(frames[row*2].minY,frames[(row-1)*2].minY)}
+            }
             for item in section.dice.indices {
                 let attributes=try XCTUnwrap(screen.grid.layoutAttributesForItem(at:IndexPath(item:item,section:0)))
                 XCTAssertLessThanOrEqual(attributes.frame.maxY+screen.grid.contentInset.top,screen.grid.bounds.height-screen.grid.contentInset.bottom)

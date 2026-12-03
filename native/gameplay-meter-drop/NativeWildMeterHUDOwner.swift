@@ -51,10 +51,13 @@ import Foundation
         gain.adoptPaintedWidth(width)
         gain.setProgress(ratio, animated: animated, maximum: maximum, isPad: isPad)
     }
-    func consume(_ ratio: Double, reducedMotion: Bool = false) {
+    func consume(_ ratio: Double, reducedMotion: Bool = false,presentationWidth:Double?=nil) {
         guard !disposed else { return }
         mutation &+= 1
-        if !consumption.active { consumption.adoptPaintedWidth(width) }
+        if !consumption.active {
+            if let presentationWidth {paint(.init(left:0,width:presentationWidth))}
+            consumption.adoptPaintedWidth(width)
+        }
         consumption.consume(ratio, reducedMotion: reducedMotion)
     }
     var consumeActive: Bool { consumption.active }

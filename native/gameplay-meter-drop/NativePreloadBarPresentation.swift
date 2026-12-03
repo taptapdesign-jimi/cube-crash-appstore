@@ -5,7 +5,7 @@ import UIKit
 /// consumption and smoke. The existing Scene HUD action samples this finite
 /// presentation; no independent clock, atlas, physics or gameplay state.
 @MainActor final class NativePreloadBarPresentation {
-    enum Phase {case idle,arriving,boardLeaving,gone}
+    enum Phase {case idle,arriving,carriedPrimed,carriedFilling,boardLeaving,gone}
     let container=SKNode()
     private let dividerResourceRoot:URL?
     private let reducedMotion:@MainActor ()->Bool
@@ -17,7 +17,7 @@ import UIKit
     var onMotionChanged:((Bool)->Void)?
     private var reportedMotion=false
     private func reportMotion(){
-        let active = !closed && (phase == .arriving || phase == .boardLeaving)
+        let active = !closed && (phase == .arriving || phase == .carriedFilling || phase == .boardLeaving)
         guard active != reportedMotion else{return};reportedMotion=active;onMotionChanged?(active)
     }
     private let homeDivider=SKSpriteNode(),dividerMotionRoot=SKNode()
@@ -33,6 +33,7 @@ import UIKit
     private static var barEntryDelay:Double{JimiV9ArchedNavigationTitle.elementDuration}
     static var entryFillTravelDuration:Double{barMotionDuration}
     static let entryFillBounceDuration=0.42
+    static let carriedFillDuration=1.15
     static var entryFillDuration:Double{entryFillTravelDuration+entryFillBounceDuration}
     static func holderEntryDuration(reduced:Bool=false,restart:Bool=false)->Double {
         if reduced{return JimiV9ArchedNavigationTitle.reducedDuration(entering:true)}
@@ -159,17 +160,25 @@ import UIKit
     var barCenterY:Double {isPad ? -5:8.750637429882714/2*maximum/(390*0.88)}
     var lifecycleReveal:Double{chromePose.reveal}
     private var exitLiquidFraction=1.0,exitLead=0.0
+    private var carriedStartingFraction=0.0
+    var isCarriedFillPending:Bool{phase == .carriedPrimed || phase == .carriedFilling}
     private var entryFillHandedToGameplay=false
     /// Retain the mask/divider track while the ordinary gain owner takes over
     /// from the liquid edge actually visible at the first live progress change.
     func handEntryFillToGameplay()->Double? {
-        guard !closed,phase == .arriving,!entryFillHandedToGameplay else{return nil}
+        guard !closed,phase == .arriving || isCarriedFillPending,!entryFillHandedToGameplay else{return nil}
         let fraction=liquidFillFraction
-        entryFillHandedToGameplay=true
+        if isCarriedFillPending {phase = .idle;reportMotion()}
+        else {entryFillHandedToGameplay=true}
         return fraction
     }
     var liquidFillFraction:Double {
         if phase == .gone{return 0}
+        if phase == .carriedPrimed{return carriedStartingFraction}
+        if phase == .carriedFilling {
+            let t=Self.unit((time-phaseAt)/Self.carriedFillDuration)
+            return carriedStartingFraction+(1-carriedStartingFraction)*t*t*(3-2*t)
+        }
         if phase == .boardLeaving {
             guard !reducedMotion() else{return exitLiquidFraction}
             let t=Self.unit(max(0,time-phaseAt)/(Self.barMotionDuration/1.3))
@@ -320,6 +329,22 @@ import UIKit
     func beginBoardEntry(restart:Bool=false){
         guard !closed else{return};entryFillHandedToGameplay=false;restartChrome=restart;container.isHidden=false;phase = .arriving
         phaseAt=time;boardEnd=Self.chromeDuration(entering:true,reduced:reducedMotion(),restart:restart);paint()
+    }
+    func primeCarriedFill(startingFraction:Double=0){
+        guard !closed,!reducedMotion(),startingFraction<1 else{return}
+        carriedStartingFraction=Self.unit(startingFraction)
+        entryFillHandedToGameplay=false;container.isHidden=false;phase = .carriedPrimed;paint()
+    }
+    func beginCarriedFill()->Bool{
+        guard !closed,phase == .carriedPrimed else{return false}
+        guard !reducedMotion(),nativeRight>nativeLeft else{cancelBoardExit();return false}
+        phase = .carriedFilling;phaseAt=time;paint();return true
+    }
+    func paintCarriedFill(_ elapsed:Double){
+        guard !closed,phase == .carriedFilling else{return}
+        time=phaseAt+max(0,elapsed)
+        if elapsed>=Self.carriedFillDuration {phase = .idle}
+        paint()
     }
     func beginBoardExit(restart:Bool=false)->Double{
         guard !closed else{return 0};exitLiquidFraction=liquidFillFraction;restartChrome=restart;exitChromePose=chromePose;phaseAt=time

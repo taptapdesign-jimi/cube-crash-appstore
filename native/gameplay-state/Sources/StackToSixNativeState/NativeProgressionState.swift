@@ -26,6 +26,11 @@ public struct NativeJourneyStatPoint: Codable, Equatable, Sendable {
 public struct NativeBoardStats: Codable, Equatable, Sendable {
     public var highScore = 0
     public var longestCombo = 0
+    /// Recent clears also retain scores that fall outside the stage's best scores.
+    public var recentScoreHistory:[NativeJourneyStatPoint]?
+    var recentScores:[NativeJourneyStatPoint] {
+        recentScoreHistory ?? scoreHistory ?? (highScore > 0 ? [.init(value:highScore,date:nil)]:[])
+    }
     public var scoreHistory:[NativeJourneyStatPoint]?
     public var comboHistory:[NativeJourneyStatPoint]?
     public var cubesCracked = 0
@@ -52,6 +57,13 @@ public struct NativeProgressionState: Codable, Equatable, Sendable {
     public var completedJourneyBoards: Set<Int> = []
     public var viewedJourneyBoards: Set<Int> = []
     public var boardStats: [Int: NativeBoardStats] = [:]
+    public var latestJourneyScores:[NativeJourneyStatPoint] {
+        Array(boardStats.values.flatMap(\.recentScores).sorted(by:Self.recentScoreFirst).prefix(2))
+    }
+    private static func recentScoreFirst(_ lhs:NativeJourneyStatPoint,_ rhs:NativeJourneyStatPoint)->Bool {
+        let left=lhs.date ?? -.infinity,right=rhs.date ?? -.infinity
+        return left == right ? lhs.value > rhs.value : left > right
+    }
     public var arcadeStats = NativeArcadeStats()
     public var arcadeVariantStats: [String: NativeArcadeStats] = [:]
     public func arcadeStats(for variant: NativeArcadeVariant) -> NativeArcadeStats {
@@ -209,9 +221,14 @@ public struct NativeProgressionState: Codable, Equatable, Sendable {
         if mode == .arcade {
             wildStarUnlocked = hasUnlockedWildStar
             var stats = arcadeStats(for: arcadeVariant)
-            stats.scoreHistory=NativeJourneyStatPoint.recording(.init(value:score,date:now,roundsWon:max(0,board-(clean ? 0:1))),in:stats.scoreHistory,legacyBest:stats.highScore)
+            // Clearing a stage continues the current Arcade run. Only game over
+            // ranks its cumulative score and stamps the finished run.
+            if !clean {
+                stats.scoreHistory=NativeJourneyStatPoint.recording(.init(value:score,date:now,roundsWon:board-1),
+                    in:stats.scoreHistory,legacyBest:stats.highScore)
+                stats.highScore=max(stats.highScore,score)
+            }
             stats.comboHistory=NativeJourneyStatPoint.recording(.init(value:longestCombo,date:now),in:stats.comboHistory,legacyBest:stats.longestCombo)
-            stats.highScore = max(stats.highScore, score)
             stats.longestCombo = max(stats.longestCombo, longestCombo)
             stats.cubesCracked += cubesCracked; stats.lastPlayed = now
             if clean { stats.highestStageOpened = max(stats.highestStageOpened, board + 1) }
@@ -226,7 +243,9 @@ public struct NativeProgressionState: Codable, Equatable, Sendable {
         var stats = boardStats[board] ?? NativeBoardStats()
         stats.awardedStars=max(previousStars,NativeJourneyContent.earnedStars(score:score,board:board,completed:clean))
         stats.starRankingVersion=NativeJourneyContent.starRankingVersion
-        stats.scoreHistory=NativeJourneyStatPoint.recording(.init(value:score,date:now),in:stats.scoreHistory,legacyBest:stats.highScore)
+        let result=NativeJourneyStatPoint(value:score,date:now)
+        stats.recentScoreHistory=Array(([result]+stats.recentScores).sorted(by:Self.recentScoreFirst).prefix(2))
+        stats.scoreHistory=NativeJourneyStatPoint.recording(result,in:stats.scoreHistory,legacyBest:stats.highScore)
         stats.comboHistory=NativeJourneyStatPoint.recording(.init(value:longestCombo,date:now),in:stats.comboHistory,legacyBest:stats.longestCombo)
         stats.highScore = max(stats.highScore, score); stats.longestCombo = max(stats.longestCombo, longestCombo)
         stats.cubesCracked += cubesCracked; stats.lastPlayed = now; boardStats[board] = stats

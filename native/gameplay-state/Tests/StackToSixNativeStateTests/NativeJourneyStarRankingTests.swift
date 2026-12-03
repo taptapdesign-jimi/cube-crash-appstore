@@ -88,7 +88,7 @@ final class NativeJourneyStarRankingTests:XCTestCase {
             p.finishAttempt(mode:.journey,board:1,score:score,longestCombo:4,cubesCracked:5,clean:true)
             XCTAssertEqual(p.journeyStars(board:1),stars)
         }
-        p.finishAttempt(mode:.arcade,board:2,score:999999,longestCombo:99,cubesCracked:10,clean:true)
+        p.finishAttempt(mode:.arcade,board:2,score:999999,longestCombo:99,cubesCracked:10,clean:false)
         XCTAssertEqual(p.journeyStars(board:2),0)
         XCTAssertEqual(p.arcadeStats.highScore,999999)
         let decoded=try JSONDecoder().decode(NativeProgressionState.self,from:JSONEncoder().encode(p))

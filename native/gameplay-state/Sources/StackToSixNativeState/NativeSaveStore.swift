@@ -8,7 +8,11 @@ public struct NativePendingArcadeRound: Codable, Equatable, Sendable {
     public var ownerID: String?
     public var meterProgress: Double?
     public var lastSpecialMergeWorld: String?
-    public init(round:Int,score:Int,ownerID:String?=nil,meterProgress:Double?=nil,lastSpecialMergeWorld:String?=nil) {self.round=round;self.score=score;self.ownerID=ownerID;self.meterProgress=meterProgress;self.lastSpecialMergeWorld=lastSpecialMergeWorld}
+    public var meterBeforeFinalGain: Double?
+    public init(round:Int,score:Int,ownerID:String?=nil,meterProgress:Double?=nil,lastSpecialMergeWorld:String?=nil,meterBeforeFinalGain:Double?=nil) {
+        self.round=round;self.score=score;self.ownerID=ownerID;self.meterProgress=meterProgress
+        self.lastSpecialMergeWorld=lastSpecialMergeWorld;self.meterBeforeFinalGain=meterBeforeFinalGain
+    }
 }
 public struct NativeSaveEnvelope: Codable, Equatable, Sendable {
     public static let currentVersion = 1
@@ -128,7 +132,8 @@ public struct NativeSaveEnvelope: Codable, Equatable, Sendable {
             issues += Self.boardIssues(board)
         }
         for pending in Array(arcadeVariantPendingRounds.values) + [endurancePendingRound].compactMap({$0}) {
-            if pending.round < 1 || pending.score < 0 || pending.meterProgress.map({!$0.isFinite || $0 < 0}) == true {issues.append("invalid-pending-arcade-round")}
+            if pending.round < 1 || pending.score < 0 || pending.meterProgress.map({!$0.isFinite || $0 < 0}) == true ||
+                pending.meterBeforeFinalGain.map({!$0.isFinite || $0 < 0 || $0 > (pending.meterProgress ?? 0)}) == true {issues.append("invalid-pending-arcade-round")}
         }
         let variantKeys = Set(arcadeVariantPendingRounds.keys).union(arcadeVariantRunSavedAt.keys).union(progression.arcadeVariantStats.keys)
         if variantKeys.contains(where: {NativeArcadeVariant(rawValue:$0) == nil || $0 == NativeArcadeVariant.endurance.rawValue}) || arcadeVariantRunSavedAt.values.contains(where:{!$0.isFinite || $0 < 0}) {issues.append("invalid-arcade-variant")}
@@ -143,12 +148,15 @@ public struct NativeSaveEnvelope: Codable, Equatable, Sendable {
         if board.tiles.contains(where: { $0.pendingRemoval || $0.transientSpawn || $0.magnetOwned || $0.resolutionOwned || $0.merge6CleanupOwned || (!$0.isWild && $0.value == 6) || ($0.isWild && $0.value != 6) || ($0.value == 0 && !$0.locked) || (!$0.locked && (!$0.visible || $0.alpha <= 0.01)) }) { issues.append("transient-or-incoherent-save") }
         return issues
     }
-    /// Entry/preparation is not a played attempt. Only committed move accounting
-    /// authorizes a resumable layout; Arcade progression survives as metadata.
+    /// An untouched round saves as metadata until a move or a carried reward
+    /// changes its board.
     public static func hasRecordedMove(_ state:NativeBoardState)->Bool {state.moves < state.maxMoves}
+    private static func hasResumableLayout(_ state:NativeBoardState)->Bool {
+        hasRecordedMove(state) || (state.mode == .arcade && state.effectiveArcadeVariant.carriesMeterBetweenStages && state.wildSpawnCount > 0)
+    }
     public mutating func recordPlayableRun(_ state:NativeBoardState,now:TimeInterval) {
         if !progression.firstPlayTutorialComplete,state.tutorial != nil {firstPlayRun=state;return}
-        let played=Self.hasRecordedMove(state)
+        let played=Self.hasResumableLayout(state)
         if state.mode == .journey {
             journeyRuns[state.board]=played ? state:nil
             journeyRunSavedAt[state.board]=played ? now:nil
@@ -166,7 +174,7 @@ public struct NativeSaveEnvelope: Codable, Equatable, Sendable {
         let selected=activeArcadeVariant
         for variant in NativeArcadeVariant.allCases {
             activeArcadeVariant=variant
-            if let run=arcadeRun,!Self.hasRecordedMove(run) {
+            if let run=arcadeRun,!Self.hasResumableLayout(run) {
                 if pendingArcadeRound==nil {pendingArcadeRound = .init(round:run.board,score:run.score,meterProgress:run.wildMeter,lastSpecialMergeWorld:run.lastSpecialMergeWorld)}
                 arcadeRun=nil;arcadeRunSavedAt=nil
             }
@@ -183,7 +191,7 @@ public struct NativeSaveEnvelope: Codable, Equatable, Sendable {
            (progression.boardStats[board]?.timesPlayed ?? 0)==0 {return nil}
         let timestamp = mode == .journey ? (journeyRunSavedAt[board] ?? savedAt) : (arcadeRunSavedAt ?? savedAt)
         guard now - timestamp < 7 * 24 * 60 * 60, now >= timestamp - 60 else { return nil }
-        guard var run = mode == .journey ? journeyRuns[board] : arcadeRun, run.board == board, Self.hasRecordedMove(run) else { return nil }
+        guard var run = mode == .journey ? journeyRuns[board] : arcadeRun, run.board == board, Self.hasResumableLayout(run) else { return nil }
         // Old Forest7–10 pools accidentally admitted Arcade-only OG TNT.
         // Barrel is the same gameplay archetype and already unlocked here:
         // preserve the board, score and RNG while repairing only its artwork identity.

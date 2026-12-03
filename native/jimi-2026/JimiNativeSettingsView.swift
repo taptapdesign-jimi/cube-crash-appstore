@@ -148,7 +148,7 @@ final class JimiNativeSettingsView: UIView, UIGestureRecognizerDelegate, UIScrol
         developer.imageView?.contentMode = .scaleAspectFit
         developer.imageEdgeInsets = UIEdgeInsets(top: 9,left: 9,bottom: 9,right: 9)
         developer.accessibilityLabel = "Open developer tools"; developer.accessibilityIdentifier = "native.settings.developer"
-        developer.addTarget(self, action: #selector(openDeveloper), for: .touchUpInside); header.addSubview(developer)
+        developer.addTarget(self, action: #selector(openDeveloper), for: .touchUpInside); developer.isHidden = !NativeBuildMode.developerToolsAvailable; header.addSubview(developer)
         developerSummary.numberOfLines = 0; developerSummary.font = assets.font(size: 18,weight: "Medium")
         developerSummary.textColor = ink; developerSummary.accessibilityIdentifier = "native.settings.developer.summary"
         developerSummary.isHidden = true; scroll.addSubview(developerSummary)
@@ -266,12 +266,13 @@ final class JimiNativeSettingsView: UIView, UIGestureRecognizerDelegate, UIScrol
         return true
     }
     func setDeveloperPanelVisible(_ visible: Bool) {
+        let visible = visible && NativeBuildMode.developerToolsAvailable
         if visible { cancelStatusBounces() }
         developerPanelVisible = visible
         updateCardIdle();updateCreatorShimmer()
         scroll.clipsToBounds = visible
         title.text = visible ? "Developer" : "Settings"
-        developer.isHidden = visible || snapshot["developerToolsAvailable"] as? Bool != true
+        developer.isHidden = !NativeBuildMode.developerToolsAvailable || visible || snapshot["developerToolsAvailable"] as? Bool != true
         developerSummary.isHidden = !visible
         firstPlay.isHidden = !visible
         for button in developerButtons { button.isHidden = !visible }
@@ -642,7 +643,10 @@ final class JimiNativeSettingsView: UIView, UIGestureRecognizerDelegate, UIScrol
         guard !developerPanelVisible else{return}
         onCreatorStory?()
     }
-    @objc private func openDeveloper() { NativeHubBackpackFeedback.play(on:developer.imageView ?? developer);onDeveloper?(presentationEpoch) }
+    @objc private func openDeveloper() {
+        guard NativeBuildMode.developerToolsAvailable,snapshot["developerToolsAvailable"] as? Bool == true else{return}
+        NativeHubBackpackFeedback.play(on:developer.imageView ?? developer);onDeveloper?(presentationEpoch)
+    }
     @objc private func activateDeveloperAction(_ sender: JimiV9PlainButton) {
         guard developerPanelVisible, snapshot["developerToolsAvailable"] as? Bool == true,
               NativeDeveloperAction.allCases.indices.contains(sender.tag) else { return }
@@ -689,7 +693,7 @@ final class JimiNativePrivacyController: UIViewController {
         let content = NSMutableAttributedString()
         let titleStyle = NSMutableParagraphStyle();titleStyle.alignment = .center;titleStyle.paragraphSpacing = 20
         content.append(NSAttributedString(string:"Privacy Policy\n",attributes:[.font:assets.font(size:32,weight:"ExtraBold"),.foregroundColor:NativeTextPalette.modalTitle,.paragraphStyle:titleStyle]))
-        let paragraphs = ["Stack to Six does not collect, transmit, sell, or share personal data.","Game progress and settings are stored only on your device.","The game does not use accounts, advertising, analytics, or in-app purchases.","Deleting the app removes its locally stored data.","Privacy questions can be directed to Tap Tap Design through the App Store support page.","Read Privacy Policy","Last updated: August 27, 2026"]
+        let paragraphs = ["Stack to Six does not collect, transmit, sell, or share personal data.","Game progress and settings are stored only on your device.","The game does not use accounts, advertising, analytics, or in-app purchases. The game does not access device motion sensors.","Deleting the app removes its locally stored data.","Privacy questions can be directed to Tap Tap Design through the App Store support page.","Read Privacy Policy","Last updated: August 27, 2026"]
         for (i,text) in paragraphs.enumerated() {
             let style = NativeModalTypography.subtitleParagraph(fontSize:i==6 ? 16:18,alignment:.left).mutableCopy() as! NSMutableParagraphStyle;style.paragraphSpacing = 8
             var attrs: [NSAttributedString.Key:Any] = [.font:assets.font(size:i==6 ? 16 : 18,weight:"Medium"),.foregroundColor:i==6 ? ink.withAlphaComponent(0.72) : ink,.paragraphStyle:style]

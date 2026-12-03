@@ -39,12 +39,18 @@ import StackToSixNativeState
             try await Task.sleep(nanoseconds:20_000_000)
         }
         XCTAssertEqual(scene.completedSourceBoardEntry?.outcome,.normal)
-        let saved=try XCTUnwrap(store.load()?.arcadeRun)
-        XCTAssertEqual(saved.tiles,game.engine.state.tiles)
+        let entered=game.engine.state,saved=try XCTUnwrap(store.load())
+        XCTAssertFalse(NativeSaveEnvelope.hasRecordedMove(entered))
+        XCTAssertNil(saved.arcadeRun,"Entry alone must not turn an untouched board into a resumable layout")
+        XCTAssertNil(saved.arcadeRunSavedAt)
+        let pending=try XCTUnwrap(saved.pendingArcadeRound)
+        XCTAssertEqual(pending.round,entered.board);XCTAssertEqual(pending.score,entered.score)
+        XCTAssertEqual(pending.meterProgress,entered.wildMeter)
+        XCTAssertNil(saved.resumedRun(mode:.arcade,board:entered.board))
         // Actual APP callbacks may already have arrived by this awaited test
         // task. No fabricated arrival, fixed sleep or extra face draw is used.
         service.deliver(wallMilliseconds:wall+16)
-        XCTAssertEqual(construction.pendingFaceCount,0);XCTAssertEqual(game.engine.state.tiles,saved.tiles)
+        XCTAssertEqual(construction.pendingFaceCount,0);XCTAssertEqual(game.engine.state.tiles,entered.tiles)
     }
     private func waitUntil(_ predicate:()->Bool)async throws {
         let deadline=Date().addingTimeInterval(8)

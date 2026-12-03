@@ -23,7 +23,6 @@ Explicit exclusion: asset optimization, deduplication, renaming, recompression a
 | Native marketing/build version | PASS ARCHIVE | Xcode, in-app Settings and saved Release archive align on public version `1.0`; authoritative app target build is `3` |
 | Deployment/device family | PASS source / NEEDS NEW ARCHIVE | iOS 17.0 minimum, universal iPhone + iPad family, portrait orientation; the earlier iPhone-only archive is superseded |
 | Privacy manifest source | PASS ARCHIVE | Declares no tracking/collection, UserDefaults `CA92.1` and System Boot Time `35F9.1`; the saved `1.0 (3)` Release archive packages the verified manifest |
-| Motion permission disclosure | PASS in current app copy | WebKit motion is optional, used only on-device for visual effects, and the in-app policy identifies Settings → 3D Motion as the revocation control |
 | Analytics/advertising surface | PASS in source | No analytics or advertising SDK is integrated; the dormant `window.gtag` exception-reporting adapter and type were removed |
 | Game Center | LOCKED OFF / NEEDS APP STORE CONNECT | `stacktosix-app-store-profile.json` locks it off; native audit rejects GameKit, Game Center project references and the Game Center entitlement; leave the App Store Connect feature disabled |
 | Public privacy-policy URL | PASS URL / NEEDS FTP REFRESH + APP STORE CONNECT | `https://taptapdesign.com/stacktosix-privacy-policy/` is the clean canonical URL; the local current policy now adds direct email/support contact and must be re-uploaded before its live hash is re-certified |
@@ -62,7 +61,6 @@ Explicit exclusion: asset optimization, deduplication, renaming, recompression a
 - `PREPARED / NEEDS APP STORE CONNECT`: final proposed name, subtitle, description, keywords, categories, age-rating answers, copyright, support URL, privacy URL and review notes are locked in `APP_STORE_CONNECT_SUBMISSION_COPY.md`.
 - `NEEDS APP STORE CONNECT`: screenshots/app previews for every required device class.
 - `OPEN`: no placeholder copy, broken link, unavailable screen or reviewer-blocking flow.
-- `PREPARED / NEEDS APP STORE CONNECT`: review notes explain the optional on-device 3D Motion behavior and Settings revocation path.
 - `PASS current product / NEEDS APP STORE CONNECT`: no account or login exists, so no demo account or reviewer credentials are required.
 
 ### Runtime quality

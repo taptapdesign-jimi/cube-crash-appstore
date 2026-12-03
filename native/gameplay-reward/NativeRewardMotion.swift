@@ -1,4 +1,4 @@
-import QuartzCore
+import UIKit
 
 /// Interpolate GSAP's individual spatial components before composing a pose.
 /// Interpolating finished matrices loses the exit angles at zero scale and
@@ -8,6 +8,18 @@ enum NativeRewardMotion {
     static let screenShakeTimes:[Double]=[0,0.12,0.24,0.38,0.54,1]
     static func screenShakeOffsets(strength:Double)->[CGPoint] {
         [(0.0,0.0),(strength,-strength*0.45),(-strength*0.85,strength*0.35),(strength*0.55,-strength*0.25),(-strength*0.25,strength*0.12),(0.0,0.0)].map{CGPoint(x:$0.0,y:$0.1)}
+    }
+    /// Additive so the screen can recoil without changing layout or scroll position.
+    static func infoCardLandingImpact(returning:Bool,amplitude:Double=1)->CAKeyframeAnimation {
+        let impact=CAKeyframeAnimation(keyPath:"position")
+        let offsets=screenShakeOffsets(strength:(returning ? 3.96:6.6)*1.40*amplitude)
+        impact.values=offsets.map{NSValue(cgPoint:CGPoint(x:(returning ? -$0.x:$0.x)*0.60,y:$0.y))}
+        impact.keyTimes=(returning ? [0,0.16,0.32,0.50,0.70,1]:screenShakeTimes).map{NSNumber(value:$0)}
+        impact.calculationMode = .linear
+        impact.duration=returning ? 0.65/1.30:0.42/0.60
+        impact.isAdditive=true
+        impact.fillMode = .backwards
+        return impact
     }
     static let cardEnterDuration=0.6
     /// Shared finite spring for interim SVG and unlocked faces. Each turning

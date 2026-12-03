@@ -1,3 +1,1944 @@
+## 2026-12-04 · Production ready v2 Git checkpoint
+
+User approved saving the current Native project locally and on the remote.
+The annotated Git checkpoint is `production-ready-v2` on `main`. It includes
+the current Native implementation, tests, project documentation and release
+configuration. The Journey score and Backpack Simulator receipt below is
+the latest installed-build evidence. Local design exports and portfolio
+output remain in the working directory. App Store and physical device
+acceptance keep their separate verification records.
+
+## 2026-12-04 · Journey recent scores and two-column Backpack
+
+The in-game iPhone Backpack returns to three rows of two. It retains the
+half-strength opening shake. The iPad and Arcade Box retain their previous
+layout. Journey High Score keeps the live Current row and displays the two
+latest completed Stage scores across Journey, ordered by completion time.
+The existing per-Stage best scores and results remain intact. An optional
+two-result recent list per Stage keeps newer lower scores available even
+when they fall outside that Stage’s ranked history. Older saves use their
+retained dated scores and undated legacy bests.
+
+PASS 125 Swift save-state tests, fast QA, gameplay lock (330), Native identity,
+full QA (530 suites, 4011 tests, Native sync skipped), and four mounted Native tests covering the two-column Backpack, Box size and
+recoil, and Journey score history from a different Stage. Inspected the iPhone
+Backpack render at `/tmp/gameplay-forest-backpack-modal.png`.
+
+Installed the normal Debug build over `com.taptapdesign.stacktosix.native` on
+the retained iPhone 13 Simulator. Verified installed dylib SHA-256
+`fe0502a6c8542bf541664a95b11a4a950f21d8c8ef1935f7456f327de1d8a899`.
+Process 48175 reached Home. Both save files were byte-identical after launch
+and SpringBoard verified Silent Mode On. Logs: `/tmp/stack-journey-latest-*.log`.
+
+## 2026-12-03 · Arcade High Score records completed runs
+
+Endurance, One Lucky Drop and Slow Burn now write score history and update the
+saved High Score at actual game over. A successful stage clear keeps the
+existing pending successor and stage progression, with its score visible
+as Current. Exit keeps the run available for Continue. New Game discards the
+active run. The existing result commit saves a terminal score and retires the
+run together. Combo records retain their separate stage accounting. Existing
+score rows remain in place because legacy points lack run identity.
+
+PASS Swift save-state suite (124), fast QA, gameplay lock (330), Native
+identity/original assets and full QA (530 suites, 4011 tests, Native sync
+skipped). Mounted loss fixtures verified one final score and correct rounds
+won on Stages 01, 02 and 05 in each Arcade mode. Mounted Slow Burn verified
+the next stage and pending Continue retained the score with no history entry.
+Mounted High Score model and row checks passed across Arcade variants and viewports.
+
+Normal Debug build installed in place on the retained iPhone 13 Simulator.
+Verified com.taptapdesign.stacktosix.native and installed dylib SHA-256
+`c7811c1393d0df78a69fc8bc2f60d00bbd6f82e3cca52b8da3fe9b28e78a683b`.
+Process 46741 reached Home. Both save files were byte-identical after launch
+(Arcade Stage 6, revisions 12 and 11). SpringBoard Silent Mode was On at launch
+and later read Off while the user was interacting with the Simulator.
+Logs: `/tmp/stack-score-*.log`. Physical iPhone acceptance remains open.
+
+## 2026-12-03 · Arcade final charge and compact gameplay Backpack
+
+Endurance and Slow Burn hold the outgoing red fill on a confirmed final six.
+The pending successor stores both the outgoing charge and the earned total.
+The visible successor eases only the increment, with remaining charge retained
+after a full-meter Special. The existing queue waits for completed physical
+entry and the carried fill. A Special that settles before the first move is
+saved as a resumable layout. The late Wild final guard carries charge already
+credited during the outgoing Special and preserves its single credit.
+Legacy pending stages retain their saved meter or applicable 25% fallback.
+
+The gameplay Journey Backpack is now two rows of three. Its opening and the
+Box opening reuse the first paper overshoot recoil at half amplitude. The Box
+HUD-return recoil also uses half amplitude. The Journey stage-info recipe
+retains its default amplitude. Collection timing and lifecycle reuse the
+existing paper and gameplay visit owners.
+
+PASS Native identity/original assets, gameplay lock (330), feature runtime,
+Swift gameplay (576) and Swift save state (124). Mounted tests verified
+Endurance 01→02 threshold drop and actual Arcade Hub Continue restoring the
+same Cubero and 10.3% remainder before the first move, Slow Burn carried
+charge, One Lucky Drop reset, retained HUD travel, and half-amplitude
+Backpack/Box recoil. Inspected the compact modal's six cells in the mounted
+iPhone 13 render at `/tmp/gameplay-forest-backpack-modal.png`. Updated and
+reran the legacy prepared-stage test against the current Metal host and
+untouched-stage metadata rules. PASS legacy 25% fallback and full QA
+(530 suites, 4011 tests) with Native sync skipped.
+
+Normal Debug build installed in place on the retained iPhone 13 Simulator.
+Verified bundle com.taptapdesign.stacktosix.native and installed dylib SHA-256
+`fa279b15535d92b82e57ce8577a65c62c6e9ec8eec838d6511050313ce66105c`.
+Normal process 44592 reached Home and iOS Silent Mode was On. Both save files
+were byte-identical after installation and launch (Endurance Stage 5,
+primary revision 10, backup revision 9). Logs: `/tmp/stack-arcade-carry-*.log`.
+Physical iPhone acceptance remains open.
+
+## 2026-12-03 · Faster Arcade Box shake
+
+Arcade Box recoils on the first opening bounce (55% of the 650ms paper
+entry, ~358ms) and at HUD return (60% of the 650ms exit, 390ms).
+Opening recoil lasts 480ms and closing 350ms. Journey Backpack shares the
+paper transition and has no screen recoil. Existing visit, background,
+Reduce Motion and disposal guards still apply.
+
+Mounted Arcade/Backpack timing and scope test passed
+(`/tmp/stack-box-faster-tests.log`). Native identity, fast QA and full QA
+with Native sync skipped passed (`/tmp/stack-box-faster-full.log`).
+Normal Debug build passed (`/tmp/stack-box-faster-build.log`). Installed
+`com.taptapdesign.stacktosix.native` in place and matched installed dylib
+SHA-256 `9d7b52864c4796d0335509ac04fa1f11577f49a19daf66ff36245f83ba211bf7`.
+Normal process 23815 reached Home on the retained iPhone 13 Simulator.
+Verified iOS Silent Mode On. Both save slots held the same Arcade stage 2
+save at revision 43 after launch, newer than the earlier revision 40 sample.
+
+## 2026-12-03 · Native Arcade and Endurance fixes
+
+- [x] Limit the Arcade gameplay Box to 3.3 dice rows and scroll the rest.
+- [x] Ease the orange carry-over progress into the next Arcade stage over 1.15 seconds.
+- [x] Add the Journey-style screen shake at the Arcade gameplay Box’s opening and closing landings.
+- [x] Raise TNT and Barrel explosion layers from 0.2184 to 0.35 in the Native mix.
+- [ ] Reproduce and resolve the Endurance 04 post-Spaceship 3+2 stall.
+- [x] Update in-app policy, deployable privacy page, and App Store copy for removal of 3D Motion.
+- [x] Run scoped checks and refresh the retained Native Simulator.
+
+The mounted Box viewport shows three rows and 30% of the fourth on iPhone 13,
+scrolls to the last die, and retains scroll position across detail. Real modal
+fixtures verified the Arcade-only opening/dismissal impact and the existing
+Journey landing. Existing TNT and Barrel playback gains and delay were checked
+through the Native audio owner. Physical feel and loudness remain open.
+
+Endurance 04 mounted fixtures ran the real Spaceship finale and stacked the
+remaining 3 and 2. At threshold the earned Wild settles with a visible 5 and a
+durable save. Below threshold the board reaches NO MOVES and fail, with the
+finished run removed from the save. The retained Simulator had Endurance 02
+and no matching failure capture. The incident remains unreproduced and no
+gameplay workaround was added.
+
+The live privacy page still has the old device-motion section. The revised public
+source is in `release/stacktosix-privacy-policy/index.html`.
+
+PASS full QA with Native sync skipped (530 suites, 4011 tests), final fast QA,
+Native identity and original assets, gameplay lock (330 tests), mounted Box
+layout and Journey reference (`/tmp/stack-dec03-focused.log`, earlier combined
+fixture startup failed), mounted Arcade Box impact, both Endurance branches,
+and TNT/Barrel receipt (`/tmp/stack-dec03-retry.log`). Final mounted successor
+and finite fill handoff passed in `/tmp/stack-dec03-fill.log`.
+
+Normal Stack to Six Debug build succeeded (`/tmp/stack-dec03-preview-verified.log`).
+Verified and installed `com.taptapdesign.stacktosix.native` over the dedicated
+Jimi 2026 QA iPhone 13 Simulator, without Web.bundle or test plug-ins. Compared
+the installed dylib byte-for-byte; SHA-256
+`e6d7e205018e1b547864f9959f16885c24303cb633b6a06d8a0ae4bc67c55767`.
+Normal process 22874, Home visible, iOS Silent Mode Off confirmed for audio
+review. Canonical gameplay/settings payload retained in both save files. The
+normal save rotation updated the backup's already-consumed tutorial farewell
+flag and serialization metadata. No physical install or policy publication.
+
+## 2026-11-24 · USB Native Release installed, launch pending developer trust
+
+Built the current Native working tree (HEAD 499b8300 plus local changes) as
+signed Release 1.0 (1). Native source and compiled asset/dependency audits,
+deep/strict signature and build-input hash check passed. Installed in place
+over USB on iPhone 13 blue, bundle com.taptapdesign.stacktosix.native. Both
+canonical saves were byte-identical before and after installation. iOS denied
+two normal launch requests with SBMainWorkspace Security / CoreDevice 10002.
+The development profile is current and the user was asked to check developer
+trust on the phone. Launch and post-launch save checks are pending.
+Evidence: /tmp/stack-phone-20261124.FswzHa/.
+
+## 2026-11-16 · Final typography on current two-game portfolio
+
+Current saved tree now includes concurrent two-game architectural gantries
+(Stack to Six/3via),replacing earlier3 launcher layout. Preserved that current
+markup/geometry and added specifically scoped readable labels13px,captions18px,
+footer14px/13mobile. General18–20px copy,senior15+ positioning and app-specific
+recognition remain. Final static gate:2game links/2dialogs,oneH1,unique IDs/valid
+anchors,one current future CSS owner,PostCSS and both inline scripts syntax PASS.
+Fresh complete-current-tree3-file cPanel ZIP CRC/exact HTML bytes PASS.
+Safari Studio/experience typography visually inspected; Chrome current content
+confirmed via AX. Further screenshot attempt timed out/reset under low disk;
+no additional mobile/gantry optical verdict claimed. No runtime source edits.
+Earlier equality/3dialog evidence below describes the pre-gantry stage.
+
+## 2026-11-16 · TAP TAP DESIGN futuristic portfolio and legible type
+
+User requests stronger futuristic portfolio and explicitly larger modern type.
+New development owner portfolio-future.css embedded once:body18–20px,
+nav16px/14mobile,minimum12px metadata,larger editorial/project/case type,
+technical glass project panels and structured capabilities. Original sharp2D
+Stack icon,no3D/shimmer and all3 dialog paths remain.15+ years/senior studio
+founder and selected immowelt/MySeLoger Pro/Dtravel experience. Recognition
+names app+feature/nominee/press;25+ countries belongs to Ignite,not3via.
+Hero geometry/city/particles/runtime untouched; BOTH inline JS scripts and all
+original embedded image payloads verified byte-identical to pre-edit backup.
+Backup:revisions/before-future-portfolio/index.html.gz.
+PASS PostCSS/all inline syntax,HTML IDs/anchors/oneH1/3dialogs/8recognitions,
+existing launcher-dialog visibility/event/reduced/BFCache/disposal harness.
+Safari desktop Studio typography/hierarchy/experience and work heading inspected.
+Further native review hit user/browser changes and screenshot destination
+failure under critically low disk; mobile optical acceptance remains open.
+Only task-owned regenerable /tmp inline/bundle/test copies,downloaded Three
+archive and unused WebGPU dist files removed; no original app assets/unrelated
+user files touched. Editing used in-place overwrite after verified gzip backup
+because low-disk atomic extra HTML allocation failed. CSS/HTML/instructions/QA
+updated. No Native build/install,publication or new runtime animation owner.
+
+## 2026-11-16 · TAP TAP DESIGN flowing edge glow
+
+Local one-page output: replaced four round corner pools with two elongated
+viewport-pinned edge strips, travelling downward over32s with24s soft colour
+crossfade. Existing intensity observer retained; hidden pause includes travel
+and colours, Reduced Motion is static. No new RAF/timers or Native changes.
+PASS markup/source and refreshed ZIP content equality. Browser preview blocked
+by ENOSPC during CUA initialization; visual motion acceptance remains open.
+Updated self-contained index, ambient owner comment, QA and upload notes/ZIP.
+
+## 2026-11-16 · TAP TAP DESIGN modern selected-work app collection
+
+Replaced oversized split Stack feature and client screenshot cards with3 clean
+app-like launchers: original sharp Stack icon, new minimal fintech/play category
+SVG symbols for Accrue/3via (not claimed official brand logos), short labels,
+0/24/48px cascade, subtle neon hover lift/focus and finite stagger enter.
+Desktop3 columns; <=620px horizontal native snap/swipe collection. Original
+source screenshots preserved inside case studies; Stack icon data byte-identical.
+All3 existing dialog IDs/anchor paths retained, shared owner extended with one
+visibility observer; no extra RAF/timers. Hidden/modal/reduced/BFCache/abort
+handled; retired feature/card styles and old icon glow keyframe removed.
+Development CSS owner: work-launcher.css plus retained studio-editorial.css;
+project-source.js owns modal/launcher visibility; index.html remains self-contained.
+Backup: revisions/before-work-launcher (section markup/project JS/editorial CSS).
+
+PASS current owner event harness all3 open/Close/Escape/backdrop/focus return/
+renderer events/modified-click plus launcher visibility/hidden/reduced/BFCache/
+dispose. Preserved original payloads, unique IDs/3 case anchors/one embedded
+owner,2 inline syntax and exact3-file ZIP CRC/source equality. Safari desktop
+new layout visually inspected; further native dialog click interrupted by user
+closing Safari to Start Page, no current live-dialog visual verdict claimed.
+Mobile optical/FPS acceptance open. Low disk: removed only39.4MiB regenerable
+/tmp task bundle/inline-check copies; no assets or unrelated files touched.
+Updated HTML/work CSS/project JS/editorial CSS/QA/instructions/cPanel ZIP.
+No scene source, Native/PWA bundle/build/install or Simulator operations.
+
+## 2026-11-16 · TAP TAP DESIGN studio and selected-work redesign
+
+Standalone output/taptapdesign-one-page-20261116: editorial studio intro,
+principal-level product-thinking positioning, featured original Stack to Six,
+Accrue/3via client cards using original portfolio visuals, and three concise
+case studies covering challenge/decisions/role/takeaways. Original client source
+links retained; no invented metrics or 3via lead-role claim. Capabilities now
+three columns (direction/design/creation); responsive single column below620px.
+Shared native dialog owner: Close/Escape/backdrop/focus return/renderer pause;
+no new timer/RAF. Complete existing Three renderer and original Stack icon
+byte-identical. Backup revisions/before-studio-editorial. PASS inline JS syntax,
+IDs/anchors, desktop Safari visuals and all three dialog open/close/Escape/focus
+paths, ZIP CRC/source equality. Mobile optical review pending. HTML/project JS/
+dev CSS/QA/instructions/cPanel ZIP updated. Local only, no publication or app
+changes, Native/PWA build/install or Simulator work. Disk-full packaging error
+resolved after removing only this task's temporary copies/downloads and retry.
+
+## 2026-11-16 · TAP TAP DESIGN randomized single-colour logo rim glow
+
+Replaced broad logo halo with thin radial-masked conic glow arc,5px outside
+mark/1.6px blur; dark centre and no broad wash. Each pointer entry picks one
+source blue/violet/orange different from previous, random angle and5.2–7.2s
+circular motion. Keyboard focus-visible same. Same nav-source AbortController/
+active+hidden guards, no timer/RAF/new owner; existing email behavior untouched.
+PASS actual event harness random/no-repeat/3 hues/speed+angle/hidden/disposal,
+2 inline syntax and exact3-file ZIP CRC/equality. Safari preview closed to
+Start Page; current optical acceptance open. Updated HTML/nav-source/QA/
+instructions/ZIP; no Native build/install changes.
+
+## 2026-11-16 · TAP TAP DESIGN selected app,final2D icon and larger hero particles
+
+New selected Stack to Six block between Studio intro/capabilities,with original
+current1024PNG embedded once byte-identically. Final user steering supersedes
+initial3D wireframe/gloss proposals: plain sharp2D image,no project3D geometry,
+texture,depth,rotation,wireframe or shimmer owners remain. Default glow absent;
+hover-only.4 opacity CSS blue/violet background drift behind unfiltered image.
+Paused outside hover/hidden/dialog;Reduced Motion static. Starter case-study
+dialog includes platform/Journey/Arcade/design-development overview,Close/Escape/
+backdrop/local wheel,focus restoration and shared-scene pause while open.
+New project-source.js is development-only; upload remains self-contained HTML.
+Latest hero particles:+40percent size/idle emission,capacity14→20,glyph burst
+8→11 (rounded),fall distance1.54→2.156. Card/trophy particle sizes/counts retained.
+PASS actual-Three40s before/after:mean scale1.399x,idle visible count1.519x due
+also extended fall travel,burst1.375x,fall1.4x;fixed buffers/resources,hidden/
+reduced/BFCache/disposal.2D/no-project3D/shared-modal-pause and dialog DOM owner
+focus/close/scroll/abort harnesses PASS. Safari project,starter dialog/Escape,
+final sharp2D/no-default-glow/weak-hover glow inspected; final particle optical
+preview refreshed separately. Original app PNG unchanged. Static anchors/IDs,
+inline syntax,exact3-file ZIP CRC/bytes PASS. Source/HTML/ZIP/instructions/QA
+updated. No Native changes/build/install or publication;physical/mobile optical
+acceptance open. Skills used:project-context/code-health; no generated art.
+
+## 2026-11-16 · TAP TAP DESIGN single cyan organic logo glow
+
+User correction: hover halo uses only source cyan#56cfff,6s eased radial
+breathing/drift/scale.94–1.10. Removed multicolour conic zones and rotation.
+Same hover-only opacity admission/hidden pause/Reduced Motion static; CSS-only.
+PASS one-hue radial stops and exact3-file ZIP CRC/equality. Updated HTML/QA/
+instructions/ZIP; no Native build/install changes.
+
+## 2026-11-16 · TAP TAP DESIGN saturated logo halo correction
+
+Replace overlapping low-opacity radials with distinct saturated conic source
+cyan/violet/orange,55percent hover opacity/10px blur/saturate1.35/9s colour
+rotation. Override old image halo to thin quiet outline; artwork unchanged.
+Hover-only/fade/hidden/reduced owners preserved, CSS-only. Safari real-pointer
+hover visually checked: clear orange/cyan/violet zones, no pale white wash.
+Exact3-file ZIP CRC/equality PASS. Updated HTML/QA/instructions/ZIP;
+no Native build/install changes.
+
+## 2026-11-16 · TAP TAP DESIGN subtle logo hover palette glow
+
+Logo hover/focus gains isolated pointer-transparent blurred pseudo-element
+behind mark, source cyan/violet/orange radials with7s eased colour-position
+sheen/.38s opacity fade. Opacity0 and animation paused at rest, hidden tab
+pauses, Reduced Motion static. Existing logo/text reveal/hitbox preserved.
+CSS-only, no listeners/timers/RAF or resources. PASS palette/selector/pause/
+reduced source checks and exact3-file ZIP CRC/equality. Updated HTML/QA/
+instructions/ZIP; no Native build/install changes.
+
+## 2026-11-16 · TAP TAP DESIGN interactive neon words and persistent scene replay
+
+Completed clickable3-word sign: CRAFTING/CREATING/DESIGNING/BUILDING;
+COOL/SMART/BOLD/GREAT; APPS/TOOLS/SITES/GAMES. Independent.24s fade-out,
+65ms per-letter sequential ignition/bright contour particle burst, keyboard
+Enter/Space and actual projected word picking without stealing drag. Word
+slots fixed/auto-fit longer text;21 reused glyph groups and26 cached real Jost
+contours (headline-glyphs.json regenerated from existing font). Each committed
+word shuffles source cyan/violet/orange hue positions with no adjacent repeat.
+Fixed168 burst slots added to existing accent pool (221 total accent heads);
+hero idle pool294 heads. Shared registered shaders/buffers/scene clock; no new
+RAF/timers. AbortController owns word handlers. Warmed geometry/material counts
+remain flat across60 further swaps; old click guards and Reduced Motion remain.
+
+Separate monotonic environmentElapsed preserves city/construction/blimp/support
+copy on letter replay; completed sign geometry locks after fresh readiness.
+Only title/swarm/glow resets on scroll return. Title-offscreen65percent/return
+50percent hysteresis; fresh page still draws entire scene. Selected words remain.
+Latest steering included: GREAT replaces PLAYFUL; lower gap.70→.49em (-30%);
+email padding16px22px desktop/14px mobile; hero supporting3-paragraph group moves
+24px upward while internal spacing remains. Existing neon/logo/nav/card/trophy/
+wheel features preserved. Development backup: revisions/before-interactive-words.
+
+PASS current-source actual-Three word fade/ignition/bursts/independent cycles,
+random hue placement, exact contour targets and bounded resources, stable scene
+geometry/city opacity across replay, keyboard/hidden/reduced/disposal. Both
+inline syntax and exact3-file cPanel ZIP CRC/equality. Safari actual pointer
+clicks changed3 words to CRAFTING COOL APPS; GPU/render/accessibility/mixed hues
+and Studio→home round trip visually checked. Latest24px/padding CSS source
+verified; user mobile optical/FPS acceptance remains open. Updated HTML/source/
+glyph JSON/QA/instructions/ZIP. No Native/PWA bundle/build/install touched.
+
+## 2026-11-16 · TAP TAP DESIGN hover-only logo wording with reverse exit
+
+Brand text beside logo defaults hidden.13 character spans/2 rows enter24ms
+left-to-right on mark hover/focus and exit18ms reverse order. Same reversible
+CSS opacity/clip/slide transitions handle interrupted hover; no JS/timers/RAF.
+Absolute pointer-transparent wording keeps hover area on mark, image/whole-word
+accessible anchor label intact. Existing mobile hidden brand and Reduced Motion
+instant states retained. PASS markup/selector/reduced/source checks, inline
+syntax and exact3-file ZIP CRC/equality. Updated HTML/QA/instructions/ZIP;
+no Native build/install changes.
+
+## 2026-11-16 · TAP TAP DESIGN gentle eased navigation clicks
+
+All internal section anchors now select existing finite quintic smootherstep
+owner, previously only scroll cue. Adaptive duration2–3.2s by distance; exact
+endpoint, progressive acceleration/deceleration. Scene animation/replay keeps
+running through travel. Existing manual input/hidden/pagehide cancellation,
+modified-click native handling and Reduced Motion immediate retained. No new
+RAF/timers/listeners/resources. PASS current-source actual document click→scene
+scroll test soft onset/midpoint/exact Studio/home endpoint/Contact travel/wheel
+cancel/modified click/reduced/disposal. Inline syntax and exact3-file ZIP CRC/
+equality. Live scroll feel user review. Updated source/HTML/QA/instructions/ZIP;
+no Native build/install changes.
+
+## 2026-11-16 · TAP TAP DESIGN hero intro replay after scroll return
+
+New replay admission integrated into existing scene/viewport owner. Full hero
+departure arms replay; pending return remains hidden/frozen until at least50%
+hero visible, then resets intro elapsed/started/iconsRetired/phase/layout,
+glyph opacity, fault selection and orbit. Existing construction/city/copy masks
+follow reset clock and redraw with swarm/neon. Partial scrolling inside hero
+does not reset; each full exit/return restarts once. Reduced Motion remains
+static. No new observers/listeners/RAF/timers/resources.
+PASS current-source real-Three partial scroll/full departure/offscreen freeze/
+partial reentry wait/half-hero reset0/swarm+support rebuild/no duplicate reset,
+3 repeated full trips/reduced/disposal.2 inline syntax and exact3-file ZIP CRC/
+equality. Live-scroll aesthetic review open. Updated source/HTML/QA/instructions/
+ZIP; no Native build/install changes.
+
+## 2026-11-16 · TAP TAP DESIGN email shares nav letter reveal/selection
+
+Email matches nav neon edge/glow/10percent fill and restrained1.08scale. Its
+23 character spans replay same finite.34s reveal with24ms left-to-right
+stagger on hover/focus. Same selectors/keyframe as nav, no duplicate animation
+owner. Whole email aria-label/animated span aria-hidden, mailto/type size,
+random blue/orange tint and magnet retained; Reduced Motion static.
+PASS markup/count/accessibility/shared selector/reduced override,2 inline
+syntax and exact3-file ZIP CRC/equality. Safari Contact baseline inspected;
+real-pointer hover capture interrupted by user Safari changes/Start Page twice.
+No final hover optical verdict claimed. Updated HTML/QA/instructions/ZIP; no Native build/install changes.
+
+## 2026-11-16 · TAP TAP DESIGN multiple random glyph power losses
+
+Idle fault owner now caches2–4 distinct randomly chosen glyph indices each3s
+cycle, simultaneous shared failure envelope with per-letter flicker phase.
+Stable group within cycle/new random count/selection next cycle; existing
+recovery, pause and Reduced Motion behavior retained. Bounded Set max4, no
+new timers/RAF/listeners. PASS actual-Three30 cycles/group size+uniqueness/
+stability/random variation/recovery/reduced/disposal, inline syntax and exact
+3-file ZIP CRC/equality. Updated source/HTML/QA/instructions/ZIP; no Native
+build/install changes.
+
+## 2026-11-16 · TAP TAP DESIGN remove violet top-edge overlay
+
+Removed obsolete service-row::before gradient and hover opacity rule that
+painted cyan/violet over the orange selection border. Entire current neon
+border now consistently uses own card RGB; other hover/fill/particles unchanged.
+PASS both obsolete CSS rules absent and exact3-file ZIP CRC/equality. Narrow
+CSS-only edit; updated HTML/QA/instructions/ZIP. No Native build/install changes.
+
+## 2026-11-16 · TAP TAP DESIGN hover-only neon card selections
+
+User correction: quiet neutral.15 border/no glow at rest; hover/focus restores
+colour neon.9 edge/glow with.065 fill. Card particles no longer idle: same
+bounded33 card-head pool emits immediately on selection, repeats2.5–4s while
+selected, clears on leave/restarts on reentry. State held in11 fixed records;
+existing scene RAF samples matches(:hover,:focus-within), no extra listeners/
+timers/resources. Trophy sparks unchanged. PASS real-Three idle/selected-only/
+immediate burst/leave/reentry/reduced/disposal, inline syntax and exact3-file
+ZIP CRC/equality. Safari idle/real-pointer award hover checked: quiet idle,
+selected neon edge/fill and short particles visible. Updated source/HTML/QA/instructions/ZIP;
+no Native build/install changes.
+
+## 2026-11-16 · TAP TAP DESIGN varied incoming organic blob sizes/shapes
+
+Neon energy target size varies.105–.390 instead of fixed.23, >3x actual scale
+spread. Shader seeded oval aspect.72–1.47, shear,2–4 lobes and varying organic
+wobble amplitudes. App-icon opening, below-screen swarm/trajectories, full opacity,
+exact contour arrival and all unrelated motion preserved. Same60 meshes/shared
+geometry/material owners; no new buffers/timers. PASS actual-Three >3x size span
+across60 morphed pieces, shape shader/app phase/opacity/exact landing/retirement/
+reduced/disposal; inline syntax/exact3-file ZIP CRC. Safari GPU intro/final frame
+render checked; intermediate aesthetic variety remains user review. Updated
+scene/HTML/QA/instructions/ZIP; no Native build/install changes.
+
+## 2026-11-16 · TAP TAP DESIGN restored nav neon selection and letter replay
+
+Restore top nav neon outline/glow/10percent fill in existing cyan/orange/violet;
+retain regular14px desktop/12px mobile, small1.08scale and no magnet.24 nested
+nav-char spans replay finite.34s opacity/mask/5px slide with24ms left-to-right
+stagger on hover/focus. Whole-word aria-label on anchors/animated label hidden
+from accessibility; destinations unchanged. CSS-only, no new JS listeners/RAF/
+timers. Reduced Motion static. PASS24 spans/3 labels, inline syntax and exact
+3-file ZIP CRC/equality. Safari real-pointer Recognition hover inspected with
+restored orange neon selection and small regular label. Updated HTML/QA/instructions/ZIP;
+no Native build/install changes.
+
+## 2026-11-16 · TAP TAP DESIGN neon card borders and falling trophy sparks
+
+All11 service/recognition borders use shared cyan/orange/violet neon edge/halo;
+hover stronger without extra hard inset outline. Existing nav/email unchanged.
+Removed moving spherical holoGlints and their geometry/material/update loop.
+25 real trophy tube curves/parents now emit occasional short falling sparks.
+One fixed53-head pool (33 card-edge +20 trophy) and159 short tail segments,
+registered geometry/shared existing point/tail materials and scene clock.
+Card DOM contour sampling only painted frames; trophy emission gated to visible
+slot, no accent work when reduced/hidden. Existing disposal releases buffers;
+no extra observer/timer/RAF. Existing hero sparks, intro/swarm/city preserved.
+PASS actual-Three53 heads/25 routes/finite falls/card+trophy samples/no glint
+spheres/off-trophy/reduced/hidden/disposal;2 inline syntax/exact3-file ZIP CRC.
+Safari Recognition GPU preview inspected: consistent neon card borders, short
+card spark falls and trophy without moving sphere glints. Exact trophy falls
+covered by harness; aesthetic acceptance open. Updated scene/HTML/QA/instructions/ZIP; no Native
+build/install changes.
+
+## 2026-11-16 · TAP TAP DESIGN consistent source neon title palette
+
+Narrow CSS palette-only update: exploring./Intelligent logic. use current sign/
+trophy colours #5fdfff/#588cff/#9674ff/#c06fff/#ffac4a, replacing custom mint/
+pink/pastel orange. Existing gradient flow/spatial movement/type unaffected.
+PASS all5 stops verified against current scene-source hexes, unique palette
+replacement and exact3-file ZIP CRC/equality. Updated HTML/QA/instructions/ZIP.
+No Native build/install changes.
+
+## 2026-11-16 · TAP TAP DESIGN quieter regular navigation
+
+Studio/Recognition/Contact now regular400,14px desktop/12px mobile, supporting
+type #f0f5ff/.01em. Hover/focus only1.08 scale with.28s smooth ease. Nav panel,
+border/glow and expanded pseudo hit region removed; normal anchor padding
+retained. Pointer magnetic owner now email-only; email panel/random tint/bounce
+unchanged. Reduced Motion static. PASS source owner uniqueness/inline syntax/
+exact3-file ZIP CRC/equality. Safari baseline and real-pointer Studio hover
+visually checked: smaller regular light labels, small scale/no panel. Updated HTML/nav-source/
+QA/instructions/ZIP; no Native build/install changes.
+
+## 2026-11-16 · TAP TAP DESIGN vivid accents and spatial section headings
+
+Local website14 h2/h3 use16 inner title-space surfaces (Studio rows independent),
+subtle14px maximum perspective depth/3px drift/±1.2deg rotation and layered
+shadows. Existing parent reveal/Studio row mask/scan owners untouched. exploring.
+and Intelligent logic. vivid cyan/blue/violet/pink/warm gradient with11s flow,
+full opacity instead of muted.82 inherited treatment. Headings have independent
+8.5–11.1s idle periods/phase; one IntersectionObserver owner activates only
+visible headings. Hidden/reduced/BFCache reset/disposal owned via AbortController,
+no RAF/timers; mobile motion gentler, Reduced Motion static gradient/no movement.
+PASS owner visibility/hidden/reduced/BFCache/disposal harness,14 headings/16
+surfaces,2 inline syntax and exact3-file ZIP CRC/equality. Safari desktop Studio
+and Contact visually inspected: vivid accents, preserved line breaks, no clipping.
+Mobile optical and user motion acceptance remain open.
+Updated HTML/title-space-source.js/QA/instructions/ZIP; no Native build/install.
+
+## 2026-11-16 · TAP TAP DESIGN stronger varied sparks and idle power loss
+
+Sparks event periods /1.5, sequential launch spacing /1.5; event window3.3s
+with nonnegative delay preserves full max3.203s particle train in min3.333s
+period. Tint3.2→4.8 for50percent more light. Fixed224 point size attribute
+oscillates.7–1.3 individually via existing PointsMaterial shader hook; uniform
+perspective attenuation preserved. No new renderer/RAF/timers or pool growth.
+One randomly selected glyph per3s idle cycle briefly loses neon (flat contour
+retained), mild low-power flicker then smooth recovery. Scene elapsed owner,
+hero-only freeze, Reduced Motion skips faults. Existing short falling tails,
+organic swarm intro, city/nav/wheel unchanged.
+PASS current-source actual-Three fixed pool/sample size range/max one faulty
+glyph/cycle randomness/recovery/reduced/disposal and shader hook. Inline syntax
+and exact3-file ZIP CRC/equality. Safari GPU current hero/point shader and
+falling coloured heads visually checked; aesthetic live acceptance open. Updated source,
+HTML/QA/instructions/ZIP; no Native build/install changes.
+
+## 2026-11-16 · TAP TAP DESIGN wheel glide additional30percent
+
+Wheel-only glideScale1.3: same input travels30percent farther (1.45→1.885),
+damping response timescale30percent longer (omega11→11/1.3), accumulated target
+cap scales.8→1.04viewport heights. Existing finite settling, bounds, reversals,
+interruptions/native touch/reduced/lifecycle retained. Removed unused amount.
+PASS actual current wheel owner RAF/event harness exact arbitrary/fractional
+endpoints/smooth intermediate travel/finite stop/cancel/zoom/touch/reduced/hidden/
+disposal, inline syntax and exact3-file ZIP CRC/equality. Mouse feel awaits user
+review. Updated wheel source/exact inline HTML/QA/instructions/ZIP. No Native
+build/install changes.
+
+## 2026-11-16 · TAP TAP DESIGN rising organic swarm from below screen
+
+Latest request supersedes scattered icon origins: all60 app tiles originate
+below viewport NDCy-1.28…-1.42 in narrow central flock. Immediate eased upward
+motion with independent ongoing drift/rotation, then.24–.54s organic blob morph
+and fan-out to actual glyph targets. Exact existing feed arrivals/full opacity/
+readiness retained. Same shared geometry/registered shaders/scene clock;
+no extra RAF/timers. Existing hero-only admission and unrelated scene changes
+preserved. PASS real-Three projected below-screen/immediate rising motion/app
+tile phase/morph/exact contour landing/retirement/reduced/disposal; inline
+syntax/exact3-file ZIP CRC equality. Safari GPU early frame visibly rising
+flock from bottom, no stray intro line dashes. User motion aesthetics open.
+Updated scene/HTML/QA/instructions/ZIP; no Native build/install changes.
+
+## 2026-11-16 · TAP TAP DESIGN another40percent scroll city opacity
+
+Latest incremental request: full-scroll city opacity +40percent relative to
+previous1.4 multiplier →1.96 (1.4×1.4). Single coefficient.4→.96; top remains1,
+same half-viewport ramp,Studio dimming/offscreen attenuation and return retained.
+PASS refreshed current-source actual-Three opacity harness at0/.25/.5/2viewport
+and return. Source/inline HTML/ZIP/instructions/QA refreshed; syntax/exact ZIP
+bytes/CRC PASS. No browser visual review; no other source change/publication.
+
+## 2026-11-16 · TAP TAP DESIGN app icons to organic neon circles
+
+Replaced actual intro dash LineSegments with60 SDF plane meshes, shared geometry.
+Rounded app tiles visibly hold then morph.16–.46s local age into seeded irregular
+round blobs; varied aspect/wobble, independent smooth arcs, exact landing on actual
+moving glyph contours at existing feed.arrival. Material opacity1 throughout,
+target glyph tint/charge and final1.84 readiness retained. Legacy icon line groups
+never visible; dash renderer/rotation/timing knobs removed. No new RAF/timers;
+shader materials/geometry registered with existing disposal. Construction, city,
+hero-only admission, idle falling shards, wheel and other source changes preserved.
+PASS current-source real-Three mesh-only startup/morph/variety/full-opacity,
+curved flight/exact moving-contour landing/charge/retirement/reduced/disposal,
+inline syntax and exact3-file ZIP CRC/equality. Safari GPU early frame shows
+app tiles/morphing organic circles with no stray intro line dashes; final
+frame fully illuminated glyphs and retired shapes. User aesthetic review open.
+Updated scene/HTML/QA/instructions/ZIP; no Native build/install changes.
+
+## 2026-11-16 · TAP TAP DESIGN smooth wheel glide for all deltas
+
+Fixed coarse-only filtering that bypassed37px/fractional and many actual mouse
+wheel deltas. All unmodified vertical wheel input now shares finite critical
+spring; omega25→11 softens acceleration/coast. Existing distance1.45, bounds,
+reversal, nested scroll/input, zoom, touch-native/reduced/BFCache/cancel retained.
+Same independent wheel RAF; unchanged scene wheel cancellation prevents conflict.
+PASS actual owner event/RAF harness arbitrary/fractional deltas, intermediate
+movement/exact endpoint/finite retirement, pointer/zoom/touch/reduced/hidden/
+disposal. Inline syntax and exact3-file ZIP CRC/equality. Physical mouse/trackpad
+feel remains user-review item. Updated wheel source/inline HTML/QA/instructions/
+ZIP; no Native build/install changes.
+
+## 2026-11-16 · TAP TAP DESIGN solid neon energy without residual wires
+
+Latest request: retire thin icon shell/inner strokes as soon as neon morph
+starts; incoming neon dashes keep opacity1 for entire visible flight, removing
+fade-in/out and opacity flicker. Rise/length/trajectory/glow colour and merge
+retirement remain. Same scene owner/no new resources or timers; preserve city
+changes already present in current source. PASS current-source actual-Three
+all visible dashes opacity1 sampled.05–1.55s/no residual wires/retirement/reduced/
+disposal; inline syntax and exact3-file ZIP CRC/equality. Optical acceptance
+open. Updated source/HTML/QA/instructions/ZIP; no Native build/install changes.
+
+## 2026-11-16 · TAP TAP DESIGN scroll city opacity +40percent
+
+Narrow user request: city opacity gets additional multiplier1→1.4 using scrollY
+smoothstep over first half viewport. Top intro unchanged, exact reversible
+return; existing Studio dimming/offscreen attenuation retained. Only poseCity
+opacity multiplier changed; no glyph,copy,blimp or animation timing change.
+PASS actual-Three opacity harness at0/.25/.5/2viewport and return. Source/inline
+HTML rebuilt,syntax/exact3-file ZIP CRC PASS; instructions/QA updated. No new
+browser visual review for this narrow edit. Local only, no Native/publication.
+
+## 2026-11-16 · TAP TAP DESIGN dash rise/fade and glyph charge entry
+
+Incoming intro dashes now have.28s smoothstep opacity/length admission and
+.45 local-unit rise from below; short.12 lower arc during convergence reaches
+exact glyph target. Glyph wire/depth position rises.22 local units with same
+letterReveal envelope as fade/charge. Existing immediate onset, glow strength,
+final1.84s readiness, hero-only admission and resource ownership retained.
+PASS current-source actual-Three transparent startup/.05s faded below-origin,
+.28s rise/fade/growth/charging overlap/retirement/reduced/disposal. Inline syntax
+and exact3-file ZIP CRC/equality PASS; aesthetic intermediate motion open.
+Updated scene/HTML/QA/instructions/ZIP; no Native build/install changes.
+
+## 2026-11-16 · TAP TAP DESIGN intro only in visible hero
+
+Fixed async observer startup race: initial visible uses actual hero geometry;
+paint/tick/observer verify geometry before admission/elapsed/render. Reload
+below hero leaves intro unstarted at0 with no title/icon overlay; city stays
+available. Enter hero starts; leave freezes/hides and return resumes. Existing
+single scene RAF, observers, reduced/disposal preserved; no new owner/timers.
+PASS current-source actual-Three bottom-before-observer/top/leave/return/dispose
+fixture, inline syntax and exact3-file ZIP CRC/equality. Safari bottom reload
+visually inspected without hero overlay. Updated scene/HTML/QA/instructions/ZIP.
+No Native build/install changes.
+
+## 2026-11-16 · TAP TAP DESIGN random blue/orange email hover
+
+Email only: default blue, each pointerenter/focus samples80percent blue or
+20percent orange, no purple. Shared RGB drives border/fill/glow/selection.
+Navigation colours and scale/magnet unchanged; same AbortController/active guard,
+no timers. Updated nav-source.js and exact inline owner, CSS, QA/instructions/ZIP.
+PASS deterministic both random branches/focus/nav isolation plus existing
+bounds/leave/touch/reduced/BFCache/disposal, inline syntax and ZIP CRC/equality.
+Optical acceptance remains open; no Native build/install changes.
+
+## 2026-11-16 · TAP TAP DESIGN immediate icon-to-dash morph
+
+User asks1s earlier: iconMorphLead.3824→1.3824; clamp onset to icon birth
+because previous start was only.2824s. Actual onset0s per icon, preserving
+.4374s finite crossfade, stagger, brightness, motion and glyph/full-neon timing.
+No negative-age preappearance or new runtime owner/timers. Removed obsolete
+morphProgress local. Construction0s and ambient colour pulse preserved.
+PASS current-source real-Three.05s visible dash/progressive/full.4374s,
+all dashes.8s/retirement1.84s/reduced/disposal, inline syntax and exact3-file
+ZIP CRC/equality. Intermediate optical acceptance remains open. Updated
+source/HTML/QA/instructions/ZIP. No Native build/install changes.
+
+## 2026-11-16 · TAP TAP DESIGN construction one second earlier
+
+Local website construction schedule advanced exactly1s, start1→0s and end
+1.84→.84s; same.84s upward reveal speed/geometry/opacity. Explicit advance
+keeps city1.672s and full-neon1.84s unchanged. Existing early glyph overlap,
+idle corner colour pulse and navigation/email hover preserved.
+PASS current-source actual-Three mask startup/.1s visible/monotonic/full.84s,
+city/neon boundaries, Reduced Motion/disposal; inline syntax and exact3-file
+ZIP CRC/equality. Timing optical acceptance remains open. Updated scene source,
+HTML bundle, QA, instructions and ZIP. No Native build/install changes.
+
+## 2026-11-16 · TAP TAP DESIGN idle corner colour pulse
+
+Local website ambient CSS only: four independently phased16/19/18/21s cycles,
+blue/orange/violet crossfade, opacity pulse and scale.89–1.22 with smooth cubic
+easing.12 fixed gradient layers; original observer/intensity/hidden/BFCache
+owner unchanged, Reduced Motion static all3 colours. No new timers or RAF.
+PASS source invariants, inline syntax, exact current3-file ZIP CRC/equality.
+Safari Contact two idle phases visually inspected with changing corner hues,
+intensity and extent. Mobile aesthetic acceptance remains open. QA/instructions/
+ZIP updated; no Native build/install or gameplay changes.
+
+## 2026-11-16 · TAP TAP DESIGN brighter dash / early neon overlap
+
+Local website only. Latest user request supersedes all-icons-first glyph gate:
+per-glyph wire/depth reveal starts220ms before first feed arrival (first.7162s),
+with progressive neon charge while dashes still converge. Dash HDR tint2.1x,
+bounded12percent independent flicker; no extra timers/sprites/allocations.
+Final neon/copy/city readiness1.84s retained. Existing early morph/scroll,
+Studio extra50percent city dim and shared email/nav hover preserved.
+PASS current-source actual-Three fixture hidden startup/.85s glyph+dash overlap,
+2.1x tint/full1.84s retirement/Reduced Motion/disposal;2 inline syntax checks,
+exact3-file ZIP CRC/equality. Safari email hover border/scale and quiet city
+visually observed. Exact intermediate intro optical acceptance remains open.
+Updated index.html, scene-source.js, QA summary, instructions and cPanel ZIP.
+No Native/PWA bundle/build/install changes.
+
+## 2026-11-16 · TAP TAP DESIGN Studio city dim and shared email hover
+
+Additional50percent city attenuation from Studio onward, smooth threshold while
+Studio top moves85→20percent viewport. Applies existing quiet factor*.5 to city
+materials and baseStrength*.5 to6 climbing lights; no foreground text changes.
+PASS exact-half building/land/park/traffic/metro/light/trace/climb values,partial
+approach/no cumulative loss/return/reduced/disposal in actual Three harness.
+Email now shares navigation's interaction CSS and pointer owner via4-link selector:
+white label,purple thin card border/10percent fill,bounce/magnet/no rotation.
+Own email font/mailto retained; old underline removed; a.email purple specificity.
+PASS4-link pointer bounds/leave/touch/reduced/BFCache/abort,shared CSS/source,
+inline/exact3-file ZIP CRC. HTML/source/ZIP/instructions/QA refreshed; Safari
+local file refreshed. Optical/mobile acceptance open. No Native/publication.
+
+## 2026-11-16 · TAP TAP DESIGN remove contact-area divider
+
+Removed Recognition's full-width bottom border above Contact as requested.
+Card borders/footer unchanged. Targeted source/ZIP equality/CRC PASS; HTML/ZIP/
+QA refreshed. No browser/Native operation/publication in this narrow edit.
+
+## 2026-11-16 · TAP TAP DESIGN immediate glyph split, earlier morph and tall sign building
+
+All16 letters now lift/split immediately with first scroll; removed upper delays,
+lower10/30percent clearance and stale separation calculation.35percent linear
+admission plus progressive ease; existing speeds/MADE-left/REAL-right/reversal.
+PASS projected viewport at14px all upward/both lower words outward,exact return,
+reduced native-only/mobile/disposal. Scroll cue keeps finite2s soft easing.
+Icon morph onset now.2824s vs.5648s (50percent earlier); iconExit.410 gives all-icon
+finish1.60s, glyph reveal1.60–1.84s (another200ms earlier). No early outlines.
+PASS exact timing/retirement/reveal,sequence/reduced/copy/transit regressions.
+Sign building height10 vs3.4world,18floors/8window bays/ribs; symmetric22percent
+left/right insets and side depth.93world. Roof deck/tank and secondary lower-left
+sign remain. PASS real height/symmetry/detail/capacity/tank/sign/top-mask/mobile.
+Earlier final-tree changes retained: compact icons,facade light routes,Studio
+3-row enter/exit,top beam,hidden bridges/16Gotham towers,tighter service cards,
+card-like navigation white text/10percent fill/magnet-scale. Source/HTML/ZIP/
+instructions/QA refreshed,inline/exact3-file ZIP CRC PASS. Safari local preview
+refreshed; optical/mobile physical acceptance open. No Native/publication.
+
+## 2026-11-16 · TAP TAP DESIGN quieter bridges,16 Gotham towers and tighter cards
+
+Most recent steering: bridgeWire hidden (geometry preserved),11 additional
+ArtDeco landmarks,total16 across8 depth layers. Same subdued city wire style.
+Service cards reduce desktop number gutter65→24px/gap30→18px/padding25→20px;
+description now1.2fr without400px max. Medium/mobile responsive columns retained.
+Studio3-line CSS kept separate at end of stylesheet after nav redesign, so rows
+remain distinct with finite scan enter/reverse exit; Safari scan state inspected.
+Latest nav remains single card-like thin rounded border/10percent fill/white
+text/magnet-scale; no arrows/rotation/wire SVG or flicker. Current compact icons,
+contour climbs,top frame,right platform/tank/lower-left sign all retained.
+PASS current hidden bridge/16tower/mobile/capacity/1000s metro collision checks,
+actual facade route and platform/top-cap geometry; title/nav event ownership;
+3-row CSS/single owner/current inline syntax and exact3-file ZIP CRC. Safari
+latest local file refreshed; optical/mobile physical acceptance remains open.
+HTML/source/ZIP/instructions/QA refreshed. No Native operation/publication.
+
+## 2026-11-16 · TAP TAP DESIGN compact icons, wider pedestal and card-like links
+
+Latest icon field is central62percent desktop/65percent mobile width and55percent
+height, preserving geometry size/target convergence/timing. PASS actual60-icon
+centre/whole-geometry viewport bounds desktop/mobile,retirement/no early glyphs.
+Pedestal opacity.04→.065, spans left+.24width to right+.09width; right deck/tank
+now beside main sign; blank secondary sign frame lower-left with depth/tethers.
+PASS actual right bounds/tank height/sign corner/material opacity/capacity and
+existing top-cap/braces/mask/fixed buffer/mobile/reduced/disposal checks.
+Latest nav references supersede wireframes: single thin rounded6px card border,
+10percent fill,soft halo/white label,existing magnet/scale/no arrow/rotation.
+All old nav-wire SVG/CSS/flicker removed. Nav event/lifecycle harness PASS.
+Earlier current-tree city contour climbs,Studio3-row enter/exit and top beam
+retained/tested; current cue/metro/copy regressions PASS. Safari compact intro,
+full top frame/right tank/lower-left sign inspected. Title optical choreography
+and final nav aesthetics remain user acceptance. Inline/exact3-file ZIP CRC PASS;
+HTML/source/instructions/QA/ZIP refreshed. No Native operation/publication.
+
+## 2026-11-16 · TAP TAP DESIGN city contour climbs, Studio listing and top frame
+
+Six upward light strokes now follow actual facade ribs/floor intersections in
+6 separate city layers,4 turns along floors before continuing upward. Fixed64-
+vertex line buffers/arc attributes; city parent owns depth/rotation/reveal.
+Retire old free-standing vertical curves; existing shader clock/period/strength
+preserved, tail length normalized to local facade distance. Layout-only routes.
+Studio screenshot's3 headline rows get finite masked/scan line listing130ms
+stagger and soft reverse exit. Separate single observer, generic reveal excludes
+studio-title; hidden/reduced/BFCache/final-abort ownership, no RAF/timer.
+Top construction gains full front/back horizontal beam above4 extended uprights,
+6 short corner braces; same opacity/upward clipping/full-neon readiness.
+PASS route samples on actual geometry(.005world),4turns/fixed/mobile/hidden/reduced/
+disposal; Studio observer lifecycle; top-beam/braces/mask/fixed buffer; current
+1000s metro clearance, full-neon/copy,2s cue regressions,inline/exact ZIP CRC.
+Source/HTML/ZIP/instructions/QA refreshed. User optical acceptance open;
+no Native operations/publication.
+
+## 2026-11-16 · TAP TAP DESIGN gentle scroll cue and white nav labels
+
+Scroll-to-explore alone now uses finite2s quintic smootherstep on existing scene
+clock, zero start/end velocity and acceleration, exact Studio landing. Existing
+letter departure geometry remains visible during slower transit. Other nav/drag
+scroll unchanged. Manual pointer/wheel/touch/key/resize/external scroll,hidden/
+pagehide cancel; Reduced Motion immediate. No additional RAF/timer/listener owner.
+Latest nav steering: white labels, fill polygon at10percent colour opacity within
+existing separated thin wireframes; no arrows/rotation,magnet/bounce unchanged.
+PASS actual click/2s monotonic gentle-start-stop/exact landing/oneRAF/interruption/
+reduced/disposal harness; nav lifecycle,3x10percent fill/white source,inline/ZIP.
+HTML/source/ZIP/instructions/QA refreshed. No Native operation/publication;
+user optical acceptance open.
+
+## 2026-11-16 · TAP TAP DESIGN coloured labels and separated thin wires
+
+Nav labels now use each link's blue/orange/purple at rest and hover, replacing
+white; hover adds restrained matching glow. Five wire shells further separated
+in depth, with per-shell opacity and extended ties. Stroke.65/.45→.45/.28px;
+reduce bloom2/8/20→.7/4/12px to distinguish contours instead of thick border.
+No fill/rotation/arrows; magnetic scale and existing pointer ownership retained.
+Source/inline/ZIP checks PASS. HTML/ZIP/instructions/QA refreshed. User optical
+acceptance open; no Native operations/publication.
+
+## 2026-11-16 · TAP TAP DESIGN outline-only nav frames
+
+Latest user removes all coloured fill. Removed3 nav-haze blurred polygons and
+CSS fill rule; only7 duplicated wire/depth/hot-outline paths remain per link,
+all fill:none. White text, glow/flicker, scale/magnet and hit-test unchanged.
+PASS source no-fill/orphan-reference and inline/ZIP checks. HTML/ZIP/instructions/
+QA refreshed. Prior frame preview predates fill removal; optical acceptance open.
+No Native operation/publication.
+
+## 2026-11-16 · TAP TAP DESIGN D-style wireframe nav containers
+
+User rejects precise border/fill, requests flickering wire construction like D.
+Replace gradient/border rectangle with3 unique static SVG frames, each5 irregular
+offset contour wires, interrupted hot core, depth ties and blurred polygon fill.
+Coloured bloom/white label; per-wire step-opacity flicker only hover/focus,
+paused page-hidden and disabled Reduced Motion. No new JS clock/timer/buffers.
+Scale/magnet/no-arrow/no-rotation and header hit-test ownership preserved.
+PASS all3 unique SVG/XML8-path/finite-coordinate/accessibility checks, magnetic
+pointer/touch/reduced/BFCache/abort harness,inline syntax/exact3-file ZIP CRC.
+Safari current Contact purple wireframe depth/soft fill inspected; pointer hits
+link. User aesthetic/flicker acceptance open. HTML/ZIP/instructions/QA refreshed;
+no Native operation or publication.
+
+## 2026-11-16 · TAP TAP DESIGN discrete varied sparks with short tails
+
+User rejects Christmas-sparkler long threads. Tail history reduced.24–.58s to
+.025–.065s, quadratic intensity taper to zero. Per-particle independent gravity
+.45–1.4,downward launch.04–.38,life.85–2.25s,travel cap.45–1.45x1.54glyph units;
+wider horizontal spread. Each falls a different distance/path; existing sequential
+launch/flicker/fade remain. No new buffers/timers; title/nav/city unchanged.
+PASS mounted80s sequence/short-tail cap(max~.151glyph units)/long head fall
+(~1.43world)/flicker/hidden/reduced/mobile/disposal;100s all-glyph/fixed-resource
+harness; current readiness/copy/reduced/transit regressions,inline/ZIP CRC.
+Source/HTML/ZIP/instructions/QA refreshed; local Safari preview refreshed.
+User optical acceptance open. No Native operation or publication.
+
+## 2026-11-16 · TAP TAP DESIGN white labels inside filled neon containers
+
+Latest user clarification: neon fill belongs to AREA/CONTAINER; text stays white.
+Removed3 arrows and all nav rotation; retain scale-only bounce/magnetic offset.
+Container uses blue/orange/purple radial fill, luminous edge, inner light and
+outer bloom, replacing rejected flat block. Header z10/hit-test fix retained.
+PASS magnetic pointer/reduced/touch/BFCache/abort harness, no-arrow/no-rotation
+source, inline syntax/ZIP equality/CRC. Safari current filled blue Studio block
+with white text and no tilt inspected via shared focus state. Previous real
+mouse-hover/click proof retained; user aesthetic/bounce acceptance remains open.
+HTML/ZIP/instructions/QA refreshed; no Native operation/publication.
+
+## 2026-11-16 · TAP TAP DESIGN navigation pointer interception fixed
+
+Prior header and later main both z-index1 let main/hero intercept mouse over
+visible navigation. Header now z-index10, empty header pointer-events none,
+logo/nav/anchors explicitly auto. Existing mouse hover/bounce/magnet reachable.
+Previous keyboard focus review did not prove mouse hit testing; corrected.
+PASS actual Safari coordinate clicks Studio/Recognition reach correct sections.
+Real mouse at Recognition (context menu dismissed, no keyboard link focus):
+orange filled block/white arrow/scale/tilt visibly confirmed. Native preview
+left at hero with true Recognition hover. Magnetic event lifecycle harness,
+inline syntax and exact3-file ZIP CRC PASS. HTML/ZIP/instructions/QA refreshed.
+User bounce/magnet feel remains acceptance. No Native operation/publication.
+
+## 2026-11-16 · TAP TAP DESIGN earlier glyph charge and icon morph
+
+User requests glyph charge200ms earlier/icon-to-spark morph100ms earlier.
+iconExit.810→.610; all icons finish1.80s, glyph reveal1.80–2.04s instead of
+2–2.24s. Keep no-outline-before-all-icons guarantee. Independent morph lead.100
+and original morph duration.810 gives exact first morph onset.5648 vs.6648s.
+Current longer sequential dying idle sparks unchanged. Shared support/city/copy
+completion automatically follows2.04s readiness. No new owner/resources/timers.
+PASS current actual-Three exact200/100ms timing, no early glyph/retirement/reveal,
+sequential/flicker/long-fall lifecycle, copy/readiness/reduced/transit regressions;
+inline syntax/ZIP CRC. Source/HTML/ZIP/instructions/QA refreshed. Local only,
+no Native operation or publication; user optical acceptance open.
+
+## 2026-11-16 · TAP TAP DESIGN all icons first and dying sequential sparks
+
+No glyph front/depth before ALL icon retirements at2.00s. Keep hidden glyph
+transforms for real contour targeting; zero front/depth opacity/front visibility
+until2s, then shared.24s reveal. Full-neon/support/city/copy boundary now2.24s
+(supersedes2.0942s). Original title geometry/idle/navigation preserved.
+Sparks sequential75–110ms stagger, longer1.5–2.15s life, travel cap220percent
+height vs65percent; independent irregular-phase flicker with declining age/
+distance envelope.4s event window accommodates stagger and bounded drain.
+PASS mounted actual-Three every13ms no-outline admission/last-icon/reveal/full
+power;80s sequential/flicker/long-fall test, hidden/reduced/mobile/disposal;
+updated readiness/copy, reduced startup/transit regressions. Safari initial
+icons without any letter outline visually confirmed. Inline syntax/ZIP CRC PASS.
+Source/HTML/ZIP/instructions/QA refreshed. User optical/mobile acceptance open;
+no Native build/install, game changes or publication.
+
+## 2026-11-16 · TAP TAP DESIGN reference hyperlink blocks
+
+User reference replaces small framed/caret treatment: full rectangular60percent
+blue/orange/purple selection, bold600 white label/right-arrow→ on hover/focus,
+-7degree tilt/1.25scale with finite.62s overshoot/settle. Independent CSS translate
+.16s follows bounded pointer magnet without restarting transform bounce.
+Transparent16px/12px perimeter expands hover region. Mobile smaller1.12/-5deg;
+Reduced Motion static selected block. Existing nav event owner unchanged.
+PASS magnetic bounds/reset/touch/reduced/BFCache/abort harness, both inline
+syntax/exact3-file ZIP CRC. Safari current blue filled/tilted/enlarged Studio
+focus state inspected against reference. Actual mouse-hover/bounce optical feel
+remains user acceptance. HTML/ZIP/instructions/QA refreshed; no Native/publishing.
+
+## 2026-11-16 · TAP TAP DESIGN independent metro and Gotham landmarks
+
+Four metro consists now own dedicated tracks, two lanes z±.32 per corridor3/6.
+Independent speed/phase/direction,5 rigid cars with world pitch.45 vs length.38;
+whole-consist wrap outside corridor prevents split trains. Track rails/sleepers
+and traces align per lane; stations moved beside tracks, support crossbeam below.
+Five taller Art Deco landmarks (layers1/3/5) with broad setbacks, lantern crowns,
+vertical ribs/floors; preserve muted wire style and surrounding city.
+PASS actual-Three1000s pairwise20-car clearance and rigid-wrap spacing desktop/
+mobile,5 towers/fixed buffers/object counts,hidden/reduced/disposal; current
+full-neon/copy, reduced startup and transit regressions. Inline syntax/ZIP CRC
+PASS. Source/HTML/ZIP/instructions/QA refreshed. Safari local preview refreshed;
+user optical/mobile physical acceptance open. No Native operations/publication.
+
+## 2026-11-16 · TAP TAP DESIGN larger magnetic navigation
+
+Studio/Recognition/Contact font baseline140percent (desktop16.8px/mobile14px),
+always-visible ↗ icons, text-selection slab/caret on hover/focus: blue/orange/
+purple respectively. Hover extra1.08scale; reduced static focus selection.
+nav-source.js embedded once in first script: bounded pointer-local10px/7px
+magnet, no RAF/timers; leave/cancel/blur/scroll/resize/hidden resets, touch/reduced
+suppression, BFCache activation and AbortController final retirement.
+PASS focused all3-link event/lifecycle bounds/reduced/touch/BFCache/abort harness,
+inline syntax and exact3-file ZIP CRC. Safari current desktop larger links/icons
+and blue Studio focus-selection visually inspected. Actual pointer-hover motion
+and mobile optical acceptance open. Existing anchors and narrow Studio hiding
+preserved. HTML/source/ZIP/instructions/QA refreshed; no Native/publication.
+
+## 2026-11-16 · TAP TAP DESIGN MADE REAL follows upward scroll
+
+User wants lower headline upward during downward scroll. Removed negative
+scrollTravel counter-offset that previously held lower glyphs in viewport.
+All8 MADE REAL glyphs now immediately follow upward document travel; existing
+10percent MADE/30percent REAL extra upward/outward choreography retained.
+PASS current actual-Three projected-screen harness: all lower glyphs upward
+at126px, additional MADE up-left at280px/REAL up-right at700px, exact scroll-back,
+reduced native-only scroll,mobile finite geometry and disposal. Inline syntax/
+ZIP equality/CRC PASS. Current particle and full-neon/copy work preserved.
+Source/HTML/ZIP/instructions/QA refreshed, local Safari preview refreshed.
+No Native changes/build/install or publication. User optical acceptance open.
+
+## 2026-11-16 · TAP TAP DESIGN visible falling particle correction
+
+Prior .010world points with blue/dim shared glow were effectively subpixel.
+Dedicated white radial mask/opaque round core preserves glyph tint; size.045,
+opacity.85/tint3.2. Brighter tapered curved tails.24–.58s, life.85–1.35s,
+wider varied spread. No source flare. Fixed new texture disposed by existing
+owner; same scene clock, random contour cadence and bounded pool remain.
+PASS current100s all-glyph/curvature/fixed-resources/hidden/BFCache/reduced/mobile/
+disposal harness; current full-neon/copy/readiness, reduced/transit regressions.
+Safari current local file refreshed: visible cyan particle heads/descending
+curved tails below lower A, no source flash. User optical/mobile acceptance open.
+Inline syntax/exact3-file ZIP CRC PASS. Source/HTML/ZIP/instructions/QA refreshed.
+Current full-neon/copy and unrelated dirty work preserved. No Native operations,
+game QA/build or publication.
+
+## 2026-11-16 · TAP TAP DESIGN full-neon synchronization and supporting copy
+
+Latest timing supersedes3.2s construction: completion derives from last actual
+icon arrival+.24s=2.0942s. Support starts1.00s and finishes at that full-neon
+boundary; city starts at80percent support, all depth layers finish at same time.
+Existing opacity/masks/dashes preserved. Three supporting paragraphs hidden
+until full neon, then independently rise28px with cubic ease-out/.85s duration,
+.12s stagger. Uses existing visible scene clock, no new timers/RAF; Reduced
+Motion immediate settled copy, fallback/no-JS still readable. Layout unchanged.
+PASS actual-Three/DOM-style readiness timeline, matching support/city/full-charge
+completion,80percent gate, copy hidden/independent starts/fluid settled pose,
+hidden/BFCache/reduced/disposal; reduced/transit regressions. Safari initial
+intro/copy absent then completed city/neon/all3 copy paragraphs visible inspected;
+fine choreography proven by harness. Inline syntax/exact3-file ZIP CRC PASS.
+Source/HTML/ZIP/instructions/QA refreshed; user optical/mobile acceptance open.
+Local-only; no Native operations/publication.
+
+## 2026-11-16 · TAP TAP DESIGN quiet random idle shards
+
+User approves implementing softer falling-particle concept on neon title.
+Local website source/HTML now retires old bright orange electrical fault overlay;
+16 real glyphs independently emit from length-weighted continuous contour edges,
+including inner contours. Random session seed,5–11s per-glyph cycles with random
+event delays/positions;6–14 glyph-coloured tiny points and6-segment curved tails,
+varied lengths/stagger/lifetime, world-down gravity, fade by65percent glyph height.
+No source starburst/flare. Fixed224-point/1344-line pool with existing shared clock,
+visibility/Reduced Motion/disposal ownership; no new timer/RAF/listener.
+PASS actual-Three100s all-glyph emission, irregular counts, downward curvature,
+fixed buffers/objects/resources, hidden/BFCache/reduced/mobile resize/disposal;
+current mask/dash, reduced-startup, transit regressions and both inline scripts
+syntax; exact3-file ZIP CRC/HTML equality. Safari refreshed current local file,
+full neon hero GPU render inspected. Fine particle optical/user acceptance open.
+Source/HTML/ZIP/instructions/QA refreshed. Other dirty work preserved.
+No Native changes/build/install, game QA, hosting registration or publication.
+
+## 2026-11-16 · TAP TAP DESIGN upward masks and contour dashes
+
+Latest construction admission at1.00s, half2s icon phase. Replace old spring
+assembly with3.2s bottom-up linear mask: CPU clipping of support endpoints plus
+height shader mask on rear tower; no geometry stretch. Support/tower opacity
+.30/.10→.12/.04 (60percent reduction). City starts at80percent mask completion,
+3.56s; existing depth staggering with local-height shader reveal and.6 baseline
+opacity (city/land/bridge/park/traffic), stated assumption for unnumbered dimming.
+Icons morph by crossfade into60 pooled rotating short dashes sharing one geometry;
+choose real glyph contour anchors/tangents, travel into actual moving outline,
+rotate into tangent and feed light. Retire with existing2s intro; no new RAF/timer.
+PASS actual-Three mask/dash timing/height/opacity/gating/alignment/fixed-resource/
+shader-hook/hidden/reduced/mobile/disposal harness; reduced/transit regressions.
+Inline syntax/exact3-file ZIP CRC PASS. Safari initial icons without construction,
+faint partial support/city and completed masked city GPU render inspected. Fine
+trajectory/rotation proven in harness; physical/mobile optical acceptance open.
+Source/HTML/ZIP/instructions/QA refreshed. No Native operations/publication.
+
+## 2026-11-16 · TAP TAP DESIGN delayed upward/outward MADE and REAL
+
+User reverses lower departure upward and requests separate clearance thresholds.
+IMAGINED retains early upward motion. Lower words counter document scroll while
+waiting; extra separation is modeled by slowest upper glyph's native+parallax
+lift, normalized to hero height. MADE starts up-left after.10 clearance; REAL
+up-right after.30, with .035 seeded per-letter jitter. Outward coefficient now
+.52 plus per-letter .10spread; upward excursion .90base speed. Pure scene-clock/
+scroll math, no new resources/timers; exact reversal/reduced behavior retained.
+PASS current-source isolated Three harness with scroll-correct DOM rects: both
+lower words wait before10%, MADE up-left at20% while REAL waits, REAL up-right
+after30%; actual projected viewport directions, exact return, reduced native-only
+scroll, finite mobile geometry/disposal. Corrected harness DOM rectangles to
+subtract scrollY rather than treating viewport positions as document positions.
+Both embedded scripts syntax and exact3-file ZIP integrity PASS. Safari desktop
+staged scroll inspected: MADE departs earlier left/up, REAL follows right/up.
+Source/HTML/ZIP/instructions/QA hash current. Other current-tree intro/spark/city
+work preserved. Physical/mobile optical acceptance remains open. Local-only.
+
+## 2026-11-16 · TAP TAP DESIGN construction first, softer half-size blimp
+
+User clarified blimp opacity reduction70percent and size reduction50percent.
+Construction/letters/icons start first; city follows completed upper support
+at1.50s,2.4s fade with.08s depth-layer staggering. Blimp appears2.60–4.10s,
+root scale.5; wire/accent opacity .24/.16→.072/.048. Body radius.57→.92,
+all x coordinates*.88, rounded cabin and soft petal fins instead of pointed fins.
+Existing icon-to-glyph energy, motion, land/traffic/metro remain.
+PASS actual Three order/depth fade/half-scale/exact70percent opacity/finite shape
+and fixed buffers/reduced/disposal; land-blimp/parallax/transit/reduced startup
+regressions; inline JS syntax and exact3-file ZIP CRC. Safari initial construction
+without city and final smaller rounded faint blimp/city visually inspected.
+Source/HTML/ZIP/instructions/QA refreshed. User optical/mobile physical acceptance
+open; local only, no publication or Native operations.
+
+## 2026-11-16 · TAP TAP DESIGN airship, ground relief and bridges
+
+Added rounded wireframe blimp with ribbed envelope, cabin/fins and dim amber
+cabin stripe. Length5.7world units(3x five .38unit metro car bodies), slow100s
+screen crossing above IMAGINED with subtle depth/bob. Independent sky group,
+hero/title admission/fade, static Reduced Motion. Existing scene clock only.
+Added indexed32x48 dark land surface/contour wire under city, gentle hill/valley
+relief between depth bands; building rows align to ground seams. Three bridged
+avenues get decks/rail trusses/arches and piers. Ground persists throughout site.
+Fixed buffers: landWire20000vertices,indexed1617point land surface/9216indices,
+bridge4096vertices,blimp4096+256vertices. Generated static geometry at init/layout;
+no extra RAF/timers/listeners; ownGeo/ownMat disposal and scene visibility apply.
+PASS actual land/airship bounds(3x),flight,mesh/bridge geometry,fixed buffers,
+hidden/reduced/mobile/BFCache/disposal. City/urban/transit/parallax/centered/reduced/
+assembly checks PASS. Test admission now observes first visible support rather
+than hardcoded old intro time; retained current-tree intro changes outside scope.
+Embedded syntax and exact3-file ZIP integrity PASS. Safari desktop hero inspected:
+blimp above title, city on visible contour land with bridge structures. HTML,
+source,ZIP,instructions,QA hash updated. Physical/mobile optical/GPU acceptance
+remains open. Local-only, no Native/publishing work.
+
+## 2026-11-16 · TAP TAP DESIGN orange falling sparks
+
+Local website output/taptapdesign-one-page-20261116: user requests orange
+particles spraying downward from neon letter edges. Existing localized fault
+cadence now emits8 pooled small orange cores/slivers, downward launch plus
+world-space gravity; distance fade reaches zero at .21 glyph units (30% of
+.70 glyph height). One existing clock, fixed geometry, hidden pause, reduced
+motion suppression and owned geometry/material disposal. Actual Three harness
+PASS downward flight, orange colour, distance fade/zero,25s stable objects,
+hidden/reduced/mobile/disposal. City/parallax/release/reduced/transit tests PASS.
+Old centered fixture fails historical no-background-lines assumption; not used
+as spark acceptance. Bundled HTML/instructions/ZIP/QA refreshed; exact ZIP CRC
+and embedded syntax checked. Local only; aesthetic acceptance pending.
+No Native implementation/build/install and no hosting publication.
+
+## 2026-11-16 · TAP TAP DESIGN icons feed individual neon letters
+
+Latest request supersedes global delayed ignition: city fade, existing support
+construction and twice-fast letter springs begin immediately with icons.
+60 icons assigned across16 actual glyphs (3–4 each), matching their tint. Icons
+spring into each moving glyph's world position converted to icon-root space;
+late fade/shrink makes absorption visible. Each letter's energy is driven by
+its assigned arrivals, with irregular partial charge then stable full neon.
+Whole icon phase remains2.00s; no circular glyph sprites/new RAF/timers.
+PASS actual-Three arrival/geometry timeline, early city/support visibility,
+all-glyph coverage, independent light/full charge,2s retirement, fixed objects,
+hidden/BFCache/reduced/mobile/disposal. Current centered/parallax/release/reduced/
+transit/city regressions PASS; centered depth fixture adapted to new convergence.
+Safari early city/support/icons/dim letters and final neon visually inspected;
+fine impact timing proven by harness, optical/mobile acceptance open. Source,
+inline HTML,instructions,QA,3-file ZIP refreshed; embedded syntax/CRC PASS.
+Local only; no Native changes, build/install or publication.
+
+## 2026-11-16 · TAP TAP DESIGN broader buildings and subtle transit neon
+
+Removed rocket-like city silhouettes: pyramid/pointed roof branches and forked
+spikes replaced by broad flat parapets/stepped volumes; secondary houses now flat.
+Wider footprints and shorter office proportions, many explicitly low/long blocks;
+601 buildings/depth/density/park/sign support preserved. Flat buildings counted
+and finite9-layer geometry verified.
+Vehicles/metro wireframes now use low-intensity orange/green/blue per-vertex tint,
+matching96 pooled headlight colours. Added fixed4096-vertex additive route trace
+buffer,6segments per short tail, slow cosine length/intensity sweep on existing
+scene clock. Peak trace material opacity .14(hero)/.077(lower sections); no new
+RAF/timer/listeners. Hidden clock pauses, Reduced Motion hides trace wire and
+retains static coloured vehicles. Shared resource disposal applies.
+PASS actual transit RGB/trace progression/fade/fixed-buffer/hidden/reduced/disposal
+harness. City601/low-wide geometry, urban, projected parallax, centered and reduced
+startup regression PASS. Assembly harness timing aligned to current source's1s
+intro and PASS; preserved current-tree intro/power-on edits outside this task.
+Both embedded scripts syntax and exact3-file ZIP integrity PASS. Safari desktop
+Studio inspected: broader flat/stepped roofs and very soft coloured transit.
+HTML/source/ZIP/instructions/QA hash refreshed. Current mobile optical/physical
+GPU acceptance remains open; local only, no publishing or Native game work.
+
+## 2026-11-16 · TAP TAP DESIGN icon +1s / letters 2x faster
+
+Latest timing supersedes previous: icons total2.00s (all phase durations and
+stagger doubled). Letter spring time1.5→.75 and stagger.065→.0325, so complete
+letter entry is2x faster. Geometry/centre fade/neon style unchanged. Final
+settle still gates ignition at3.2725s, full neon4.6225s. Current geometry timeline
+PASS for2s retirement, centre fade, no glyph circles/early light, irregular power,
+fixed objects/hidden/reduced/disposal. HTML rebuilt; syntax and exact3-file ZIP
+integrity PASS. Local only; no Native or publication work.
+
+## 2026-11-16 · TAP TAP DESIGN settle-gated neon ignition
+
+Local website output/taptapdesign-one-page-20261116: whole icon phase1.00s,
+individual centre-bound finite spring with shrink/fade. Title glyph circular
+burst sprites removed completely; existing spring geometry enters dim and
+unpowered. Final glyph's longest finite spring plus .20s quiet beat gates
+independent irregular1.35s neon ignition: title starts1.00s, ignition3.345s,
+full power4.695s. Existing rare electrical faults wait until ignition completes.
+One existing scene clock/RAF; reduced motion immediate static/full neon.
+PASS current actual-Three timeline, centre fade/no glyph sprites/delayed power,
+fixed objects/hidden/reduced/disposal; no-selection,parallax,centered,release,
+reduced startup and support assembly regressions. Support timeline fixture
+updated to new1.00s start (old2.05s assumption initially failed). Embedded scripts
+syntax and exact3-file ZIP CRC/HTML bytes PASS. Safari refreshed local preview:
+icons, dim wire assembly and final full neon inspected. User optical acceptance
+and physical/mobile GPU review open. Source,inline HTML,ZIP,instructions,QA
+refreshed. No Native changes/install or publishing.
+
+## 2026-11-16 · TAP TAP DESIGN no title selection, spring nav and faster outward split
+
+Hero disables native user selection/drag via CSS +selectstart/dragstart guards.
+Title pointerdown prevents default native focus/selection; orbit-zone outline,
+box shadow/border removed for pointer/focus/focus-visible. Keyboard orbit retained
+with brighter supporting hint. Normal empty-hero touch/anchor actions preserved.
+Header3links get decorative label/aria-hidden arrow, lifted selection slab/caret,
+3D tilt and1.4scale with finite CSS spring via linear() and cubic-bezier fallback.
+Hover/focus-visible share styling; Reduced Motion removes transitions. No extra
+JS animation owner/timer. Internal anchors unchanged.
+Lower scroll disassembly now MADE down-left/REAL down-right with individual spread;
+delays reduced to .015+.08seed and downward travel1.55x; native scroll compensation,
+IMAGINED up and exact reversal/reduced behavior remain.
+PASS actual no-selection input and projected viewport split harnesses; centered,
+assembly, release, intro/reduced regressions; nav markup/accessibility and embedded
+syntax checks. Safari title click shows no PNG-like focus rectangle; nav slab/
+caret/arrow/scale visually inspected via focus-visible (same CSS hover state).
+Faster outward split inspected while scrolling. Physical pointer hover timing and
+mobile optical/GPU acceptance not verified. Source/HTML/ZIP/instructions/QA hash
+updated; exact3-file ZIP integrity PASS. Local only, no Native/publishing changes.
+
+## 2026-11-16 · TAP TAP DESIGN opposing headline scroll directions
+
+Latest scroll change: upper8glyphs(IMAGINED) retain individual upward departure;
+lower8glyphs(MADE/REAL) now move down with native document-scroll compensation,
+so movement is truly downward in viewport. Independent delay/speed/depth/tilt,
+NED later admission, exact scroll-back reconstruction, reduced-motion suppression
+and existing support fade remain. No timers/resources or unrelated changes.
+PASS actual Three projected-viewport parallax: all upper glyphs up/all lower down,
+16 varied offsets, exact reversal, mobile finite geometry/reduced/disposal.
+Centered interaction, fragmented assembly and reduced startup regressions plus
+embedded syntax PASS. Desktop Safari scroll split and scroll-back restoration
+visually inspected. Source/HTML/ZIP/instructions/QA hash refreshed, exact3-file
+ZIP integrity PASS. Local-only; physical/mobile optical acceptance remains open.
+
+## 2026-11-16 · TAP TAP DESIGN fragmented upper plate and ascending assembly
+
+Upper IMAGINED plate no longer spans whole row:3 unequal frame sections at
+0–.26,.34–.59,.69–.94 row width, varying heights94/100/88percent; upper-row
+rail also split at same gaps. Lower platform remains intact. Load-bearing frame
+now assembles with independently delayed finite spring scaling about each base:
+roof0s,braces .12+i*.045,posts .20+i*.055,lower rail .36,upper plate .62+i*.12,
+glyph mounts .24+entryRank*.065 relative to2.05s title start. Durations .48–.70s,
+finite cubic-envelope cosine spring, same scene clock and2048vertex buffer.
+No additional RAF/timers, default intro blank preserved; Reduced Motion settled
+immediately. Existing title spring/orbit/scroll fade and all city traffic retained.
+PASS actual fragmented assembly timeline harness: roof precedes rising posts and
+upper admission, no full-width top beam, fixed finite buffer, hidden pause,
+BFCache no replay,reduced/disposal. Support/intro/centered/reduced/city/urban/
+release/parallax regression and embedded syntax PASS. Safari initial icon phase
+and final visibly fragmented panel inspected; fine staging proven by harness.
+Source/HTML/ZIP/instructions/QA hash refreshed; exact3-file ZIP integrity PASS.
+Physical/mobile optical acceptance and user aesthetic acceptance remain open.
+Local-only, no publication or Native work.
+
+## 2026-11-16 · TAP TAP DESIGN much denser living metropolis
+
+User requested stronger full-viewport density and interesting live districts.
+City now601 counted skyline buildings(486 parcels minus park clearances, plus
+secondary houses),9 actual depth bands z=-7,-11,-16,-22,-29,-37,-46,-56,-65.
+Footprints widened74–96percent parcel width, residential back houses, denser
+business districts with tall stepped towers,8 roof/spire silhouettes. City stays
+tilted and muted across all sections. Park26trees/path and sign building retained.
+Road network14routes(9cross streets/5depth avenues),96 moving vehicles with96
+pooled dim headlight points. Two elevated rail corridors now have station platforms/
+canopies/piers; four5-car trains move both directions. Existing scene RAF/clock,
+fixed buffers(9x16000 skyline vertices +park8192 +traffic4096 +96head points),
+no new timers; generated skyline/roads only on viewport changes. Reduced Motion
+static, hidden pause, BFCache lifecycle and shared geometry/material disposal.
+PASS actual city/urban geometry and20s fixed-buffer/object checks, per-building
+stroke weights, finite mobile resize, full-page motion, hidden/reduced/BFCache/
+disposal. Existing trail/support/intro/release/centered/orbit/spark/parallax checks,
+ambient/wheel checks, embedded syntax and exact3-file ZIP integrity PASS.
+Safari desktop hero and Studio final rendered scene inspected: fuller skyline,
+varied roofs, connected roads/park/metro/vehicles remain behind readable content.
+Physical mobile GPU/FPS/thermal/touch and user aesthetic acceptance remain open.
+HTML/source/ZIP/instructions/QA hash refreshed. Local-only; no Native/publishing.
+
+## 2026-11-16 · TAP TAP DESIGN living tilted panorama and softer full-page strokes
+
+Latest cumulative user changes:
+- Six light trails persist across entire website, no hero cutoff. Periods tripled
+  to9.3–14.85s; smoothstep travel has peak speed at most half previous linear
+  travel. Tubes/tails thinner/shorter. Per-trail alpha .144*(.10+.20*seed), an
+  additional70–90percent reduction. Lower discard threshold avoids hard clipping.
+- City expanded from36 buildings/3 bands to~200(193 occupied skyline slots) in6
+  real-depth bands(-7,-12,-19,-27,-36,-46), varying houses/business towers and6
+  roof silhouettes. Tilt x.035,y-.20,z-.065; subtle pointer parallax retained.
+  Vertex grey multipliers .20–1, facade strokes fainter still; depth-specific
+  opacity .09/.075/.06/.048/.035/.025. Full viewport panorama, persists behind
+  every section with55percent intensity outside hero.
+- Nine connected streets, park with26 wire trees and winding path,36 vehicles
+  and2 four-carriage trains on elevated rails with sleepers/piers. Fixed buffers
+  and existing scene clock only, no new timers/RAF. Reduced Motion freezes motion;
+  hidden/BFCache/disposal remains scene-owned. Park opens reserved skyline slots.
+- Upper IMAGINED now has full backplate outline with top beam and extended posts,
+  sharing sign pivot/spring. Lower sign-building narrowed to50percent sign span.
+- Supporting eyebrow/subtitle/hint moved10vh down without moving heading.
+  Latest headline enlarged a further10percent at all breakpoints; desktop
+  clamp122.98px/13.299vw/227.37px, mobile guard15.84vw. Support auto sizes with text.
+PASS actual city/urban/trail/support/intro/release/centered/orbit/spark/reduced/
+parallax harnesses, ambient/wheel regression and embedded syntax. City/traffic
+buffers remain fixed with finite mobile geometry; hidden motion stops; static
+Reduced Motion and BFCache resumes checked. Safari desktop hero inspected after
+final size change; Studio shows city/park/traffic continuing behind clear content.
+ZIP exact3-file CRC/HTML match PASS. Source/HTML/ZIP/instructions/QA hash current.
+Physical GPU/FPS/touch/mobile visual and user aesthetic acceptance remain open.
+Local-only; no hosting, publication or Native game work.
+
+## 2026-11-16 · TAP TAP DESIGN layered rooftop city in real3D
+
+Added36 stepped buildings across3 genuine depth layers(z=-5.5,-11,-18), each
+with roof crowns, sparse facade lines; nine rooftop water tanks across city
+plus tank on sign building, conical roofs, braced legs/ladders and antennas.
+Muted silver/blue layer opacity .105/.07/.045. Existing sign support now connects
+to a nearer building(.10opacity) extending downward below sign roof, sharing its
+pivot/spring. Background city uses subtle camera/scroll parallax, appears after
+headline admission(.3–1.6s relative title stage), fades before hero leaves.
+Reduced Motion shows static city. Blank icon intro preserved.
+Three fixed12000-vertex buffers +4096 sign-building buffer, bounded actual draw
+ranges; skyline generated only for viewport layout. No extra RAF/timers; existing
+scene owner/material+geometry disposal and visibility/context/BFCache retained.
+PASS actual city geometry/depth/attachment/intro, fixed buffers/object counts
+across20s, scroll leave/re-entry, mobile resize geometry, reduced/hidden/BFCache/
+disposal harness. Affected support/intro/release/centered/orbit/spark/trail/reduced/
+parallax regressions plus ambient/wheel checks and embedded syntax PASS.
+Safari desktop latest reduced-intensity city/rooftop tanks/sign-bearing building
+visually inspected with readable supporting text. Physical/mobile visual/GPU and
+user aesthetic acceptance remain open. Local HTML/source/ZIP/instructions/QA hash
+refreshed; ZIP integrity PASS. No publishing or Native changes.
+
+## 2026-11-16 · TAP TAP DESIGN rooftop wireframe sign support
+
+User requested metal wireframe rods carrying headline like rooftop signage.
+Added real3D shallow roof edge, rectangular horizontal row rails, four rear
+uprights, lower diagonal braces and two struts connecting each animated glyph.
+Dim silver/blue lines keep neon dominant. Separate support group copies title
+position/quaternion (same rotate/release spring); endpoint rods follow each
+letter's current transform. Fixed2048-vertex buffer reused in existing scene
+paint, no additional timers/RAF. Hidden during blank/icon intro, fades in with
+title; fades away during scroll disassembly and returns on reverse. Reduced
+motion retains static structure; shared ownGeo/ownMat disposal applies.
+PASS actual support geometry/pivot/spring/scroll/mobile/reduced/hidden/disposal
+harness and all affected intro, release, centered, orbit, spark, trail, reduced,
+parallax regressions. Ambient/wheel regression and embedded syntax PASS.
+Safari desktop rendered metal rails/roof/struts inspected. Source/HTML/ZIP/
+instructions/QA hash refreshed; exact3-file ZIP integrity PASS. Mobile optical/
+physical GPU and user aesthetic acceptance open. Local-only; no Native work.
+
+## 2026-11-16 · TAP TAP DESIGN remove pre-intro static flash
+
+User screenshot showed premature cyan DOM title and old static phone outlines.
+Default head CSS now hides letter faces before any renderer JS executes; body
+starts in hero-sequence-icons to hide supporting text. Removed obsolete static
+phone DOM. Normal3D icon/title timeline unchanged. Renderer initialization failure
+and context loss explicitly enable readable hero-fallback; restore removes it.
+Noscript styles retain readable text when JS is disabled. No extra timers.
+PASS startup/delayed intro, reduced motion, centered lifecycle/context checks,
+explicit renderer-failure fallback and both embedded syntax checks. Safari reload
+shows icon intro without premature static title/phone, then normal3D title.
+HTML/source/ZIP/instructions/QA hash refreshed, ZIP integrity PASS. Local only;
+no Native work or publication. Physical/mobile acceptance remains open.
+
+## 2026-11-16 · TAP TAP DESIGN subtle full-page corner neon
+
+Added four fixed, noninteractive ambient corner lights behind content, with
+blue/violet and orange radial layers. Slow27s opacity/transform cycles have
+independent phase offsets; no blur filter, colour repaint loop or extra RAF.
+New development ambient-source.js embedded in first HTML script owns one
+IntersectionObserver for hero/trophy coverage, gradually attenuating glow near
+main animation and increasing it in quiet sections. Hidden/pagehide pauses CSS;
+BFCache disconnect/reobserve, final abort removes listeners. Reduced Motion
+uses static low-opacity colours, no transition. No-observer fallback is subtle.
+PASS focused ambient intensity/visibility/BFCache/disposal/fallback harness,
+embedded JS syntax, wheel regression and exact3-file ZIP integrity. Safari
+desktop Studio inspected: soft blue/violet/orange corners, clear middle text.
+Mobile CSS adjusted; actual mobile GPU/visual feel remains unverified.
+HTML, ambient source, cPanel ZIP/instructions and QA hash updated. Existing hero,
+spring/scroll disassembly, icons, awards and Native game remain unchanged.
+Local-only; not published. User aesthetic acceptance remains open.
+
+## 2026-11-16 · TAP TAP DESIGN release spring, delayed intro and scroll disassembly
+
+Local website cumulative follow-ups: drag release/cancel starts one finite
+1.65s damped analytic spring across yaw/pitch/roll, crossing neutral with smaller
+rebounds; regrab and keyboard interrupt it, existing angular caps remain.
+Uses scene RAF/clock, hidden pause and reduced-motion immediate neutral.
+Headline entrance shifted1.5s later: starts2.05s, random letters otherwise same;
+icons still retire2.767s and never replay. Latest delay supersedes the previous
+whole-title-settled-by3s assertion. White supporting eyebrow moved below H1,
+immediately above Product design / App creation subtitle.
+Scroll downward disassembles each glyph upward with seeded independent delays,
+speeds, slight lateral/depth/roll differences. Upper I starts early; N/E/D wait
+longer. Scroll up restores exact base layout. Reduced Motion suppresses all
+extra scroll motion. Intro/idle and hover no-fill/no-boost remain.
+PASS actual Three release spring, reversible parallax, delayed intro, centered
+input/mobile geometry, limited orbit, faults/sparks, trails and reduced startup
+harnesses. Both embedded scripts syntax and exact3-file ZIP integrity PASS.
+Desktop Safari white label position, scroll disassembly and reversal inspected.
+Physical touch/GPU and user aesthetic acceptance remain open. HTML/source/ZIP/
+instructions/QA hash refreshed, local-only, no hosting or Native changes.
+
+## 2026-11-16 · TAP TAP DESIGN fast once-only intro
+
+Latest user overrides prior persistent field and collective flash sequence.
+60 smaller background icons each enter at33ms stagger, spring in280ms, flash
+once gently for140ms and immediately smoothstep fade/exit400ms. Last icon
+retires at2.767s; permanent iconsRetired flag prevents visibility/BFCache or
+motion-toggle replay. Shuffled per-letter entrance starts0.55s, stagger65ms,
+shared module spring slowed1.5x; all letters settle within3s. More playful
+bounded Y/scale and Z-depth idle retained. No added timers or recurring icon
+work after retirement. Reduced Motion shows settled title immediately without
+icons/flashes; hidden hero pauses intro. No hover glow/fill, limited title orbit,
+orange N/D, faint six deep trails, open Studio, trophy, eight awards and wheel
+remain unchanged. Phone remains absent.
+PASS actual Three timeline, centered hero/input/mobile geometry, bounded orbit,
+20s faults/sparks, trails, reduced startup and wheel regressions. Both embedded
+scripts syntax PASS; exact3-file ZIP CRC/HTML-byte checks PASS. Safari desktop
+initial icon phase and final title-only state inspected. Fine timing is proven
+by timeline harness; physical GPU/touch and user aesthetic acceptance remain
+open. Local HTML/source/ZIP/instructions/QA hash refreshed; not published.
+No Native build/install or game changes.
+
+## 2026-11-16 · TAP TAP DESIGN enlarged limited-orbit title and random field
+
+Latest cumulative changes in local company website:
+- Title30percent larger desktop/tablet CSS size constants, explicit.70em MADE/
+  REAL gap; narrow-screen viewport fit guard. Upper IMAGINED N(index5) and D(7)
+  orange0xffac4a with existing module HDR5.2strength.
+- Drag/keyboard gain quartered(.006→.0015), centered bounded orbit yaw/pitch
+  ±PI/8(22.5deg),roll±PI/16(11.25deg);screen-wide horizontal hover adds gentle
+  eased tilt(px*.18), finalclamped. No hover intensity/fill.
+- Decorative modules12→60. Seeded stratified/jittered full-viewport field behind
+  title; size multiplier.70–.80 of prior icons; per-cycle random placement changes
+  only after hidden phase. Shared inner geometry/prototypes, independent front
+  clones for trace draw ranges; fixed material/object pools and same scene owner.
+- Six true3D short moving light strokes restored: no permanent baseline, independent
+  periods3.1+i*.37s, short .035–.059UV tails, draw/fade per cycle. Latest user
+  reduces opacity80percent(.72→.144), depth moved -5.5…-8 behind all icons.
+  Existing .6 scroll cutoff retained; reduced motion hides trails.
+Phone remains removed; open Studio,trophy,8recognition cards,wheel unchanged.
+PASS current actual centered/orbit/field/trail/spark/wheel harnesses:60varied sizes,
+full viewport quadrants/allbehindtitle,shared buffers/independent trace ranges,
+fixed counts over16–20s,material/input bounds,orangeND,mobile geometry,hidden/
+reduced-motion/context/BFCache/disposal. Both embedded syntax and static HTML/
+ZIP exact integrity PASS. Safari desktop final full scene inspected. Current
+mobile visual/physical GPU/thermal/FPS/touch acceptance and user aesthetic approval
+remain open. Current HTML/source/cPanel ZIP/instructions/hash updated; no hosting
+or Native/build/install work. Preview was opened in Safari local file tab.
+
+## 2026-11-16 · TAP TAP DESIGN centered rotatable headline without phone
+
+Latest user removes whole phone and lines, centers text, puts half-size unlinked
+3D modules behind it and requests full-direction title rotation. Current hero
+has16glyphs in one real titleRoot pivot; mouse/touch drag pitch/yaw, Shift-drag
+roll, keyboard arrows/Shift roll via focused transparent title orbit zone.
+The existing spring/idle owner remains per glyph and module; no hover fill/boost.
+Removed phone chassis/core/cameras/mechanics, projected labels/link hit meshes,
+6beam field, star streaks/floating phone glyphs, lighting/reflection environment
+and retired phone input/pose owners from active source.12module groups retained
+as pure decorative beveled outlines, parent scale exactly.5x previous desktop/
+mobile (.465/.41); elliptic local positions start behind title center, negative
+relativeZ, pop from behind with existing owner. No module links or labels.
+Hero title and support copy centered; mobile top padding reset. Open Studio,
+trophy,8recognition cards,main nav,wheel and original logo unchanged.
+Prior full phone artifact/source/ZIP saved in
+output/taptapdesign-one-page-20261116/revisions/phone-before-centered-title/.
+PASS new actual Three centered-hero harness:16glyph unit,12halfsize rear modules,
+no phone/lines/fill/navigation,3axis drag+keyboard,retained empty-hero scroll and
+anchors,trophy,stable counts,mobile geometry,hidden/reduced-motion/context/
+BFCache/disposal. Current bounded spark and wheel regressions PASS. Embedded JS,
+HTML IDs/anchors/H1/8cards/no icon links and ZIP exact integrity PASS.
+Safari desktop centered composition inspected; actual whole-title diagonal drag
+visibly rotated word unit; final preview reloaded normally. Mobile visual/physical
+GPU/touch/feel and user aesthetic acceptance remain open. Current local HTML/
+source/cPanel ZIP/instructions/hash refreshed. No hosting/Native/build/install.
+
+## 2026-11-16 · TAP TAP DESIGN open Studio, depth lines and module-matched title
+
+Studio card rejected: now open overview, no enclosing border/fill/padding or
+decorative dots, title left/details right, spacing like Recognition reference;
+old panel selectors removed, mobile single-column retained. No copy change.
+Background field now exactly6thin actual TubeGeometry curves at six distinct
+front/rear Zdepths[-1.8,.95,-.65,1.65,.20,-1.25], blue/cyan only. Retired old
+15strand planar shader/material. Shared fade onset/span multiplied.6 so cutoff
+occurs40percent earlier; rotation follows device with real spatial separation.
+User rejects separate title treatment:16glyphs now reuse poseModule owner for
+spring entrance and perpetual idle, same HDR colors/intensities as phone modules,
+same partial line tracing rhythm, six depth-contour layers. Glyphs retain final
+word positions after intro (lifecycle capped at hold); no second timer/RAF.
+LATEST instruction removes ALL letter hover fill/boost: deleted title raycaster,
+fill meshes/material/geometry, lingering state and pointer-energy glow boost.
+Base authored idle/tracing/fault/sparks retained; phone hover remains scoped.
+PASS actual world/title/spark/beam harnesses:12/6modules,16glyphs,no fill meshes,
+no material change on pointer at same clock,stable object count,6distinct thin
+paths/.6fade,onefault/max4livesparks,hidden/reduced-motion/mobile geometry/context/
+BFCache/disposal. Embedded syntax/static HTML/8cards/ZIP integrity PASS.
+Safari desktop open Studio and module-matched title/depth field inspected; latest
+no-hover removal tested after that screenshot. Mobile visual/physical feel/GPU
+and user aesthetic acceptance remain open. Current local HTML/source/cPanel ZIP/
+instructions/license/hash updated. No publication or Native/build/install work.
+
+## 2026-11-16 · TAP TAP DESIGN Studio panel and approved hero hierarchy
+
+Studio section rebuilt as one calm7px-bordered panel aligned to service cards;
+heading left, brighter description/founder/portfolio right, cyan accent/divider,
+96percent quiet backing, mobile single-column rules. Existing copy retained.
+User approves proposed hero hierarchy: white front contour with0.4x prior title
+line emission(4.2→1.68), weaker0.78depth contours, separate front/depth materials;
+phone desktop x1.85→2.35 only above1000px, original small-screen anchor retained.
+Subtitle plain white with52px gap(37mobile); labels billboard horizontal, fixed
+.92desktop/.78mobile scale, quieter.10rest/.18hover fills. Removed retired panel
+projection/angle code. Spark fault owner now one selected glyph/5.8s slot, max4
+active particles out of64pool. Existing hover50percent, spring intro, scroll,
+phone motion, awards and original assets retained. No new RAF/timer.
+PASS final real Three world/title/spark and wheel harnesses: finite/stable objects,
+horizontal labels, onefault/fourlive sparks, hover linger/fade, mobile geometry,
+reduced motion/context/BFCache/disposal; HTML IDs/anchors/H1/8cards, embedded syntax,
+ZIP exact bytes. Safari desktop settled Studio and hero inspected. Responsive
+visual attempt interrupted by browser state change; no current mobile visual
+claim. Final browser preview state is not guaranteed (Safari changed windows).
+Current local HTML/source/cPanel ZIP/instructions/hash updated. No hosting or
+Native change; user aesthetic and hardware performance/feel acceptance open.
+
+## 2026-11-16 · TAP TAP DESIGN actual 3D neon headline and hover trail
+
+Replaced visible CSS title with16actual Jost extruded-contour glyphs in the
+same Three scene/composer/HDR bloom as phone. Each has3depth outlines/side
+bridges, subtle real rotation and finite scene-clock spring intro; DOM retained
+for accessible H1/layout/fallback. Embedded Jost glyph geometry converted from
+Google Fonts Jost Bold; SIL OFL included inline and in third-party license.
+Mesh-raycast per-letter fill lingers0.5s then fades; latest user halves hover
+contribution0.72→0.36 opacity, outline/base unchanged. Local brief fault flashes
+and bounded4spark slots/glyph(64total), no extraRAF/timers. Motion/hidden/context/
+BFCache/disposal retained; reduced motion static, no sparks/flashes. Layout
+measured on resize/fonts-ready; shared geometry/material ownership disposed.
+PASS actual Three mocked-GPU world,title,20s fault tests:12/6modules,16extruded
+letters,finite/stable objects,hover fill/linger/fade,64bounded particles,mobile
+geometry,reduced motion,contextfallback/restore,BFCache/disposal; embedded JS
+syntax and ZIP exact integrity. Safari desktop 3D title/pointer reviewed.
+Local HTML/source/glyphJSON/license/cPanel ZIP/instructions/hash updated.
+No publication/Native changes. Physical/mobile visual/GPU acceptance open.
+Latest user asks for composition ideas because title/phone glow washes out text.
+Suggested lower wide title halo, crisp contour, brighter hover only, plain white
+support copy and camera-facing phone labels. Proposal only, not implemented.
+
+## 2026-11-16 · TAP TAP DESIGN all recognition below trophy
+
+User supplies portfolio screenshot and requests all entries under the trophy.
+Recognition grid now8cards: AppleTV25+countries, Apple Games We Love/front-page,
+AppleTVStore feature, Apple Best New Update2017, Webby2018 Best User Experience
+nominee, Appsters Best App of the Year nominee, Discovery Channel Best App of
+the Year feature, Macworld Top Apps at TechCrunch Disrupt. Preserved attribution
+to earlier personal portfolio; labels distinguish features/nominations/press.
+Copy comes from user screenshot, not independently verified. Existing responsive
+grid below trophy retained. Local HTML/ZIP/instructions/hash updated;8card/order
+and exact ZIP checks PASS. No scene/motion/phone/Native/publication changes.
+
+## 2026-11-16 · TAP TAP DESIGN triple neon outline headline
+
+User keeps intro and requests permanent neon, hollow outlined repeated letter
+contours like phone modules. Headline fill transparent, central white contour
+plus two slightly offset cyan/per-letter-tinted white contours, persistent
+stroke-only drop-shadow glow. Small-screen offsets/strokes scaled. Existing
+per-letter palette and spring intro retained; removed unused neon-fill writer.
+No new animation loop, phone/link/wheel changes. Local HTML/source/ZIP/hash
+updated. Embedded JS syntax and ZIP exact integrity PASS; Safari visual review.
+No publication/Native changes; user aesthetic acceptance remains open.
+
+## 2026-11-16 · TAP TAP DESIGN module-colored link fills
+
+User explicitly requests fill matching each icon glow, superseding fully
+transparent label interiors. Existing updateOverlays supplies --module-rgb
+from the actual front/rear module palette; CSS uses translucent18percent fill,
+28percent hover/focus, thin tinted white-light edge and white text. No black
+fill. Latest self-origin spring headline intro remains. Local HTML/source/ZIP/
+instructions/hash refreshed. PASS Three lifecycle/geometry/overlays regression,
+embedded script syntax and ZIP integrity. No publication/Native change.
+
+## 2026-11-16 · TAP TAP DESIGN self-origin letter spring intro
+
+User requests letters grow quickly from nothing at their own location with
+spring bounce. Headline intro now .58s finite scale0→1.23→.91→1.055→.985→1,
+17ms stagger, centre origin; preserves neon/letter-depth after entrance.
+Old phone-origin translate and shard swarm allocations/update/disposal retired.
+Existing fonts-ready/visible admission and CSS hidden/hero-out pause retained;
+reduced motion shows settled text. No new timer/RAF, no phone/module/scroll edit.
+Current local HTML/source/cPanel ZIP/instructions/hash updated. PASS actual Three
+mocked-GPU lifecycle/geometry regression including no swarm, embedded JS syntax,
+no-dot/self-origin source checks and ZIP exact integrity. User motion acceptance
+remains open. No publication/Native changes.
+
+## 2026-11-16 · TAP TAP DESIGN neon headline without dots
+
+Hero text now IMAGINED / MADE REAL, both period glyphs removed and aria-label
+updated. Per-letter cyan/blue/violet/sparse warm color, near-white luminous fill,
+neon contour/glow and existing moving edge reflection use the same scene clock;
+no new timer/RAF. Existing hidden/visible/reduced-motion admission retained;
+reduced-motion lettering stays static. Phone/module motion, labels, scroll and
+neon field unchanged. Local HTML/source/cPanel ZIP/instructions/hash updated.
+PASS Three mocked-GPU lifecycle regression, headline/no-dot source checks,
+embedded JS syntax and ZIP integrity. User aesthetic acceptance remains open.
+No publication or Native change.
+
+## 2026-11-16 · TAP TAP DESIGN explosive spring module motion
+
+User requests wild, distinct, springy entrance/exit and always active idle.
+Only module transform/burst motion changed: analytic finite spring with eased
+acceleration and damped overshoot, anticipatory cubic exit plus angular/lateral
+kick, independently seeded cadence/durations, continuous multi-axis idle even
+while hovered lifecycle age is held. Existing scene clock/RAF/visibility/reduced
+motion ownership retained; reduced motion settles modules with zero idle.
+Phone geometry12/6, white transparent labels, wider neon field, wheel unchanged.
+Current local HTML/source/cPanel ZIP/hash refreshed; no hosting or Native work.
+PASS real Three mocked-GPU geometry/lifecycle regression and actual poseModule
+20s trajectory test: finite continuous bounds, overshoot, distinct rhythms,
+idle during lifecycle hold and static reduced motion; embedded syntax/ZIP.
+User visual/motion acceptance remains open.
+
+## 2026-11-16 · TAP TAP DESIGN clean outlined labels
+
+Only callout CSS changed in local company index.html: removed dark/colored
+backgrounds and inset shadow; thin white outline, transparent interior and
+white readable hover/focus text with restrained outline highlight. Phone,
+scene, neon lines and smooth wheel unchanged. cPanel ZIP/instructions/hash
+updated; focused CSS and exact ZIP integrity PASS. No publication/Native work.
+
+## 2026-11-16 · TAP TAP DESIGN phone restore and wider neon lines
+
+User restores previous phone design, then explicitly removes volumetric lights
+and restores thin glowing neon lines with a wider horizontal distribution.
+Local index.html/scene-source.js restored to previous12modules(6front/6rear),
+original geometry/positions/cycles/contour colors/glow and label CSS. Retired
+random side-placement/glint implementation. Original15curve shader restored;
+only field width increased1.65→5.4. Smooth wheel owner retained unchanged.
+Current cPanel ZIP/instructions/qa-summary updated; no publication or Native work.
+PASS: real Three geometry mocked-GPU harness12/6counts,finite/stable objects,
+drag/anchors/trophy,visibility/motion/context/BFCache/disposal; wheel regression,
+embedded JS syntax and ZIP exact bytes. Physical feel/aesthetic acceptance open.
+
+## 2026-11-16 · TAP TAP DESIGN fluid wheel and six-module revision
+
+Local-only company website remains output/taptapdesign-one-page-20261116/index.html;
+scene-source.js and new wheel-source.js are development source, embedded in HTML.
+Current cPanel ZIP/instructions/qa-summary refreshed, no hosting or Native change.
+Wheel owner independent of WebGL: critically damped response (omega25), bounded
+0.8 viewport backlog, reversal resets previous velocity; finite RAF only during
+wheel motion. Fine/fractional/horizontal/touch-like input stays native; browser
+has no reliable wheel-device identifier so discrete-notch inference remains a
+heuristic. Nested scrollers, zoom, keyboard/pointer, reduced motion, hidden tab,
+external scroll and pagehide cancel; BFCache resumes admission without drift.
+Scene wheel interception retired; existing drag/section navigation retained.
+8 wider soft light shafts, antialiased Gaussian cores/halos, field width4.5.
+6 modules total, 3 front/3 rear, independent cubic ease-out entrances/exits,
+randomized bounded periods/holds/side placements, transparent white labels,
+local hover/focus neon, short moving perimeter glints, reduced constant bloom.
+PASS: both embedded script syntax, deterministic wheel-owner behavior/lifecycle,
+real Three geometry with mocked GPU (6/3 counts, finite matrices, stable object
+count, drag/anchors/trophy, hidden/motion/context/mobile resize/BFCache/disposal),
+original SVG/static content and exact ZIP checks. Safari desktop WebGL/scroll
+inspected; local preview remains open. NEEDS PHYSICAL TEST for actual hardware
+mouse/trackpad/touch feel and user aesthetic acceptance. Current mobile visual
+review not performed. No Native build/install, PWA or legacy shell operation.
+
+## 2026-11-16 · TAP TAP DESIGN holographic interactive revision
+
+Current local-only website: output/taptapdesign-one-page-20261116/index.html,
+scene-source.js, refreshed cPanel ZIP/instructions/license and qa-summary.json.
+No publication or Native changes. Jost restored after Orbitron rejection; opaque
+white headline with individual pointer-driven Z-depth and finite phone-origin
+shard assembly. No title blobs/scratch accents, floor or landscape. All models
+are glowing holographic contours. Phone has 6 front + 6 rear modules with phased
+creation/retraction and bounded blowout sprites. Two-axis phone/trophy grab;
+empty hero vertical drag scrolls. Framed section labels, neon card hover, more
+padding and no accidental text selection. Single energy field rotates with
+phone incl. Z/horizontal depth. Latest direction: 15 independently seeded curves,
+nonuniform spacing/bends/width/pulse, overlaps allowed, mostly blue/cyan with
+sparse violet/orange/yellow. Fade to zero by Studio description before Services.
+Quiet blue continuous background; no duplicated energy bundle.
+PASS: bundle syntax, real geometry mocked-GPU lifecycle/interaction harness,
+12/6 rear counts, static HTML/anchors/logo/copy and ZIP integrity. Safari current
+desktop WebGL screenshot inspected; previous mobile and drag checks predate
+latest module/strand change. Physical performance and visual acceptance remain
+unverified. User preview open in separate Safari local file tab. No Native
+build/install or App Store enrollment actions during this website task.
+
+## 2026-11-16 · TAP TAP DESIGN actual mesh 3D revision
+
+User rejects flat/cheap perspective drawing and requests real rotating depth,
+quality and more blue. Retired Canvas2D renderer; current standalone HTML bundles
+Three.js0.187.0 MIT inline with original procedural mesh transponder. Beveled
+metal chassis, separate glass/metal front pieces, internal components, physical
+lighting/reflections from generated studio environment, aurora shader surfaces,
+blue core, bloom, floating line glyphs and120star line segments. No downloaded or
+paid model/textures. Slow automatic rotation; pointer parallax and horizontal
+drag rotate the real mesh. Original logo/Jost/copy/recognition constraints kept.
+Previous Canvas version preserved in revisions/canvas-transponder/.
+Current index.html, source scene-source.js, instructions, MIT license and ZIP in
+output/taptapdesign-one-page-20261116/. Upload needs only HTML; ZIP adds license
+and instructions. No CDN dependency for renderer. WebGL2 static fallback.
+QA PASS: actual Safari mobile390x844 render, desktop final scene and drag-side
+view with visible internals/depth. Real Three geometry owner harness with mocked
+GPU renderer passes finite matrices, stable child count, drag,30fps admission,
+hidden/offscreen/reduced-motion/context restore/mobile resize/bfcache/disposal.
+Reveal owner, bundled JS syntax, static logo/copy/anchor and ZIP CRC checks pass.
+qa-summary.json records current hash and physical/aesthetic acceptance limits.
+Owned8767 preview server stopped after validation; Safari desktop file preview
+remains open. No publication or Native source/build/install changes.
+
+## 2026-11-16 · TAP TAP DESIGN polar transponder revision
+
+Latest local company-site direction replaces green globe entirely with blue/violet
+split-device/transponder panels, aurora ribbons, floating line glyphs, open HUD
+crescents,100elongated star trails and5thin perspective ripples. Pointer motion
+eases camera yaw/pitch and laser energy; pointer down energizes bounded ripple.
+Hero now IMAGINED. MADE REAL. per imagination-to-execution brief without pronouns.
+Igloo.inc live intro/scroll was inspected for separated geometry/light reference;
+no reference assets/code/sound reused. Canvas2D projects own perspective polygons;
+not a photorealistic mesh model. Old globe renderer fully retired. One visible
+hero render owner remains capped30fps with visibility/motion/pagehide admission.
+Previous green-globe version saved in revisions/orbital-green/.
+Current index.html, instructions, ZIP and qa-summary.json updated in
+output/taptapdesign-one-page-20261116/. Original logo and recognition retained;
+legal-name/address block stays absent. QA PASS: Safari desktop scene/title,
+pointer-driven geometry/energy and responsive390x844; owner harness covers finite
+geometry after200pointer events, resize, cap and pause/resume; text reveal owner,
+JS syntax, static logo/copy/anchors and ZIP integrity pass. No physical-device
+performance claim, publication, Native app edits or install. No preview server
+was started in this revision; Safari file preview remains open.
+
+## 2026-11-16 · TAP TAP DESIGN orbital identity revision
+
+Local company HTML revised per latest user direction: Jost geometric type in
+Futura-like style, bold glowing uppercase hero, green/blue spherical WebGL ripple
+and orbit ring, black radial spot backgrounds. Text blocks enter once with
+blur/translate and short stagger through IntersectionObserver; unobserve after
+entry, disconnect on pagehide, resume pending only, reduced-motion shows all.
+Legal-company-name/address footer block removed explicitly per user screenshot.
+Original logo/recognition/copy constraints retained. Prior water design archived
+in output/taptapdesign-one-page-20261116/revisions/neon-water/.
+Current index.html, taptapdesign-cpanel.zip and UPLOAD-UPUTE.txt are updated.
+QA PASS: Safari desktop/768px/320px previews, visible sphere and pointer reaction,
+text reveal and settled readability, address-free footer. Single RAF/30fps,
+bounded sources, hidden/offscreen/reduced-motion/pagehide/context-loss lifecycle
+and reveal-owner tests pass; static HTML/logo/copy checks, JS syntax and ZIP CRC
+pass. qa-summary.json records current hash and physical-performance limitation.
+Owned8767 preview server stopped; Safari normal desktop file preview remains.
+Local-only manual cPanel package, no publication or Native app changes.
+
+## 2026-11-16 · TAP TAP DESIGN standalone company website package
+
+User steers enrollment work to replacing the temporary company homepage before
+Apple Organization review. Explicit local-only delivery: one responsive HTML
+file for manual cPanel upload, matching igorivankovic.com/about style/fonts.
+Original live portfolio/About HTML and rendered desktop inspected. Latest user
+revision replaces portrait/grayscale layout with full-screen cyan/purple WebGL
+water ripples, idle motion and pointer ripple, original Transformer SVG logo,
+scroll cue and muted dark-gradient studio/services/recognition/contact sections.
+Poppins300/400/500/600 retained. Copy has no personal pronouns. Recognition is
+attributed to Igor's earlier portfolio: Apple TV front-page/editorial features,
+Best New Update2017,25+countries and Webby2018 nominee; features are not awards.
+Original SVG from /Volumes/Transformer/2023/Tap Tap Design/tap-tap vector logo.svg
+is embedded byte-identically; no photograph or unreleased product details.
+Artifact output/taptapdesign-one-page-20261116/index.html is self-contained except
+Google Fonts. ZIP taptapdesign-cpanel.zip contains current HTML and Croatian
+UPLOAD-UPUTE.txt; prior white design preserved in revisions/about-reference/.
+QA PASS: Safari desktop and responsive320x740,390x844,768x1024; visible idle and
+pointer ripple. Static anchors/H1/logo/copy/privacy checks and JS syntax pass.
+Node VM lifecycle checks pass: one RAF, max30fps, six bounded ripple sources,
+hidden/offscreen/reduced-motion/pagehide pause/resume and context-loss fallback.
+qa-summary.json records exact HTML hash and limits. No physical device performance
+acceptance or hosting publication. Keep existing stacktosix-privacy-policy,
+.htaccess and mail config on manual upload. No Native source/build/install change.
+Owned8767 preview server stopped after checks; Safari file preview stays usable.
+
+Enrollment continuation preserved: own Company/Organization for TAP TAP DESIGN
+d.o.o. selected. Apple official lookup/verified email supplied the DUNS, confirmed
+again by user's screenshot; no new DUNS application needed. Value stays in chat/
+private Apple email, outside repo. Company verification accepted it and advanced
+to organization/details/edit/signing-authority. Website ishttps://taptapdesign.com;
+user confirms business domain email. Personal holder identity/phone authorized
+and initial identity step completed. Signing authority owner/founder radio was
+already user-selected. While filling contact, a wrong footer click opened Apple
+Accessibility docs; Back restored the correct form but cleared its editable
+website/phone/email fields. No email verification code was sent/verified before
+user switched to website work. Resume by filling company contact, Send code,
+verify work email, review and then user handles legal agreement/payment.
+No payment/agreement/certificate creation, own ASC app record, build-number
+change, archive or TestFlight upload yet. Existing configured Personal Team ID
+must be replaced with the actual new Organization team in project/export signing
+when Apple activates it. Employer teams must never own/receive game access.
+The earlier export fix and34/0 entry cohort closure remain complete.
+
+## 2026-11-16 · USB Release delivery without in-app DEV tools
+
+User explicitly requests cable installation with no DEV in app Settings.
+Built complete current Native tree with normal signed Release configuration;
+compile invocation has no DEBUG condition, so NativeBuildMode excludes Settings
+DEV and its action/mutation admission. No new runtime edits in this delivery.
+Fresh qa:ios, full QA, deep/strict signature and compiled Native asset/dependency
+audits PASS. Exact com.taptapdesign.stacktosix.native, no PlugIns/Web.bundle.
+All1076 Native inputs remained hash-identical through build/install/launch.
+Exact iPhone13blue0F62B71E-0B04-53C3-906E-EC28F5D2390B transportType wired
+verified before install. Install-over succeeded, normal launch args[] PID31297;
+actual installed executable independently matched running process. Both canonical
+state-v1.json and state-v1.previous.json byte/JSON-identical preinstall through
+postinstall and postlaunch. No reset/uninstall or preferences changes.
+Evidence /tmp/native-no-dev-phone-20261116/: receipt.json, build.log, full.log,
+signature.log, release-audit.log, device-preinstall.json, install/launch/process
+JSON and save snapshots/checks; source ios log /tmp/native-no-dev-ios.log.
+Delivery PASS; physical Settings appearance, touch/audio/motion acceptance remain
+NEEDS PHYSICAL TEST. iOS system Developer Mode was not changed. Dedicated
+Simulator remains prior current normal Debug preview; PWA/legacy untouched.
+
+## 2026-11-16 · Native export and entry-test closure; own Organization enrollment
+
+User requests fixing export identity, closing3baseline Native test failures and
+making a TestFlight build. Normal App Store export plist now names exact Native
+bundle; added separate Native upload options(destination upload,not internal-only).
+Historical PWA plist preserved separately; no PWA project/device operations.
+Source Scene tests now assert actual immediate entry-completion preparation,
+no tutorial-activation1250 receipt, once-only state/paint retention and retirement
+BEFORE entry completion canceling activation. Bootstrap asserts untouched Arcade
+layout stays nonresumable while round/score/meter receipt persists. No production
+runtime/gameplay change in this follow-up. First new assertion counted unrelated
+safety timeouts; replaced with exact activation sourceID check. Final34/0 PASS:
+entry/Reduced Motion/Bootstrap plus tutorial owner8 and Debug capability. Entire
+prior25entry cohort is green. FullQA530suites4011tests/KING330 and ios/diff PASS.
+Evidence /tmp/native-testflight-{entry-tests,entry-tests-final,full,ios}.log.
+Normal complete-tree Debug build /tmp/story-fact-normal-derived PASS; exactNative,
+no PlugIns/Web.bundle, install-over retained1018QA iPhone13, normalPID74095.
+Home observed after intro; actual iOS Silent Mode ON; both canonical saves byte-
+identical through tests/install/launch. /tmp/native-testflight-preview-receipt.json
+and preview-home.png. Physical phone untouched; acceptance still separate.
+
+Live personalChrome( Igor/Jimi profile) App Store Connect account exposes only
+unrelated employer teams. Xcode own account has Personal Team/On Device Testing;
+other roles Marketing. No Apple Distribution identity or configured ASC API key.
+User confirms NO paid membership and explicitly selects own company Organization
+for TAP TAP DESIGN d.o.o.; no game access for employer teams or uninvited users.
+Do not enroll/upload under any employer team. Source build remains1.0(1) until
+correct Native app record/upload history can be read. No archive/upload yet.
+User authorized company form filling, then confirmed personal address/contact
+for initial holder identity; documents inspected privately outside repository.
+Personal identity step completed, Company/Organization selected, enrollment at
+organization/details/edit/legal-entity. User asks DUNS lookup; separate official
+Apple duns-lookup tab opened. DUNS not yet found. Official Apple lookup form filled with documented company
+name/address and user-confirmed holder phone/domain work email. CAPTCHA/Continue
+handed to user; wait for completion before interpreting results. No agreements/payment accepted;
+no private address/phone/tax identifiers added to repo. Membership/DUNS preparation
+continues in personalChrome; preserve tabs. APP_STORE_ACCOUNT_UNBLOCK.md records
+current distribution barrier, superseding historical PWA account instructions.
+
+## 2026-11-16 · Native App Store readiness / DEV build separation
+
+User requests current App Store readiness, then explicitly requires DEV tools
+only in development builds. NativeBuildMode uses compile-time DEBUG: Debug
+retains tools; Release hides Settings DEV from initial construction, refuses
+panel/action/board admission and durable progress/tutorial DEV mutations.
+Release does not register developerAction. No saved unlock/flag, gameplay rule,
+asset/audio or profile migration change. Workflow documented in dev-production-modes.
+New NativeBuildModeTests exercises real Settings and durable mutations.
+Initial Debug1/0 PASS; first whole Release test target cannot compile existing
+Debug-only fixture dependencies. Isolated Release(-Onone/testability, no DEBUG)
+first exposed initial offscreen DEV button visibility; fixed in Settings init
+and panel admission. Final isolated Release1/0 PASS: unavailable UI, refused
+panel/board/progress and unchanged save. Failed logs retained; no weakening of
+shipping config. Final source/caller review finds no additional issue.
+Initial/follow-up fullQA530suites4011tests/KING330 PASS; final corrective UI
+fast/ios PASS. Fresh readiness Core576/0 and State124/0 PASS. Existing wider
+Native entry baseline3failed tests are still open, not certified green.
+Normal optimized unsigned iOS Release BUILD SUCCEEDED, exact Native ID, no
+PlugIns; compiled original-assets/dependency audit PASS. Separate output
+/tmp/native-devmode-shipping-products preserves prior signed phone artifact.
+Normal Debug build from complete working tree at /tmp/story-fact-normal-derived
+BUILD SUCCEEDED; verified Native ID/no PlugIns/Web.bundle, install-over retained
+1018QA iPhone13 and normal launchPID68111. Home screenshot observed after intro;
+actual iOS SBRingerMuted=1(Silent Mode ON). Both canonical saves byte-identical
+from before configuration tests through final preview. Phone/PWA/legacy untouched.
+Evidence /tmp/native-devmode-{debug-test,release-test,release-isolated-test,
+release-isolated-final,shipping-build,shipping-audit,preview-build}.log,
+/tmp/native-devmode-preview-receipt.json and preview-home.png.
+Readiness verdict FAIL for submission; physical NEEDS PHYSICAL TEST. Report:
+APP_STORE_NATIVE_READINESS_2026_11_16.md. Remaining: Native export config still
+names PWA, account/distribution/build number/TestFlight unverified, physical
+matrix, baseline Native failures, required iPhone/iPad marketing formats and
+current Native metadata/privacy/age-rating/trader portal checks. Public policy/
+support HTTPS200 and Xcode26.6/iOS26.5 minimum confirmed. No upload/submission.
+
+## 2026-11-16 · Fishy marketing correction
+
+User rejects idle Fishy/no bubbles and oversized dice. Revised only03-beach-fishy
+in game design/output/2026-11-16-app-store-refined/: full five-column real Beach
+board,approximately43percent smaller dice,original Native bubbly-fast-hevc.mov
+frame1.10s layered using Native viewport transform.This is explicitly an
+editorial animation still,not a single captured activation.Fishy stays from real
+board. Prior rejected image/script/provenance preserved in revisions/.
+Other eight PNGs SHA256-identical. Overview/ZIP/provenance/README refreshed.
+Artifact QA PASS:exact1170x2532 RGB/no-alpha,uniform scale,visual review,ZIP.
+Retained phone Simulator was booted and normal app launched,DEV LAST MERGE fish
+selected;it showed ordinary fixture without Fishy,so not used as activation proof.
+DEV closed;no runtime fixes/build/install or physical-phone operations.
+Toolbar Mute on;actual iOS SBRingerMuted=1 verified via simctl spawn defaults.
+
+## 2026-11-16 · App Store nine-image refinement completed
+
+Resumed interrupted marketing-only task in game design/output/2026-11-16-app-store-refined/.
+Rendered all nine1170x2532 PNGs,nine-screen-story.png and nine-app-store-images.zip.
+Fishy uses actual saved Native Beach recording at1123.00s,one proportional board
+crop with idle Fishy;capture had been interrupted before activation.No Fishy
+finale or reconstructed bubbles claimed.Spaceship uses actual145.42s pull frame
+before WOOMBUU title,one proportional crop.No in-board effect reconstruction.
+One main scene per panel,gentler angles,consistent story/captions and original
+character cutouts.Previous nine-real set preserved.Provenance/README included.
+Artifact QA PASS:nine8-bit RGB PNGs without alpha,exact dimensions,uniform
+scaling audit,ZIP integrity.Final overview plus Fishy/Spaceship full-size viewed.
+App/runtime/assets/saves/Simulator/phone untouched;no app build or gameplay QA
+needed for these development-only exports.No publication or user visual
+acceptance implied.
+
+## 2026-11-16 · Gameplay audit fix installed on iPhone
+
+User explicitly requests physical installation of the latest working tree.
+Normal signed Release BUILD SUCCEEDED at /tmp/native-phone-20261113-derived;
+exact com.taptapdesign.stacktosix.native,no test PlugIns/Web.bundle. Fresh ios,
+deep/strict signature and compiled Native asset/dependency audits PASS.
+Signing briefly awaited Keychain/SecurityAgent;protected UI was not operated,
+signing subsequently completed and was verified before install. Existing
+3cc6d638 manual-spawn fix plus current Reduced Motion entry fix are included.
+Runtime base499b8300 + Native working changes recorded in receipt/patch; this
+is not a new Git publication. All1075 tracked/untracked Native inputs stayed
+hash-identical through build/install/launch.
+Install-over exact iPhone13blue0F62B71E-0B04-53C3-906E-EC28F5D2390B completed.
+New container754CF0E1-0841-4879-8965-218BE299469B,normal launchPID28405,args[],
+actual running executable independently matched. Both canonical saves are
+byte/JSON-identical preinstall→postinstall→postlaunch,backups preserved.
+App/device preferences untouched. Physical delivery PASS; gameplay/motion
+acceptance and original historical invisible die11 cause remain unproven.
+Evidence /tmp/native-reduced-phone-20261116/: receipt.json,inputs-before.json,
+native-working-tree.patch,build.log,signature.log,release-audit.log,install.json,
+launch.json,processes-after.json,postinstall/postlaunch-save-check.json and
+save snapshots. Current retained Simulator remains latest normal Debug preview.
+
+## 2026-11-16 · Three-agent Native gameplay audit
+
+User requests review for similar gameplay holes after hidden-entry delivery.
+Three bounded reviews: physical visibility/animation ownership; Core finality/
+spawn/transactions; lifecycle/input/save/load. No phone/PWA/legacy operations.
+Initial Core575/0,State124/0,Native admission and KING330 PASS.
+Confirmed new P1 candidate: Reduced Motion bypasses entry while fresh/restored
+initial construction still owns hidden nodes. Source completion dependencies
+(tutorial/save/meter) also skipped; resumed Journey Native fallback affected.
+Three deterministic Scene tests reproduced hidden roots/missing completion
+before repair. Existing Source entry owner now settles exact captures immediately
+under Reduced Motion, preserving HUD midpoint/full-opacity and normal FIFO
+completion, without wave RNG/audio/haptic/clock. Native fallback releases only
+its requested entry roster; no synthetic Source receipt. Initial pending entry
+is consumed on successful release to prevent remount replay. Normal branch stays.
+New tests use actual layoutTask producer; no generic async fallback introduced.
+Core576/0,State124/0,admission,KING330,fast/full530suites4011tests,ios PASS.
+Reduced Scene3/0 and entry owner13/0 PASS. Broader Native entry25 cohort22pass/
+3failed: exact same3 failures/6assertions reproduced against HEAD pre-fix
+production bodies(retained API-only optional arguments for compiling newtests).
+Two stale tutorial-delay expectations plus untouchedArcade save expectation.
+Broader Native cohort verdict FAIL(baseline),not a full green Native claim.
+Ordinary concurrent-stack→oldspawn skip is intentional Source mutation epoch;
+corrected regression proves finally/lockrelease/input and passes. First red
+expectation superseded; no Core rules changed.
+Independent postimplementation source/caller review PASS. Report:
+docs/engineering/GAMEPLAY_AUDIT_2026_11_16.md; evidence
+/tmp/native-gameplay-audit-20261116/. Normal Debug BUILD SUCCEEDED(/tmp/story-fact-normal-derived),exact Native
+bundle,no test PlugIns/Web.bundle. Install-over retained1018QA iPhone13 and
+normal launchPID54049; Home observed,actual iOS Silent Mode On verified.
+Both canonical saves SHA256 identical before/after install/launch; evidence
+preview-build.log,saves-before.json,save-check.json. No physical acceptance.
+Phone remains on3cc6d638; no Git publication or physical delivery for this audit.
+
 ## 2026-11-16 · Hidden-entry fix Git publication / iPhone delivery
 
 User requests saving reviewed fix with descriptive Git history, then physical
@@ -25924,3 +27865,15 @@ during capture;current canonical slots re-resolved and valid. Actual capture
 play naturally advanced board23 score45→405;no save restoration or direct edit.
 Before/after evidence /tmp/sts-nine-capture-backup/. UI exited normally to Area55.
 These are marketing concepts,not runtime/physical QA or publication approval.
+
+## 2026-11-16 · Upright website capability cards
+Standalone site index.html and studio-editorial.css updated: original service names/copy from user screenshot, three equal-height upright desktop cards, one-column mobile. Existing project launcher and neon hover/particle owners preserved. PASS inline syntax, unique IDs and anchors. Visual check blocked: CUA failedToCreateImageDestination with disk full. Upload notes/ZIP refresh blocked by ENOSPC; current ZIP predates these card changes. No Native changes/build/install.
+
+## 2026-11-16 · TAP TAP DESIGN softer ambient background
+Local standalone output/taptapdesign-one-page-20261116/index.html: ambient layer opacity multiplied by0.5; narrow linear edge bands replaced by broad asymmetric radial colour fields with offset left/right phases. Existing CSS animation, observer, hidden pause and Reduced Motion owners retained. Scoped source comparison PASS; refreshed actual local Chrome page and inspected desktop screenshot PASS. Upload notes and cPanel ZIP refreshed; archived HTML verified byte-identical. No deployment or Native change/build/install.
+
+## 2026-11-16 · Two-game wireframe portfolio
+Local TAP TAP DESIGN index selected-work: only Stack to Six/3via; true3via icon from original portfolio3via-icon-with-bg.jpg, exact CSS crop290,170,380,380 in960x720 source. Original Stack icon preserved. Scoped embedded work-gantry.css: two steel SVG holders, braces, bolts, animated light/hover tilt. Existing launcher observer owns visibility/dialog/pagehide pause; Reduced Motion static. Accrue card/dialog removed. PASS two cards, unique IDs, internal anchors, all inline JavaScript syntax. CUA visual check and ZIP regeneration BLOCKED by ENOSPC; ZIP unavailable, HTML saved. No Native changes/build/install or deployment.
+
+## 2026-11-16 · Website extracted into independent VS Code/GitHub project
+User chose a new repository on the same GitHub account. Canonical future website project: /Users/user/TAPTAPDESIGN website, workspace TAPTAPDESIGN website.code-workspace. Copied current HTML and16source/reference files with byte hashes; added standalone README/AGENTS/.gitignore/package.json, npm run dev on127.0.0.1:5175, no dependencies. Initial commit2761f2f pushed to private https://github.com/taptapdesign-jimi/taptapdesign-website main with upstream tracking. Old source remains preserved. Reproducible cPanel ZIP removed to unblock ENOSPC; HTML/licenses/upload instructions remain. VS Code new-window workspace open issued; final UI verification blocked by CUA failedToCreateImageDestination. No app code/build/install or Stack to Six remote changes.

@@ -26,6 +26,32 @@ import SpriteKit
         func deliver(_ ms:Double){state.wall=ms;service.deliver(wallMilliseconds:ms)}
         func dispose(){owner?.dispose();owner=nil;timeouts.cancelAll();for node in nodes{node.dispose()};driver.dispose();service.dispose()}
     }
+    func testReducedEntrySettlesExactCapturesOnceWithoutWaveResources()throws {
+        let f=Fixture();defer{f.dispose()};var opacity=0
+        try f.install(fullOpacity:{opacity+=1});let owner=try XCTUnwrap(f.owner)
+        f.nodes.forEach{$0.isHidden=true}
+        XCTAssertTrue(owner.start(groupedHaptics:true,reducedMotion:true))
+        XCTAssertEqual(f.state.finished.map(\.outcome),[.normal])
+        XCTAssertEqual(f.state.half,1);XCTAssertEqual(opacity,1)
+        XCTAssertEqual(f.state.draws,0);XCTAssertEqual(f.state.acquired,0)
+        XCTAssertEqual(f.state.sounds,0);XCTAssertEqual(f.state.haptics,0)
+        XCTAssertEqual(f.timeouts.pendingCount,0);XCTAssertEqual(f.service.activeParticipantCount,0)
+        XCTAssertTrue(f.nodes.allSatisfy{!$0.isHidden && $0.sourceBoardEntryBinding==nil})
+        XCTAssertEqual(f.nodes[0].sourceLocalScale.x,1,accuracy:1e-6)
+        XCTAssertEqual(f.nodes[0].alpha,1,accuracy:1e-6)
+        XCTAssertEqual(f.nodes[1].alpha,0.25,accuracy:1e-6)
+        owner.retire();f.deliver(1000)
+        XCTAssertEqual(f.state.finished.count,1);XCTAssertEqual(opacity,1)
+    }
+    func testReducedEntryRetirementDuringOpacityCannotPublishSuccessOrLeakBindings()throws {
+        let f=Fixture();defer{f.dispose()}
+        try f.install(fullOpacity:{[weak f] in f?.owner?.retire()})
+        XCTAssertFalse(try XCTUnwrap(f.owner).start(groupedHaptics:true,reducedMotion:true))
+        XCTAssertEqual(f.state.finished.map(\.outcome),[.retired])
+        XCTAssertTrue(f.nodes.allSatisfy{$0.sourceBoardEntryBinding==nil})
+        XCTAssertEqual(f.timeouts.pendingCount,0);XCTAssertEqual(f.service.activeParticipantCount,0)
+        f.deliver(1000);XCTAssertEqual(f.state.finished.count,1)
+    }
     func testActualOneParentAndDelayedCallsCompleteWithTypedProvenanceAndCapturedStopOnce()throws {
         let f=Fixture();defer{f.dispose()};try f.install();let source=try XCTUnwrap(f.owner)
         XCTAssertTrue(source.start(groupedHaptics:true));XCTAssertEqual(f.state.draws,5);XCTAssertEqual(f.state.acquired,1);XCTAssertEqual(f.state.sounds,1);XCTAssertEqual(f.state.depths,[true,true,true]);XCTAssertEqual(f.timeouts.pendingCount,1)

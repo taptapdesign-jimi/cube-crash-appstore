@@ -1,8 +1,16 @@
 # Approved Production Baseline
 
-Updated: 2026-11-16
+Updated: 2026-12-04
 
-## Current Native checkpoint — Finished product v1.2
+## Current Native checkpoint — Production ready v2
+
+The user approved saving this Native snapshot locally and online on 2026-12-04.
+Annotated tag: `production-ready-v2`. This is the current Git recovery
+checkpoint. [CURRENT_HANDOFF.md](CURRENT_HANDOFF.md) records the verified
+Simulator build and QA. Physical device and App Store acceptance keep their
+separate verification records.
+
+## Historical Native checkpoint — Finished product v1.2
 
 User approves the current reward/Story/result application state and requests a
 new Git benchmark on 2026-11-16. Immutable annotated tag: `finished-product-v1.2`.

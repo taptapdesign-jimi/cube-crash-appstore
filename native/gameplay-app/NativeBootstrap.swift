@@ -190,9 +190,11 @@ final class NativeBootstrap {
         }
         services.readJourneyDie = {[weak self] id in self?.readJourneyDie(id) ?? false}
         services.journeyProgression = { [weak self] in self?.envelope.progression ?? NativeProgressionState() }
+        #if DEBUG
         services.developerAction = { [weak self] action, presenter in
             try self?.openDeveloperAction(action, presenter: presenter)
         }
+        #endif
         services.showsStudioIntro=showStudioIntro
         services.studioLogoMotionCue = { [weak self] event in
             guard let self else{return};self.audioReceipt &+= 1
@@ -295,6 +297,7 @@ final class NativeBootstrap {
     }
     private func setPreference(_ key: String, _ value: Bool) throws {
         if key == "firstPlayRequired" {
+            guard NativeBuildMode.developerToolsAvailable else{return}
             let previous = envelope.progression
             envelope.progression.firstPlayTutorialComplete = !value
             if value {envelope.progression.resetTutorialFarewell()}
@@ -512,6 +515,11 @@ final class NativeBootstrap {
         gameplay.replaysRestartChrome=freshEntry?.isExitMenuRestart == true && !needsTutorial
         gameplay.keepsGameplayChromeVisibleOnEntry = !gameplay.replaysRestartChrome && freshEntry?.keepsGameplayChromeVisible == true
         gameplay.waitsForFirstFrameOnReplacement=freshEntry?.skipsBoardAnnouncement == true || freshEntry?.consumesPendingArcade == true
+        if consumedPending,freshEntry?.consumesPendingArcade == true {
+            gameplay.arcadeMeterBeforeFinalGain=pendingArcadeEntry?.meterBeforeFinalGain
+        }
+        gameplay.entersWithCarriedArcadeReward=consumedPending &&
+            initial.effectiveArcadeVariant.carriesMeterBetweenStages && NativeWildMeterRules.isReady(initial.wildMeter)
         gameplay.sourceContext=sourceContext
         // The profile remains incomplete until the later result is acknowledged.
         // A saved completed guide has no new demo activation to prepare; retain
@@ -1104,10 +1112,11 @@ final class NativeBootstrap {
             return scene.sourceAnimationBindingAdmissionOpen
         }
         guard current() else{return false}
+        let sceneBlocksCarriedReward = { [weak scene] in scene?.blocksCarriedArcadeReward == true }
         return scene.configureSourceMeterQueue(scope:scope,signals:scope.meterQueueSignals,
             permission:{[weak self,weak gameplay] progress in
                 guard let self,self.sourceCanonicalSaveBinding?.current==true else{return .block("source-canonical-save-unavailable")}
-                guard let gameplay,current(),let observed=observe(progress),current() else{return .block("source-meter-environment-unavailable")}
+                guard let gameplay,!sceneBlocksCarriedReward(),current(),let observed=observe(progress),current() else{return .block("source-meter-environment-unavailable")}
                 let permission=gameplay.engine.meterSourceQueuePermission(environment:observed)
                 switch permission.action {
                 case .allow:return .allow
@@ -1117,10 +1126,10 @@ final class NativeBootstrap {
                     return .retry(permission.reason,milliseconds)
                 }
             },continuation:{[weak self,weak gameplay] in
-                guard self?.sourceCanonicalSaveBinding?.current==true,let gameplay,current() else{return false}
+                guard self?.sourceCanonicalSaveBinding?.current==true,let gameplay,!sceneBlocksCarriedReward(),current() else{return false}
                 return NativeWildMeterRules.isReady(gameplay.engine.state.wildMeter) && !gameplay.engine.flags.busyEnding
             },meterReady:{[weak gameplay] in
-                guard let gameplay,current() else{return false}
+                guard let gameplay,!sceneBlocksCarriedReward(),current() else{return false}
                 return NativeWildMeterRules.isReady(gameplay.engine.state.wildMeter)
             },enqueue:{[weak scene] _ in
                 // Real Scene installer captures the exact FIFO; reaching this
@@ -1625,7 +1634,13 @@ final class NativeBootstrap {
         }
         else {
             next.arcadeRun = nil; next.arcadeRunSavedAt = nil
-            if clean { next.pendingArcadeRound = .init(round:state.board+1,score:score,ownerID:"native-\(state.generation)-\(state.revision)",meterProgress:state.effectiveArcadeVariant == .slowBurn ? state.wildMeter:nil,lastSpecialMergeWorld:state.lastSpecialMergeWorld) }
+            if clean {
+                let carriesMeter=state.effectiveArcadeVariant.carriesMeterBetweenStages && state.tutorial == nil
+                let carried=carriesMeter ? (gameplay.engine.nextArcadeStageMeter ?? state.wildMeter):nil
+                next.pendingArcadeRound = .init(round:state.board+1,score:score,ownerID:"native-\(state.generation)-\(state.revision)",
+                    meterProgress:carried ?? (state.effectiveArcadeVariant == .slowBurn ? state.wildMeter:nil),
+                    lastSpecialMergeWorld:state.lastSpecialMergeWorld,meterBeforeFinalGain:carried.map{_ in state.wildMeter})
+            }
         }
         next.savedAt = Date().timeIntervalSince1970
         try store.save(next); envelope = next; attemptCommitted = true
@@ -1834,7 +1849,7 @@ final class NativeBootstrap {
     func launchDeveloperBoard(_ board: Int) { controller?.launchDeveloperBoard(board) }
 
     private func openDeveloperAction(_ action: NativeDeveloperAction, presenter: UIViewController) throws {
-        guard !disposed, let app = presenter as? NativeAppController,
+        guard NativeBuildMode.developerToolsAvailable,!disposed, let app = presenter as? NativeAppController,
               app.route == .settings, app.settingsView.developerPanelVisible else { return }
         let epoch = app.settingsView.presentationEpoch
         let current: () -> Bool = { [weak self, weak app] in
@@ -1968,7 +1983,7 @@ final class NativeBootstrap {
     }
     /// Selected DEV mutations commit one complete document before publishing it.
     func applyDeveloperProgress(_ action: NativeDeveloperAction, values: Set<String>) throws {
-        guard [.show,.hide,.reset].contains(action), !disposed else { return }
+        guard NativeBuildMode.developerToolsAvailable,[.show,.hide,.reset].contains(action), !disposed else { return }
         var next = envelope
         for board in values.compactMap(Int.init) where (1...30).contains(board) {
             switch action {

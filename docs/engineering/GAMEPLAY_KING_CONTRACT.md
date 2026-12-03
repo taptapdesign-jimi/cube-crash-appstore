@@ -359,6 +359,18 @@ Arcade Home opens a dedicated three-world Hub with individual information/Play m
 
 All Native Arcade variants use Journey's complete Star spawn rules for plain Star, Fish, Kanta, Cubero and Bee. Reuse the saved 1–3 Star drop count (Bee fixed at one), existing normal/endgame primary and bonus phases, physical-final guards, input release and lifecycle cleanup. Never reroll at merge or restore. Final pairs still complete without spawning. Other archetypes retain their existing mode rules; Arcade score/progression and meter variants remain Arcade-owned.
 
+## Native Arcade final merge meter carry (user decision 2026-12-03)
+
+On real Endurance and Slow Burn stage clears, keep the outgoing Wild meter
+visible at its earned charge. Persist the final merge-six's normal charge in
+the successor round, with the outgoing charge available for the live handoff.
+Once the successor is visible, fill only the difference and use the existing
+meter queue after physical board admission. The cleared board still admits no
+die or meter drop. Keep overflow after a successor drop and persist a settled
+Special even if the player has not yet made a move in that stage. Older pending
+rounds keep their saved charge and fallback behavior. One Lucky Drop, Journey,
+practice, losses and explicit fresh starts retain their existing rules.
+
 ## Native final merge HUD coins (user decision 2026-10-18)
 
 A confirmed final merge-six earns visible upward coin flights to the trophy HUD before the result handoff, including ordinary, Wild and every Special variant in Journey and Arcade. This is an explicit Native reward-policy addition: final ordinary/Magnet receive one coin; final TNT gameplay archetype (all variants, including legacy Beach Ball provenance) receives three coins, only in this endgame branch; Star-family retains its saved effective1–3 count (Bee one), independent of missing board-local orbit artwork; Juice-family retains its existing1–3 selection. Each genuine HUD arrival credits the existing100 points once. Finality still vetoes every board die/meter spawn. Existing pending-HUD gates must hold terminal publication until those flights complete, then resume the exact captured final transaction/terminal once. Generation replacement/disposal cannot award stale arrivals. Nonfinal reward policy and preserved PWA behavior are unchanged.
@@ -368,6 +380,15 @@ Final-coin pacing correction (user2026-10-22): final merge coins use the same no
 ### Native combo coin rewards — user decision 2026-10-19
 
 Supersedes the family-specific Native coin counts above. The active Native composition root enables one total reward per Wild/Special merge-six for every original and variant, including Bee: resulting combo0–2 =>1 coin,3–4 =>2,5–9 =>3,10–14 =>4,15–19 =>5,20–24 =>6,25+ =>7. TNT archetype (original, Flower, Barrel, Laser and other compatible variants) distributes total max(combo reward, actual impact count) across actual changed dice, at least one per affected die. Extras are balanced with a private seeded shuffle:7 coins over4 targets is2+2+2+1; counts differ by at most1. No excess coin launches from merge center when impact targets exist. Allocation is captured once after actual target reservation, and each target emits its full assigned batch at impact. With zero targets, the merge center remains the fallback; final-merge policy stays separate. Duplicate/stale callbacks cannot earn twice. Magnet uses the resulting combo including its existing pull increments. Final ordinary merges retain one coin. Each arrival still credits100 points exactly once. Current Wild contact always resolves as an effective merge-six; any future non-six reward must remain one coin. Bounded existing HUD jobs admit up to7 for Native readable coins, recycle the existing three size choices and retain arrival/retirement/generation ownership. The preserved Source oracle defaults and PWA remain unchanged. No save schema or assets change.
+
+### Arcade High Score records completed runs — user decision 2026-12-03
+
+High Score shows one live Current row and up to two ranked results for its Arcade
+variant. A stage clear advances progression and saves Continue. Only game over
+records the final cumulative score, rounds won and timestamp in the same save
+as run retirement. Exit preserves Continue. New Game abandons the current run.
+Existing history is retained because legacy score points have no run identity.
+Combo statistics keep their existing per-stage behavior.
 
 ### Arcade reached-stage result — user requested 2026-10-19
 

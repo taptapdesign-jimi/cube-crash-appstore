@@ -2,6 +2,15 @@ import UIKit
 import StackToSixGameplay
 import StackToSixNativeState
 
+/// Build-owned capability; never persisted in a player's profile.
+enum NativeBuildMode {
+    #if DEBUG
+    static let developerToolsAvailable = true
+    #else
+    static let developerToolsAvailable = false
+    #endif
+}
+
 /// Native app composition. Services contain Swift state owners, never a web transport.
 @MainActor
 struct NativeAppServices {
@@ -228,12 +237,12 @@ final class NativeAppController: UIViewController {
         settingsView.onBack = { [weak self] in self?.navigate(.home) }
         settingsView.onDeveloperClose = {[weak self] in self?.onFeedback?("modal-close")}
         settingsView.onDeveloper = { [weak self] epoch in
-            guard let self,!self.disposed,!self.suspended,!self.transitioning,
+            guard NativeBuildMode.developerToolsAvailable,let self,!self.disposed,!self.suspended,!self.transitioning,
                   self.route == .settings,epoch == self.generation else{return}
             self.onFeedback?("cta");self.onFeedback?("modal-open");self.settingsView.setDeveloperPanelVisible(true)
         }
         settingsView.onDeveloperAction = { [weak self] action, epoch in
-            guard let self, !self.disposed, !self.suspended, !self.transitioning,
+            guard NativeBuildMode.developerToolsAvailable,let self, !self.disposed, !self.suspended, !self.transitioning,
                   self.route == .settings, epoch == self.generation,
                   self.settingsView.developerPanelVisible, self.presentedViewController == nil else { return }
             self.onFeedback?("cta")
@@ -280,7 +289,7 @@ final class NativeAppController: UIViewController {
     }
     private func applySettings() {
         var value = services.settings();value["presentationEpoch"] = generation
-        value["developerToolsAvailable"] = true
+        value["developerToolsAvailable"] = NativeBuildMode.developerToolsAvailable
         value["firstPlayRequired"] = services.requiresTutorial()
         _ = settingsView.apply(value)
     }
@@ -694,12 +703,12 @@ final class NativeAppController: UIViewController {
         gameplayLaunchPreparation=nil;mountPreparedGameplay(boardID:lease.board)
     }
     func admitsDeveloperAction(epoch: Int) -> Bool {
-        !disposed && !suspended && !transitioning && route == .settings &&
+        NativeBuildMode.developerToolsAvailable && !disposed && !suspended && !transitioning && route == .settings &&
             settingsView.developerPanelVisible && settingsView.presentationEpoch == epoch
     }
     /// Only the isolated Developer host calls this, after its Home mount.
     func launchDeveloperBoard(_ board: Int) {
-        guard !disposed, !suspended, route == .home else { return }
+        guard NativeBuildMode.developerToolsAvailable,!disposed, !suspended, route == .home else { return }
         motion.cancel(); home.stopHeroIdle(preservePaintedPose: false)
         generation += 1; transitioning = false
         launch(boardID: board)
@@ -790,6 +799,7 @@ final class NativeAppController: UIViewController {
             guard let self,let incoming,let expected,!self.disposed,
                   self.gameplay === incoming,self.pendingGameplayReplacement === expected else{return}
             self.retireCoveredGameplay()
+            incoming.boardScene?.revealCarriedArcadeMeter()
         }
         return true
     }

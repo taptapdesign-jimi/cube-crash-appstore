@@ -6,6 +6,49 @@ import StackToSixNativeState
 @testable import Stack_to_Six
 
 @MainActor final class NativePreloadBarTests:XCTestCase {
+    func testCarriedArcadeFillStartsEmptyAndHandsOffAtVisibleEdge() throws {
+        let bar=NativePreloadBarPresentation(reducedMotion:{false}),mounted=mount(bar)
+        defer{bar.dispose();mounted.1.presentScene(nil);mounted.0.isHidden=true;mounted.0.rootViewController=nil}
+        var demand:[Bool]=[];bar.onMotionChanged={demand.append($0)}
+        bar.resize(maximum:343.2,barHeight:10);bar.setNativeFill(left:0,width:175,maximum:343.2)
+        bar.primeCarriedFill()
+        XCTAssertEqual(bar.liquidFillFraction,0);XCTAssertEqual(bar.lifecycleReveal,1)
+        XCTAssertFalse(bar.smokeAdmitted);XCTAssertTrue(demand.isEmpty)
+        XCTAssertTrue(bar.beginCarriedFill())
+        let duration=NativePreloadBarPresentation.carriedFillDuration
+        bar.paintCarriedFill(duration/4)
+        XCTAssertEqual(bar.liquidFillFraction,0.15625,accuracy:0.0001)
+        bar.paintCarriedFill(duration/2)
+        XCTAssertEqual(bar.liquidFillFraction,0.5,accuracy:0.0001)
+        XCTAssertEqual(bar.lifecycleReveal,1)
+        let fraction=try XCTUnwrap(bar.handEntryFillToGameplay())
+        XCTAssertEqual(fraction,0.5,accuracy:0.0001)
+        bar.setNativeFill(left:0,width:175*fraction,maximum:343.2)
+        bar.paintCarriedFill(duration)
+        let ribbon=try XCTUnwrap(bar.container.children.first{$0 is SKCropNode})
+        let paint=try XCTUnwrap(ribbon.children.compactMap{$0 as? SKSpriteNode}.last)
+        XCTAssertEqual(try XCTUnwrap(paint.shader?.uniformNamed("u_right")).floatValue,87.5,accuracy:0.001)
+        XCTAssertEqual(demand,[true,false])
+
+        bar.setNativeFill(left:0,width:175,maximum:343.2)
+        bar.primeCarriedFill(startingFraction:0.75)
+        XCTAssertEqual(bar.liquidFillFraction,0.75,accuracy:0.0001)
+        XCTAssertEqual(try XCTUnwrap(paint.shader?.uniformNamed("u_right")).floatValue,131.25,accuracy:0.001)
+        XCTAssertTrue(bar.beginCarriedFill())
+        bar.paintCarriedFill(duration/2)
+        XCTAssertEqual(bar.liquidFillFraction,0.875,accuracy:0.0001)
+        bar.paintCarriedFill(duration)
+        XCTAssertEqual(try XCTUnwrap(paint.shader?.uniformNamed("u_right")).floatValue,175,accuracy:0.001)
+        XCTAssertEqual(demand,[true,false,true,false])
+        XCTAssertFalse(bar.container.hasActions())
+
+        let reduced=NativePreloadBarPresentation(reducedMotion:{true})
+        defer{reduced.dispose()}
+        reduced.resize(maximum:343.2,barHeight:10);reduced.setNativeFill(left:0,width:175,maximum:343.2)
+        reduced.primeCarriedFill();XCTAssertFalse(reduced.beginCarriedFill())
+        XCTAssertEqual(reduced.liquidFillFraction,1)
+    }
+
     func testLiveStackAndSixGainTakeOverEntryFromPaintedEdgeAndKeepLatestProgress() throws {
         for pad in [false,true] {for restart in [false,true] {for fillAge in [-0.10,0.15,0.65] {
             var wall=0.0

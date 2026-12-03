@@ -67,31 +67,41 @@ import StackToSixGameplay
         f.deliver(1200);XCTAssertTrue(f.completed.isEmpty);XCTAssertEqual(f.stops,1)
     }
 
-    func testActualDemoEntryThenTwoRAFsWallPreparationAndPaintRetention()async throws {
+    func testActualDemoEntryPreparesTutorialImmediatelyAndRetainsPaint() throws {
         let f=try Fixture(tutorial:true);defer{f.dispose()}
-        XCTAssertNotNil(f.scene.engine.pendingSourceTutorialDemoActivation);XCTAssertTrue(f.scene.engine.state.tutorial?.guidedPair.isEmpty==true)
+        XCTAssertNotNil(f.scene.engine.pendingSourceTutorialDemoActivation)
+        XCTAssertTrue(f.scene.engine.state.tutorial?.guidedPair.isEmpty==true)
+        XCTAssertFalse(f.scene.sourceTutorialPreparationReady)
         var wall=0.0
         while f.completed.isEmpty && wall<1500 {wall+=16;f.deliver(wall)}
-        XCTAssertEqual(f.completed.map(\.outcome),[.normal]);XCTAssertEqual(f.scene.sourceTutorialActivationPhase,.frames)
-        f.deliver(wall+16);XCTAssertEqual(f.scene.sourceTutorialActivationPhase,.frames)
-        f.deliver(wall+32);XCTAssertEqual(f.scene.sourceTutorialActivationPhase,.waiting)
-        XCTAssertFalse(f.scene.sourceTutorialPreparationReady)
-        try await Task.sleep(for:.milliseconds(1350))
-        XCTAssertTrue(f.scene.sourceTutorialPreparationReady);XCTAssertNil(f.scene.engine.pendingSourceTutorialDemoActivation)
+        XCTAssertEqual(f.completed.map(\.outcome),[.normal])
+        XCTAssertEqual(f.scene.sourceTutorialActivationPhase,.prepared)
+        XCTAssertTrue(f.scene.sourceTutorialPreparationReady)
+        XCTAssertNil(f.scene.engine.pendingSourceTutorialDemoActivation)
+        XCTAssertFalse(f.scene.sourceTutorialIntroTimeouts.pendingReceipts.contains{$0.sourceID.hasPrefix("tutorial-activation1250:")})
         let pair=try XCTUnwrap(f.scene.engine.state.tutorial?.guidedPair);XCTAssertEqual(pair.count,2)
-        f.deliver(wall+48);f.deliver(wall+64)
-        let node=try XCTUnwrap(f.construction.nodes.values.first{!pair.contains($0.tileID)}),alpha=node.alpha,position=node.position
+        let state=f.scene.engine.state
+        f.deliver(wall+16);f.deliver(wall+32)
+        XCTAssertEqual(f.scene.sourceTutorialActivationPhase,.prepared)
+        XCTAssertEqual(f.scene.engine.state,state,"Later frames must not activate the tutorial twice")
+        let node=try XCTUnwrap(f.construction.nodes.values.first{!pair.contains($0.tileID)})
+        let alpha=node.alpha,position=node.position
         f.scene.synchronize();XCTAssertEqual(node.alpha,alpha);XCTAssertEqual(node.position,position)
         XCTAssertTrue(f.scene.sourceNativeTileNode(node.tileID) === node)
     }
-    func testActualDemoRouteRetirementCancelsPendingActivationAndPreservesBoard()async throws {
-        let f=try Fixture(tutorial:true);defer{f.dispose()};var wall=0.0
-        while f.completed.isEmpty && wall<1500 {wall+=16;f.deliver(wall)}
-        f.deliver(wall+16);f.deliver(wall+32);XCTAssertEqual(f.scene.sourceTutorialActivationPhase,.waiting)
-        let tiles=f.scene.engine.state.tiles,draws=f.draws;f.scope.dispose()
-        try await Task.sleep(for:.milliseconds(1350));f.deliver(wall+1600)
-        XCTAssertFalse(f.scene.sourceTutorialPreparationReady);XCTAssertEqual(f.scene.engine.state.tiles,tiles);XCTAssertEqual(f.draws,draws)
+    func testActualDemoRouteRetirementBeforeEntryCompletionCancelsActivationAndPreservesBoard() throws {
+        let f=try Fixture(tutorial:true);defer{f.dispose()}
+        f.deliver(160)
+        XCTAssertTrue(f.completed.isEmpty)
+        XCTAssertNotNil(f.scene.engine.pendingSourceTutorialDemoActivation)
+        XCTAssertFalse(f.scene.sourceTutorialPreparationReady)
+        let tiles=f.scene.engine.state.tiles,draws=f.draws
+        f.scope.dispose();f.deliver(2000)
+        XCTAssertFalse(f.scene.sourceTutorialPreparationReady)
+        XCTAssertEqual(f.scene.engine.state.tiles,tiles);XCTAssertEqual(f.draws,draws)
         XCTAssertNil(f.scene.engine.pendingSourceTutorialDemoActivation)
+        XCTAssertTrue(f.completed.isEmpty);XCTAssertEqual(f.fifo.pendingCount,0)
+        XCTAssertEqual(f.scene.sourceTutorialIntroTimeouts.pendingCount,0)
     }
 
     func testPreparedTutorialRelayoutKeepsFocusAndRepairsAtCurrentGeometry()async throws {

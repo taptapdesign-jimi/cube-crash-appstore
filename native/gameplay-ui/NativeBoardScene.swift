@@ -1187,7 +1187,7 @@ final class NativeBoardScene: SKScene {
     static func sourceBoardEntryStoredPosition(_ point:CGPoint)->CGPoint {
         CGPoint(x:CGFloat(Float(point.x)),y:CGFloat(Float(point.y)))
     }
-    private func startSourceBoardEntry(tiles:[NativeTile],geometry:NativeBoardGeometry)->Bool {
+    private func startSourceBoardEntry(tiles:[NativeTile],geometry:NativeBoardGeometry,reducedMotion:Bool=false)->Bool {
         guard sourceBoardEntryAdmissionOpen,sourceBoardEntryOwner==nil,let scope=sourceBoardEntryScope,
             let installation=sourceMicrotaskInstallation,let initial=sourceInitialConstruction,initial.isCurrent,
             tiles.count==engine.state.tiles.count,tiles.allSatisfy({tile in
@@ -1276,7 +1276,7 @@ final class NativeBoardScene: SKScene {
         let hudReceipt=hudEntryReveal.begin(generation:generation,tileCount:tiles.count)
         hudEntryReceipt=hudReceipt;isHUDRevealPending=true
         primeHUDForBoardEntry()
-        let started=owner.start(groupedHaptics:true)
+        let started=owner.start(groupedHaptics:true,reducedMotion:reducedMotion)
         guard started,current(),sourceBoardEntryOwner === owner || owner.phase == .finished else {
             if sourceBoardEntryOwner === owner {sourceBoardEntryOwner=nil;sourceBoardEntryNodes.removeAll()}
             owner.retire();entryInProgress=false;inputAdmitted=false;return false
@@ -1284,6 +1284,7 @@ final class NativeBoardScene: SKScene {
         // No yield or extra frame: reveal only after the real captured main is
         // installed; queued original constructor/face RAFs retain their order.
         initial.releaseToExistingNativeEntry()
+        sourceInitialEntryPending=false
         return true
     }
     var sourceTutorialActivationEnabled=false
@@ -1326,7 +1327,12 @@ final class NativeBoardScene: SKScene {
         // loader role is now captured by the actual tutorial HUD dim owner.
         meter.removeFromParent();meterBackground.removeFromParent()
         owner.setProgress(engine.state.wildMeter,animated:false)
-        beginPreloadMeterEntry()
+        if animatesCarriedArcadeMeter {
+            let visibleTarget=min(1,engine.state.wildMeter)
+            let startingFraction=visibleTarget>0 ? min(1,(arcadeMeterBeforeFinalGain ?? 0)/visibleTarget):1
+            owner.primeCarriedFill(startingFraction:startingFraction)
+            if carriedArcadeMeterVisible {beginVisibleArcadeMeterGain()}
+        }else{beginPreloadMeterEntry()}
         return sourceAnimationBindingAdmissionOpen && scope.current && sourceMeterHUDScope === scope && sourceTutorialMeterHUD === owner
     }
     private func setPreloadMeterMotionActive(_ active:Bool){
@@ -1345,6 +1351,38 @@ final class NativeBoardScene: SKScene {
             let captured=preloadMeterFrameCapture,transport=preloadMeterTransport
             preloadMeterFrameCapture=nil;preloadMeterTransport=nil
             transport?.cancel();if let captured{sourceFrames.end(captured)}
+        }
+    }
+    var animatesCarriedArcadeMeter=false
+    var arcadeMeterBeforeFinalGain:Double?
+    var entersWithCarriedArcadeReward=false
+    var blocksCarriedArcadeReward:Bool {
+        guard entersWithCarriedArcadeReward else{return false}
+        if sourceBoardEntryEnabled {
+            guard completedSourceBoardEntry != nil,sourceMeterQueue != nil else{return true}
+        }else if !isBoardEntryComplete{return true}
+        return hasPendingArcadeMeterGain
+    }
+    private var hasPendingArcadeMeterGain:Bool {
+        guard animatesCarriedArcadeMeter,arcadeMeterBeforeFinalGain != nil else{return false}
+        return !carriedArcadeMeterVisible || sourceTutorialMeterHUD?.isCarriedFillPending == true
+    }
+    private var carriedArcadeMeterVisible=false
+    #if DEBUG
+    var carriedArcadeMeterSample:Double?{sourceTutorialMeterHUD?.carriedFillSample}
+    #endif
+    func revealCarriedArcadeMeter(){
+        guard animatesCarriedArcadeMeter,!carriedArcadeMeterVisible,!disposed,!exitInProgress else{return}
+        carriedArcadeMeterVisible=true
+        beginVisibleArcadeMeterGain()
+    }
+    private func beginVisibleArcadeMeterGain(){
+        guard let owner=sourceTutorialMeterHUD else{return}
+        let generation=engine.state.generation
+        owner.beginCarriedFill {[weak self,weak owner] in
+            guard let self,let owner,self.sourceTutorialMeterHUD === owner,
+                  self.engine.state.generation==generation,!self.exitInProgress else{return}
+            self.requestSourceMeterQueueAfterSaveMounted()
         }
     }
     private func beginPreloadMeterEntry(){
@@ -6228,7 +6266,7 @@ final class NativeBoardScene: SKScene {
             finishExit(completed: false)
         }
         let pendingVisibleHUD=hasMountedInitialHUD && (isHUDRevealPending || hud.action(forKey:"hud-enter-delay") != nil)
-        cancelEntry()
+        cancelEntry(preserveCarriedMeter:true)
         self.size = size; safeInsets = insets
         let hudParent:SKNode=NativeTabletLayout.applies(size) ? self:canvasRoot
         if hud.parent !== hudParent {hud.removeFromParent();hudParent.addChild(hud)}
@@ -6956,7 +6994,7 @@ final class NativeBoardScene: SKScene {
         let scope=sourceTutorialScope ?? sourceIdleScope ?? sourceSixScope
         node.reconcileTutorialSpecialBurn(service:scope?.current==true ? scope?.service:nil,enabled:enabled,canvasPaintable:sourceShimmerCanvasPaintable)
     }
-    func synchronize(animateEntry: Bool = false) {
+    func synchronize(animateEntry: Bool = false, reducedMotion: Bool = UIAccessibility.isReduceMotionEnabled) {
         defer{sourceTutorialFourthExitAlpha?.paint()}
         guard !sourceDisposalInProgress else {return }
         guard !disposed else { return }
@@ -6994,7 +7032,7 @@ final class NativeBoardScene: SKScene {
             if sourceFramesAttached {sourceFrames.newBoard(nowMs:sourceFrames.nowMs,configuredFPS:Double(gameplayRenderHost?.renderingFPS ?? 60))}
             retireRegularSixPresentations()
             finishExit(completed: false)
-            cancelEntry()
+            cancelEntry(preserveCarriedMeter:lastGeneration==nil)
             removeAllActions(); retireEffects(); meterTimeoutIDs.removeAll();laserSpawnCallbacks.removeAll();cancelCandidate()
             textures.invalidatePendingPreparation()
             nodesByID.values.forEach { $0.dispose() }
@@ -7131,8 +7169,8 @@ final class NativeBoardScene: SKScene {
         preloadHUDTutorialAlpha=tutorialHUDAlpha
         for child in hud.children where child !== noMoves && sourceTutorialHUD?.owns(child) != true && sourceTutorialMeterHUD?.ownsSmoke(child) != true && tutorialSpecialBarFocus.isEmpty && !(tutorialChromeEntering && tutorialChromeNodes.contains(where:{$0 === child})) {if let index=preloadHUDGroups.firstIndex(where:{$0.root === child}){child.alpha=tutorialHUDAlpha*preloadHUDMotionAlpha[index]}else{child.alpha=tutorialHUDAlpha}}
         synchronizeTutorialChromeVisibility()
-        if (animateEntry || holdsRestartEntryForVisibleHandoff) && !UIAccessibility.isReduceMotionEnabled {
-            animateBoardEntry(tiles: live,geometry: geometry)
+        if animateEntry || holdsRestartEntryForVisibleHandoff {
+            animateBoardEntry(tiles: live,geometry: geometry,reducedMotion:reducedMotion)
         } else if !entryInProgress { inputAdmitted = state.terminal == nil && pendingTerminal == nil;if keepsHUDVisibleOnEntry {revealRetainedRoundFooterAfterEntry()}else{roundIndicator.enter(animated:false)} }
         if preparedEntryGeneration == state.generation {inputAdmitted=false;navigationLocked=true}
         publishFishIdleFrames(force:true)
@@ -7277,7 +7315,7 @@ final class NativeBoardScene: SKScene {
         return alpha*0.2
     }
 
-    private func animateBoardEntry(tiles: [NativeTile],geometry: NativeBoardGeometry) {
+    private func animateBoardEntry(tiles: [NativeTile],geometry: NativeBoardGeometry,reducedMotion:Bool=false) {
         if holdsRestartEntryForVisibleHandoff {
             // Keep the existing entry/input boundary occupied while the old
             // exited host covers this replacement's first two paints. Source
@@ -7293,11 +7331,26 @@ final class NativeBoardScene: SKScene {
         // as a new destination or replace the current entry receipt.
         guard !entryInProgress else{return}
         if sourceBoardEntryEnabled {
-            guard startSourceBoardEntry(tiles:tiles,geometry:geometry) else {inputAdmitted=false;onPresentationFailure?("source_board_entry_not_admitted");return}
+            guard startSourceBoardEntry(tiles:tiles,geometry:geometry,reducedMotion:reducedMotion) else {inputAdmitted=false;onPresentationFailure?("source_board_entry_not_admitted");return}
             return
         }
         let targets = tiles.compactMap { nodesByID[$0.id] }
-        if let initial=sourceInitialConstruction {initial.releaseToExistingNativeEntry();for node in targets {node.isHidden=false}}
+        if let initial=sourceInitialConstruction {initial.releaseToExistingNativeEntry();sourceInitialEntryPending=false;for node in targets {node.isHidden=false}}
+        if reducedMotion {
+            // Restored Journey can use the Native entry without a Source wave.
+            // Release only this entry's roster; do not create a Source receipt.
+            for tile in tiles {
+                guard let node=nodesByID[tile.id] else{continue}
+                node.isHidden = !tile.visible
+                node.alpha=presentationAlpha(tile,state:engine.state)
+                if node.sourceOuterDriven {node.paintSourceOuterScale(.init(x:1,y:1))}
+                else {node.setScale(geometry.scale)}
+            }
+            inputAdmitted=engine.state.terminal==nil && pendingTerminal==nil
+            revealRetainedRoundFooterAfterEntry();resumeSourceEntryDeferredIdle()
+            announceRestoredJourneyDice();evaluate()
+            return
+        }
         let positions = targets.map { CGPoint(x: $0.position.x,y: size.height-$0.position.y) }
         let plans = NativeBoardEntryPlan.make(positions: positions,maxOffset: geometry.tileSize*0.42)
         // The original empty owner resolves before installing midpoint work.
@@ -7448,7 +7501,7 @@ final class NativeBoardScene: SKScene {
     private func primeHUDForBoardEntry() {
         preloadChromeGeneration=engine.state.generation;preloadChromeElapsed=nil;preloadChromeSettled=keepsHUDVisibleOnEntry
         if keepsHUDVisibleOnEntry {
-            sourceTutorialMeterHUD?.cancelBoardExit()
+            if !animatesCarriedArcadeMeter {sourceTutorialMeterHUD?.cancelBoardExit()}
             if let receipt=hudEntryReceipt {hudEntryReveal.cancel(receipt)}
         }else{sourceTutorialMeterHUD?.primeBoardEntry(restart:replaysRestartChrome)}
         hud.removeAction(forKey:"hud-enter-delay");hud.removeAction(forKey:"hud-enter");preparePreloadHUDGroups()
@@ -7492,7 +7545,8 @@ final class NativeBoardScene: SKScene {
         isHUDRevealPending=false
         if keepsHUDVisibleOnEntry {
             hud.position = .zero;hud.alpha=1;primeRetainedRoundFooter()
-            sourceTutorialMeterHUD?.cancelBoardExit();preloadChromeSettled=true
+            if !animatesCarriedArcadeMeter {sourceTutorialMeterHUD?.cancelBoardExit()}
+            preloadChromeSettled=true
             return
         }
         preloadChromeElapsed=0
@@ -7520,7 +7574,7 @@ final class NativeBoardScene: SKScene {
         roundIndicator.enter(animated:true);onHUDDrop?(receipt.generation)
     }
 
-    private func cancelEntry(restoreHUD:Bool=true) {
+    private func cancelEntry(restoreHUD:Bool=true,preserveCarriedMeter:Bool=false) {
         if let captured=sourceBoardEntryOwner {
             let epoch=sourceBoardEntryEpoch
             captured.abort() // Settle while the actual captured route is current.
@@ -7533,7 +7587,11 @@ final class NativeBoardScene: SKScene {
         if let receipt=hudEntryReceipt {hudEntryReveal.cancel(receipt)}
         hudEntryReceipt=nil;isHUDRevealPending=false
         removeAction(forKey:"hud-midpoint");hud.removeAction(forKey:"hud-enter-delay");hud.removeAction(forKey:"hud-enter")
-        if restoreHUD {preloadChromeSettled=true;restorePreloadHUD();hud.position = .zero;hud.alpha=1;roundIndicator.cancelExit();primeRetainedRoundFooter();sourceTutorialMeterHUD?.cancelBoardExit()}
+        if restoreHUD {
+            preloadChromeSettled=true;restorePreloadHUD();hud.position = .zero;hud.alpha=1
+            roundIndicator.cancelExit();primeRetainedRoundFooter()
+            if !preserveCarriedMeter || !animatesCarriedArcadeMeter {sourceTutorialMeterHUD?.cancelBoardExit()}
+        }
         guard entryInProgress else { return }
         entryInProgress = false; entryOwners = 0; removeAction(forKey: "entry-admission")
         removeAction(forKey:"hud-midpoint");hudDropPaints=nil;hud.removeAction(forKey:"hud-enter");hud.position = .zero;hud.alpha=1
@@ -7789,7 +7847,8 @@ final class NativeBoardScene: SKScene {
     @discardableResult
     func beginDrag(at point: CGPoint) -> Bool {
         // Programmatic QA shares the existing callback domain; no new ticker.
-        guard sourceAnimationBindingAdmissionOpen else{return false}
+        guard sourceAnimationBindingAdmissionOpen,
+              !blocksCarriedArcadeReward else{return false}
         if let interaction=onTutorialSpecialBarInteraction {
             guard !disposed,!sourceOuterTearingDown,!suspended,!exitInProgress,draggedID==nil,inputAdmitted,
                 let tile=sourceInputTile(at:canvasRoot.convert(point,from:self)),
@@ -9462,7 +9521,7 @@ final class NativeBoardScene: SKScene {
         guard !disposed else { return }
         if resolution.kind == .wait,resolution.reason == "wild_continuation_pending" {
             cancelCandidate()
-            if engine.state.tutorial?.specialBarDefersReward == true {return}
+            if engine.state.tutorial?.specialBarDefersReward == true || blocksCarriedArcadeReward {return}
             if let queue=sourceMeterQueue {queue.queueIfNeeded();return}
             let previous = engine.state,result = engine.claimMeterReward()
             if result.accepted { consume(result,previous:previous) }

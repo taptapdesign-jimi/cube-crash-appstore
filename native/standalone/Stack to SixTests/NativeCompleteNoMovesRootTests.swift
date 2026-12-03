@@ -116,6 +116,101 @@ import StackToSixNativeState
         XCTAssertEqual(game.engine.state.moves,22,"Source pre-debit stuck return preserves the move")
         try await awaitNoMovesResultWithoutTextRevival(game)
     }
+    func testEnduranceRoundFourSpaceshipThenThreePlusTwoSettlesChargedMeter() async throws {
+        try await exerciseEnduranceRoundFourSpaceshipThenThreePlusTwo(meter:0.79,expectsWildDrop:true)
+    }
+    func testEnduranceRoundFourSpaceshipThenThreePlusTwoBelowThresholdReachesNoMoves() async throws {
+        try await exerciseEnduranceRoundFourSpaceshipThenThreePlusTwo(meter:0.72,expectsWildDrop:false)
+    }
+    private func exerciseEnduranceRoundFourSpaceshipThenThreePlusTwo(meter:Double,expectsWildDrop:Bool) async throws {
+        // Earlier hosted UIKit tests can leave an authored entry on the
+        // default clock. Let it retire before acquiring the real app transport.
+        try await wait("spaceship-test-host-transport-idle") {
+            let clock=NativeSourceAnimationClockService.shared
+            return !clock.hasActiveClock && clock.activeParticipantCount==0 &&
+                clock.pendingSourceAnimationFrameCount==0 && clock.sourceTickerListenerCount==0
+        }
+        let tiles: [NativeTile] = [
+            .init(id:"ship",cell:.init(column:0,row:0),value:6,archetype:.magnet,variant:"spaceship"),
+            .init(id:"ship-contact",cell:.init(column:1,row:0),value:1),
+            .init(id:"donor",cell:.init(column:2,row:0),value:4)
+        ]
+        let fixture=try Fixture(state:.init(tiles:tiles,mode:.arcade,board:4,stage:4,
+            generation:19,moves:22,score:9900,wildMeter:meter),random:{0.4})
+        defer{fixture.dispose()}
+        let startupMessage=fixture.host.view.subviews.compactMap{$0 as? UILabel}.compactMap(\.text).joined(separator:"; ")
+        _=try XCTUnwrap(fixture.host.children.first as? NativeAppController,startupMessage)
+        let(game,scene)=try await enter(fixture)
+        XCTAssertEqual(game.engine.state.effectiveArcadeVariant,.endurance)
+        XCTAssertEqual(game.engine.state.stage,4)
+        let input=try XCTUnwrap(game.sourceScope?.sourceMicrotaskTasks)
+        func drag(_ source:String,_ target:String) async throws {
+            let from=try XCTUnwrap(scene.sourceNativeTileNode(source))
+            let to=try XCTUnwrap(scene.sourceNativeTileNode(target))
+            let start=scene.convert(from.position,from:try XCTUnwrap(from.parent))
+            let end=scene.convert(to.position,from:try XCTUnwrap(to.parent))
+            var pickedUp=false
+            input.inputTask {
+                pickedUp=scene.beginDrag(at:start)
+                if pickedUp {scene.moveDrag(to:end,now:CACurrentMediaTime())}
+            }
+            XCTAssertTrue(pickedUp,"Failed to pick up \(source)")
+            try await Task.sleep(for:.milliseconds(160))
+            var result:NativeMoveResult?
+            input.inputTask {result=scene.finishDrag(at:end,now:CACurrentMediaTime())}
+            let contact=try XCTUnwrap(result)
+            XCTAssertTrue(contact.accepted,"\(source) → \(target): \(contact.resolution)")
+        }
+        try await drag("ship","ship-contact")
+        try await wait("spaceship-authored-finale-mounts"){
+            game.view.subviews.contains{$0 is NativeSpaceshipFinalePresentation}
+        }
+        try await wait("spaceship-commit-and-finale"){
+            game.engine.pendingSpecial==nil && game.engine.sourceMagnetPostCommit==nil &&
+                scene.sourceMagnetActualPullOwnerCount==0 &&
+                !(game.view.subviews.contains{$0 is NativeSpaceshipFinalePresentation})
+        }
+        XCTAssertFalse(game.engine.state.tiles.contains{$0.variant=="spaceship"})
+        XCTAssertGreaterThan(game.engine.state.wildMeter,meter)
+        XCTAssertLessThan(game.engine.state.wildMeter,1)
+        let remaining=game.engine.state.activeTiles
+        XCTAssertEqual(remaining.map(\.value).sorted(),[2,3])
+        let three=try XCTUnwrap(remaining.first{$0.value==3})
+        let two=try XCTUnwrap(remaining.first{$0.value==2})
+        let before=game.engine.state.revision
+        try await drag(three.id,two.id)
+        if !expectsWildDrop {
+            try await wait("spaceship-last-two-no-moves"){
+                game.engine.pendingSourceNoMoves != nil || game.engine.completedSourceNoMovesReceipt != nil
+            }
+            XCTAssertEqual(game.engine.state.tiles.first{$0.id==two.id}?.value,5)
+            XCTAssertFalse(game.engine.state.tiles.contains{$0.id==three.id})
+            XCTAssertEqual(game.engine.state.wildSpawnCount,0)
+            try await awaitNoMovesResultWithoutTextRevival(game)
+            XCTAssertEqual(game.engine.completedSourceNoMovesReceipt?.resolution.kind,.fail)
+            XCTAssertTrue(game.engine.completedSourceNoMovesReceipt?.boardExitCompleted==true)
+            XCTAssertNil(try fixture.store.load()?.arcadeRun)
+            return
+        }
+        try await wait("spaceship-ordinary-stack-and-earned-drop"){
+            game.engine.state.revision>before && game.engine.state.wildSpawnCount==1 &&
+                !game.engine.sourceMeterSpawnInProgress && !game.engine.sourceMeterHandoffInProgress
+        }
+        XCTAssertEqual(game.engine.state.tiles.first{$0.id==two.id}?.value,5)
+        XCTAssertFalse(game.engine.state.tiles.contains{$0.id==three.id})
+        XCTAssertNil(game.engine.state.terminal)
+        XCTAssertNil(game.engine.pendingSourceNoMoves)
+        XCTAssertNotNil(scene.captureSourcePhysicalBoard(),scene.sourcePhysicalBoardCaptureDiagnostic)
+        for tile in game.engine.state.activeTiles where !tile.isWild {
+            let node=try XCTUnwrap(scene.sourceNativeTileNode(tile.id),tile.id)
+            XCTAssertFalse(node.isHidden,tile.id)
+            XCTAssertGreaterThan(node.sourceLocalScale.x,0,tile.id)
+            XCTAssertGreaterThan(node.sourceLocalScale.y,0,tile.id)
+        }
+        try await wait("spaceship-ordinary-stack-durable-save"){
+            persistedGameplayMatches(fixture,game.engine)
+        }
+    }
     func testArcadeRoundFourSixSpawnStartsNoMovesWithoutForegroundRecovery() async throws {
         let values=[2,4,3,4,4,5,5,5]
         let tiles=values.enumerated().map{NativeTile(id:"six-stall-\($0.offset)",cell:.init(column:$0.offset%5,row:$0.offset/5),value:$0.element)}

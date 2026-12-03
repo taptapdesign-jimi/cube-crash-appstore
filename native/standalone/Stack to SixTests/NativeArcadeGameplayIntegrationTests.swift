@@ -91,7 +91,10 @@ import StackToSixNativeState
                 let saved=try XCTUnwrap(f.store.load())
                 XCTAssertNil(saved.pendingArcadeRound)
                 XCTAssertNil(saved.arcadeRun)
-                XCTAssertEqual(saved.progression.arcadeStats(for:variant).highScore,expected)
+                let stats=saved.progression.arcadeStats(for:variant)
+                XCTAssertEqual(stats.highScore,expected)
+                XCTAssertEqual(stats.scoreHistory?.map(\.value),[expected])
+                XCTAssertEqual(stats.scoreHistory?.map(\.roundsWon),[board-1])
                 XCTAssertLessThanOrEqual(saved.progression.arcadeStats(for:variant).highestStageOpened,board)
                 XCTAssertTrue(saved.progression.completedJourneyBoards.isEmpty)
                 XCTAssertTrue(saved.progression.boardStats.isEmpty)
@@ -205,8 +208,10 @@ import StackToSixNativeState
         XCTAssertTrue(result.clean)
         try await wait("Durable Slow Burn pending round"){(try? f.store.load()?.pendingArcadeRound?.round)==4}
         let pending=try XCTUnwrap(f.store.load()?.pendingArcadeRound)
-        XCTAssertEqual(try XCTUnwrap(pending.meterProgress),0.63,accuracy:0.000001)
+        XCTAssertEqual(try XCTUnwrap(pending.meterProgress),0.729,accuracy:0.000001)
+        XCTAssertEqual(pending.meterBeforeFinalGain,0.63)
         XCTAssertEqual(pending.score,result.finalScore)
+        XCTAssertNil(try f.store.load()?.progression.arcadeStats(for:.slowBurn).scoreHistory)
         XCTAssertEqual(pending.lastSpecialMergeWorld,"beach")
         try await wait("Next Source controller"){f.game.map{$0 !== old}==true}
         let next=try XCTUnwrap(f.game)
@@ -214,7 +219,7 @@ import StackToSixNativeState
         XCTAssertEqual(next.engine.state.effectiveArcadeVariant,.slowBurn)
         XCTAssertEqual(next.engine.state.board,4)
         XCTAssertEqual(next.engine.state.lastSpecialMergeWorld,"beach")
-        XCTAssertEqual(next.engine.state.wildMeter,0.63,accuracy:0.000001)
+        XCTAssertEqual(next.engine.state.wildMeter,0.729,accuracy:0.000001)
         try await wait("Next Source canonical save"){next.sourceInitialBoardSaveAccepted && next.boardScene?.isBoardEntryComplete==true && next.beforeSourceGameplayAdmission==nil}
         let persisted=try XCTUnwrap(f.store.load())
         // A newly entered round is not a played layout. The canonical save
@@ -227,7 +232,64 @@ import StackToSixNativeState
         XCTAssertEqual(untouched.score,next.engine.state.score)
         XCTAssertNil(untouched.ownerID)
         XCTAssertEqual(untouched.lastSpecialMergeWorld,"beach")
-        XCTAssertEqual(try XCTUnwrap(untouched.meterProgress),0.63,accuracy:0.000001)
+        XCTAssertEqual(try XCTUnwrap(untouched.meterProgress),0.729,accuracy:0.000001)
+    }
+    func testEnduranceFinalGainDropsOnNextStageAndSurvivesContinueBeforeFirstMove() async throws {
+        let f=try Fixture(variant:.endurance,tiles:[
+            .init(id:"a",cell:.init(column:0,row:0),value:3),
+            .init(id:"b",cell:.init(column:1,row:0),value:3)
+        ],meter:0.85,board:1)
+        defer{f.dispose()}
+        let old=try await enter(f)
+        try await merge(try XCTUnwrap(old.boardScene),source:"a",target:"b")
+        try await wait("Durable Endurance carry"){(try? f.store.load()?.pendingArcadeRound?.round)==2}
+        let pending=try XCTUnwrap(f.store.load()?.pendingArcadeRound)
+        XCTAssertEqual(pending.meterBeforeFinalGain,0.85)
+        XCTAssertEqual(try XCTUnwrap(pending.meterProgress),1.103,accuracy:0.000001)
+        XCTAssertEqual(old.engine.state.wildSpawnCount,0)
+        try await wait("Stage 2 reward saved"){(try? f.store.load()?.arcadeRun?.wildSpawnCount)==1}
+        let next=try XCTUnwrap(f.game),saved=try XCTUnwrap(f.store.load())
+        XCTAssertFalse(NativeSaveEnvelope.hasRecordedMove(next.engine.state))
+        XCTAssertNil(saved.pendingArcadeRound)
+        let resumed=try XCTUnwrap(saved.resumedRun(mode:.arcade,board:2))
+        XCTAssertEqual(resumed.wildMeter,0.103,accuracy:0.000001)
+        let landed=try XCTUnwrap(resumed.tiles.first(where: \.isWild))
+        XCTAssertEqual(resumed.tiles.filter(\.isWild).count,1)
+        XCTAssertEqual(next.engine.state.wildSpawnCount,1)
+
+        f.host.dispose()
+        let reopened=NativeStandaloneViewController(resourceRoot:NativeTestResources.root,store:f.store,
+            sourceVisualRandom:{0.1},completeNativeGameplayEnabled:true)
+        defer{reopened.dispose()}
+        f.window.rootViewController=reopened
+        reopened.loadViewIfNeeded()
+        let app=try XCTUnwrap(reopened.children.first as? NativeAppController)
+        try await wait("Restored Home ready"){!app.home.isHidden}
+        app.navigate(.arcadeHub,interrupt:true)
+        try await wait("Restored Arcade Hub ready"){
+            app.route == .arcadeHub && !app.transitioning && app.arcadeHub.hub.scrollView.isUserInteractionEnabled
+        }
+        app.arcadeHub.hub.onWorld?(try XCTUnwrap(app.arcadeHub.hub.worldIDs.first))
+        func continueButton(in view:UIView)->UIButton? {
+            if view.accessibilityIdentifier=="native.arcade-world-modal.play" {return view as? UIButton}
+            return view.subviews.lazy.compactMap{continueButton(in:$0)}.first
+        }
+        try await wait("Continue button ready"){continueButton(in:app.arcadeHub)?.isEnabled==true}
+        let button=try XCTUnwrap(continueButton(in:app.arcadeHub))
+        XCTAssertEqual(button.title(for:.normal),"Continue")
+        button.sendActions(for:.touchUpInside)
+        func restoredGame()->NativeGameplayViewController? {
+            app.children.compactMap{$0 as? NativeGameplayViewController}.first
+        }
+        try await wait("Restored Special visibly admitted"){
+            restoredGame()?.boardScene?.isBoardEntryComplete==true &&
+                restoredGame()?.boardScene?.sourceNativeTileNode(landed.id) != nil
+        }
+        let restored=try XCTUnwrap(restoredGame())
+        XCTAssertEqual(restored.engine.state.board,2)
+        XCTAssertEqual(restored.engine.state.wildSpawnCount,1)
+        XCTAssertEqual(restored.engine.state.wildMeter,0.103,accuracy:0.000001)
+        XCTAssertEqual(restored.engine.state.tiles.filter(\.isWild).map(\.id),[landed.id])
     }
     func testLuckyDropNextActualRoundStartsChargingAgain() async throws {
         let f=try Fixture(variant:.pureDice,tiles:[.init(id:"a",cell:.init(column:0,row:0),value:3),.init(id:"b",cell:.init(column:1,row:0),value:3)],meter:0,luckyDropUsed:true)

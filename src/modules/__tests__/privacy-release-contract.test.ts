@@ -15,6 +15,10 @@ describe('release privacy contract', () => {
 
     expect(policy).not.toContain('3D Motion');
     expect(policy).not.toContain('device orientation');
+    const nativeSettings = read('native/jimi-2026/JimiNativeSettingsView.swift');
+    expect(nativeSettings).not.toContain('3D Motion');
+    expect(nativeSettings).toContain('The game does not access device motion sensors.');
+
     expect(policy).toContain('does not use accounts, advertising, analytics, or in-app purchases');
   });
 
@@ -35,6 +39,7 @@ describe('release privacy contract', () => {
     expect(publicPolicy).toContain('independently designed and developed by Igor Jimi Ivankovic');
     expect(publicPolicy).not.toContain('Pojatno');
     expect(publicPolicy).not.toContain('3D Motion');
+    expect(publicPolicy).toContain('The game does not access device motion sensors.');
     expect(publicPolicy).toContain('does not integrate Apple Game Center');
     expect(publicPolicy).toContain('mailto:stacktosix@gmail.com');
     expect(publicPolicy).not.toContain('info@igorivankovic.com');

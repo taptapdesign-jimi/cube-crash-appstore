@@ -4,6 +4,7 @@ import StackToSixNativeState
 
 @MainActor
 final class NativeScoreOwner {
+    static let collectionLandingImpactKey = "gameplay.collection.landing-impact"
     private weak var gameplay:NativeGameplayViewController?
     private let root:URL,progression:()->NativeProgressionState
     private var sheet:NativeScoreModal?,lease=0
@@ -18,8 +19,22 @@ final class NativeScoreOwner {
         gameplay.onScore = { [weak self] in self?.present(combo:false) }
         gameplay.onCombo = { [weak self] in self?.present(combo:true) }
         for (name,suspended) in [(UIApplication.willResignActiveNotification,true),(UIApplication.didBecomeActiveNotification,false)] {
-            observers.append(NotificationCenter.default.addObserver(forName:name,object:nil,queue:.main) {[weak self] _ in MainActor.assumeIsolated {self?.sheet?.setSuspended(suspended);self?.backpack?.setForeground(!suspended)}})
+            observers.append(NotificationCenter.default.addObserver(forName:name,object:nil,queue:.main) {[weak self] _ in MainActor.assumeIsolated {
+                if suspended {self?.stopCollectionLandingImpact()}
+                self?.sheet?.setSuspended(suspended);self?.backpack?.setForeground(!suspended)
+            }})
         }
+    }
+    private func stopCollectionLandingImpact() {
+        gameplay?.viewIfLoaded?.layer.removeAnimation(forKey: Self.collectionLandingImpactKey)
+    }
+    private func playCollectionLandingImpact(returning: Bool, contactTime: CFTimeInterval = CACurrentMediaTime()) {
+        guard UIApplication.shared.applicationState == .active, !UIAccessibility.isReduceMotionEnabled,
+              let view = gameplay?.viewIfLoaded, view.window != nil else { return }
+        let impact = NativeRewardMotion.infoCardLandingImpact(returning:returning,amplitude:0.5)
+        impact.duration = returning ? 0.35 : 0.48
+        impact.beginTime = view.layer.convertTime(contactTime, from: nil)
+        view.layer.add(impact, forKey: Self.collectionLandingImpactKey)
     }
     func presentBackpack() {
         guard let gameplay,backpack==nil,sheet==nil,gameplay.presentedViewController==nil,
@@ -38,12 +53,19 @@ final class NativeScoreOwner {
             (collectionLessonPending || !progression().tutorialCollectionGuidanceSeen)
         let tutorialDieID=state.mode == .arcade ? state.tutorial.map { $0.reward.variant ?? ($0.reward.archetype == .tnt ? "tnt":$0.reward.archetype.rawValue) }:nil
         let controller=NativeGameplayBackpackController(root:root,sections:sections,includesArcade:state.mode == .arcade,arcadeDice:NativeBackpackCatalog.box(progression()),motion:NativeRouteMotion(home:app.home,hub:app.hub),tutorialGuidance:tutorialGuidance,tutorialDieID:tutorialDieID)
+        stopCollectionLandingImpact()
         backpack=controller;lease += 1;let token=lease;gameplay.boardScene?.setBackpackPresented(true);gameplay.setSuspended(true);onFeedback?("exit-modal");onFeedback?("collection-icon-speech")
+        controller.onInitialEntryContact = { [weak self,weak gameplay] time in
+            guard let self,let gameplay,self.lease == token,self.gameplay === gameplay,
+                  gameplay.engine.state.generation == state.generation else { return }
+            self.playCollectionLandingImpact(returning:false,contactTime:time)
+        }
         // A collection visit acknowledges only the notifications it displayed, and
         // only after dismissal returns to this exact board. Discovery never opens UI.
         controller.onHUDCloseRequested={[weak self,weak gameplay] in
             guard let self,let gameplay,self.lease==token,self.gameplay === gameplay,
                   gameplay.engine.state.generation==state.generation else{return}
+            if state.mode == .arcade { self.playCollectionLandingImpact(returning: true) }
             gameplay.boardScene?.setBackpackPresented(false)
             gameplay.setSuspended(true)
         }
@@ -72,6 +94,7 @@ final class NativeScoreOwner {
             gameplay.boardScene?.navigationLocked != true,gameplay.engine.state.terminal==nil,
             gameplay.boardScene?.tutorialInfoHUDUnlocked == true,
             UIApplication.shared.applicationState == .active else{return}
+        stopCollectionLandingImpact()
         gameplay.setSuspended(true);lease += 1;let token=lease
         let modal=NativeScoreModal(model:.init(state:gameplay.engine.state,progression:progression(),combo:combo),root:root)
         sheet=modal;onFeedback?("hud-modal-open");onFeedback?(combo ? "combo-modal-speech":"high-score-modal-speech")
@@ -79,7 +102,7 @@ final class NativeScoreOwner {
         modal.onClosed = { [weak self] in guard let self,self.lease==token else{return};self.sheet=nil;self.gameplay?.setSuspended(false) }
         gameplay.present(modal,animated:false)
     }
-    func dispose() {lease += 1;backpack?.dispose();backpack?.dismiss(animated:false);backpack=nil;sheet?.dispose();sheet?.dismiss(animated:false);sheet=nil;for token in observers {NotificationCenter.default.removeObserver(token)};observers.removeAll();gameplay?.onHelp=nil;gameplay?.onScore=nil;gameplay?.onCombo=nil;gameplay=nil;onFeedback=nil;onReadDie=nil;onTutorialCollectionAdmitted=nil}
+    func dispose() {lease += 1;stopCollectionLandingImpact();backpack?.dispose();backpack?.dismiss(animated:false);backpack=nil;sheet?.dispose();sheet?.dismiss(animated:false);sheet=nil;for token in observers {NotificationCenter.default.removeObserver(token)};observers.removeAll();gameplay?.onHelp=nil;gameplay?.onScore=nil;gameplay?.onCombo=nil;gameplay=nil;onFeedback=nil;onReadDie=nil;onTutorialCollectionAdmitted=nil}
 }
 
 /// Gameplay retains its exact paused generation while the scoped collection modal is visible.
@@ -104,6 +127,7 @@ final class NativeGameplayBackpackController:UIViewController {
     private(set) var returnSelectionPress:UILongPressGestureRecognizer?
     private(set) var switchingDetail=false
     private var foreground=true,closing=false,entered=false,admitted=false,disposed=false
+    var onInitialEntryContact:((CFTimeInterval)->Void)?
     var onTutorialGuidanceAdmitted:(()->Void)?
     private let tutorialGuidance:Bool
     private let tutorialDieID:String?
@@ -172,9 +196,18 @@ final class NativeGameplayBackpackController:UIViewController {
         let subtitleHeight=ceil(subtitle.sizeThatFits(CGSize(width:subtitleWidth,height:CGFloat.greatestFiniteMagnitude)).height)
         subtitle.frame=CGRect(x:subtitleInset,y:78.4,width:subtitleWidth,height:subtitleHeight)
         let count=includesArcade ? arcadeDice.count:sections.first?.dice.count ?? 0
-        let columns:CGFloat=includesArcade || tabletJourney ? 3:2,side=floor((width-48-(columns-1)*16)/columns)
+        let columns:CGFloat=includesArcade || tabletJourney ? 3:2
+        let side=floor((width-48-(columns-1)*16)/columns)
         let rows=ceil(CGFloat(count)/columns),gridHeight=rows*side+max(0,rows-1)*16
-        let height=min(subtitle.frame.maxY+24+gridHeight+32+(includesArcade ? 32:0),max(0,modalBounds.height-modalSafeInsets.top-modalSafeInsets.bottom-48))
+        let gridTop=subtitle.frame.maxY+24
+        let viewportHeight:CGFloat
+        if includesArcade {
+            // The fourth row peeks into the scroll viewport. The top inset is
+            // visible initially; the bottom inset scrolls with the last row.
+            let threeRowsAndPeek=16+3.3*side+3*16
+            viewportHeight=min(gridHeight+32,threeRowsAndPeek)
+        }else{viewportHeight=gridHeight}
+        let height=min(gridTop+viewportHeight+32,max(0,modalBounds.height-modalSafeInsets.top-modalSafeInsets.bottom-48))
         // Preserve the authored55% animation pivot while centering the visible paper.
         card.bounds=CGRect(x:0,y:0,width:width,height:height);card.center=CGPoint(x:modalBounds.midX,y:modalBounds.midY+height*(card.layer.anchorPoint.y-0.5))
         restTilt.bounds=card.bounds;restTilt.center=CGPoint(x:width/2,y:height/2)
@@ -182,8 +215,9 @@ final class NativeGameplayBackpackController:UIViewController {
         flip.bounds=card.bounds;flip.center=CGPoint(x:width/2,y:height);idle.bounds=card.bounds;idle.center=CGPoint(x:width/2,y:height*0.52)
         // Crop the authored folded paper tail just as selected Backpack details do.
         JimiNativeModalV10.paperLayout(paper,bounds:idle.bounds,bottomExtension:96)
-        screen?.frame=CGRect(x:0,y:subtitle.frame.maxY+24,width:width,height:max(0,height-subtitle.frame.maxY-24-32))
-        screen?.useModalLayout(columns:Int(columns),scrolling:includesArcade && gridHeight>max(0,height-subtitle.frame.maxY-24-32)-32+0.01)
+        let visibleGridHeight=max(0,height-gridTop-32)
+        screen?.frame=CGRect(x:0,y:gridTop,width:width,height:visibleGridHeight)
+        screen?.useModalLayout(columns:Int(columns),scrolling:includesArcade && gridHeight+32>visibleGridHeight+0.01)
         JimiNativeModalV10.layoutClose(closeButton,frame:CGRect(x:width-42,y:-10,width:52,height:52),modalTilt:restTiltDegrees)
         if tutorialGuidance,admitted,detail==nil,!switchingDetail {
             screen?.layoutIfNeeded();screen?.grid.layoutIfNeeded();updateTutorialHand()
@@ -191,13 +225,17 @@ final class NativeGameplayBackpackController:UIViewController {
     }
     override func viewDidAppear(_ animated:Bool) {
         super.viewDidAppear(animated);guard !closing,!entered,!disposed else{return};entered=true;card.alpha=1
-        if UIAccessibility.isReduceMotionEnabled {completeEnter();backdrop.alpha=1;return}
+        if UIAccessibility.isReduceMotionEnabled {onInitialEntryContact=nil;completeEnter();backdrop.alpha=1;return}
         collectionEntryEpoch += 1;let epoch=collectionEntryEpoch
         view.isUserInteractionEnabled=foreground;screen?.setEntrySelectionEnabled(true)
         let paperEpoch=CACurrentMediaTime()
+        // The first paper overshoot is the visible landing contact.
+        if foreground {onInitialEntryContact?(paperEpoch + JimiNativeModalV10.paperEnterDuration * 0.55)}
+        onInitialEntryContact=nil
         JimiNativeModalV10.enterClose(closeButton,beginTime:paperEpoch)
         CATransaction.begin();CATransaction.setCompletionBlock{[weak self] in
-            guard let self,self.collectionEntryEpoch==epoch else{return};self.completeEnter()
+            guard let self,self.collectionEntryEpoch==epoch,!self.disposed,!self.closing else{return}
+            self.completeEnter()
         }
         JimiNativeModalV10.enter(card:card,flip:flip,key:"gameplay.backpack.enter",beginTime:paperEpoch);CATransaction.commit()
         UIView.animate(withDuration:0.5){self.backdrop.alpha=1}
@@ -398,7 +436,7 @@ final class NativeGameplayBackpackController:UIViewController {
         }
     }
     private func finishClose(){guard !disposed else{return};seenUnreadDice=screen?.seenUnreadDice ?? [];let completed=onClosed;dispose();dismiss(animated:false,completion:completed)}
-    func dispose(){guard !disposed else{return};if isViewLoaded {NativeTutorialHandMotion.removeExits(in:view)};if let detail,detail.isViewLoaded{NativeTutorialHandMotion.removeExits(in:detail.view)};tutorialHand?.retire(animated:false);tutorialHand=nil;screen?.setEntrySelectionEnabled(false);screen?.setAlertsActive(false);onReadDie=nil;onTutorialGuidanceAdmitted=nil;modalDrag?.dispose();modalDrag=nil;disposed=true;pendingDie=nil;returningDetail=false;returnSelectionPress.map{view.removeGestureRecognizer($0)};returnSelectionPress=nil;exchangeGeneration += 1;exchangeMarker.removeAllAnimations();exchangeMarker.removeFromSuperlayer();motion.cancel();detail?.dispose();detail?.dismiss(animated:false);detail=nil;screen?.onClose=nil;screen?.onDie=nil;[card,restTilt,flip,idle,backdrop,closeButton].forEach{$0.layer.removeAllAnimations()};onHUDCloseRequested=nil;onCloseRequested=nil;onClosed=nil;onFeedback=nil}
+    func dispose(){guard !disposed else{return};onInitialEntryContact=nil;if isViewLoaded {NativeTutorialHandMotion.removeExits(in:view)};if let detail,detail.isViewLoaded{NativeTutorialHandMotion.removeExits(in:detail.view)};tutorialHand?.retire(animated:false);tutorialHand=nil;screen?.setEntrySelectionEnabled(false);screen?.setAlertsActive(false);onReadDie=nil;onTutorialGuidanceAdmitted=nil;modalDrag?.dispose();modalDrag=nil;disposed=true;pendingDie=nil;returningDetail=false;returnSelectionPress.map{view.removeGestureRecognizer($0)};returnSelectionPress=nil;exchangeGeneration += 1;exchangeMarker.removeAllAnimations();exchangeMarker.removeFromSuperlayer();motion.cancel();detail?.dispose();detail?.dismiss(animated:false);detail=nil;screen?.onClose=nil;screen?.onDie=nil;[card,restTilt,flip,idle,backdrop,closeButton].forEach{$0.layer.removeAllAnimations()};onHUDCloseRequested=nil;onCloseRequested=nil;onClosed=nil;onFeedback=nil}
 }
 
 /// One advisory hand follows the active modal's own transform/pause subtree.

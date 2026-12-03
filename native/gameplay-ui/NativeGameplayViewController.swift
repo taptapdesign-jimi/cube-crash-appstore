@@ -172,6 +172,8 @@ final class NativeGameplayViewController: UIViewController {
     private var backgrounded = false
     private var hasPresentedScene = false
     var waitsForFirstFrameOnReplacement=false
+    var arcadeMeterBeforeFinalGain:Double?
+    var entersWithCarriedArcadeReward=false
     var keepsGameplayChromeVisibleOnEntry=false
     var firstPlayTutorialComplete:()->Bool = {true}
     var replaysRestartChrome=false
@@ -347,6 +349,9 @@ final class NativeGameplayViewController: UIViewController {
         super.viewDidLoad()
         let scene = NativeBoardScene(engine: engine, resourceRoot: resourceRoot, size: view.bounds.size,sourceInitialConstruction:sourceInitialConstruction)
         scene.keepsHUDVisibleOnEntry=keepsGameplayChromeVisibleOnEntry
+        scene.arcadeMeterBeforeFinalGain=arcadeMeterBeforeFinalGain
+        scene.entersWithCarriedArcadeReward=entersWithCarriedArcadeReward
+        scene.animatesCarriedArcadeMeter=engine.state.mode == .arcade && keepsGameplayChromeVisibleOnEntry && waitsForFirstFrameOnReplacement
         scene.firstPlayTutorialComplete=firstPlayTutorialComplete
         scene.replaysRestartChrome=replaysRestartChrome
         scene.sourceWildShimmerEnabled=sourceWildShimmerPresentationEnabled

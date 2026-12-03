@@ -7,7 +7,7 @@ final class NativeArcadeVariantPersistenceTests: XCTestCase {
     func testResetRecordOnlyChangesSelectedVariant() {
         var progression = NativeProgressionState()
         for variant in NativeArcadeVariant.allCases {
-            progression.finishAttempt(mode: .arcade, board: 2, score: 1234, longestCombo: 3, cubesCracked: 4, clean: true, arcadeVariant: variant)
+            progression.finishAttempt(mode: .arcade, board: 2, score: 1234, longestCombo: 3, cubesCracked: 4, clean: false, arcadeVariant: variant)
         }
         progression.resetArcadeStats(for: .pureDice)
         XCTAssertEqual(progression.arcadeStats(for: .pureDice), NativeArcadeStats())
@@ -26,11 +26,11 @@ final class NativeArcadeVariantPersistenceTests: XCTestCase {
         var loaded=try JSONDecoder().decode(NativeProgressionState.self,from:JSONEncoder().encode(progression))
         for (index, variant) in NativeArcadeVariant.allCases.enumerated() {
             let stats=loaded.arcadeStats(for:variant)
-            XCTAssertEqual(stats.highScore,(index+1)*1000)
+            XCTAssertEqual(stats.highScore,(index+1)*100)
             XCTAssertEqual(stats.longestCombo,index+3)
             XCTAssertEqual(stats.cubesCracked,index+6)
             XCTAssertEqual(stats.highestStageOpened,index+3)
-            XCTAssertEqual(stats.scoreHistory?.map(\.value),[(index+1)*1000,(index+1)*100])
+            XCTAssertEqual(stats.scoreHistory?.map(\.value),[(index+1)*100])
             XCTAssertEqual(stats.comboHistory?.map(\.value),[index+3,1])
         }
         let endurance=loaded.arcadeStats(for:.endurance),slow=loaded.arcadeStats(for:.slowBurn)
@@ -65,7 +65,7 @@ final class NativeArcadeVariantPersistenceTests: XCTestCase {
             envelope.arcadeRun?.moves = 49
             envelope.pendingArcadeRound = .init(round: index + 2, score: index * 100, meterProgress: Double(index))
             envelope.arcadeRunSavedAt = 1000
-            envelope.progression.finishAttempt(mode: .arcade, board: index + 1, score: (index + 1) * 100, longestCombo: 2, cubesCracked: 4, clean: true, arcadeVariant: variant, now: 1000)
+            envelope.progression.finishAttempt(mode: .arcade, board: index + 1, score: (index + 1) * 100, longestCombo: 2, cubesCracked: 4, clean: false, arcadeVariant: variant, now: 1000)
         }
         var loaded = try JSONDecoder().decode(NativeSaveEnvelope.self, from: JSONEncoder().encode(envelope))
         try loaded.validate()
