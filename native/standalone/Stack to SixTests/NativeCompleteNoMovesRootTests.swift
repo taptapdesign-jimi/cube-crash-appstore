@@ -177,6 +177,19 @@ import StackToSixNativeState
         XCTAssertEqual(remaining.map(\.value).sorted(),[2,3])
         let three=try XCTUnwrap(remaining.first{$0.value==3})
         let two=try XCTUnwrap(remaining.first{$0.value==2})
+        if !expectsWildDrop {
+            // Keep the real Magnet survivor and its Core cell, but simulate
+            // a stale visual pose after the transaction releases its owners.
+            let survivor=try XCTUnwrap(scene.sourceNativeTileNode(two.id))
+            let beforeRepair=game.engine.state
+            survivor.paintSourceOuterScale(.zero)
+            XCTAssertTrue(survivor.sourceLocalScale == .zero)
+            scene.evaluate()
+            try await wait("spaceship-active-face-recovers-without-input") {
+                survivor.sourceLocalScale.x > 0.01 && survivor.sourceLocalScale.y > 0.01
+            }
+            XCTAssertEqual(game.engine.state,beforeRepair)
+        }
         let before=game.engine.state.revision
         try await drag(three.id,two.id)
         if !expectsWildDrop {

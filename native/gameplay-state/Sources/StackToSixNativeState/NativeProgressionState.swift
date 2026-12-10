@@ -58,7 +58,15 @@ public struct NativeProgressionState: Codable, Equatable, Sendable {
     public var viewedJourneyBoards: Set<Int> = []
     public var boardStats: [Int: NativeBoardStats] = [:]
     public var latestJourneyScores:[NativeJourneyStatPoint] {
-        Array(boardStats.values.flatMap(\.recentScores).sorted(by:Self.recentScoreFirst).prefix(2))
+        latestJourneyResults(limit:2).map(\.point)
+    }
+    public func latestJourneyResults(limit:Int)->[(board:Int,point:NativeJourneyStatPoint)] {
+        let results=boardStats.flatMap { board,stats in
+            stats.recentScores.map { (board:board,point:$0) }
+        }
+        return Array(results.sorted { lhs,rhs in
+            lhs.point == rhs.point ? lhs.board > rhs.board : Self.recentScoreFirst(lhs.point,rhs.point)
+        }.prefix(limit))
     }
     private static func recentScoreFirst(_ lhs:NativeJourneyStatPoint,_ rhs:NativeJourneyStatPoint)->Bool {
         let left=lhs.date ?? -.infinity,right=rhs.date ?? -.infinity
@@ -244,7 +252,7 @@ public struct NativeProgressionState: Codable, Equatable, Sendable {
         stats.awardedStars=max(previousStars,NativeJourneyContent.earnedStars(score:score,board:board,completed:clean))
         stats.starRankingVersion=NativeJourneyContent.starRankingVersion
         let result=NativeJourneyStatPoint(value:score,date:now)
-        stats.recentScoreHistory=Array(([result]+stats.recentScores).sorted(by:Self.recentScoreFirst).prefix(2))
+        stats.recentScoreHistory=Array(([result]+stats.recentScores).sorted(by:Self.recentScoreFirst).prefix(3))
         stats.scoreHistory=NativeJourneyStatPoint.recording(result,in:stats.scoreHistory,legacyBest:stats.highScore)
         stats.comboHistory=NativeJourneyStatPoint.recording(.init(value:longestCombo,date:now),in:stats.comboHistory,legacyBest:stats.longestCombo)
         stats.highScore = max(stats.highScore, score); stats.longestCombo = max(stats.longestCombo, longestCombo)

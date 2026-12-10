@@ -34,11 +34,11 @@ import StackToSixGameplay
         XCTAssertNotEqual(NativeBoardScene.sourceLevelEndSignatureKey(first),NativeBoardScene.sourceLevelEndSignatureKey(next))
     }
     @MainActor final class Fixture {
-        var current=true,signature="physical",trace:[String]=[],waits:[(Int,()->Void)]=[]
+        var current=true,signature:String?="physical",trace:[String]=[],waits:[(Int,()->Void)]=[]
         var tutorial:((Bool?)->Void)?,finalTutorial:((Bool?)->Void)?
         var decision=NativeSourceLevelEndCallerFlow.Decision.stuck("stuck")
         var finalGate=NativeSourceLevelEndCallerFlow.Gate.ready
-        lazy var flow=NativeSourceLevelEndCallerFlow(hooks:.init(current:{self.current},wait:{ms,done,_ in self.waits.append((ms,done));return {}},preflight:{self.trace.append("guards");return .ready},tutorialSingleTile:{self.tutorial=$0},physicalSignature:{self.trace.append("physical");return self.signature},writeSignature:{_ in self.trace.append("Date");return true},resolve:{self.trace.append("resolve");return self.decision},stableRecheck:{.ready},stuckAdmission:{_ in .ready},tutorialFinalChance:{_,reply in self.finalTutorial=reply},finalAdmission:{self.finalGate},clean:{_,reply in self.trace.append("clean");reply()},noMoves:{reply in self.trace.append("NO MOVES");reply()},continued:{self.trace.append("save")}))
+        lazy var flow=NativeSourceLevelEndCallerFlow(hooks:.init(current:{self.current},wait:{ms,done,_ in self.waits.append((ms,done));return {}},preflight:{self.trace.append("guards");return .ready},tutorialSingleTile:{self.tutorial=$0},physicalSignature:{self.trace.append("physical");return self.signature},writeSignature:{_ in self.trace.append("Date");return true},resolve:{self.trace.append("resolve");return self.decision},stableRecheck:{.ready},stuckAdmission:{_ in .ready},tutorialFinalChance:{_,reply in self.finalTutorial=reply},finalAdmission:{self.finalGate},clean:{_,reply in self.trace.append("clean");reply()},noMoves:{reply in self.trace.append("NO MOVES");reply()},continued:{self.trace.append("save")},captureUnavailable:{self.trace.append("recover")}))
         func fire(){let next=waits.removeFirst();next.1()}
     }
     func testActualRepairAwaitPrecedesDateAndBothStableRechecksPrecedeFinalAwait(){
@@ -56,6 +56,31 @@ import StackToSixGameplay
         f.finalGate = .retry(350,"busy-ending-during-stuck");f.finalTutorial?(false)
         XCTAssertNil(f.flow.confirmedSignature);XCTAssertFalse(f.trace.contains("NO MOVES"));XCTAssertEqual(f.waits.map(\.0),[350])
         f.fire();XCTAssertEqual(f.waits.map(\.0),[500])
+    }
+
+    func testMissingPhysicalSignatureRetriesAndAdmitsNoMovesWithoutAnotherInput() {
+        let f=Fixture()
+        f.signature=nil
+        f.flow.check();f.fire();f.tutorial?(false)
+        XCTAssertEqual(f.waits.map(\.0),[250])
+        f.signature="only-five"
+        f.fire();f.tutorial?(false)
+        f.fire();f.fire();f.finalTutorial?(false)
+        XCTAssertEqual(f.trace.last,"NO MOVES")
+        XCTAssertEqual(f.flow.confirmedSignature,"only-five")
+    }
+
+    func testPersistentPhysicalMismatchRecoversOnceWithoutFail() {
+        let f=Fixture()
+        f.signature=nil
+        f.flow.check()
+        for _ in 0...4 {
+            XCTAssertEqual(f.waits.count,1)
+            f.fire();f.tutorial?(false)
+        }
+        XCTAssertEqual(f.trace.filter{$0=="recover"},["recover"])
+        XCTAssertFalse(f.trace.contains("NO MOVES"))
+        XCTAssertTrue(f.waits.isEmpty)
     }
 
     func testStuckWildDateCapAndRealContinuationReset() {

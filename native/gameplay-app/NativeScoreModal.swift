@@ -44,6 +44,10 @@ struct NativeScoreModalModel {
     var currentCombo:Int?
     var currentScore:Int?
     var currentRounds:Int?
+    var historyStages:[String]=[]
+    private static func stageName(_ board:Int)->String {
+        "Stage \(NativeBoardTransitionPlan.localStage(board))"
+    }
     init(boardStats:NativeBoardStats,combo:Bool) {
         title=combo ? "Best combo":"High score"
         historyIcon=combo ? "assets/combo-icon.png":"assets/highscore-icon.png"
@@ -60,14 +64,19 @@ struct NativeScoreModalModel {
             : (arcade ? arcadeStats.highScore : board.highScore)
         title = combo ? "Combo" : "High Score"
         subtitle = arcade ? state.effectiveArcadeVariant.title
-            : (combo ? "Stack and merge quickly\nto boost your score." : "Your latest completed stages.")
+            : (combo ? "Stack and merge quickly\nto boost your score." : "\(Self.stageName(state.board)) · Recent scores")
         isGameplayHistory=true
         historyIcon=combo ? "assets/combo-icon.png":"assets/highscore-icon.png"
         let saved=combo ? (arcade ? arcadeStats.comboHistory:board.comboHistory)
             : (arcade ? arcadeStats.scoreHistory:board.scoreHistory)
         let points=saved ?? (value>0 ? [.init(value:value,date:nil)]:[])
-        history = !arcade && !combo ? progression.latestJourneyScores :
-            Array(points.sorted {a,b in a.value != b.value ? a.value>b.value:(a.date ?? 0)>(b.date ?? 0)}.prefix(2))
+        if !arcade && !combo {
+            let recent=progression.latestJourneyResults(limit:3)
+            history=recent.map(\.point)
+            historyStages=recent.map { Self.stageName($0.board) }
+        } else {
+            history=Array(points.sorted {a,b in a.value != b.value ? a.value>b.value:(a.date ?? 0)>(b.date ?? 0)}.prefix(2))
+        }
         if combo {currentCombo=state.combo} else {currentScore=state.score;if arcade {currentRounds=max(0,state.board-1)}}
     }
 }
@@ -103,6 +112,7 @@ struct NativeScoreModalModel {
         // Every right-hand caption keeps the same actual16pt type. Give dates
         // their measured width instead of shrinking longer strings independently.
         date.adjustsFontSizeToFitWidth=false;date.minimumScaleFactor=1
+        if dateText.contains("\n") {date.numberOfLines=2}
         if scoreLayout {date.textAlignment = .right}
         if let roundsText {
             let text=NSMutableAttributedString(string:roundsText,attributes:[.font:assets.font(size:14,weight:"Bold"),.foregroundColor:value.textColor!])
@@ -138,7 +148,10 @@ struct NativeScoreModalModel {
             let compactRounds=rounds.attributedText != nil && w<220
             let inset:CGFloat=w<220 ? (compactRounds ? 8:12):24
             let gap:CGFloat=compactRounds ? 4:8,dateGap:CGFloat=w<220 ? (compactRounds ? 8:12):16
-            let dateWidth=max(w*0.30,ceil(date.intrinsicContentSize.width)),textX=inset
+            let captionWidth=date.text?.split(separator:"\n").map {
+                (String($0) as NSString).size(withAttributes:[.font:date.font!]).width
+            }.max() ?? 0
+            let dateWidth=max(w*0.30,ceil(captionWidth)),textX=inset
             let dateX=w-inset-dateWidth
             let leftWidth=max(0,dateX-dateGap-gap-textX)
             if rounds.attributedText != nil {
@@ -159,7 +172,8 @@ struct NativeScoreModalModel {
             }
             value.frame=CGRect(x:textX,y:(h-40)/2,width:leftWidth,height:40)
             divider.frame=CGRect(x:dateX-dateGap,y:20,width:1,height:max(0,h-40))
-            date.frame=CGRect(x:dateX,y:(h-30)/2,width:dateWidth,height:30)
+            let captionHeight:CGFloat=date.numberOfLines==2 ? min(ceil(date.font.lineHeight*2),h):30
+            date.frame=CGRect(x:dateX,y:(h-captionHeight)/2,width:dateWidth,height:captionHeight)
             return
         }
         let split=w*0.46
@@ -223,9 +237,10 @@ final class NativeScoreModal:UIViewController,CAAnimationDelegate {
                 let row=NativeScoreHistoryRow(index:0,point:.init(value:current,date:nil),dateText:"Current",combo:model.currentCombo != nil,assets:assets,showsPaperHolder:model.currentRounds != nil,roundsText:model.currentRounds.map{$0 == 0 ? "0":NativeScoreDisplay.padded($0)})
                 idle.addSubview(row);rows.append(row);statTracks.append(row)
             }
-            for (offset,point) in history.prefix(model.isGameplayHistory ? 2:3).enumerated() {
+            for (offset,point) in history.enumerated() {
                 let index=offset+(model.isGameplayHistory ? 1:0)
-                let text=NativeScoreHistoryDate.text(point.date,now:now)
+                let timestamp=NativeScoreHistoryDate.text(point.date,now:now)
+                let text=model.historyStages.indices.contains(offset) ? "\(model.historyStages[offset])\n\(timestamp)":timestamp
                 let row=NativeScoreHistoryRow(index:index,point:point,dateText:text,combo:model.historyIcon == "assets/combo-icon.png",assets:assets,tiltDegrees:paperRowTilts[offset % paperRowTilts.count],roundsText:model.currentRounds == nil ? nil:(point.roundsWon.map{NativeScoreDisplay.padded($0)} ?? "—"))
                 idle.addSubview(row);rows.append(row);statTracks.append(row)
             }

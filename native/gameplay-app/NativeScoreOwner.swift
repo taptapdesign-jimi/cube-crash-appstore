@@ -175,7 +175,7 @@ final class NativeGameplayBackpackController:UIViewController {
             guard let self else{return false}
             return self.foreground && self.admitted && !self.closing && !self.disposed && !self.switchingDetail && self.detail==nil
         },onDismiss:{[weak self] in self?.close()})
-        if includesArcade {modalDrag?.pan.require(toFail:screen.grid.panGestureRecognizer)}
+        modalDrag?.pan.require(toFail:screen.grid.panGestureRecognizer)
         let tap=UILongPressGestureRecognizer(target:self,action:#selector(returnSelectionPressed(_:)))
         tap.minimumPressDuration=0;tap.isEnabled=false;view.addGestureRecognizer(tap);returnSelectionPress=tap
         view.isUserInteractionEnabled=false
@@ -196,18 +196,24 @@ final class NativeGameplayBackpackController:UIViewController {
         let subtitleHeight=ceil(subtitle.sizeThatFits(CGSize(width:subtitleWidth,height:CGFloat.greatestFiniteMagnitude)).height)
         subtitle.frame=CGRect(x:subtitleInset,y:78.4,width:subtitleWidth,height:subtitleHeight)
         let count=includesArcade ? arcadeDice.count:sections.first?.dice.count ?? 0
-        let columns:CGFloat=includesArcade || tabletJourney ? 3:2
-        let side=floor((width-48-(columns-1)*16)/columns)
-        let rows=ceil(CGFloat(count)/columns),gridHeight=rows*side+max(0,rows-1)*16
+        let columns=tabletJourney ? 3:2
+        let rowGap:CGFloat=16,verticalInset:CGFloat=16
+        let rows=(count+columns-1)/columns
         let gridTop=subtitle.frame.maxY+24
-        let viewportHeight:CGFloat
-        if includesArcade {
-            // The fourth row peeks into the scroll viewport. The top inset is
-            // visible initially; the bottom inset scrolls with the last row.
-            let threeRowsAndPeek=16+3.3*side+3*16
-            viewportHeight=min(gridHeight+32,threeRowsAndPeek)
-        }else{viewportHeight=gridHeight}
-        let height=min(gridTop+viewportHeight+32,max(0,modalBounds.height-modalSafeInsets.top-modalSafeInsets.bottom-48))
+        let maxGridHeight=max(0,modalBounds.height-modalSafeInsets.top-modalSafeInsets.bottom-48-gridTop-32)
+        let widthSide=floor((width-48-CGFloat(columns-1)*rowGap)/CGFloat(columns))
+        let firstRows=min(rows,3)
+        let fullHeight=2*verticalInset+CGFloat(firstRows)*widthSide+CGFloat(max(0,firstRows-1))*rowGap
+        let compact=fullHeight>maxGridHeight
+        let scrolling=rows>3 || (compact && rows>2)
+        let completeRows=scrolling ? (compact ? 2:3):rows
+        let visibleRows=CGFloat(completeRows)+(scrolling ? 0.35:0)
+        let gaps=CGFloat(scrolling ? completeRows:max(0,rows-1))*rowGap
+        let insets=scrolling ? verticalInset:2*verticalInset
+        let heightSide=floor((maxGridHeight-insets-gaps)/max(1,visibleRows))
+        let side=max(1,min(widthSide,heightSide))
+        let viewportHeight=rows==0 ? 0:min(maxGridHeight,insets+visibleRows*side+gaps)
+        let height=gridTop+viewportHeight+32
         // Preserve the authored55% animation pivot while centering the visible paper.
         card.bounds=CGRect(x:0,y:0,width:width,height:height);card.center=CGPoint(x:modalBounds.midX,y:modalBounds.midY+height*(card.layer.anchorPoint.y-0.5))
         restTilt.bounds=card.bounds;restTilt.center=CGPoint(x:width/2,y:height/2)
@@ -215,9 +221,8 @@ final class NativeGameplayBackpackController:UIViewController {
         flip.bounds=card.bounds;flip.center=CGPoint(x:width/2,y:height);idle.bounds=card.bounds;idle.center=CGPoint(x:width/2,y:height*0.52)
         // Crop the authored folded paper tail just as selected Backpack details do.
         JimiNativeModalV10.paperLayout(paper,bounds:idle.bounds,bottomExtension:96)
-        let visibleGridHeight=max(0,height-gridTop-32)
-        screen?.frame=CGRect(x:0,y:gridTop,width:width,height:visibleGridHeight)
-        screen?.useModalLayout(columns:Int(columns),scrolling:includesArcade && gridHeight+32>visibleGridHeight+0.01)
+        screen?.frame=CGRect(x:0,y:gridTop,width:width,height:viewportHeight)
+        screen?.useModalLayout(columns:columns,scrolling:scrolling,itemSide:side)
         JimiNativeModalV10.layoutClose(closeButton,frame:CGRect(x:width-42,y:-10,width:52,height:52),modalTilt:restTiltDegrees)
         if tutorialGuidance,admitted,detail==nil,!switchingDetail {
             screen?.layoutIfNeeded();screen?.grid.layoutIfNeeded();updateTutorialHand()

@@ -1079,7 +1079,7 @@ final class NativeBackpackTests:XCTestCase {
             XCTAssertEqual(screen.collectionView(screen.grid,layout:screen.grid.collectionViewLayout,referenceSizeForHeaderInSection:0).height,0)
             XCTAssertFalse(screen.grid.isScrollEnabled)
             XCTAssertFalse(screen.grid.bounces)
-            XCTAssertLessThanOrEqual(screen.grid.collectionViewLayout.collectionViewContentSize.height+screen.grid.contentInset.top+screen.grid.contentInset.bottom,screen.grid.bounds.height)
+            XCTAssertNil(screen.layer.mask)
             let frames=try section.dice.indices.map {
                 try XCTUnwrap(screen.grid.layoutAttributesForItem(at:IndexPath(item:$0,section:0))).frame
             }
@@ -1088,10 +1088,21 @@ final class NativeBackpackTests:XCTestCase {
                 XCTAssertGreaterThan(frames[row*2+1].minX,frames[row*2].minX)
                 if row>0 {XCTAssertGreaterThan(frames[row*2].minY,frames[(row-1)*2].minY)}
             }
-            for item in section.dice.indices {
-                let attributes=try XCTUnwrap(screen.grid.layoutAttributesForItem(at:IndexPath(item:item,section:0)))
-                XCTAssertLessThanOrEqual(attributes.frame.maxY+screen.grid.contentInset.top,screen.grid.bounds.height-screen.grid.contentInset.bottom)
+            for frame in frames {
+                XCTAssertTrue(screen.grid.bounds.contains(frame))
             }
+            controller.view.frame=CGRect(x:0,y:0,width:320,height:568)
+            controller.viewDidLayoutSubviews()
+            screen.layoutIfNeeded();screen.grid.layoutIfNeeded()
+            XCTAssertTrue(screen.grid.isScrollEnabled)
+            let fifth=try XCTUnwrap(screen.grid.layoutAttributesForItem(at:IndexPath(item:4,section:0))).frame
+            XCTAssertEqual(screen.grid.bounds.intersection(fifth).height,fifth.height*0.35,accuracy:0.01)
+            let viewport=screen.bounds
+            XCTAssertTrue(screen.point(inside:CGPoint(x:viewport.midX,y:1),with:nil))
+            XCTAssertFalse(screen.point(inside:CGPoint(x:24,y:1),with:nil))
+            controller.view.frame=CGRect(x:0,y:0,width:390,height:844)
+            controller.viewDidLayoutSubviews()
+            screen.layoutIfNeeded();screen.grid.layoutIfNeeded()
             controller.setForeground(false);XCTAssertEqual(controller.view.layer.speed,0)
             controller.setForeground(true);XCTAssertEqual(controller.view.layer.speed,1)
             if section.title=="Forest" {

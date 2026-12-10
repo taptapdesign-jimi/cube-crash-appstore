@@ -150,6 +150,17 @@ nonisolated final class NativeSourceMagnetLazyRespawnTests:XCTestCase {
   XCTAssertFalse(raw.prepareSourceMagnetLazyRespawn(transactionID:rawPlan.id,generation:rawPlan.generation,sourceCurrent:{false}).accepted)
   XCTAssertNil(raw.pendingSourceMagnetLazyRespawn)
  }
+ func testFullBoardShortageDoesNotHideDestinationOrRemovePulledTiles()throws {
+  let(e,p,_,_)=try fixture(count:23)
+  // The helper uses five rows and fills all 25 cells. The plan pulls at most four.
+  XCTAssertEqual(p.targets.count,4)
+  let before=e.state
+  let result=e.prepareSourceMagnetLazyRespawn(transactionID:p.id,generation:p.generation,sourceCurrent:{true})
+  XCTAssertFalse(result.accepted)
+  XCTAssertEqual(result.resolution.reason,"source_magnet_target_shortage_continuation_not_bound")
+  XCTAssertEqual(e.state,before)
+  XCTAssertNil(e.pendingSourceMagnetLazyRespawn)
+ }
  func testReentrantScopeRetirementBeforeDrawHasNoModelOrRandomSideEffects()throws {
   let(e,p,s,_)=try fixture(),old=e.state
   XCTAssertFalse(e.prepareSourceMagnetLazyRespawn(transactionID:p.id,generation:p.generation,sourceCurrent:{e.sourceMagnetLazyRespawnEnabled=false;return true}).accepted)

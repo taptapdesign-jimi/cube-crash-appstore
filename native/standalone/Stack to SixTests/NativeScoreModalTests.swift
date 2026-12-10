@@ -261,14 +261,34 @@ final class NativeScoreModalTests:XCTestCase {
             }
         }
     }
-    func testJourneyHudShowsRecentClearsWhilePlayingAnotherStage() {
+    func testJourneyHudShowsRecentClearsWhilePlayingAnotherStage() throws {
         var progression=NativeProgressionState()
         progression.finishAttempt(mode:.journey,board:1,score:900,longestCombo:0,cubesCracked:0,clean:true,now:10)
         progression.finishAttempt(mode:.journey,board:2,score:600,longestCombo:0,cubesCracked:0,clean:true,now:20)
-        let board=NativeBoardFactory.make(mode:.journey,board:3)
+        progression.finishAttempt(mode:.journey,board:11,score:400,longestCombo:0,cubesCracked:0,clean:true,now:30)
+        progression.finishAttempt(mode:.journey,board:3,score:1000,longestCombo:0,cubesCracked:0,clean:false,now:40)
+        let board=NativeBoardFactory.make(mode:.journey,board:22)
         let model=NativeScoreModalModel(state:board,progression:progression,combo:false)
         XCTAssertEqual(model.currentScore,0)
-        XCTAssertEqual(model.history.map(\.value),[600,900])
+        XCTAssertEqual(model.subtitle,"Stage 02 · Recent scores")
+        XCTAssertEqual(model.history.map(\.value),[400,600,900])
+        XCTAssertEqual(model.historyStages,["Stage 01","Stage 02","Stage 01"])
+        func all(_ view:UIView)->[UIView] {[view]+view.subviews.flatMap(all)}
+        let modal=NativeScoreModal(model:model,root:NativeTestResources.root,deferredEntry:true)
+        defer {modal.dispose()}
+        modal.loadViewIfNeeded()
+        modal.view.frame=CGRect(x:0,y:0,width:390,height:844)
+        modal.view.setNeedsLayout();modal.view.layoutIfNeeded()
+        let rows=all(modal.view).filter{$0.accessibilityIdentifier?.hasPrefix("native.score-history.row.")==true}
+        XCTAssertEqual(rows.count,4)
+        for (row,stage) in zip(rows.dropFirst(),model.historyStages) {
+            let caption=try XCTUnwrap(row.subviews.compactMap{$0 as? UILabel}.first{$0.text?.hasPrefix(stage)==true})
+            XCTAssertTrue(row.bounds.contains(caption.frame))
+            XCTAssertGreaterThanOrEqual(caption.bounds.height,caption.font.lineHeight*2)
+        }
+        let paper=try XCTUnwrap(all(modal.view).compactMap{$0 as? NativeModalPaperView}.first?.superview)
+        try UIGraphicsImageRenderer(bounds:paper.bounds).pngData{paper.layer.render(in:$0.cgContext)}
+            .write(to:URL(fileURLWithPath:"/tmp/stack-stage-layout-score.png"))
     }
 
     func testCommittedStatisticsStayScopedToModeAndBoard() {

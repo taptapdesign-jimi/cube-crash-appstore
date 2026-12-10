@@ -707,7 +707,7 @@ final class NativeAppController: UIViewController {
             settingsView.developerPanelVisible && settingsView.presentationEpoch == epoch
     }
     /// Only the isolated Developer host calls this, after its Home mount.
-    func launchDeveloperBoard(_ board: Int) {
+    func launchDeveloperBoard(_ board: Int?) {
         guard NativeBuildMode.developerToolsAvailable,!disposed, !suspended, route == .home else { return }
         motion.cancel(); home.stopHeroIdle(preservePaintedPose: false)
         generation += 1; transitioning = false

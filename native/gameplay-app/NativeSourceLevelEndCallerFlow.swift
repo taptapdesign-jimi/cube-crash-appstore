@@ -24,8 +24,9 @@ import Foundation
         var clean:(String,@escaping()->Void)->Void
         var noMoves:(@escaping()->Void)->Void
         var continued:()->Void
+        var captureUnavailable:()->Void = {}
     }
-    private final class Invocation {let id=UUID();var cancel:(()->Void)?;var signature:String?;var rechecks=0;var closed=false;var waitID:UUID?}
+    private final class Invocation {let id=UUID();var cancel:(()->Void)?;var signature:String?;var rechecks=0;var captureRetries=0;var closed=false;var waitID:UUID?}
     private let hooks:Hooks
     private var invocation:Invocation?
     private var disposed=false
@@ -47,9 +48,23 @@ import Foundation
     }
     private func gate(_ value:Gate?,_ call:Invocation)->Bool {
         guard valid(call) else{return false}
-        guard let value else{close(call);return false}
+        guard let value else{retryCapture(call);return false}
         switch value {case .ready:return true;case .stop:close(call);case .retry(let ms,_):schedule(call,ms,gsap:true){[weak self,weak call] in guard let self,let call else{return};self.check()}}
         return false
+    }
+    private func retryCapture(_ call:Invocation) {
+        guard valid(call) else{return}
+        guard call.captureRetries < 4 else {
+            close(call)
+            if !disposed,hooks.current(),invocation==nil {hooks.captureUnavailable()}
+            return
+        }
+        call.captureRetries += 1
+        diagnosticPhase="wait-for-board-capture"
+        schedule(call,250,gsap:true){[weak self,weak call] in
+            guard let self,let call else{return}
+            self.begin(call)
+        }
     }
     private func begin(_ call:Invocation){
         diagnosticPhase="preflight"
@@ -59,13 +74,13 @@ import Foundation
             guard let self,let call,self.valid(call) else{return}
             guard let repaired,!repaired else{self.close(call);return}
             guard let signature=self.hooks.physicalSignature(),self.valid(call),
-                self.hooks.writeSignature(signature) != nil,self.valid(call) else{self.close(call);return}
+                self.hooks.writeSignature(signature) != nil,self.valid(call) else{self.retryCapture(call);return}
             call.signature=signature;call.rechecks=0;self.decide(call)
         }
     }
     private func decide(_ call:Invocation){
         diagnosticPhase="resolve"
-        guard valid(call),let decision=hooks.resolve(),valid(call) else{close(call);return}
+        guard valid(call),let decision=hooks.resolve(),valid(call) else{retryCapture(call);return}
         switch decision {
         case .continued:close(call);hooks.continued()
         case .clean(let reason):hooks.clean(reason){[weak self,weak call] in guard let self,let call,self.valid(call) else{return};self.close(call)}
@@ -78,8 +93,11 @@ import Foundation
         if call.rechecks < 2 {
             schedule(call,250){[weak self,weak call] in
                 guard let self,let call,self.valid(call),self.gate(self.hooks.stableRecheck(),call) else{return}
-                guard let decision=self.hooks.resolve(),self.valid(call),case .stuck(let nextReason)=decision,
-                    let signature=self.hooks.physicalSignature(),self.valid(call),signature==call.signature else{
+                guard let decision=self.hooks.resolve(),self.valid(call),
+                      let signature=self.hooks.physicalSignature(),self.valid(call) else {
+                    self.retryCapture(call);return
+                }
+                guard case .stuck(let nextReason)=decision,signature==call.signature else{
                     self.schedule(call,250,gsap:true){[weak self,weak call] in guard let self,let call else{return};self.check()};return
                 }
                 call.rechecks+=1;self.confirm(call,nextReason)

@@ -109,7 +109,7 @@ final class JimiNativeSettingsTests: XCTestCase {
         for button in settings.developerButtons { button.sendActions(for: .touchUpInside) }
         XCTAssertTrue(actions.isEmpty)
         settings.setDeveloperPanelVisible(true); settings.layoutSubviews()
-        XCTAssertEqual(settings.developerButtons.compactMap { $0.title(for: .normal) },["Show Card","Hide Card","Legendary Card","Reset Stage","New Card","Clean Stage","Clean Arcade","Clean Beach","Clean Area 55","Fail Screen","End Game","LAST MERGE","Intro"])
+        XCTAssertEqual(settings.developerButtons.compactMap { $0.title(for: .normal) },["Show Card","Hide Card","Legendary Card","Reset Stage","New Card","Clean Stage","Clean Arcade","Clean Beach","Clean Area 55","Fail Screen","End Game","LAST MERGE","Intro","Magnet Test"])
         for button in settings.developerButtons {
             XCTAssertFalse(button.isHidden); XCTAssertGreaterThanOrEqual(button.cartoonBounceFrame.minX,24)
             XCTAssertLessThanOrEqual(button.cartoonBounceFrame.maxX,296); XCTAssertGreaterThanOrEqual(button.bounds.height,44)
@@ -311,6 +311,73 @@ final class JimiNativeSettingsTests: XCTestCase {
             XCTAssertEqual(try store.load(),before)
             XCTAssertTrue(app.admitsDeveloperAction(epoch: app.settingsView.presentationEpoch))
         }
+    }
+
+    func testDeveloperMagnetTestExercisesEnduranceAndPreservesProfile() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("dev-magnet-parent-\(UUID())")
+        let store = NativeSaveStore(directory:directory)
+        try store.save(NativeSaveEnvelope())
+        let host = NativeStandaloneViewController(resourceRoot:root,store:store,completeNativeGameplayEnabled:true)
+        let previous = UIApplication.shared.connectedScenes.compactMap{$0 as? UIWindowScene}.flatMap(\.windows).first(where:\.isKeyWindow)
+        let window = UIWindow(frame:CGRect(x:0,y:0,width:390,height:844))
+        window.windowScene=previous?.windowScene
+        window.rootViewController=host
+        window.makeKeyAndVisible()
+        defer {host.dispose();window.isHidden=true;previous?.makeKeyAndVisible();try? FileManager.default.removeItem(at:directory)}
+        func wait(_ label:String,_ ready:()->Bool) async throws {
+            let deadline=Date().addingTimeInterval(35)
+            while !ready() {
+                guard Date()<deadline else{throw NSError(domain:label,code:1)}
+                try await Task.sleep(for:.milliseconds(20))
+            }
+        }
+        host.loadViewIfNeeded()
+        let app=try XCTUnwrap(host.children.first as? NativeAppController)
+        try await wait("magnet-test-home"){!app.home.isHidden}
+        app.navigate(.settings,interrupt:true)
+        try await wait("magnet-test-settings"){app.route == .settings && app.settingsView.isUserInteractionEnabled}
+        app.settingsView.developer.sendActions(for:.touchUpInside)
+        app.settingsView.layoutIfNeeded()
+        let intro=try XCTUnwrap(app.settingsView.developerButtons.first{$0.accessibilityIdentifier=="native.settings.developer.intro"})
+        let button=try XCTUnwrap(app.settingsView.developerButtons.first{$0.accessibilityIdentifier=="native.settings.developer.magnet-test"})
+        XCTAssertEqual(button.cartoonBounceFrame.minY,intro.cartoonBounceFrame.minY)
+        XCTAssertGreaterThan(button.cartoonBounceFrame.minX,intro.cartoonBounceFrame.maxX)
+        let before=try store.load()
+        button.sendActions(for:.touchUpInside)
+        let preview=try XCTUnwrap(app.presentedViewController as? NativeDeveloperGameplayHost)
+        let previewApp=try XCTUnwrap(preview.children.first as? NativeAppController)
+        func game()->NativeGameplayViewController? {previewApp.children.compactMap{$0 as? NativeGameplayViewController}.first}
+        try await wait("magnet-test-entry"){game()?.boardScene?.isBoardEntryComplete==true && game()?.beforeSourceGameplayAdmission==nil}
+        let gameplay=try XCTUnwrap(game())
+        let scene=try XCTUnwrap(gameplay.boardScene)
+        XCTAssertEqual(gameplay.engine.state.mode,.arcade)
+        XCTAssertEqual(gameplay.engine.state.stage,4)
+        let input=try XCTUnwrap(gameplay.sourceScope?.sourceMicrotaskTasks)
+        func drag(_ source:String,_ target:String) async throws {
+            let a=try XCTUnwrap(scene.sourceNativeTileNode(source))
+            let b=try XCTUnwrap(scene.sourceNativeTileNode(target))
+            let from=scene.convert(a.position,from:try XCTUnwrap(a.parent))
+            let to=scene.convert(b.position,from:try XCTUnwrap(b.parent))
+            input.inputTask {
+                XCTAssertTrue(scene.beginDrag(at:from))
+                scene.moveDrag(to:to,now:CACurrentMediaTime())
+            }
+            try await Task.sleep(for:.milliseconds(160))
+            input.inputTask {XCTAssertTrue(scene.finishDrag(at:to,now:CACurrentMediaTime())?.accepted==true)}
+        }
+        try await drag("dev-magnet-ship","dev-magnet-contact")
+        try await wait("magnet-test-injection"){!scene.developerMagnetFaceDemoPending}
+        let two=try XCTUnwrap(gameplay.engine.state.activeTiles.first{$0.value==2})
+        let three=try XCTUnwrap(gameplay.engine.state.activeTiles.first{$0.value==3})
+        try await wait("magnet-test-visible-two"){
+            guard let node=scene.sourceNativeTileNode(two.id) else{return false}
+            return node.sourceLocalScale.x>0.01 && node.sourceLocalScale.y>0.01
+        }
+        try await drag(three.id,two.id)
+        try await wait("magnet-test-fail"){gameplay.engine.completedSourceNoMovesReceipt?.resolution.kind == .fail}
+        preview.finish()
+        try await wait("magnet-test-close"){app.presentedViewController==nil}
+        XCTAssertEqual(try store.load(),before)
     }
 
     func testUIKitTogglesProjectCanonicalValuesAndSendEpochOwnedCommands() {

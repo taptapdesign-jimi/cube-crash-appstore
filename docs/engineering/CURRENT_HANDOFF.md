@@ -1,3 +1,174 @@
+## 2026-12-10 · Stack to Six Native Production ready 1.0
+
+User-designated Native source checkpoint `native-production-ready-v1.0` on
+`main`. The standalone Xcode target reports version 1.0 (build 1).
+Includes the current Magnet/endgame, Developer, score history and collection
+UI changes. This is a Git recovery checkpoint. The Simulator evidence below
+and any physical or App Store delivery retain their separate scope.
+
+## 2026-12-10 · In-game Arcade Box scroll edge
+
+The Box header now bows down into the scroll viewport. The warm drop shadow
+is strongest in the centre and fades out before the sides. The scroll mask
+and shadow use the same path. Journey Backpack and static grids retain
+their existing presentation.
+
+PASS Native identity, fast and full QA, and both focused Simulator tests.
+Inspected the scrolled Box capture at `/tmp/progressive-box-iphone-bottom.png`.
+Normal standalone Debug built, installed over the retained iPhone 13
+Simulator, and launched as PID 6021 with Silent Mode On. Both canonical saves
+matched before install, after install and after launch. The installed debug
+dylib matched the build, SHA-256
+ab97b454067b714232dd18f67594e1e4acabc1cfe8eb65cc3ec76993edd0c7e4.
+Evidence: `/tmp/stack-box-centered-shadow-*.log`. Simulator delivery only.
+
+## 2026-12-10 · Collection scroll-edge shadow
+
+The shared in-game Backpack and Arcade Box viewport casts a soft shadow from
+the curved top edge as dice scroll underneath. The shadow is clipped by the
+existing mask and fades out at the top. Static grids have no edge shadow.
+
+PASS Native identity, full QA (530 suites / 4011 tests, Gameplay KING 330,
+Native sync skipped), and both focused modal tests. Inspected the scrolled Box
+capture. Normal Debug installed in place on the retained iPhone 13 Simulator
+and launched (PID 78473, Silent Mode On). Both canonical saves matched before
+and after delivery. Installed dylib matches the standalone build, SHA-256
+7610093c7f7bcfe94cabe475e8dbbb32b6a33612d07470dcc0beca618468246c.
+Evidence /tmp/stack-edge-shadow-*.log. Simulator delivery only.
+
+## 2026-12-10 · Three full rows in the in-game collection modals
+
+iPhone Backpack and Arcade Box show three rows of two with scrolling disabled
+when six tiles fit. Short viewports use two full rows and the existing curved
+preview of row three. Larger collections on taller screens show six full
+tiles and a curved preview of row four. iPad Journey retains three columns.
+
+PASS Native identity, full QA (530 suites / 4011 tests, Gameplay KING 330,
+Native sync skipped), and both focused Simulator tests covering six tiles,
+compact scrolling, and expanded Box. Inspected both iPhone 13 renders.
+Normal Debug installed in place and launched on the retained iPhone 13
+Simulator (PID 77173, Silent Mode On). Both canonical saves matched before
+and after delivery. Installed dylib SHA-256 matches build:
+93f9f8006481b9dbe22b0b68391fa037c95dfdd1544a39bdab57e4570a25b814.
+Evidence /tmp/stack-six-tiles-*.log. Simulator delivery only.
+
+## 2026-12-10 · Stage labels and arched collection edges
+
+Journey High Score uses Stage NN in its subtitle and completed result rows.
+The in-game Backpack and Arcade Box use a shallow arch at both scroll edges.
+The mask follows the modal viewport and applies to tile hit testing. The
+center of the third-row preview remains at 35%.
+
+PASS Native identity, full QA (530 suites / 4011 tests, Gameplay KING 330,
+Native sync skipped), and three focused Simulator tests. Inspected the score
+render and both collection captures, including Arcade Box scrolled to the end.
+Normal Debug installed in place on the retained iPhone 13 Simulator and
+launched (PID 75542, Silent Mode On). Installed dylib matched the built app,
+SHA-256 7d7f4154d87aa62cd1b6a7c034e4c85447e5d7bb68a5deb6f335ea5d09455a98.
+Canonical save timestamps advanced before the final test run and delivery.
+Both slots remained readable. No save reset or restoration. Evidence
+/tmp/stack-stage-arch-*.log and /tmp/stack-stage-label-*.log.
+
+## 2026-12-10 · More of the third in-game collection row
+
+The in-game iPhone Backpack and Arcade Box show four full tiles and 35% of
+the third row where available. Verified both renders and both focused
+Simulator tests. Native target audit passed. Normal Debug 1.0 (1) installed
+in place and launched on the retained iPhone 13 Simulator (PID 73328).
+Installed debug dylib matches the standalone build, SHA-256
+5ef68c7d41804c5f74b96d3a8e083ec484f353dd41cce259ef111a1bd3f4b77c.
+Both canonical saves matched before and after delivery. Silent Mode On.
+Full QA passed (530 suites / 4011 tests, Gameplay KING 330, Native sync skipped).
+Evidence /tmp/stack-35-peek-*.log. Simulator delivery only.
+
+## 2026-12-10 · In-game score history, collection grids, and Creator Story
+
+Journey High Score shows the active world and stage (e.g. Forest 04 · Recent
+scores), Current, and up to three recent clears with their stage and date.
+The stage comes from the existing per-board records. New clears retain three
+recent results per board, and legacy histories use the existing fallback.
+iPhone gameplay Backpack and gameplay Arcade Box use two columns with four
+full tiles and a 10% third-row preview when more tiles exist. iPad Journey
+retains its three-column layout. Story now says “a designer from Croatia.”
+
+PASS Native target audit, full QA (530 suites / 4011 tests, Gameplay KING 330,
+Native sync skipped), and three focused Simulator tests. Inspected iPhone 13
+score, Backpack and Box renders. Normal Debug 1.0 (1) built and installed in
+place on the retained iPhone 13 Simulator, exact Native bundle and matching
+debug dylib SHA-256 b31c1595609ad659dcfa4973dc5a4fe2519581d9d6e11bd6c4226875ddc2908c.
+Normal launch PID 72434. Silent Mode On. Both canonical saves matched before
+testing, after tests and after preview launch. Logs /tmp/stack-stage-layout-*.log.
+Simulator delivery only. Physical iPhone touch feel remains unverified.
+
+## 2026-12-08 - Developer Magnet Test
+
+Settings > Developer has a green Magnet Test button immediately after Intro
+in the existing grid. The disposable Endurance 04 profile uses a fixed draw:
+drag Spaceship onto 1, watch the intentionally unpainted 2 recover, then drop
+3 onto 2 for NO MOVES and Fail. The Debug injection changes only the test
+node pose once. Existing board validation restores the face on its normal
+retry. Close DEV disposes the isolated profile and scene.
+
+PASS 3 hosted Native tests, including Developer routing/adjacency, actual
+drag and face recovery, Fail, disposable profile, small viewport, and build
+capability. PASS Native identity, feature ownership and full QA, 530 suites /
+4011 tests and Gameplay KING 330, Native sync skipped.
+
+Normal Debug installed and launched to Home on the dedicated iPhone 13
+Simulator (PID 81819), exact Native bundle and matching dylib SHA-256
+4295614dd857c6bd1a5e0978337e160399160e501f9bf2f348b025c1f38a10c7.
+Both main save files remained byte-identical across test, install and launch.
+SpringBoard Silent Mode On. Evidence /tmp/stack-dev-magnet-*.log and
+/tmp/stack-dev-magnet-preview.png.
+
+## 2026-12-08 · Native Magnet and endgame board recovery
+
+The 3+2 endgame investigation reproduced two separate failure paths in the Swift
+owners: a logical ordinary 1 with no playable paint keeps 5+1 legal, and a
+missing physical capture can drop the only endgame invocation. The original
+uncontrolled device sequence still has no confirmed initiating owner.
+
+The settled level check now restores an exact ordinary node's existing face and
+scale when no live animation owns it. It keeps the model, points and RNG intact.
+An unavailable board capture is retried up to four times on the existing clock
+and, if still unavailable, enters the existing Replay Board/Exit recovery
+without forcing a result or replacing the durable save. Magnet's separate
+full-board allocation rejection no longer publishes a hidden six or removed
+donors during planning. The normal admission and reward rules still apply.
+
+The plain Magnet destination fixture also reproduced a separate pull rejection
+on the unmodified 861eb7d4 baseline. Magnet now uses the existing main-ready
+and first-face callbacks to admit an already-delivered main completion once
+the exact destination face is painted, matching the engine's face requirement
+and the existing TNT mechanism. No authored timing or asset changed.
+
+PASS Native identity/original assets, fast and full QA with Native sync skipped
+(530 suites / 4011 tests, Gameplay KING 330), and Swift gameplay 577 tests,
+including the full-board regression. Twelve hosted Native tests passed on the
+dedicated iPhone 13 Simulator. After a real Spaceship Magnet transaction the
+test injected a zero-scale ordinary die, verified its automatic recovery with
+an identical model, and exercised actual 3+2 to NO MOVES and Fail. The charged
+case delivered and saved the Wild. Flow tests verified automatic retry and
+bounded recovery. Logs: /tmp/stack-magnet-{fix-ios,fix-fast,fix-full,core,native-tests}.log.
+
+Final Native code: full QA (no Native sync) and Native identity passed again.
+The final combined Simulator run passed the post-Spaceship 3+2 Fail path,
+all ten endgame-flow tests and both directions of ordinary Magnet, including
+the destination case that failed on 861eb7d4. The charged Spaceship fixture
+hit the existing pull timeout in that batch, then passed (1/0) in isolation
+without any source change, including the visible and durable Wild reward.
+See /tmp/stack-magnet-{baseline-test,final-sim,final-charged-retry,final-full}.log.
+
+Normal Stack to Six Debug build succeeded and was installed in place on the
+dedicated iPhone 13 Simulator. Verified exact Native bundle and matching
+installed dylib SHA-256 eb942fbd97ee3628f4e7b12184357f24f48a0d5918f943e55115ea4f1f28921b,
+normal launch PID 79938, visible Home, and SpringBoard Silent Mode On. Both
+canonical save files were byte-identical before testing, after installation
+and after normal launch, including across Simulator container reassignment.
+Receipts: /tmp/stack-magnet-preview-{build,install}.log,
+/tmp/stack-magnet-saves-postlaunch.sha256, /tmp/stack-magnet-preview-home.png.
+Physical acceptance remains NEEDS PHYSICAL TEST.
+
 ## 2026-12-04 · Earlier Native Barrel and TNT explosion cues
 
 The Barrel and core TNT `tnt3.wav` layers now start 200ms after the accepted

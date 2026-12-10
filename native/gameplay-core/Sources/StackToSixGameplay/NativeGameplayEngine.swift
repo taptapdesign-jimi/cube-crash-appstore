@@ -1544,23 +1544,18 @@ public final class NativeGameplayEngine {
         guard validBefore(),let destinationIndex=state.tiles.firstIndex(where:{$0.id==special.destination.id && $0.value==6}) else{return rejected("source_magnet_lazy_scope_not_current")}
         // PWA app-merge hides the consumed six at the second impact, while
         // keeping this exact grid cell reserved until survivor conversion.
-        state.tiles[destinationIndex].visible=false;state.tiles[destinationIndex].alpha=0
-        let owned=Set(special.targets.map(\.id));state.tiles.removeAll{owned.contains($0.id)}
-        let captured=state
-        func valid()->Bool {
-            guard state==captured,pendingSpecial==special,pendingSourceMagnetLazyRespawn==nil else{return false}
-            let accepted=sourceCurrent()
-            return accepted && sourceMagnetLazyRespawnEnabled && state==captured && pendingSpecial==special && pendingSourceMagnetLazyRespawn==nil
-        }
+        var proposed=before
+        proposed.tiles[destinationIndex].visible=false;proposed.tiles[destinationIndex].alpha=0
+        let owned=Set(special.targets.map(\.id));proposed.tiles.removeAll{owned.contains($0.id)}
         var refused=false
         func draw()->Double {
-            guard valid(),!refused else{refused=true;return 0}
+            guard validBefore(),!refused else{refused=true;return 0}
             let roll=nextRandom()
-            guard valid(),roll.isFinite,roll>=0,roll<1 else{refused=true;return 0}
+            guard validBefore(),roll.isFinite,roll>=0,roll<1 else{refused=true;return 0}
             return roll
         }
         func find(_ count:Int)->[NativeCell] {
-            var empties=NativeMagnetRules.emptyCells(state:captured)
+            var empties=NativeMagnetRules.emptyCells(state:proposed)
             if empties.count>1 {for index in stride(from:empties.count-1,through:1,by:-1) {
                 let roll=draw();if refused{return []};empties.swapAt(index,Int(floor(roll*Double(index+1))))
             }}
@@ -1572,7 +1567,7 @@ public final class NativeGameplayEngine {
         // This component requires the literal normal all-target branch. The
         // source shortage retry/catch owns a separate real continuation; none
         // is manufactured here or borrowed from Raw's eager transaction.
-        guard !refused,valid(),cells.count==count else{return rejected("source_magnet_target_shortage_continuation_not_bound")}
+        guard !refused,validBefore(),cells.count==count else{return rejected("source_magnet_target_shortage_continuation_not_bound")}
         if reserved.count<6 {
             let extras=find(12);var used=Set(reserved);let opens=Set(cells)
             for cell in extras {
@@ -1581,10 +1576,11 @@ public final class NativeGameplayEngine {
                 reserved.append(cell);used.insert(cell)
             }
         }
-        guard !refused,valid() else{return rejected("source_magnet_lazy_draw_retired")}
+        guard !refused,validBefore() else{return rejected("source_magnet_lazy_draw_retired")}
         let values=NativeMagnetRules.forcedReplacementValues(count:count,random:draw)
-        guard !refused,valid(),values.count==count else{return rejected("source_magnet_lazy_values_retired")}
+        guard !refused,validBefore(),values.count==count else{return rejected("source_magnet_lazy_values_retired")}
         let slots=zip(cells,values).enumerated().map{NativeSourceMagnetLazySlot(index:$0.offset,cell:$0.element.0,forcedValue:$0.element.1)}
+        state=proposed
         pendingSourceMagnetLazyRespawn = .init(transactionID:transactionID,generation:generation,revision:special.revision,
             slots:slots,reserved:reserved,destinationID:special.destination.id,avoiding:special.destination.value)
         sourceMagnetLazyOpens=[:];sourceMagnetLazyValueCommits=[];sourceMagnetLazySettled=[];sourceMagnetLazyReserveFill=nil;sourceMagnetLazyReserveCommits=[];sourceMagnetLazyConversion=nil;sourceMagnetLazyConversionCommitted=false;sourceMagnetLazyResolutionReleased=false

@@ -2470,6 +2470,27 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
         alpha=1;visual.alpha=1;face.alpha=1;pips.alpha=1;pips.isHidden=false
     }
 
+    /// Only repair an exact, settled ordinary face whose artwork already exists.
+    /// Missing frames belong to the owning transaction or board recovery.
+    func ensureSourcePlayableRegularFace()->Bool {
+        let local=sourceLocalScale
+        func painted()->Bool {
+            !isHidden && !visual.isHidden && !face.isHidden && !pips.isHidden &&
+                alpha>0.01 && visual.alpha>0.01 && face.alpha>0.01 && pips.alpha>0.01 &&
+                abs(local.x)>0.01 && abs(local.y)>0.01 &&
+                abs(visual.xScale)>0.01 && abs(visual.yScale)>0.01
+        }
+        if painted() {return sourceEventMode == "static"}
+        guard sourceTutorialNormalizationReady,sourceBoardEntryBinding==nil,
+              !sourceAppSpawnOwnsOuterScale,!sourceOuterOwners.competes,!sourceSkipIdleScaleReset,
+              !sourceIdleTimelinePresent,!sourceMagnetSurvivorFacePending,sourceLockedSpawnMarkers.isEmpty,
+              sourceEventMode=="static",face.texture != nil,!pips.children.isEmpty else{return false}
+        repairSourceLevelFlowVisual()
+        paintSourceOuterScale(CGPoint(x:1,y:1))
+        isHidden=false;visual.isHidden=false;face.isHidden=false
+        return true
+    }
+
     func setDragging(_ active: Bool,sourceOuterTransform:Bool=false) {
         guard !disposed else { return }
         if active,var motion=sourceBeeHostMotion {

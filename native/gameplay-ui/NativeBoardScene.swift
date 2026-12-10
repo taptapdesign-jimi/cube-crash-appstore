@@ -2505,7 +2505,11 @@ final class NativeBoardScene: SKScene {
         },clean:{[weak self] reason,reply in
             guard let self,current() else{reply();return};self.handleResolution(NativeResolution(.complete,reason:reason));reply()
         },noMoves:{[weak self] reply in guard let self,current() else{reply();return};_=self.beginSourceNoMovesFromLevelEndCaller();reply()},
-        continued:{[weak self] in guard let self,current() else{return};_=self.sourceCanonicalSaveBinding?.notify(.levelCheckContinue);self.onStateChange?(self.engine.state)}))
+        continued:{[weak self] in guard let self,current() else{return};_=self.sourceCanonicalSaveBinding?.notify(.levelCheckContinue);self.onStateChange?(self.engine.state)},
+        captureUnavailable:{[weak self] in
+            guard let self,current() else{return}
+            self.onSourcePresentationFailure?("source_level_end_board_unavailable",generation)
+        }))
         guard current() else{flow.dispose();return false}
         sourceLevelEndCaller=flow;sourceLevelEndCallerGeneration=generation
         guard ledger.connectLevelCheckWriter(current:{[weak self] in current() && self?.sourceLevelEndCaller === flow}) else{sourceLevelEndCaller=nil;sourceLevelEndCallerGeneration=nil;flow.dispose();return false}
@@ -2632,6 +2636,9 @@ final class NativeBoardScene: SKScene {
         else{return false}
         return NativeSourceEndgameChecker.idleHintEligible(state:physical.state,runtime:physical.tiles)
     }
+    #if DEBUG
+    var developerMagnetFaceDemoPending=false
+    #endif
     private func sourceLevelEndGate(scope:NativeGameplaySourceContext.Scope)->NativeSourceLevelEndCallerFlow.Gate? {
         guard sourceAnimationBindingAdmissionOpen,scope.current,let registry=scope.registries.snapshot(isWild:false) else{return nil}
         if registry.failScreenPending || engine.flags.busyEnding{return .stop}
@@ -2656,6 +2663,30 @@ final class NativeBoardScene: SKScene {
             }
         }
         guard let mandatory=sourceMandatoryCellOwner,engine.sourceMandatoryMergeCellWriterID==sourceMandatoryCellWriterID else{return nil}
+        #if DEBUG
+        if developerMagnetFaceDemoPending,
+           engine.pendingSpecial==nil,engine.sourceMagnetPostCommit==nil,
+           board.canonicalState.activeTiles.map(\.value).sorted()==[2,3],
+           let two=board.canonicalState.activeTiles.first(where:{$0.value==2}),
+           let node=nodesByID[two.id],board.isStillCurrent() {
+            developerMagnetFaceDemoPending=false
+            node.paintSourceOuterScale(.zero)
+            return .retry(500,"developer-magnet-hidden-face")
+        }
+        #endif
+        if engine.state.tutorial == nil || engine.state.tutorial?.done == true {
+            for tile in board.canonicalState.tiles where !tile.isWild && !tile.sourceResidualWildPresence &&
+                !tile.transientSpawn && !tile.resolutionOwned && !tile.merge6CleanupOwned && !tile.nonFinalMerge6 {
+                guard board.isStillCurrent(),let physical=board.tiles[tile.id],
+                      let markers=captureSourceGameplayTileMarkers(tile.id) else{return nil}
+                let runtime=markers.noMovesRuntime(eventMode:physical.eventMode)
+                if NativeSourceEndgameChecker.active(tile,runtime:runtime),
+                   nodesByID[tile.id]?.ensureSourcePlayableRegularFace() != true {
+                    sourcePhysicalBoardCaptureDiagnostic="unplayable-regular-face=\(tile.id)"
+                    return nil
+                }
+            }
+        }
         if let pending=mandatory.pending {
             guard pending.generation==engine.state.generation else{return nil}
             let active=board.observedState.tiles.contains {tile in
@@ -5137,7 +5168,11 @@ final class NativeBoardScene: SKScene {
                     guard self.beginSourceMagnetHelper(plan) else{self.onPresentationFailure?("source_magnet_helper_producer_missing");self.retireSourceMagnetPull(entry);return}
                     let before=self.engine.state
                     let result=self.engine.prepareSourceMagnetLazyRespawn(transactionID:plan.id,generation:plan.generation,sourceCurrent:current)
-                    guard result.accepted,self.hideSourceMagnetConsumedSix(plan),let destination=self.nodesByID[plan.destination.id],
+                    guard result.accepted else {
+                        self.onSourcePresentationFailure?(result.resolution.reason,plan.generation)
+                        return
+                    }
+                    guard self.hideSourceMagnetConsumedSix(plan),let destination=self.nodesByID[plan.destination.id],
                         self.playSourceWildMergeSixParticles(ownerID:plan.id,archetype:.magnet,variant:plan.variant,
                             destination:destination,generation:plan.generation,pull:true),current() else {
                         self.onSourcePresentationFailure?("source_magnet_pull_shards_rejected",plan.generation);return
@@ -5298,6 +5333,8 @@ final class NativeBoardScene: SKScene {
             },commit:{[weak self,weak entry] receipt in
                 guard let self,let entry,!entry.retired,self.sourceMagnetMainEntries[plan.id] === entry else{return false}
                 return self.engine.commitSourceSpecialAbsorbMain(receiptID:receipt.id,generation:receipt.generation).accepted
+            },mainReady:{[weak self] in
+                self?.engine.sourceSpecialWildDestinationFaceDelivered(transactionID:plan.id,generation:plan.generation)==true
             },cancel:{[weak self] receipt in
                 guard let self else{return false}
                 let result=self.engine.cancelSourceSpecialAbsorb(receiptID:receipt.id,generation:receipt.generation)
@@ -5382,7 +5419,11 @@ final class NativeBoardScene: SKScene {
             },retireNativeRoots:{[weak entry] in entry?.owner.dispose()}))
         entry.capture=capture
         guard prepareSourceSpecialDestination(plan,node:entry.destination,scope:scope,random:{scope.smokeSession.nextVisualRandom()},
-            onFaceCancelled:{[weak self,weak entry] in if let entry {self?.retireSourceSpecialMainEntry(entry)}}),sourceMagnetMainNodeCurrent(entry.destination,generation:plan.generation),!entry.retired else{retireSourceSpecialMainEntry(entry);return false}
+            onFaceCancelled:{[weak self,weak entry] in if let entry {self?.retireSourceSpecialMainEntry(entry)}},
+            onFacePainted:{[weak capture] in _=capture?.resumeDeliveredMain()}),
+              sourceMagnetMainNodeCurrent(entry.destination,generation:plan.generation),!entry.retired else {
+            retireSourceSpecialMainEntry(entry);return false
+        }
         if sourceMagnetPullScope === scope {
             let prior=sourceMagnetBodyReleases;sourceMagnetBodyReleases=[:];prior.values.forEach{$0.1()}
             guard sourceAnimationBindingAdmissionOpen,!entry.retired,sourceMagnetMainEntries[plan.id] === entry,scope.current else{retireSourceSpecialMainEntry(entry);return false}

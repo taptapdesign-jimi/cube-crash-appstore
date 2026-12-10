@@ -1,12 +1,20 @@
 # Approved Production Baseline
 
-Updated: 2026-12-04
+Updated: 2026-12-10
 
-## Current Native checkpoint — Production ready v2
+## Current Native checkpoint — Production ready 1.0
+
+User-designated Stack to Six Native Git recovery checkpoint for app version 1.0.
+Annotated tag: `native-production-ready-v1.0`. It includes the Native Magnet
+and endgame fixes, Developer Magnet Test, score history updates, and the latest
+Backpack and Arcade Box layout refinements. Physical and App Store acceptance
+are tracked separately from this source checkpoint.
+
+## Historical Native checkpoint — Production ready v2
 
 The user approved saving this Native snapshot locally and online on 2026-12-04.
-Annotated tag: `production-ready-v2`. This is the current Git recovery
-checkpoint. [CURRENT_HANDOFF.md](CURRENT_HANDOFF.md) records the verified
+Annotated tag: `production-ready-v2`. This earlier Git recovery
+checkpoint remains immutable. [CURRENT_HANDOFF.md](CURRENT_HANDOFF.md) records the verified
 Simulator build and QA. Physical device and App Store acceptance keep their
 separate verification records.
 

@@ -48,6 +48,7 @@ final class NativeBackpackView:UIView,UICollectionViewDataSource,UICollectionVie
     }
     func scrollViewDidScroll(_ scrollView:UIScrollView){
         header.updateBackgroundForScroll(scrollView)
+        updateModalEdgeShadow()
         recordSeenUnread()
     }
     override var isHidden:Bool {didSet{refreshVisibleAlerts()}}
@@ -61,11 +62,34 @@ final class NativeBackpackView:UIView,UICollectionViewDataSource,UICollectionVie
     private var embedded=false
     private var modalColumns=2
     private var modalScrolling=false
+    private var modalSide:CGFloat?
+    private let modalViewportMask=CAShapeLayer()
+    private let modalEdgeShadow:CAShapeLayer = {
+        let shadow=CAShapeLayer()
+        shadow.fillColor=UIColor.white.cgColor
+        shadow.shadowColor=UIColor(red:0.54,green:0.32,blue:0.19,alpha:1).cgColor
+        shadow.shadowOffset=CGSize(width:0,height:4)
+        shadow.shadowRadius=5
+        shadow.shadowOpacity=0.28
+        shadow.opacity=0
+        shadow.actions=["opacity":NSNull()]
+        return shadow
+    }()
+    private lazy var arcadeEdgeShadowFade:CAGradientLayer = {
+        let fade=CAGradientLayer()
+        fade.startPoint=CGPoint(x:0,y:0.5);fade.endPoint=CGPoint(x:1,y:0.5)
+        fade.colors=[0,0,0.42,1,0.42,0,0].map{UIColor(white:1,alpha:$0).cgColor}
+        fade.locations=[0,0.14,0.3,0.5,0.7,0.86,1]
+        return fade
+    }()
     private(set) var arcadeDice=NativeBackpackCatalog.arcade
     // Corner alerts extend beyond the first row during their authored bounce.
-    func useModalLayout(columns:Int=2,scrolling:Bool=false){
-        let columns=max(2,min(3,columns)),changed = !embedded || modalColumns != columns || modalScrolling != scrolling
-        embedded=true;modalColumns=columns;modalScrolling=scrolling;header.isHidden=true;grid.isScrollEnabled=scrolling;grid.bounces=scrolling;grid.clipsToBounds=scrolling
+    func useModalLayout(columns:Int=2,scrolling:Bool=false,itemSide:CGFloat?=nil){
+        let columns=max(2,min(3,columns)),changed = !embedded || modalColumns != columns || modalScrolling != scrolling || modalSide != itemSide
+        if modalScrolling && !scrolling {
+            grid.setContentOffset(CGPoint(x:0,y:-grid.contentInset.top),animated:false)
+        }
+        embedded=true;modalColumns=columns;modalScrolling=scrolling;modalSide=itemSide;header.isHidden=true;grid.isScrollEnabled=scrolling;grid.bounces=scrolling;grid.clipsToBounds=scrolling
         if changed {grid.collectionViewLayout.invalidateLayout();grid.reloadData();setNeedsLayout()}
     }
     private(set) var sections:[NativeBackpackCatalog.Section]=[]
@@ -146,6 +170,7 @@ final class NativeBackpackView:UIView,UICollectionViewDataSource,UICollectionVie
     func apply(_ sections:[NativeBackpackCatalog.Section],includesArcade:Bool=false,arcadeDice:[NativeBackpackCatalog.Die]?=nil) {self.arcadeDice=arcadeDice ?? NativeBackpackCatalog.arcade;self.includesArcade=arcadeCrate || includesArcade;self.sections=arcadeCrate ? []:sections;seenUnreadDice.removeAll();grid.setContentOffset(CGPoint(x:0,y:-grid.contentInset.top),animated:false);grid.reloadData();setNeedsLayout();layoutIfNeeded()}
     override func layoutSubviews() {
         super.layoutSubviews()
+        layoutModalViewportMask()
         let row=JimiV9NavigationHeader.RowLayout(bounds:bounds,safeAreaTop:safeAreaInsets.top),height=embedded ? 16:row.headerHeight()
         header.bounds=CGRect(x:0,y:0,width:bounds.width,height:height);header.center=CGPoint(x:bounds.midX,y:height/2)
         NativeTabletLayout.labelFont(title,size:row.titleFontSize)
@@ -184,6 +209,48 @@ final class NativeBackpackView:UIView,UICollectionViewDataSource,UICollectionVie
             if layout.itemSize.width != side {layout.itemSize=CGSize(width:side,height:side);layout.headerReferenceSize=CGSize(width:grid.bounds.width,height:100);layout.invalidateLayout()}
         }
     }
+    private func layoutModalViewportMask() {
+        guard embedded,modalScrolling,!bounds.isEmpty else {
+            layer.mask=nil
+            modalEdgeShadow.removeFromSuperlayer()
+            return
+        }
+        let width=bounds.width,height=bounds.height
+        let curve=min(12,height/8)
+        let path=UIBezierPath()
+        let topEdgeY:CGFloat=arcadeCrate ? 0:curve
+        let topControlY=arcadeCrate ? 2*curve:-curve
+        path.move(to:CGPoint(x:0,y:topEdgeY))
+        path.addQuadCurve(to:CGPoint(x:width,y:topEdgeY),controlPoint:CGPoint(x:width/2,y:topControlY))
+        let shadowPath=UIBezierPath(cgPath:path.cgPath)
+        shadowPath.addLine(to:CGPoint(x:width,y:-20))
+        shadowPath.addLine(to:CGPoint(x:0,y:-20))
+        shadowPath.close()
+        path.addLine(to:CGPoint(x:width,y:height-curve))
+        path.addQuadCurve(to:CGPoint(x:0,y:height-curve),controlPoint:CGPoint(x:width/2,y:height+curve))
+        path.close()
+        CATransaction.begin();CATransaction.setDisableActions(true)
+        modalViewportMask.frame=bounds;modalViewportMask.path=path.cgPath
+        layer.mask=modalViewportMask
+        modalEdgeShadow.frame=bounds
+        modalEdgeShadow.path=shadowPath.cgPath
+        modalEdgeShadow.shadowPath=shadowPath.cgPath
+        if arcadeCrate {
+            arcadeEdgeShadowFade.frame=modalEdgeShadow.bounds
+            modalEdgeShadow.mask=arcadeEdgeShadowFade
+        }
+        if modalEdgeShadow.superlayer==nil {layer.addSublayer(modalEdgeShadow)}
+        updateModalEdgeShadow()
+        CATransaction.commit()
+    }
+    private func updateModalEdgeShadow() {
+        guard modalEdgeShadow.superlayer != nil else{return}
+        modalEdgeShadow.opacity=Float(min(1,max(0,grid.contentOffset.y/12)))
+    }
+    override func point(inside point:CGPoint,with event:UIEvent?)->Bool {
+        guard super.point(inside:point,with:event) else{return false}
+        return layer.mask === modalViewportMask ? (modalViewportMask.path?.contains(point) ?? true):true
+    }
     private var tabletGridMetrics:(side:CGFloat,gap:CGFloat,lineGap:CGFloat,verticalInset:CGFloat)? {
         guard !embedded,NativeTabletLayout.applies(bounds.size),grid.bounds.width>64 else{return nil}
         let width=grid.bounds.width,oldSide=floor((width-64-32)/3)
@@ -193,8 +260,9 @@ final class NativeBackpackView:UIView,UICollectionViewDataSource,UICollectionVie
         let side=(width-64-2*gap)/3
         return (side,gap,20+oldSide-side,(oldSide-side)/2)
     }
-    // The board modal shows one World: keep every row inside its available height.
+    // Standalone embedded layouts without an explicit side fit their rows.
     private var modalItemSide:CGFloat {
+        if let modalSide {return modalSide}
         if modalScrolling {return max(1,floor((bounds.width-48-CGFloat(modalColumns-1)*16)/CGFloat(modalColumns)))}
         let rows=max(1,sections.reduce(0){$0+($1.dice.count+modalColumns-1)/modalColumns}+(includesArcade ? (arcadeDice.count+modalColumns-1)/modalColumns:0))
         let available=max(0,bounds.height-32-CGFloat(rows-1)*16)
@@ -245,6 +313,10 @@ final class NativeBackpackView:UIView,UICollectionViewDataSource,UICollectionVie
         let windowLayer=window.layer.presentation() ?? window.layer
         let paintedGrid=grid.layer.presentation() ?? grid.layer
         guard paintedGrid.bounds.contains(paintedGrid.convert(point,from:windowLayer)) else{return nil}
+        if layer.mask === modalViewportMask {
+            let paintedScreen=layer.presentation() ?? layer
+            guard modalViewportMask.path?.contains(paintedScreen.convert(point,from:windowLayer)) == true else{return nil}
+        }
         for cell in grid.visibleCells {
             let painted=cell.layer.presentation() ?? cell.layer
             guard painted.opacity>0.01,hypot(painted.transform.m11,painted.transform.m12)>0.01 else{continue}

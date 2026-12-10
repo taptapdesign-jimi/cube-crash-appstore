@@ -60,13 +60,22 @@ final class NativeArcadeCrateTests: XCTestCase {
         screen.grid.layoutIfNeeded()
         XCTAssertEqual(screen.grid.numberOfItems(inSection:0),22)
         XCTAssertTrue(screen.grid.isScrollEnabled)
+        let viewportPath=try XCTUnwrap((screen.layer.mask as? CAShapeLayer)?.path)
+        let halfCurve=min(12,screen.bounds.height/8)/2
+        XCTAssertTrue(viewportPath.contains(CGPoint(x:8,y:halfCurve)))
+        XCTAssertFalse(viewportPath.contains(CGPoint(x:screen.bounds.midX,y:halfCurve)))
         let last=IndexPath(item:21,section:0)
         let side=screen.collectionView(screen.grid,layout:screen.grid.collectionViewLayout,sizeForItemAt:last).width
-        XCTAssertEqual(side,floor((screen.bounds.width-48-32)/3),accuracy:0.001)
-        let fourthRow=try XCTUnwrap(screen.grid.layoutAttributesForItem(at:IndexPath(item:9,section:0))).frame
-        let visibleFourthRow=screen.grid.bounds.intersection(fourthRow).height
-        XCTAssertEqual(visibleFourthRow,side*0.3,accuracy:0.01)
-        XCTAssertFalse(screen.grid.indexPathsForVisibleItems.contains(IndexPath(item:12,section:0)))
+        XCTAssertLessThanOrEqual(side,floor((screen.bounds.width-48-16)/2))
+        let fifth=try XCTUnwrap(screen.grid.layoutAttributesForItem(at:IndexPath(item:4,section:0))).frame
+        let sixth=try XCTUnwrap(screen.grid.layoutAttributesForItem(at:IndexPath(item:5,section:0))).frame
+        XCTAssertEqual(fifth.minY,sixth.minY)
+        XCTAssertGreaterThan(sixth.minX,fifth.minX)
+        XCTAssertTrue(screen.grid.bounds.contains(fifth))
+        XCTAssertTrue(screen.grid.bounds.contains(sixth))
+        let seventh=try XCTUnwrap(screen.grid.layoutAttributesForItem(at:IndexPath(item:6,section:0))).frame
+        XCTAssertEqual(screen.grid.bounds.intersection(seventh).height,side*0.35,accuracy:0.01)
+        XCTAssertFalse(screen.grid.indexPathsForVisibleItems.contains(IndexPath(item:8,section:0)))
         XCTAssertGreaterThan(screen.grid.contentSize.height,screen.grid.bounds.height)
         let output="/tmp/progressive-box-\(UIDevice.current.userInterfaceIdiom == .pad ? "ipad":"iphone")"
         try UIGraphicsImageRenderer(bounds:window.bounds).image{window.layer.render(in:$0.cgContext)}.pngData()?.write(to:URL(fileURLWithPath:output+"-top.png"))
@@ -81,6 +90,22 @@ final class NativeArcadeCrateTests: XCTestCase {
         try await wait{controller.detail == nil && controller.view.isUserInteractionEnabled}
         XCTAssertEqual(screen.grid.contentOffset.y,offset.y,accuracy:0.01)
         XCTAssertEqual(screen.arcadeDice.map(\.id),dice.map(\.id))
+
+        let sixDice=NativeGameplayBackpackController(
+            root:NativeTestResources.root,sections:[],includesArcade:true,arcadeDice:Array(dice.prefix(6)),
+            motion:NativeRouteMotion(home:JimiV9HomeView(frame:.zero,assets:assets),hub:JimiV9HubView(frame:.zero,assets:assets))
+        )
+        defer {sixDice.dispose()}
+        sixDice.loadViewIfNeeded()
+        for (size,scrolls) in [(CGSize(width:390,height:844),false),(CGSize(width:320,height:568),true)] {
+            sixDice.view.frame=CGRect(origin:.zero,size:size)
+            sixDice.viewDidLayoutSubviews()
+            let collection=try XCTUnwrap(sixDice.screen)
+            collection.layoutIfNeeded();collection.grid.layoutIfNeeded()
+            XCTAssertEqual(collection.grid.isScrollEnabled,scrolls)
+            let finalTile=try XCTUnwrap(collection.grid.layoutAttributesForItem(at:IndexPath(item:5,section:0))).frame
+            XCTAssertEqual(collection.grid.bounds.contains(finalTile),!scrolls)
+        }
     }
 
     func testMountedCrateScreenAndGameplayModalCaptureViewportEvidence() async throws {

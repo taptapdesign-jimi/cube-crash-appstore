@@ -5,7 +5,7 @@ import StackToSixNativeState
 /// Native Settings DEV commands are admitted by the app
 /// route owner; the panel itself has no save or gameplay authority.
 enum NativeDeveloperAction: String, CaseIterable {
-    case show, hide, legendary, reset, newCard = "new-card", clean = "clean-board", arcadeClean = "arcade-clean-board", beachClean = "beach-clean-board", area55Clean = "area55-clean-board", fail = "fail-screen", endGame = "end-game", lastMerge = "last-merge", intro
+    case show, hide, legendary, reset, newCard = "new-card", clean = "clean-board", arcadeClean = "arcade-clean-board", beachClean = "beach-clean-board", area55Clean = "area55-clean-board", fail = "fail-screen", endGame = "end-game", lastMerge = "last-merge", intro, magnetTest = "magnet-test"
     var title: String {
         switch self {
         case .show: return "Show Card"
@@ -21,6 +21,7 @@ enum NativeDeveloperAction: String, CaseIterable {
         case .endGame: return "End Game"
         case .lastMerge: return "LAST MERGE"
         case .intro: return "Intro"
+        case .magnetTest: return "Magnet Test"
         }
     }
 }
@@ -126,10 +127,10 @@ final class NativeDeveloperPicker: UIViewController {
 @MainActor
 final class NativeDeveloperGameplayHost: UIViewController {
     let bootstrap: NativeBootstrap
-    private let directory: URL, board: Int
+    private let directory: URL, board: Int?
     private let close = JimiV9PlainButton(type: .custom)
     private var closed = false
-    init(bootstrap: NativeBootstrap, directory: URL, board: Int) {
+    init(bootstrap: NativeBootstrap, directory: URL, board: Int?) {
         self.bootstrap = bootstrap; self.directory = directory; self.board = board
         super.init(nibName: nil, bundle: nil); modalPresentationStyle = .fullScreen
     }

@@ -166,6 +166,7 @@ final class JimiNativeSettingsView: UIView, UIGestureRecognizerDelegate, UIScrol
             case .legendary: palette = (0xD6A13D,0xA87824)
             case .reset: palette = (0x735C4C,0x5A4639)
             case .newCard: palette = (0xF35F37,0xC64A2A)
+            case .magnetTest: palette = (0x52924D,0x356836)
             case .clean,.arcadeClean,.beachClean,.area55Clean: palette = (0xE9A03A,0xBD7627)
             default: palette = (0xE8744A,0xC95E39)
             }

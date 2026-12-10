@@ -807,6 +807,9 @@ final class NativeBootstrap {
         guard completeNativeGameplayEnabled,!disposed,self.gameplay === gameplay,
               let scope=gameplay.sourceScope,scope.current,let scene=gameplay.boardScene,
               scene.publishSourceInstalledSpawnWriters(scope:scope) else{completion(false);return}
+        #if DEBUG
+        scene.developerMagnetFaceDemoPending=developerMagnetTest
+        #endif
         let generation=gameplay.engine.state.generation
         gameplay.configureSourceCompleteNoMoves(scope:scope,persistStuckState:{[weak self,weak gameplay] in
             guard let self,let gameplay,!self.disposed,self.gameplay === gameplay,
@@ -1846,7 +1849,10 @@ final class NativeBootstrap {
         errorLabel.accessibilityIdentifier = "native.profile.error"
         host.view.addSubview(errorLabel)
     }
-    func launchDeveloperBoard(_ board: Int) { controller?.launchDeveloperBoard(board) }
+    func launchDeveloperBoard(_ board: Int?) { controller?.launchDeveloperBoard(board) }
+    #if DEBUG
+    private var developerMagnetTest = false
+    #endif
 
     private func openDeveloperAction(_ action: NativeDeveloperAction, presenter: UIViewController) throws {
         guard NativeBuildMode.developerToolsAvailable,!disposed, let app = presenter as? NativeAppController,
@@ -1901,6 +1907,11 @@ final class NativeBootstrap {
             routeFeedback("modal-open");presenter.present(picker,animated:false)
         case .fail:
             presentDeveloperResult(action,board:board,stars:0,presenter:presenter)
+        case .magnetTest:
+            guard current() else{return}
+            let preview = try makeDeveloperMagnetTest()
+            routeFeedback("modal-open")
+            presenter.present(preview,animated:false)
         case .endGame,.lastMerge:
             let cores = NativeWildArchetype.allCases.map { NativeDeveloperPicker.Choice(title: String(describing: $0).capitalized,value: $0.rawValue) }
             let variants = NativeSpecialDiceRegistry.variants.values.sorted { $0.id < $1.id }.map { NativeDeveloperPicker.Choice(title: $0.id == "bloob-ball" ? "Gassy (BLOOB POD)":$0.id,value: $0.id) }
@@ -2034,14 +2045,25 @@ final class NativeBootstrap {
         ],board:board,stage:board,moves:49)
         return try makeDeveloperGameplayPreview(state:state,replay:true)
     }
+    private func makeDeveloperMagnetTest() throws -> UIViewController {
+        let state = NativeBoardState(tiles:[
+            .init(id:"dev-magnet-ship",cell:.init(column:1,row:3),value:6,archetype:.magnet,variant:"spaceship"),
+            .init(id:"dev-magnet-contact",cell:.init(column:2,row:3),value:1),
+            .init(id:"dev-magnet-donor",cell:.init(column:3,row:3),value:4)
+        ],mode:.arcade,board:4,stage:4,moves:22,score:9900,wildMeter:0.72,arcadeVariant:.endurance)
+        return try makeDeveloperGameplayPreview(state:state,magnetTest:true)
+    }
     /// All interactive DEV fixtures use one disposable profile and the normal
     /// gameplay/result assembly. The player's real store is never borrowed.
-    private func makeDeveloperGameplayPreview(state:NativeBoardState,replay:Bool=false) throws -> UIViewController {
+    private func makeDeveloperGameplayPreview(state:NativeBoardState,replay:Bool=false,magnetTest:Bool=false) throws -> UIViewController {
         let board=state.board
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("stacktosix-dev-\(UUID().uuidString)",isDirectory: true)
         let previewStore = NativeSaveStore(directory: directory)
         do {
-            var profile = NativeSaveEnvelope(settings: envelope.settings,journeyRuns: [board: state])
+            let arcade = state.mode == .arcade
+            var profile = NativeSaveEnvelope(settings:envelope.settings,
+                journeyRuns:arcade ? [:]:[board:state],arcadeRun:arcade ? state:nil)
+            if let variant=state.arcadeVariant {profile.activeArcadeVariant=variant}
             profile.settings.musicEnabled = false
             profile.progression.firstPlayTutorialComplete = true
             // The ordinary end-game fixture previews a replay so no first-card
@@ -2049,7 +2071,15 @@ final class NativeBootstrap {
             profile.progression.completedJourneyBoards = replay ? Set(1...board):Set(1..<board)
             profile.progression.lastOpenedJourneyBoard = board
             try previewStore.save(profile)
-            let child = try NativeBootstrap(root: root,store: previewStore,showStudioIntro: false,sourceContext: sourceContext,ownsSourceContext: false)
+            // The test uses the same fixed draw as the mounted Endurance regression.
+            // Borrow the application's transport but keep the test draws and scope local.
+            let context = magnetTest ? NativeGameplaySourceContext(service:sourceContext.service,
+                visualRandom:{0.4},sourceMicrotaskTasks:sourceContext.sourceMicrotaskTasks):sourceContext
+            let child = try NativeBootstrap(root:root,store:previewStore,showStudioIntro:false,
+                sourceContext:context,ownsSourceContext:magnetTest)
+            #if DEBUG
+            child.developerMagnetTest=magnetTest
+            #endif
             child.completeNativeGameplayEnabled = completeNativeGameplayEnabled
             child.sourceCanonicalGameplaySaveEnabled = sourceCanonicalGameplaySaveEnabled
             child.sourceInitialRegularResumeEnabled = sourceInitialRegularResumeEnabled
@@ -2066,7 +2096,7 @@ final class NativeBootstrap {
             child.sourceOrdinaryEndgamePresentationEnabled = sourceOrdinaryEndgamePresentationEnabled
             child.sourceSpecialIdlePresentationEnabled = sourceSpecialIdlePresentationEnabled
             child.sourceWildShimmerPresentationEnabled = sourceWildShimmerPresentationEnabled
-            return NativeDeveloperGameplayHost(bootstrap: child,directory: directory,board: board)
+            return NativeDeveloperGameplayHost(bootstrap:child,directory:directory,board:arcade ? nil:board)
         } catch { try? FileManager.default.removeItem(at: directory); throw error }
     }
 
