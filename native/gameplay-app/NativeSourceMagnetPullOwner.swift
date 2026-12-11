@@ -58,7 +58,7 @@ import Foundation
   guard !closed else{return false};let answer=hooks.current();return answer && !closed
  }
  private func owns(_ entry:Entry)->Bool {!closed && !entry.retired && entries[entry.target.id] === entry}
- @discardableResult func start(targets:[Target],destination:NativeSourceMagnetPullMotion.Point,tileSize:Double=128)->Bool {
+ @discardableResult func start(targets:[Target],destination:NativeSourceMagnetPullMotion.Point,tileSize:Double=128,woodPickup:Bool=false,woodPreview:Bool=false)->Bool {
   guard !begun,!starting,current(),!targets.isEmpty,Set(targets.map(\.id)).count==targets.count else{return false}
   starting=true;begun=true
   // Literal protect/stop-idle pass completes for ALL targets before its one
@@ -74,7 +74,7 @@ import Foundation
   for (index,target) in targets.enumerated() {
    guard current() else{finish(.unavailable);return false}
    let motion=NativeSourceMagnetPullMotion(start:target.pose.point,destination:destination,rotation:target.pose.rotation,
-    scaleX:target.pose.scaleX,scaleY:target.pose.scaleY,index:index,count:targets.count,tileSize:tileSize,random:{[weak self] in
+    scaleX:target.pose.scaleX,scaleY:target.pose.scaleY,index:index,count:targets.count,tileSize:tileSize,woodPickup:woodPickup,random:{[weak self] in
      guard let self,self.current() else{return .nan};let value=self.hooks.random();return self.current() ? value:.nan
     })
    guard current(),let motion,hooks.prepareRoot(target),current() else{finish(.unavailable);return false}
@@ -91,7 +91,15 @@ import Foundation
    entry.lease=lease
   }
   timeoutSequence &+= 1;let timeoutID=timeoutSequence;activeTimeout=timeoutID
-  let timeout=hooks.scheduleTimeout(2000,{[weak self] in
+  // The DEV guard stays active through replacement landing and board commit,
+  // so its budget must include both the slower travel and the staggered opens.
+  var timeoutMilliseconds=2000
+  if woodPreview {
+   let lastRootEnd=ordered.map { $0.motion.delay + $0.motion.duration }.max() ?? 0
+   let lastOpenDelay=(ordered.count-1)*NativeSourceMagnetRespawnOwner.openStaggerMilliseconds
+   timeoutMilliseconds += Int(ceil(lastRootEnd*1000)) + lastOpenDelay
+  }
+  let timeout=hooks.scheduleTimeout(timeoutMilliseconds,{[weak self] in
    guard let self,!self.closed,self.activeTimeout==timeoutID else{return}
    self.activeTimeout=nil;self.cancelTimeout=nil
    guard self.current() else{self.finish(.unavailable);return}

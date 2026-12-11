@@ -56,13 +56,13 @@ import SpriteKit
 @MainActor final class NativeSourceMagnetImpactOwner:NativeSourceAnimationParticipant {
     private weak var node:NativeDiceNode?
     private let service:NativeSourceAnimationClockService,current:()->Bool
-    private let generation:UInt64
+    private let generation:UInt64,woodPullCount:Int
     private var lease:NativeSourceAnimationClockService.Lease?
     private let token=UUID()
     private var base:CGPoint?,closed=false
     var onFinished:(()->Void)?
-    init(node:NativeDiceNode,service:NativeSourceAnimationClockService,generation:UInt64,current:@escaping()->Bool){
-        self.node=node;self.service=service;self.generation=generation;self.current=current
+    init(node:NativeDiceNode,service:NativeSourceAnimationClockService,generation:UInt64,woodPullCount:Int=0,current:@escaping()->Bool){
+        self.node=node;self.service=service;self.generation=generation;self.woodPullCount=woodPullCount;self.current=current
     }
     private func valid()->Bool {
         guard !closed,let captured=node,captured.sourceContactNodeAlive,captured.sourceGeneration==generation,captured.sourceMagnetImpactToken==token else{return false}
@@ -102,7 +102,22 @@ import SpriteKit
     }
     func advanceSourceAnimation(seconds:Double) {
         guard valid(),let node,let base else{dispose();return}
-        let pose=Self.pose(seconds:seconds)
+        var pose=Self.pose(seconds:seconds)
+        #if DEBUG
+        if woodPullCount>0 {
+            let launch=NativeSourceMagnetPullMotion.woodFirstLaunch(count:woodPullCount)
+            let firstHit=launch+NativeSourceMagnetPullMotion.woodFlightDuration
+            let lastHit=firstHit+Double(min(woodPullCount,4)-1)*NativeSourceMagnetPullMotion.woodLaunchStagger
+            // A quick kick on release and two recoil accents driven by the existing impact clock.
+            let kick=max(0,1-abs(seconds-launch)/0.032)
+            let first=max(0,1-abs(seconds-firstHit)/0.025)
+            let last=woodPullCount>1 ? max(0,1-abs(seconds-lastHit)/0.040):0
+            let recoil=CGFloat(0.10*first+0.18*last)
+            pose.scale.x *= 1+recoil
+            pose.scale.y *= 1-recoil
+            pose.rotation -= CGFloat(0.16*kick)
+        }
+        #endif
         node.visual.xScale=base.x*pose.scale.x;node.visual.yScale=base.y*pose.scale.y;node.dragInnerTilt=pose.rotation
     }
     private func finish() {

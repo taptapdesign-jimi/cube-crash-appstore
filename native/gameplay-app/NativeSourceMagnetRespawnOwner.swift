@@ -17,6 +17,7 @@ import Foundation
         let verify:(Int)->Bool
         let finished:(Completion)->Void
     }
+    static let openStaggerMilliseconds = 150
     private let hooks:Hooks
     private var count=0,successful=0,pending:Set<Int>=[],closed=false,begun=false
     private var cancels:[UInt64:()->Void]=[:],nextSchedule:UInt64=0
@@ -58,7 +59,7 @@ import Foundation
         // waitForMagnet(0); no synchronous fabricated open is substituted.
         for index in 0..<count {
             guard current() else{return}
-            _=wait(index*150){[weak self] in self?.open(index)}
+            _=wait(index*Self.openStaggerMilliseconds){[weak self] in self?.open(index)}
         }
     }
     private func open(_ index:Int){

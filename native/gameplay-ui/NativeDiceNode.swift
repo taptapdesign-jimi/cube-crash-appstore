@@ -1092,6 +1092,67 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
         bloobReactionSurface=surface;return surface
     }
     private let face = SKSpriteNode()
+    #if DEBUG
+    private var developerWoodDice: NativeDeveloperWoodDice?
+    private var developerWoodOriginalStackAlpha: CGFloat?
+    var developerWoodMagnetLift: CGFloat = 0
+
+    func reconcileDeveloperWoodDice() {
+        guard !disposed, !isSpecial, (!locked || sourceMagnetPullProtected), (1...6).contains(value) else {
+            retireDeveloperWoodDice()
+            return
+        }
+        let model: NativeDeveloperWoodDice
+        if let existing = developerWoodDice {
+            model = existing
+        } else {
+            guard NativeDeveloperWoodDice.isAvailable else { return }
+            model = NativeDeveloperWoodDice(tileID: tileID)
+            developerWoodDice = model
+            visual.addChild(model)
+            model.zPosition = face.zPosition
+            face.shader = NativeDeveloperWoodDice.transparentFace
+            // Source stack frames can nest their old faces under containers.
+            // Suppress their composite paint without changing layer ownership.
+            developerWoodOriginalStackAlpha = stack.alpha
+            stack.alpha = 0
+        }
+        let clear = NativeDeveloperWoodDice.transparentFace
+        for pip in pips.children {
+            if let sprite = pip as? SKSpriteNode, sprite.shader == nil { sprite.shader = clear }
+            if let shape = pip as? SKShapeNode, shape.fillShader == nil { shape.fillShader = clear }
+        }
+        model.show(value, depth: NativeDeveloperWoodDice.visualDepth(for: tileID, value: value, gameplayDepth: depth))
+        model.position = CGPoint(x: face.position.x, y: face.position.y + developerWoodMagnetLift)
+        model.zRotation = face.zRotation
+        model.alpha = face.alpha
+        model.isHidden = face.isHidden
+    }
+
+    func setDeveloperWoodFusionCovered(_ covered: Bool) { developerWoodDice?.setFusionCovered(covered) }
+
+    func setDeveloperWoodShadowCovered(_ covered: Bool) {
+        let clear = NativeDeveloperWoodDice.transparentFace
+        if covered, shadow.shader == nil { shadow.shader = clear }
+        else if !covered, shadow.shader === clear { shadow.shader = nil }
+    }
+
+    private func retireDeveloperWoodDice() {
+        guard let model = developerWoodDice else { return }
+        developerWoodDice = nil
+        setDeveloperWoodShadowCovered(false)
+        model.removeAllActions()
+        model.removeFromParent()
+        face.shader = nil
+        if let original = developerWoodOriginalStackAlpha { stack.alpha = original }
+        developerWoodOriginalStackAlpha = nil
+        let clear = NativeDeveloperWoodDice.transparentFace
+        for pip in pips.children {
+            if let sprite = pip as? SKSpriteNode, sprite.shader === clear { sprite.shader = nil }
+            if let shape = pip as? SKShapeNode, shape.fillShader === clear { shape.fillShader = nil }
+        }
+    }
+    #endif
     var backdropOcclusionSprite:SKSpriteNode? {locked && value==0 ? face:nil}
     private let pips = SKNode()
     private let stack = SKNode()
@@ -1188,6 +1249,9 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
     @discardableResult func releaseSourceMagnetPull(token:UUID,generation:UInt64,restore:Bool)->Bool {
         guard !disposed,sourceMagnetPullNodeToken==token,sourceGeneration==generation else{return false}
         sourceMagnetPullNodeToken=nil;sourceSkipIdleScaleReset=false
+        #if DEBUG
+        developerWoodMagnetLift = 0
+        #endif
         if restore {locked=false;sourceEventMode="static"}
         return true
     }
@@ -1972,7 +2036,9 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
         return !disposed && !sourceWildStateCleared && (!sourceRegistryPaused || keepsDirectArtworkDuringRegistryPressure) && !sourceIdleDeferred && !sourceRegistryPending && ((!frames.isEmpty && definition.idleSheet != nil) || variant == "bee" || variant == "flower" || variant == "cubero" || variant == "kite" || variant == "bottle" || variant == "baloon" || variant == "spaceship" || variant == "laser-gun" && scene is NativeBoardScene || variant == "fish" && artworkPhaseID != nil && !artworkRunning || honeyIdle?.hasActiveMotion==true || idleFizz?.isRunning==true || mushroomSmoke != nil || kantaIdle?.assetReady == true)
     }
     var authoredArtworkReceipt:(frame:Int,elapsed:Double,running:Bool,pending:Bool,paused:Bool) {(paintedFrame,artworkElapsed,artworkRunning,sourceRegistryPending,sourceRegistryPaused)}
-    var hasPresentationActions: Bool { hasActions() || visual.hasActions() || shadow.hasActions() }
+    var hasPresentationActions: Bool {
+        return hasActions() || visual.hasActions() || shadow.hasActions()
+    }
     var resourcePaths: Set<String> {
         var paths: Set<String> = [definition.path, "assets/shadow.png"]
         if sourceStarSheet != nil {paths.insert(NativeDiceSheet.star.path)}
@@ -2828,6 +2894,12 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
                 image.horizontalAlignmentMode=label.horizontalAlignmentMode;image.verticalAlignmentMode=label.verticalAlignmentMode
                 node=image
             } else {node=SKNode()}
+            #if DEBUG
+            // Detached effects use the original 2D artwork instead of cloning
+            // a live renderer or carrying its transparent face shader.
+            if let sprite = node as? SKSpriteNode, developerWoodDice != nil,
+               sprite.shader === NativeDeveloperWoodDice.transparentFace { sprite.shader = nil }
+            #endif
             node.name=original.name;node.position=original.position;node.zPosition=original.zPosition
             node.xScale=original.xScale;node.yScale=original.yScale;node.zRotation=original.zRotation;node.alpha=original.alpha;node.isHidden=original.isHidden
             for child in original.children where child.name != "tutorial-special-burn" {node.addChild(capture(child))}
@@ -2844,6 +2916,9 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
 
     func dispose() {
         guard !disposed else { return }
+        #if DEBUG
+        retireDeveloperWoodDice()
+        #endif
         retireTutorialSpecialBurn()
         bloobBoardPlayback=nil;bloobBoardRotation=nil;bloobBoardEntryStart=nil
         sourceFreshFaceEntryPending=nil

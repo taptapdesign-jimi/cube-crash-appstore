@@ -156,6 +156,24 @@ import StackToSixGameplay
             scene.cancelDrag();XCTAssertTrue(hover.isHidden);XCTAssertNil(hover.action(forKey:"stack-hover-enter"))
         }
     }
+    #if DEBUG
+    func testWoodDEVStackHoverUsesOriginalNativeStroke() throws {
+        let(scene,service,_,to)=try fixture()
+        defer {scene.dispose();service.dispose()}
+        scene.developerWoodDiceEnabled=true
+        scene.moveDrag(to:to)
+        let hover=try XCTUnwrap(scene.childNode(withName:"//native-stack-hover") as? SKShapeNode)
+        XCTAssertFalse(hover.isHidden)
+        var red:CGFloat=0,green:CGFloat=0,blue:CGFloat=0,alpha:CGFloat=0
+        XCTAssertTrue(hover.strokeColor.getRed(&red,green:&green,blue:&blue,alpha:&alpha))
+        XCTAssertEqual(red,138.0/255,accuracy:0.0001)
+        XCTAssertEqual(green,110.0/255,accuracy:0.0001)
+        XCTAssertEqual(blue,87.0/255,accuracy:0.0001)
+        XCTAssertEqual(alpha,0.168,accuracy:0.0001)
+        scene.cancelDrag()
+        XCTAssertTrue(hover.isHidden)
+    }
+    #endif
     func testActualTouchDispatcherCoalescesToLatestSampleOnExistingSourceRAF()throws {
         let(scene,service,from,to)=try fixture();defer{scene.dispose();service.dispose()}
         let node=try XCTUnwrap(scene.sourceNativeTileNode("source"))

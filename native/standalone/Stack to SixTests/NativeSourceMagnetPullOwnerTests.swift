@@ -12,7 +12,7 @@ import XCTest
  var afterConvergence:(()->Void)?
  var afterProtect:(()->Void)?,afterAcquire:(()->Void)?,afterRandom:(()->Void)?,afterPaint:(()->Void)?
  var onFinished:(()->Void)?,timeoutElapsed:(()->Void)?,timeoutCancelled:(()->Void)?
- var timeoutMode=0,cancelCount=0,recovery:[Int]=[]
+ var timeoutMode=0,cancelCount=0,recovery:[Int]=[],timeoutMilliseconds=0
  #if canImport(UIKit)
  var wall=0.0
  lazy var service=NativeSourceAnimationClockService(wallOriginMilliseconds:0,sourceWallMillisecondsNow:{[weak self] in self?.wall ?? 0})
@@ -27,7 +27,7 @@ import XCTest
   },restore:{[weak self] target in self?.restored.append(target.id);self?.poses[target.id]=target.pose},acquireFrames:{[weak self] in
    guard let self else{return nil};self.acquired+=1;self.afterAcquire?();return {[weak self] in self?.released+=1}
   },stopForceSound:{[weak self] in self?.soundsStopped+=1},releasePullGuard:{[weak self] in self?.guardReleased+=1},pullGuardActive:{true},scheduleTimeout:{[weak self] ms,elapsed,cancelled in
-   guard let self else{return nil};precondition(ms==2000);self.timeoutElapsed=elapsed;self.timeoutCancelled=cancelled
+   guard let self else{return nil};self.timeoutMilliseconds=ms;self.timeoutElapsed=elapsed;self.timeoutCancelled=cancelled
    if self.timeoutMode==1{elapsed()};if self.timeoutMode==2{cancelled()}
    return {[weak self] in self?.cancelCount+=1;cancelled()}
   },recoveryCheck:{[weak self] in self?.recovery.append($0)},finished:{[weak self] _ in
@@ -63,7 +63,7 @@ import XCTest
   runtime.deliver(wallMilliseconds:ms)
   #endif
  }
- @discardableResult func start(_ count:Int=2)->Bool {
+ @discardableResult func start(_ count:Int=2,woodPickup:Bool=false,woodPreview:Bool=false)->Bool {
   let targets:[NativeSourceMagnetPullOwner.Target]=(0..<count).map{i in
    let x=Double(64+i*148),rotation=0.025*Double(i-1)
    let sx=1.0+Double(i)*0.03,sy=0.96-Double(i)*0.02
@@ -71,7 +71,7 @@ import XCTest
    return NativeSourceMagnetPullOwner.Target(id:"t\(i)",pose:pose)
   }
   for t in targets{poses[t.id]=t.pose}
-  return owner.start(targets:targets,destination:.init(x:148,y:64))
+  return owner.start(targets:targets,destination:.init(x:148,y:64),woodPickup:woodPickup,woodPreview:woodPreview)
  }
  func dispose(){owner.dispose()
   #if canImport(UIKit)
@@ -95,10 +95,21 @@ import XCTest
   f.owner.cleanup();precondition(f.released==1 && f.finished==1)
  }
  static func sourcePauseWallTimeout(){
-  let f=PullFixture();defer{f.dispose()};precondition(f.start());f.deliver(100);let pose=f.poses
+  let f=PullFixture();defer{f.dispose()};precondition(f.start());precondition(f.timeoutMilliseconds==2000);f.deliver(100);let pose=f.poses
   f.pause(true);f.deliver(700);precondition(f.poses==pose && f.body==0 && f.active==2)
   f.timeoutElapsed?();precondition(f.active==0 && f.released==1 && f.restored.count==2 && f.recovery==[120] && f.finished==1)
   f.pause(false);f.deliver(716);precondition(f.body==0)
+ }
+ static func woodPickupAllowsDenseReplacementTail(){
+  let f=PullFixture();defer{f.dispose()};precondition(f.start(12,woodPickup:true,woodPreview:true))
+  // Eleven 150ms intervals plus 560ms of bounce and two 50ms waits
+  // follow the pull, so the former two-second deadline cut off the board.
+  precondition(f.timeoutMilliseconds>4_000)
+  for ms in stride(from:0,through:4250,by:10){f.deliver(Double(ms))}
+  precondition(f.body==1 && f.finished==0)
+  f.owner.cleanup(preserveCommittedSound:true)
+  f.timeoutElapsed?()
+  precondition(f.finished==1 && f.cancelCount==1 && f.recovery.isEmpty)
  }
  static func acquireReentry(){
   let f=PullFixture();defer{f.dispose()};f.afterAcquire={f.owner.dispose()}
@@ -138,6 +149,7 @@ import XCTest
 @MainActor final class NativeSourceMagnetPullOwnerTests:XCTestCase {
  func testNaturalRootRetainsActivityUntilRealHandlerFinally(){PullCases.naturalRootAndGenuineHandlerFinally()}
  func testGlobalPauseDoesNotPauseActualWallTimeout(){PullCases.sourcePauseWallTimeout()}
+ func testWoodPickupAllowsDenseReplacementTail(){PullCases.woodPickupAllowsDenseReplacementTail()}
  func testFrameAcquisitionReentrantDisposeBeforeAnyRng(){PullCases.acquireReentry()}
  func testProtectionReentrantDisposeRestoresEnteredTarget(){PullCases.protectReentry()}
  func testFirstRandomReentryStopsAllLaterDraws(){PullCases.randomReentry()}
@@ -149,8 +161,8 @@ import XCTest
 #else
 @main struct PullOwnerProof {
  @MainActor static func main(){
-  PullCases.naturalRootAndGenuineHandlerFinally();PullCases.sourcePauseWallTimeout();PullCases.acquireReentry();PullCases.protectReentry();PullCases.randomReentry();PullCases.paintReentry();PullCases.schedulerLateHandle();PullCases.invalidScopeAndOldTimeoutCannotCloseC();PullCases.convergenceReentryCannotStartLaterBodyOrRetainSound()
-  print("PASS 9 actual Source root lifecycle tests: natural tail, pause/wall timeout, acquire/protect/RNG/paint reentry, late scheduler, oldA/newC")
+  PullCases.naturalRootAndGenuineHandlerFinally();PullCases.sourcePauseWallTimeout();PullCases.woodPickupAllowsDenseReplacementTail();PullCases.acquireReentry();PullCases.protectReentry();PullCases.randomReentry();PullCases.paintReentry();PullCases.schedulerLateHandle();PullCases.invalidScopeAndOldTimeoutCannotCloseC();PullCases.convergenceReentryCannotStartLaterBodyOrRetainSound()
+  print("PASS 10 actual Source root lifecycle tests: natural tail, pause/wall timeout, acquire/protect/RNG/paint reentry, late scheduler, oldA/newC")
  }
 }
 #endif

@@ -1,3 +1,537 @@
+## 2026-12-11 · Wood DEV installed on iPhone 13 blue
+
+Signed Native Debug built with the restored stack selector and current Wood
+DEV depth and drag response. Native target audit passed. Installed over
+com.taptapdesign.stacktosix.native and launched normally on iPhone 13 blue.
+Both canonical saves matched byte for byte before and after delivery.
+Physical visual and touch acceptance remains open.
+
+## 2026-12-11 · Original Native stack selector in Wood DEV
+
+Removed the pale DEV-only stroke override. Wood DEV uses the original
+Native inset stack-hover stroke through the existing SpriteKit selector.
+The focused Native drag suite passed all 15 tests, including the Wood DEV
+stroke and cancellation. Full QA and Native target audit passed. Normal Debug built
+and installed on the retained iPhone 13 Simulator, dylib and canonical
+saves matched, Silent Mode On, PID 75026. Left Wood DEV open.
+
+## 2026-12-11 · Wood DEV depth and Ref 2 drag
+
+Wood DEV depth increased by 8 percent from 0.77 to 0.8316 for the resting
+bevel, live mesh and stack spacing. Ref 2 held-die pitch and bank response
+increased by 20 percent from 1.4 to 1.68 on both axes.
+
+PASS full QA, numeric depth and signed tilt checks, Native target and feature audits.
+Debug built, installed over the retained iPhone 13 Simulator and launched
+normally (PID 73657, Silent Mode On). Installed dylib and both canonical
+saves matched through DEV interaction. Opened 3D Wood Dice and exercised
+drag input on the mounted board. Left DEV open for review. Screenshot
+/tmp/stack-to-six-wood-8316-dev.png. Physical drag feel unverified.
+
+## 2026-12-11 · Wood DEV Magnet weaving paths
+
+Wider paths now fan to alternating sides and cross back during the
+final pull. Existing visual random draws vary the width and crossing time
+per die. The stagger, height differences, continuous closing distance,
+200 ms final pull and exact contact use the existing timeline.
+
+PASS full QA, Native target audit, standalone crossing and inward-radius
+checks, and 14 Magnet tests. Reviewed the mounted dense board replay
+/tmp/stack-to-six-magnet-weaving-paths.mp4. Normal Debug built and installed,
+dylib and canonical saves matched, Silent Mode On, PID 72742. Left the
+retained iPhone 13 Simulator on the Wood DEV board.
+
+## 2026-12-11 · Continuous Wood DEV Magnet draw
+
+Dice lift on the existing stagger, drift into alternating arcs, and keep
+closing the distance to the Magnet from the beginning of each lift. The
+drift covers 16 percent of the radial distance. The 200 ms final pull joins
+that inward speed smoothly and settles at exact contact. The paths borrow
+the existing pull roots, recoil timing and replacement admission.
+
+PASS full QA, Native target audit, standalone monotonic path checks, and
+14 mounted Magnet / oracle tests. Inspected dense replay
+/tmp/stack-to-six-magnet-orbit-pull.mp4. Normal Debug built and installed,
+installed dylib and canonical saves matched, Silent Mode On, PID 71280.
+Left the retained iPhone 13 Simulator on the Wood DEV board.
+
+## 2026-12-11 · Wood DEV dice at 77 percent depth
+
+User requested 10 percent more thickness after the 30 percent reduction.
+The common depth factor is 0.77. This scales the resting bevel, both live
+mesh slab depths and the exposed spacing of stacked dice. The single mesh
+uses 0.616 depth scale from the original 0.80. Front size and Honey Brown
+pip coordinates are preserved.
+
+PASS full QA during the initial depth pass and final target/feature audits.
+Mounted Wood Merge 6 passed on the exact final thickness. Normal Debug
+built and installed, installed dylib and canonical saves matched, Silent
+Mode On, PID 69801. Left the retained iPhone 13 Simulator Wood board open.
+Render comparison /tmp/stack-to-six-wood-final-depth.png.
+
+## 2026-12-11 · Restore original Merge 6 timing in Wood DEV
+
+Removed the DEV-only six copy that could remain up to 700 ms while a fresh
+die scaled in. The receiving SpriteKit six stays visible during the
+donor-only SceneKit contact, with the original board shadow. The real six
+retires at the canonical boundary and the normal bursts and replacement
+follow their existing clocks. Honey Brown pip artwork remains active.
+
+PASS full QA, Native target audit, and 13 mounted Merge 6 / same-object
+checks. In the matched Wood replays the rim clears roughly 30 ms after ×2,
+down from about 180 ms with the extra copy. All six pips are visible before
+×2. Replay /tmp/stack-to-six-merge-six-original-timing.mp4. Normal Debug
+built and installed over retained iPhone 13 Simulator, dylib and canonical
+saves matched, Silent Mode On, PID 67925. Left the Wood DEV board open.
+
+## 2026-12-11 · Wood DEV Honey Brown pips and clean six face
+
+One-sided SceneKit Merge 6 contacts keep their SpriteKit board shadows.
+The SceneKit contact shadow is reserved for contacts where both dice draw
+in SceneKit. This removes the projected dark shape over the SpriteKit six.
+All six Wood DEV faces use the approved Honey Brown recess treatment with
+unchanged cream wood, geometry, and alpha. The resting SpriteKit face and
+live SceneKit mesh share the same pip-only texture.
+
+PASS full QA during the shadow pass, final Native target and feature
+audits, and both mounted Wood DEV Merge 6 and Magnet tests. Pixel check
+confirmed changes inside only the pip masks for all six faces. Verified
+the clean six in /tmp/stack-to-six-honey-brown-pips.png. Normal Debug built
+and installed, installed dylib and canonical saves matched, Silent Mode On,
+PID 66254. Left Wood DEV open on the retained iPhone 13 Simulator.
+
+## 2026-12-11 · Wood DEV Merge 6 face handoff
+
+Mounted 3 + 3 baseline reproduced blank target frames before the multiplier
+and while the ordinary replacement prepared. The six texture exists. DEV
+uses the real SpriteKit six under the donor-only SceneKit contact, then the
+existing Merge 6 effect paints a six only while the original and the
+replacement are visually absent. The contact artwork gives way when the
+replacement face and scale can paint and has a 700 ms scene lifetime.
+The canonical merge, score, spawn rules and saves use the existing paths.
+
+PASS full QA, feature runtime, Native target audit, 13 focused Merge 6
+checks, and the final exact-build Wood DEV replay. All six pips appear
+before the multiplier and the early blank is gone. Authored smoke briefly
+obscures the die later in the burst. Clip /tmp/stack-to-six-dev-merge-six.mp4.
+An extended tutorial-root test timed out on its first sheet before merge
+coverage. Normal Debug built and installed, installed dylib and canonical
+saves matched, Silent Mode On, PID 64513. Left the Wood DEV board open
+on the retained iPhone 13 Simulator. Physical device untested.
+
+## 2026-12-11 · Wood DEV ghost-color drop selector
+
+The compatible merge target's existing inset selector uses the dominant
+RGBA of the board's ghost-placeholder edge (244, 230, 221, 163) in the
+Wood DEV preview. Targeting, stroke geometry, layering, fade, and cleanup
+use the existing hover owner. Source outside Wood DEV uses its original
+selector color.
+
+PASS full QA, Native target audit, and three Simulator tests covering the
+Wood DEV stroke, standard selector behavior, and dense Wood gameplay. The
+normal Debug app was built and installed over the retained iPhone 13
+Simulator. Installed dylib and canonical saves matched, Silent Mode On,
+PID 60378. Left the Wood DEV board open. Physical device untested.
+
+## 2026-12-11 · Wood DEV Magnet stagger and curved pull
+
+Wood targets lift 85 ms apart with four distinct heights. The lead die
+starts flying as the fourth die rises. Each 200 ms flight pulls back
+briefly, fans to an alternating side, then hooks into exact Magnet contact.
+Arrivals are 48 ms apart. The blue arcs were removed at the user’s request.
+Recoil, pull clock and replacement ownership still use the captured
+transaction. Production Source and Reduce Motion use the original path.
+
+PASS full QA and target audit, 14 mounted/owner/oracle checks for the curve,
+and three mounted/oracle checks on the final arc-free build. Inspected the
+dense pull frame by frame. Clip /tmp/stack-to-six-magnet-pull-no-arcs.mp4.
+Normal Debug built and installed, installed dylib matched, canonical saves
+matched through opening the retained iPhone 13 Simulator Wood board.
+Silent Mode On, PID 59101. Physical device untested.
+
+## 2026-12-11 · Wood DEV Magnet hover and snap
+
+On the real Merge 6 continuation, the first four Wood targets begin rising
+35 ms apart and hold above their cells before the field releases. Two short
+arcs contract toward the destination as the dice launch. Each 120 ms snap
+accelerates then brakes into contact, with 18 ms between lead arrivals. The
+existing destination impact adds the release kick and recoil. The Source
+pull entry owns the field and drops it on lead restore or pull retirement.
+The gameplay target cap and existing Reduce Motion path apply.
+
+PASS full QA, Native target audit, 14 mounted/owner/oracle checks, and final
+dense-board and oracle rerun after lead-root cleanup. Visually checked the
+mounted pull frame by frame. Clip /tmp/stack-to-six-magnet-hover-snap.mp4.
+Normal Debug built and installed over the retained iPhone 13 Simulator.
+Installed dylib matched, canonical saves matched through opening the DEV
+board, Silent Mode On, PID 56275. Physical device untested.
+
+## 2026-12-11 · Fast ease-out for the Wood DEV Magnet
+
+The Merge 6 continuation launches each wood donor in sequence, with up to
+50 ms between starts and a 250 ms cap across a dense board. Each die lifts
+for 55 ms, then rushes into the Magnet with a cubic ease-out, reaching exact
+contact 300 ms after its own start. Normal Source and Reduce Motion use the
+existing path. The current pull owner still controls cleanup, convergence,
+and replacement admission.
+
+PASS full QA, Native target audit, standalone timing check, and 13 mounted
+Magnet tests including the dense Wood board. Captured the dense pull at
+/tmp/stack-to-six-magnet-ease-out.mp4. Normal Debug built and installed over
+the retained iPhone 13 Simulator, installed dylib matched, canonical saves
+matched through opening the Wood board, Silent Mode On, PID 53746.
+Physical device untested.
+
+## 2026-12-11 · Fast individual Magnet peels after Merge 6
+
+Wood DEV starts its pull roots from the real Merge 6 continuation after the
+destination face is delivered and the contact effects are admitted. The first
+die starts at that cue, with later starts 20 ms apart up to a 220 ms cap.
+Each 18% pickup pop reaches its peak in 28 ms, one third of the previous rise.
+A short forward tug during the peel leads into the same 875 ms accelerating
+travel. Normal Source and Reduce Motion retain their timings.
+
+PASS full QA, Native target audit and standalone timing samples. Twelve
+mounted tests passed in the first run. The final dense-board run verified
+Merge 6 before pull ownership and then settled replacements without a
+presentation failure. Normal Debug built and installed, installed dylib
+matched, canonical saves matched through preview opening, Silent Mode On,
+PID 51918. Left 3D Wood Dice open for visual review. Physical device untested.
+
+## 2026-12-11 · Wood Dice drag sway and original shadow
+
+The DEV SceneKit hold uses signed, symmetric pitch and bank response with 40%
+more gain. Diagonal drags combine both axes. Based on the supplied Ref 2,
+the live 3D drag now leaves the original SpriteKit shadow and its movement
+owner visible through pickup, handoff and release. The mesh handoff tracks
+readiness separately from the contact-only SceneKit shadow, so keeping the
+drag shadow hidden cannot restart the renderer delegate after handoff.
+
+PASS full QA, signed direction and gain check, handoff lifecycle check,
+Native target audit and normal Debug build. Installed and launched the retained
+iPhone 13 Simulator (PID 48852,
+Silent Mode On). Installed dylib matched and both canonical saves stayed
+byte-identical through opening the Wood board. Left the board open for
+the user's drag review. Physical device untested.
+
+## 2026-12-11 · Wood Dice depth, drag scale and sequential Magnet travel
+
+The DEV SceneKit top die uses 80% depth. The face and bevel sample inward
+from the texture fringe, preserving pip placement and removing pale seams.
+The live drag mesh follows the pickup scale already displayed by the board
+node through the SpriteKit-to-SceneKit handoff.
+
+Magnet targets peel and start traveling on their own staggered frame.
+Each 875 ms path eases away and accelerates into the existing impact.
+The existing Source owner still waits for the captured targets before
+committing the replacement sequence.
+
+PASS full QA, Native target audit, standalone stagger and convergence proof,
+and 11 mounted Native tests including the dense Wood board. Normal Debug built and
+installed over the retained iPhone 13 Simulator. Installed dylib matched,
+canonical saves matched through preview opening, Silent Mode On, PID 46659.
+Left the Wood board open. Simulator pointer input reported no available window
+for the manual drag capture, so the scale handoff still needs visual review.
+Physical device untested.
+
+## 2026-12-11 · Cartoon Magnet pickup in 3D Wood Dice DEV
+
+3D Wood Dice starts with a 99% meter and guarantees the original Magnet for
+the first completed meter drop. Later drops use the shared reward policy.
+Dice lift in selection order with up to 45 ms between starts and a 320 ms
+cap across the board. They pop up to 118% and ease back to resting scale as
+they travel together. The 875 ms travel has a slow start and accelerates
+into the existing Magnet impact, with a four-degree tilt. Reduce Motion
+uses the original pull presentation.
+
+Reproduced Replay Board on the dense Wood board. The failure receipt showed
+the pull watchdog expiring after convergence, during staggered replacement
+landing. The DEV deadline now includes the slowest pull root and the
+replacement cadence, with the original budget available for landing and
+commit. The longer deadline also applies to Wood with Reduce Motion on.
+The normal Source path retains its 2 s deadline.
+
+PASS full QA, Native target audit, standalone motion sampling and 11 mounted
+Native tests. The dense test earned the first Magnet and settled the pull on
+the actual Wood board without a recovery receipt. Normal Debug installed over
+the retained iPhone 13 Simulator, dylib matched, canonical save hashes matched
+through opening the preview, Silent Mode On, PID 44681. The Wood board is open.
+Physical device untested.
+
+Depth trial comparison rendered from the current SceneKit mesh and original
+face texture at 100% and 80% Z scale: output/wood-die-depth-comparison.png.
+The 80% geometry is a PNG trial.
+
+## 2026-12-11 · Full-size Wood DEV Magnet pull
+
+The Wood Dice preview preserves each ordinary donor's captured scale on
+both axes during the Magnet pull. Its wood face remains installed through
+the Magnet input lock. Position, tilt, convergence, cleanup and authored
+effects use their existing owners. Magnet Test now displays wood dice.
+
+PASS fast QA, Native identity and mounted Magnet Test. The mounted test
+observes the moving donor and asserts both scale axes, then verifies
+resolution and parent-profile isolation. Normal Debug built and installed
+over retained iPhone 13 Simulator, no test PlugIns, installed dylib matched,
+launched PID 37743 with Silent Mode On. Canonical saves matched. Manual
+Simulator drag did not activate the pull, so motion validation comes from
+the mounted test. No physical delivery.
+
+## 2026-12-11 · Continuous wood pickup and full-depth top die
+
+3D Wood Dice keeps the SpriteKit face and shadow until the active SceneKit
+renderer reports two draws. A bounded delegate delivers one handoff on the
+main thread, and release, merge replacement and teardown invalidate stale
+receipts. The top die uses its original raster bevel and full mesh depth.
+The lower layers retain their thin bevels and shallow mesh depth.
+
+PASS fast QA, Native identity and Debug build. Verified installed dylib
+parity and canonical save hashes. Launched retained iPhone 13 Simulator
+PID 34725, Silent Mode On, and left 3D Wood Dice open. Captured a drag
+across the top row and checked all 218 frames for pip visibility along
+the drag corridor. No blank frame observed in that capture.
+Evidence /tmp/stack-wood-pickup-test.mov. Physical device untested.
+
+## 2026-12-11 · Wood dice tap handoff and thinner stack
+
+3D Wood Dice pickup now waits for the existing drag-movement threshold.
+A stationary press keeps the SpriteKit artwork and shadow visible.
+Stacked faces preserve their pips and grain while halving the resting
+bevel band and live mesh thickness, including the front die.
+
+PASS fast QA, Native identity and Debug build. Installed over the retained
+iPhone 13 Simulator and verified installed dylib parity, canonical saves
+and Silent Mode On. Launched PID 33509 and left 3D Wood Dice open.
+Three stationary taps on the stacked five were recorded. The pip stayed
+visible across all 269 captured frames in /tmp/stack-wood-thin-tap-test.mov.
+Physical device behavior remains untested.
+
+## 2026-12-11 · Textured wood underlayers and original merge effects
+
+Removed DEV smoke, shard, fracture and multiplier overrides. Wood DEV uses
+the standard visual random draw and retains its separate preview scope.
+Both resting and held lower layers reuse the approved die artwork or mesh.
+Wider twists and offsets expose the grain. Two named fives on the starting
+DEV board carry visual comparison layers for the +20% and +50% poses.
+Source resume and logical stack depth remain authoritative for gameplay.
+
+PASS full QA for effect restoration, final fast QA, Native identity and
+Debug build. Verified installed dylib byte match and launched retained
+iPhone 13 Simulator PID 32479 with Silent Mode On. Canonical save hashes
+matched. Observed the updated live stack in DEV with score 124.
+No frame-by-frame FX comparison or physical-device delivery.
+
+## 2026-12-11 · Stronger lower wood dice rotation in DEV
+
+The resting reference and live SceneKit stack share a stable per-tile
+choice of +20% or +50% lower-layer rotation with mirrored directions.
+Lower layers sit slightly farther down so their edges are easier to see.
+The fitted live stack resets its pose when the held tile changes.
+
+Native identity, fast QA, full QA and Debug build passed. Installed over the
+retained iPhone 13 Simulator, verified the installed debug dylib matches
+the build, and launched PID 29314. Opened Settings → Developer → 3D Wood
+Dice. Silent Mode On and both canonical save hashes matched. The board
+loaded, but the test gestures did not confirm both settled poses or drag
+feel. No physical delivery.
+
+## 2026-12-11 · Merge-five face handoff and uneven wood stacks
+
+DEV normal merges now hand off opaque SceneKit and SpriteKit artwork at
+the canonical commit instead of overlapping the fading mesh with the
+result sprite. Lower layers have shared, alternating off-axis poses with
+small horizontal offsets in both rest art and the live stack.
+
+PASS Native identity, feature-runtime, Swift Simulator SDK typecheck and
+Debug build. Installed and launched retained iPhone 13 Simulator PID 26873,
+Silent Mode On. Built and installed debug dylib SHA-256
+0bf616c03a01f6266eefc9e43c146091d0a9e250b43d7628c09f10a1a440f6ab.
+Mounted DEV verified 2 + 3 into five with frame-by-frame review of the
+contact and settle. Capture /tmp/stack-wood-five-contact.png; recording
+/tmp/stack-wood-five-preview.mov. Canonical saves matched before/after.
+No physical iPhone delivery.
+
+## 2026-12-11 · Original selector restored in Wood Dice DEV
+
+Compatible ordinary drop targets use the existing lower-die selector
+again. Removed only the DEV visibility override; the original hover
+geometry, timing, drag artwork and merge behavior are reused.
+
+PASS Native identity and Debug build. Retained iPhone 13 Simulator
+installed and normally launched as PID 26310, then observed open on the
+DEV board. Built and installed debug dylib SHA-256
+432d224004dfc43e8307f3cf94a134fc76ed36b583673639ab270cb47133c5f0.
+No physical iPhone delivery.
+
+## 2026-12-11 · Wood stack settle and softer dust
+
+DEV wood underlayers give a short alternating rotation when a stack grows,
+then settle to a small offset. The live mesh adds slight counter-rotation
+under pickup and contact, and reduces only the upper die's 3D depth.
+Ordinary stack and six smoke retain their timing and counts with matte dust
+colors. Six uses the existing multiplier with its bright outer ring removed.
+
+PASS Native identity, feature-runtime, fast QA and Debug build. Retained
+iPhone 13 Simulator installed and launched normally as PID 25872, Silent
+Mode On. Built and installed debug dylib SHA-256
+657adb885afe220597a0de00b4c8ca54b7406b3cbb8720762a3520088d0197e2.
+Mounted DEV verified 1 + 3, lifted four stack, and 2 + 4. Canonical saves
+matched before/after. Preview remains open. Recording
+/tmp/stack-wood-settle-preview.mov. No physical iPhone delivery.
+
+## 2026-12-11 · Aligned wooden stacks in DEV
+
+The wood preview replaces the nested Source stack paint with aligned
+underlayers. Drag and contact move shallow 3D wooden layers and the
+reference face as one assembly with one shadow. Tightened the upper
+shoulders of the live mesh without remapping the pips.
+
+PASS Native identity, feature-runtime, fast QA and Debug build. Installed
+and launched normal native Debug PID 25208 on the retained iPhone 13
+Simulator, Silent Mode On. Built and installed debug dylib SHA-256
+66e7df4395623088692faac5807621503d25e06b53b0e7aef8af06a97c40875a.
+Observed a four-pip stack held away from its cell in the mounted DEV
+board. Capture /tmp/stack-wood-aligned-final.png. Canonical saves matched
+before/after. No physical iPhone delivery.
+
+## 2026-12-11 · Dragged wood side profile refinement
+
+The DEV mesh retains more width at the back and uses a slightly shallower
+side profile. Pickup bank and pitch are reduced slightly so the corners
+read closer to the resting reference. The reference face and pips are
+reused exactly as in the previous build.
+
+PASS Native identity, Swift Simulator SDK typecheck, Debug build and
+normal install-over/launch on retained iPhone 13 Simulator (PID 24117).
+Observed the Simulator on Journey while the user was interacting. The
+adjusted drag was not visually rechecked during that session.
+No physical iPhone delivery.
+
+## 2026-12-11 · Reference-shaped live wood dice
+
+DEV pickup and fusion use a closed 3D mesh traced from each approved sprite
+silhouette. The grain and both pip positions share the image coordinates;
+shallow wells and a curved wooden body add depth. Removed the flat inset
+plate and separate perimeter material. Reduced the neutral pitch and drag
+bank. The original resting artwork remains the comparison target.
+
+PASS Native identity, feature-runtime, Swift SDK typecheck and Debug build.
+Installed and normally launched the retained iPhone 13 Simulator (PID 23733,
+Silent Mode On). Built and installed debug dylib SHA-256
+6ed4066b48f29d52e91da8daeadf9e3ab82df50be62050fcb9dc554609f24cd3.
+Compared resting and mid-drag 2 in the same live DEV frame. Canonical saves
+matched before/after. Screenshot comparison /tmp/stack-wood-rest-vs-drag.png.
+No physical iPhone delivery.
+
+## 2026-12-11 · Dragged wood face rim cleanup
+
+The DEV live mesh uses an opaque, face-only crop of the reference. The
+painted edge and sidewall from the sprite are excluded from the material;
+a separate solid matte bevel supplies the real rounded edge.
+
+PASS Native identity, feature-runtime and Debug build. Retained iPhone 13
+Simulator installed and launched normally as PID 23104, Silent Mode On.
+Built and installed debug dylib SHA-256
+438d821124c4b067b38d55069bfe39b2249be5621e9fc86ccebb4d69a25245db.
+Mounted DEV drag recording /tmp/stack-wood-norim-demo.mov. Canonical saves
+matched before/after. Preview remains open. No physical iPhone delivery.
+
+## 2026-12-11 · Neutral matte wood and contact shadow
+
+DEV 3D Wood Dice uses a constant textured face, a restrained diffuse
+wood side, and one neutral blurred contact shadow. Removed the bright
+fracture rim and the decorative regular stack/six smoke halos only in the
+DEV preview. Existing smoke, fragments, gameplay and multiplier remain.
+
+PASS Native identity, feature-runtime, fast QA and Debug build. Installed
+and launched the retained iPhone 13 Simulator (PID 22631, Silent Mode On).
+Built and installed dylib SHA-256
+851e155d694abf7ea9b12726d728abb9d17aca90dfe940b82e4f641adf23dea7.
+Verified 1 + 3 and 2 + 4 on the DEV board, including smoke, shards and
+×2. Canonical save hashes matched before/after. Preview remains open.
+Capture /tmp/stack-wood-neutral-demo.mov. No physical iPhone delivery.
+
+## 2026-12-11 · Live wooden mesh and matte six-hit preview
+
+Developer 3D Wood Dice now activates real rounded SceneKit geometry for
+ordinary pickup and merge. Resting dice retain Ref 1 artwork. One bounded
+DEV viewport warms six meshes, draws at most two and idles on release.
+Held meshes use one feathered shadow in place of the SpriteKit drag shadow
+and matte lighting. Removed the bright edge band and ordinary DEV hover
+outline. Native six keeps its original particle and multiplier owners,
+with DEV-only larger chips, fuller smoke and a brief fracture accent.
+
+PASS Native identity, feature-runtime, full deterministic QA (4011 tests,
+Gameplay KING 330) for the mesh/effect change, and final incremental Debug
+build after matte lighting and prewarm. Retained iPhone 13 Simulator build
+installed normally and launched as PID 21654, Silent Mode On. Built and
+installed debug dylib SHA-256
+e5983f2d3333d9bdadc91c2371c5c0768be15b6011e620ad9830799233781259.
+Mounted DEV verified 1 + 3 and 2 + 4, including ×2. Canonical saves matched
+before/after the DEV run. Recording /tmp/stack-wood-ready-demo.mov.
+Physical drawing quality, sustained performance and touch feel remain
+unverified. No physical iPhone delivery.
+
+## 2026-12-10 · Developer Wood Dice contact and fusion
+
+The Developer Endurance board keeps Ref 1 artwork at rest. Pickup adds
+directional bevel light and a bounded perspective warp. Compatible
+ordinary hover prelights the receiver. Confirmed native contact admits
+one decorative catch, compression and swell overlay with shared textures.
+Sub-six crossfades to the committed face. Six retires the overlay before
+native smoke, shards and multiplier. Reduce Motion skips the new motion.
+
+PASS Native identity, feature-runtime and full deterministic QA (530 suites /
+4011 tests, Gameplay KING 330). Retained iPhone 13 Simulator Debug installed
+in place and normal native launch PID 18752, Silent Mode On. Built and
+installed debug dylib SHA-256
+58334410eb8e517be1f4c6ba384e10d92eb3ccc133e3cb061bd2f82455f43f8d.
+Mounted DEV verified 1 + 3 and 2 + 4, including existing ×2, smoke and
+shards. Frame inspection captured both fusion overlaps and the Six reveal.
+Canonical save hashes matched before/after the DEV run. Preview remains
+open. Recording /tmp/stack-wood-fusion-demo.mov and frame sheet
+/tmp/stack-wood-fusion-contact-sheet.png. Physical feel and performance
+remain unverified. No physical iPhone delivery.
+
+## 2026-12-10 · Developer Wood Dice reference artwork
+
+The 3D Wood Dice DEV board now uses the approved Ref 1 PNG itself for
+faces 1–5, cropped to transparent sprites. Face 6 uses the original four
+face with matching cutout pips centered in a separate middle row. All six
+pip counts and row alignment were checked on the actual asset pixels.
+SpriteKit retains the finite drag tilt, lift and squash/stretch on the
+reference artwork. The procedural SceneKit art was removed from the preview.
+
+PASS Native identity, feature-runtime, fast QA and Debug build. Installed
+and launched normal Debug over the retained iPhone 13 Simulator (PID 15916,
+Silent Mode On). Mounted Endurance board visually confirmed and left open.
+Built and installed debug dylib SHA-256
+bf2c7c35c45e77649d0417c26ba068eb1035a7abc1e3e193f1a0183ecd5460a8.
+Capture /tmp/stack-reference-wood-board.png. The six was verified in the
+sprite sheet rather than reached during mounted play.
+
+## 2026-12-10 · Developer 3D Wood Dice
+
+Settings → Developer → 3D Wood Dice opens a playable Endurance 01 fixture
+through the existing temporary-profile gameplay host. The Debug-only ordinary
+dice use four cached views per face from a rounded SceneKit wood mesh and
+finite SpriteKit tilt, lift and squash/stretch. The first per-die live
+SceneKit renderer stalled the mounted preview, so one offscreen renderer
+bakes the bounded views at first use. Production uses the existing faces.
+Normal gameplay rules, hit targets and data ownership are preserved.
+
+PASS Native identity, feature-runtime and full deterministic QA (530 suites /
+4011 tests, Gameplay KING 330). The fitted rounded Debug artifact built and
+installed over the retained iPhone 13 Simulator and launched as PID 15114,
+Silent Mode On. Built and installed debug dylib match SHA-256
+32f1b4853977b3f285333b04fa6971ba86aff1aaa431e2b4b567b75a7369b6e8.
+Mounted Simulator check confirmed the dice now fill the standard slots and
+a 1 + 3 drag merged into 4 with the score increasing to 4. The preview
+remains open. Both canonical save hashes matched before/after the DEV run.
+Capture: /tmp/stack-wood-dice-preview.png. The result is a first material and
+depth pass, with physical animation feel and performance still unverified.
+No physical iPhone delivery. Evidence: /tmp/stack-wood-*.log.
+
 ## 2026-12-10 · Stack to Six Native Production ready 1.0
 
 User-designated Native source checkpoint `native-production-ready-v1.0` on

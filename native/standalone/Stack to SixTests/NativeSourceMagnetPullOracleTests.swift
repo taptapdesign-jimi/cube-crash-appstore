@@ -13,6 +13,43 @@ private struct PullRow:Decodable {let count:Int,seed:Int,zero:Bool,initial:[Pull
   func advanceSourceAnimation(seconds:Double){paint(seconds)}
 }
 @MainActor final class NativeSourceMagnetPullOracleTests:XCTestCase {
+ func testWoodLeadDiceWeaveAndKeepClosingIn() throws {
+  let destination=NativeSourceMagnetPullMotion.Point(x:500,y:128)
+  let motions=try (0..<4).map { index in
+   try XCTUnwrap(NativeSourceMagnetPullMotion(start:.init(x:Double(index)*40,y:128),
+    destination:destination,rotation:0,scaleX:1,scaleY:1,index:index,count:4,woodPickup:true,random:{0.5}))
+  }
+  var liftHeights=Set<Double>()
+  for (index,motion) in motions.enumerated() {
+   if index>0 { XCTAssertGreaterThan(motion.delay-motions[index-1].delay,0.08) }
+   let pickup=motion.sample(seconds:0.055)
+   XCTAssertGreaterThan(pickup.point.x,motion.start.x)
+   XCTAssertGreaterThan(pickup.lift,0)
+   liftHeights.insert(pickup.lift)
+   let flightStart=motion.duration-NativeSourceMagnetPullMotion.woodFlightDuration
+   let orbit=motion.sample(seconds:flightStart*0.6)
+   XCTAssertGreaterThan(abs(orbit.point.y-motion.start.y),8)
+   XCTAssertEqual(orbit.point.y < motion.start.y,index.isMultiple(of:2))
+   let crossed=motion.sample(seconds:motion.duration*0.72)
+   XCTAssertGreaterThan(abs(crossed.point.y-motion.start.y),8)
+   XCTAssertLessThan((orbit.point.y-motion.start.y)*(crossed.point.y-motion.start.y),0)
+   var previousDistance=hypot(motion.start.x-destination.x,motion.start.y-destination.y)
+   for step in 1...100 {
+    let pose=motion.sample(seconds:motion.duration*Double(step)/100)
+    let distance=hypot(pose.point.x-destination.x,pose.point.y-destination.y)
+    XCTAssertLessThan(distance,previousDistance,"The field must keep drawing each die inward")
+    previousDistance=distance
+   }
+   let landing=motion.sample(seconds:motion.duration)
+   XCTAssertEqual(landing.point,destination)
+   XCTAssertTrue(landing.converged)
+   XCTAssertEqual(landing.lift,0)
+  }
+  XCTAssertEqual(liftHeights.count,4)
+  let arrivals=motions.map { $0.delay+$0.duration }
+  XCTAssertEqual(arrivals,arrivals.sorted())
+  XCTAssertLessThan(try XCTUnwrap(arrivals.last),0.65)
+ }
  func testLiteralOriginalSixteenRootGraphsAnd32400PoseArrivalFields()throws {
   let oracle=try JSONDecoder().decode(PullOracle.self,from:Data(contentsOf:try XCTUnwrap(Bundle(for:Self.self).url(forResource:"SourceMagnetPullV9",withExtension:"json"))))
   var comparisons=0

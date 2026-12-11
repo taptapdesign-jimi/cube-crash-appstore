@@ -314,6 +314,18 @@ final class JimiNativeSettingsTests: XCTestCase {
     }
 
     func testDeveloperMagnetTestExercisesEnduranceAndPreservesProfile() async throws {
+        try await exerciseDeveloperMagnet(dense: false)
+    }
+
+    func testWoodDiceFirstDropAndDenseMagnetPullKeepBoardPlayable() async throws {
+        try await exerciseDeveloperMagnet(dense: true)
+    }
+
+    func testWoodDiceOrdinaryMergeSixShowsItsContact() async throws {
+        try await exerciseDeveloperMagnet(dense: true, ordinarySix: true)
+    }
+
+    private func exerciseDeveloperMagnet(dense: Bool, ordinarySix: Bool = false) async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("dev-magnet-parent-\(UUID())")
         let store = NativeSaveStore(directory:directory)
         try store.save(NativeSaveEnvelope())
@@ -343,7 +355,10 @@ final class JimiNativeSettingsTests: XCTestCase {
         XCTAssertEqual(button.cartoonBounceFrame.minY,intro.cartoonBounceFrame.minY)
         XCTAssertGreaterThan(button.cartoonBounceFrame.minX,intro.cartoonBounceFrame.maxX)
         let before=try store.load()
-        button.sendActions(for:.touchUpInside)
+        let wood = try XCTUnwrap(app.settingsView.developerButtons.first{
+            $0.accessibilityIdentifier == "native.settings.developer.wood-dice"
+        })
+        (dense ? wood : button).sendActions(for:.touchUpInside)
         let preview=try XCTUnwrap(app.presentedViewController as? NativeDeveloperGameplayHost)
         let previewApp=try XCTUnwrap(preview.children.first as? NativeAppController)
         func game()->NativeGameplayViewController? {previewApp.children.compactMap{$0 as? NativeGameplayViewController}.first}
@@ -351,7 +366,7 @@ final class JimiNativeSettingsTests: XCTestCase {
         let gameplay=try XCTUnwrap(game())
         let scene=try XCTUnwrap(gameplay.boardScene)
         XCTAssertEqual(gameplay.engine.state.mode,.arcade)
-        XCTAssertEqual(gameplay.engine.state.stage,4)
+        XCTAssertEqual(gameplay.engine.state.stage,dense ? 1 : 4)
         let input=try XCTUnwrap(gameplay.sourceScope?.sourceMicrotaskTasks)
         func drag(_ source:String,_ target:String) async throws {
             let a=try XCTUnwrap(scene.sourceNativeTileNode(source))
@@ -365,8 +380,86 @@ final class JimiNativeSettingsTests: XCTestCase {
             try await Task.sleep(for:.milliseconds(160))
             input.inputTask {XCTAssertTrue(scene.finishDrag(at:to,now:CACurrentMediaTime())?.accepted==true)}
         }
+        if ordinarySix {
+            try await drag("dev-wood-6-1", "dev-wood-3-2")
+            let plan = try XCTUnwrap(gameplay.engine.pendingOrdinarySix)
+            XCTAssertFalse(plan.isFinal)
+            var sawVisibleSixContact = false
+            try await wait("wood-ordinary-six-settles") {
+                if let receiver = scene.sourceNativeTileNode(plan.destination.id),
+                   receiver.sourceValue == 6, !receiver.isHidden, receiver.alpha > 0,
+                   !receiver.visual.isHidden, receiver.visual.alpha > 0 {
+                    sawVisibleSixContact = true
+                }
+                XCTAssertNil(scene.childNode(withName:"//native-dev-wood-six-contact"))
+                return gameplay.sourcePresentationFailure != nil || (gameplay.engine.pendingOrdinarySix == nil &&
+                    !gameplay.engine.sourceMeterHandoffInProgress)
+            }
+            XCTAssertNil(gameplay.sourcePresentationFailure, gameplay.sourcePresentationFailure?.reason ?? "")
+            XCTAssertTrue(sawVisibleSixContact,"The receiving die must show six at contact")
+            let replacement = try XCTUnwrap(gameplay.engine.state.tile(at:plan.destination.cell))
+            XCTAssertNotEqual(replacement.id,plan.destination.id)
+            XCTAssertTrue((1...5).contains(replacement.value))
+            XCTAssertNil(scene.childNode(withName:"//native-dev-wood-six-contact"))
+            XCTAssertGreaterThan(gameplay.engine.state.score,0)
+            preview.finish()
+            try await wait("wood-six-test-close"){app.presentedViewController==nil}
+            XCTAssertEqual(try store.load(),before)
+            return
+        }
+        if dense {
+            try await drag("dev-wood-2-2", "dev-wood-3-2")
+            try await wait("wood-magnet-first-drop") {
+                gameplay.engine.state.wildSpawnCount == 1 && !gameplay.engine.sourceMeterHandoffInProgress
+            }
+            let magnet = try XCTUnwrap(gameplay.engine.state.activeTiles.first { $0.isWild })
+            XCTAssertEqual(magnet.archetype, .magnet)
+            XCTAssertGreaterThan(gameplay.engine.state.activeTiles.count, 10)
+            let donors = gameplay.engine.state.activeTiles.filter { $0.id != magnet.id && $0.id != "dev-wood-3-2" }
+                .compactMap { scene.sourceNativeTileNode($0.id) }
+            try await drag(magnet.id, "dev-wood-3-2")
+            XCTAssertNotNil(gameplay.engine.pendingSpecial)
+            try await wait("wood-magnet-pickup-follows-contact") {
+                guard donors.contains(where: \.sourceMagnetPullProtected) else { return false }
+                if !UIAccessibility.isReduceMotionEnabled {
+                    XCTAssertTrue(gameplay.engine.sourceSpecialAbsorbMainEntered)
+                }
+                return true
+            }
+            try await wait("wood-dense-magnet-settles") {
+                gameplay.sourcePresentationFailure != nil ||
+                    (gameplay.engine.pendingSpecial == nil && !gameplay.engine.flags.wildMagnetPullInProgress)
+            }
+            XCTAssertNil(gameplay.sourcePresentationFailure, gameplay.sourcePresentationFailure?.reason ?? "")
+            XCTAssertNil(gameplay.engine.state.terminal)
+            XCTAssertGreaterThan(gameplay.engine.state.score, 4)
+            preview.finish()
+            try await wait("wood-test-close"){app.presentedViewController==nil}
+            XCTAssertEqual(try store.load(),before)
+            return
+        }
+        let donor = try XCTUnwrap(scene.sourceNativeTileNode("dev-magnet-donor"))
+        let initialPosition = donor.position
+        let expectedScaleX = donor.xScale
+        let expectedScaleY = donor.yScale
         try await drag("dev-magnet-ship","dev-magnet-contact")
-        try await wait("magnet-test-injection"){!scene.developerMagnetFaceDemoPending}
+        var movingSamples = 0
+        var sawPickupPop = false
+        try await wait("magnet-test-injection") {
+            if donor.sourceMagnetPullProtected, donor.parent != nil {
+                let stretchX = donor.xScale / expectedScaleX
+                let stretchY = donor.yScale / expectedScaleY
+                XCTAssertEqual(stretchX, stretchY, accuracy: 0.001)
+                XCTAssertGreaterThanOrEqual(stretchX, 0.999)
+                XCTAssertLessThanOrEqual(stretchX, 1.181)
+                if donor.position != initialPosition { movingSamples += 1 }
+                if stretchX > 1.1, donor.developerWoodMagnetLift > 0 { sawPickupPop = true }
+            }
+            return !scene.developerMagnetFaceDemoPending
+        }
+        XCTAssertGreaterThan(movingSamples, 0)
+        if !UIAccessibility.isReduceMotionEnabled { XCTAssertTrue(sawPickupPop) }
+        XCTAssertNil(gameplay.sourcePresentationFailure)
         let two=try XCTUnwrap(gameplay.engine.state.activeTiles.first{$0.value==2})
         let three=try XCTUnwrap(gameplay.engine.state.activeTiles.first{$0.value==3})
         try await wait("magnet-test-visible-two"){

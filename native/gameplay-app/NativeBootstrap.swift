@@ -479,8 +479,14 @@ final class NativeBootstrap {
         let plainStarUnlocked=envelope.progression.hasUnlockedWildStar
         let mushroomUnlocked=envelope.progression.unlockedSpecialDice.contains("mushroom") || envelope.progression.announcedJourneyDice.contains("mushroom")
         let unlockedJourneyDice=envelope.progression.announcedJourneyDice
+        #if DEBUG
+        let firstDropIsMagnet = developerWoodDice && !developerMagnetTest
+        #endif
         let engine = NativeGameplayEngine(state: initial, rewardPicker: { state, roll, nextRoll in
-            NativeWildRewardPolicy.choose(state:state,roll:roll,plainStarUnlocked:plainStarUnlocked,mushroomUnlocked:mushroomUnlocked,unlockedJourneyDice:unlockedJourneyDice,nextRoll:nextRoll)
+            #if DEBUG
+            if firstDropIsMagnet, state.wildSpawnCount == 0 { return .init(.magnet) }
+            #endif
+            return NativeWildRewardPolicy.choose(state:state,roll:roll,plainStarUnlocked:plainStarUnlocked,mushroomUnlocked:mushroomUnlocked,unlockedJourneyDice:unlockedJourneyDice,nextRoll:nextRoll)
         }, sourceMathRandom:sourceLogicalMathRandomEnabled && (!sourceTutorialEarnedMeterEnabled || needsTutorial ||
             (sourceConstruction != nil && (sourceFreshOrdinaryPresentationEnabled || sourceRestoredOrdinaryPresentationEnabled))) ? sourceContext.mathRandom:nil, wildMeterChargeScale:UIDevice.current.userInterfaceIdiom == .pad ? 0.70:1)
         engine.comboHUDCoinRewardsEnabled=true
@@ -809,6 +815,7 @@ final class NativeBootstrap {
               scene.publishSourceInstalledSpawnWriters(scope:scope) else{completion(false);return}
         #if DEBUG
         scene.developerMagnetFaceDemoPending=developerMagnetTest
+        scene.developerWoodDiceEnabled = developerWoodDice
         #endif
         let generation=gameplay.engine.state.generation
         gameplay.configureSourceCompleteNoMoves(scope:scope,persistStuckState:{[weak self,weak gameplay] in
@@ -1852,6 +1859,7 @@ final class NativeBootstrap {
     func launchDeveloperBoard(_ board: Int?) { controller?.launchDeveloperBoard(board) }
     #if DEBUG
     private var developerMagnetTest = false
+    private var developerWoodDice = false
     #endif
 
     private func openDeveloperAction(_ action: NativeDeveloperAction, presenter: UIViewController) throws {
@@ -1907,6 +1915,22 @@ final class NativeBootstrap {
             routeFeedback("modal-open");presenter.present(picker,animated:false)
         case .fail:
             presentDeveloperResult(action,board:board,stars:0,presenter:presenter)
+        case .woodDice:
+            #if DEBUG
+            guard current() else { return }
+            let rows = [[(1,5)], [(4,2)], [(2,1)], [(0,2),(2,3),(4,2)],
+                        [(1,1),(3,5)], [(1,5)], [(1,3),(3,1)], [(0,1),(3,4)], [(0,2)]]
+            let tiles = rows.enumerated().flatMap { row, entries in
+                entries.map { column, value in
+                    NativeTile(id: "dev-wood-\(row)-\(column)", cell: .init(column: column, row: row), value: value)
+                }
+            }
+            let state = NativeBoardState(tiles: tiles, mode: .arcade, board: 1, stage: 1,
+                                         moves: 49, wildMeter: 0.99, arcadeVariant: .endurance)
+            let preview = try makeDeveloperGameplayPreview(state: state, woodDice: true)
+            routeFeedback("modal-open")
+            presenter.present(preview, animated: false)
+            #endif
         case .magnetTest:
             guard current() else{return}
             let preview = try makeDeveloperMagnetTest()
@@ -2051,11 +2075,11 @@ final class NativeBootstrap {
             .init(id:"dev-magnet-contact",cell:.init(column:2,row:3),value:1),
             .init(id:"dev-magnet-donor",cell:.init(column:3,row:3),value:4)
         ],mode:.arcade,board:4,stage:4,moves:22,score:9900,wildMeter:0.72,arcadeVariant:.endurance)
-        return try makeDeveloperGameplayPreview(state:state,magnetTest:true)
+        return try makeDeveloperGameplayPreview(state:state,magnetTest:true,woodDice:true)
     }
     /// All interactive DEV fixtures use one disposable profile and the normal
     /// gameplay/result assembly. The player's real store is never borrowed.
-    private func makeDeveloperGameplayPreview(state:NativeBoardState,replay:Bool=false,magnetTest:Bool=false) throws -> UIViewController {
+    private func makeDeveloperGameplayPreview(state:NativeBoardState,replay:Bool=false,magnetTest:Bool=false,woodDice:Bool=false) throws -> UIViewController {
         let board=state.board
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("stacktosix-dev-\(UUID().uuidString)",isDirectory: true)
         let previewStore = NativeSaveStore(directory: directory)
@@ -2071,14 +2095,21 @@ final class NativeBootstrap {
             profile.progression.completedJourneyBoards = replay ? Set(1...board):Set(1..<board)
             profile.progression.lastOpenedJourneyBoard = board
             try previewStore.save(profile)
-            // The test uses the same fixed draw as the mounted Endurance regression.
-            // Borrow the application's transport but keep the test draws and scope local.
-            let context = magnetTest ? NativeGameplaySourceContext(service:sourceContext.service,
-                visualRandom:{0.4},sourceMicrotaskTasks:sourceContext.sourceMicrotaskTasks):sourceContext
+            // Keep preview resources isolated. Only the Magnet fixture needs a fixed draw.
+            let ownsPreviewSourceContext = magnetTest || woodDice
+            let context: NativeGameplaySourceContext
+            if ownsPreviewSourceContext {
+                context = NativeGameplaySourceContext(service: sourceContext.service,
+                    visualRandom: magnetTest ? { 0.4 } : { Double.random(in: 0..<1) },
+                    sourceMicrotaskTasks: sourceContext.sourceMicrotaskTasks)
+            } else {
+                context = sourceContext
+            }
             let child = try NativeBootstrap(root:root,store:previewStore,showStudioIntro:false,
-                sourceContext:context,ownsSourceContext:magnetTest)
+                sourceContext:context,ownsSourceContext:ownsPreviewSourceContext)
             #if DEBUG
             child.developerMagnetTest=magnetTest
+            child.developerWoodDice = woodDice
             #endif
             child.completeNativeGameplayEnabled = completeNativeGameplayEnabled
             child.sourceCanonicalGameplaySaveEnabled = sourceCanonicalGameplaySaveEnabled
