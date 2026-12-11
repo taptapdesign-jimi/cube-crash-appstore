@@ -1,4 +1,3 @@
-#if DEBUG
 import SceneKit
 import os
 import UIKit
@@ -31,7 +30,31 @@ final class NativeDeveloperWoodMesh {
     private var handoffGeneration = 0
     private var didHandoff = false
 
-    private static let meshes = (1...6).map { NativeDeveloperReferenceWoodGeometry.make(value: $0) }
+    private struct StackMeshes {
+        let face: SCNGeometry
+        let lower: SCNGeometry
+    }
+
+    private static let meshes = (1...6).map { value -> [StackMeshes?] in
+        let base = NativeDeveloperReferenceWoodGeometry.make(value: value)
+        return (0..<NativeDeveloperWoodDice.grainVariantCount).map { grain in
+            guard let base, let face = base.copy() as? SCNGeometry, let lower = base.copy() as? SCNGeometry,
+                  let faceMaterial = base.firstMaterial?.copy() as? SCNMaterial,
+                  let lowerMaterial = base.firstMaterial?.copy() as? SCNMaterial,
+                  let art = NativeDeveloperWoodDice.referenceArtwork(for: value, grain: grain),
+                  let lowerArt = NativeDeveloperWoodDice.lowerArtwork(for: value, grain: grain) else { return nil }
+            faceMaterial.diffuse.contents = art
+            lowerMaterial.diffuse.contents = lowerArt
+            face.firstMaterial = faceMaterial
+            lower.firstMaterial = lowerMaterial
+            return StackMeshes(face: face, lower: lower)
+        }
+    }
+
+    private static func mesh(value: Int, tileID: String) -> StackMeshes? {
+        guard (1...6).contains(value) else { return nil }
+        return meshes[value - 1][NativeDeveloperWoodDice.grainVariant(for: tileID)]
+    }
 
     private static func makeStackLayers() -> [SCNNode] {
         (1...3).map { level in
@@ -39,10 +62,9 @@ final class NativeDeveloperWoodMesh {
             let index = Float(level - 1)
             let x = Float(NativeDeveloperWoodDice.lowerLayerOffsets[level - 1] / 136)
             let depthScale = Float(NativeDeveloperWoodDice.depthScale)
-            slab.position = SCNVector3(x, (-0.059 - index * 0.059) * depthScale,
-                                       (-0.18 - index * 0.08) * depthScale)
-            let shrink = 1 - Float(level) * 0.022
-            slab.scale = SCNVector3(shrink, shrink, 0.22 * depthScale)
+            let y = -Float(CGFloat(level) * NativeDeveloperWoodDice.lowerLayerStep / 136)
+            slab.position = SCNVector3(x, y * depthScale, (-0.18 - index * 0.095) * depthScale)
+            slab.scale.z = 0.27 * depthScale
             slab.isHidden = true
             return slab
         }
@@ -58,24 +80,8 @@ final class NativeDeveloperWoodMesh {
     private let contactShadow = SCNNode()
     private let donorLayers = makeStackLayers()
     private let receiverLayers = makeStackLayers()
-    private var donorRotationScale: CGFloat = 1
-    private var receiverRotationScale: CGFloat = 1
-
-    private static let shadowTexture: UIImage = {
-        let size = CGSize(width: 96, height: 96)
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        return UIGraphicsImageRenderer(size: size, format: format).image { renderer in
-            let tint = UIColor(white: 0.17, alpha: 1)
-            let colors = [tint.withAlphaComponent(0.26).cgColor, tint.withAlphaComponent(0).cgColor]
-            guard let ramp = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
-                                        colors: colors as CFArray, locations: [0.20, 1]) else { return }
-            let center = CGPoint(x: 48, y: 48)
-            renderer.cgContext.drawRadialGradient(ramp, startCenter: center, startRadius: 0,
-                                                  endCenter: center, endRadius: 47,
-                                                  options: [.drawsBeforeStartLocation])
-        }
-    }()
+    private var donorLayerAngles: [CGFloat] = [0, 0, 0]
+    private var receiverLayerAngles: [CGFloat] = [0, 0, 0]
 
     private var frame = CGRect.zero
     private var tileWidth: CGFloat = 1
@@ -121,7 +127,8 @@ final class NativeDeveloperWoodMesh {
 
         let shadowPlane = SCNPlane(width: 1.48, height: 1.22)
         let shadowMaterial = SCNMaterial()
-        shadowMaterial.diffuse.contents = Self.shadowTexture
+        shadowMaterial.diffuse.contents = NativeDeveloperWoodDice.dividerShadowArtwork
+        shadowMaterial.transparency = 0.22
         shadowMaterial.lightingModel = .constant
         shadowMaterial.blendMode = .alpha
         shadowMaterial.transparencyMode = .aOne
@@ -146,7 +153,9 @@ final class NativeDeveloperWoodMesh {
         host.addSubview(clipper)
         surface.isHidden = true
         // Warm the finite mesh set before covering any SpriteKit face.
-        surface.prepare(Self.meshes.compactMap { $0 }) { [weak self] success in
+        let stackMeshes: [StackMeshes] = Self.meshes.flatMap { $0.compactMap { $0 } }
+        let preparedMeshes: [SCNGeometry] = stackMeshes.flatMap { [$0.face, $0.lower] }
+        surface.prepare(preparedMeshes) { [weak self] success in
             DispatchQueue.main.async { [weak self] in self?.ready = success }
         }
     }
@@ -157,22 +166,23 @@ final class NativeDeveloperWoodMesh {
 
     @discardableResult
     func hold(_ tile: NativeDiceNode, center: CGPoint, width: CGFloat, pickupScale: CGPoint, velocity: CGPoint) -> Bool {
-        guard ready, fusion == nil, (1...6).contains(tile.value), let mesh = Self.meshes[tile.value - 1] else { return false }
+        guard ready, fusion == nil, let mesh = Self.mesh(value: tile.value, tileID: tile.tileID) else { return false }
         if holding !== tile {
             restoreFaces()
             holding = tile
             heldValue = 0
             heldDepth = 0
-            donorRotationScale = NativeDeveloperWoodDice.lowerLayerRotationScale(for: tile.tileID)
+            donorLayerAngles = tile.developerWoodRestingLayerAngles
             bank = 0
             pitch = 0
         }
         let depth = NativeDeveloperWoodDice.visualDepth(for: tile.tileID, value: tile.value, gameplayDepth: tile.depth)
         if heldValue != tile.value || heldDepth != depth {
-            donorFace.geometry = mesh
+            donorFace.geometry = mesh.face
             heldValue = tile.value
-            fitStack(donorFace, layers: donorLayers, depth: depth)
+            fitStack(mesh.lower, layers: donorLayers, depth: depth)
             heldDepth = depth
+            paintTopPose(donorFace, tileID: tile.tileID, depth: depth)
         }
         updateFrame(around: center, other: center, width: width)
         let sway: CGFloat = 1.68
@@ -184,7 +194,7 @@ final class NativeDeveloperWoodMesh {
         let twist = -bank * 0.22
         donor.position = point(center, depth: 0.12)
         donor.eulerAngles = SCNVector3(tilt, bank, twist)
-        paintLayerGive(donorLayers, rotationScale: donorRotationScale,
+        paintLayerGive(donorLayers, restingAngles: donorLayerAngles,
                        amount: -bank * 0.16 + pitch * 0.09)
         // The SpriteKit node still owns pickup scale across the rendering handoff.
         donor.scale = SCNVector3(Float(pickupScale.x), Float(pickupScale.y), Float(pickupScale.y))
@@ -198,21 +208,25 @@ final class NativeDeveloperWoodMesh {
     func merge(source: NativeDiceNode, destination: NativeDiceNode, sourceValue: Int, destinationValue: Int,
                sourceDepth: Int, destinationDepth: Int,
                from: CGPoint, to: CGPoint, width: CGFloat, duration: TimeInterval) -> Bool {
-        guard ready, (1...6).contains(sourceValue), (1...6).contains(destinationValue),
-              let first = Self.meshes[sourceValue - 1], let second = Self.meshes[destinationValue - 1] else { return false }
+        guard ready, let first = Self.mesh(value: sourceValue, tileID: source.tileID),
+              let second = Self.mesh(value: destinationValue, tileID: destination.tileID) else { return false }
         restoreFaces()
         holding = source
         // At Merge 6 the Source receiver already owns the new six face.
         // Keep that layer visible while only the donor uses the live mesh.
         receiving = sourceValue + destinationValue == 6 ? nil : destination
-        donorRotationScale = NativeDeveloperWoodDice.lowerLayerRotationScale(for: source.tileID)
-        receiverRotationScale = NativeDeveloperWoodDice.lowerLayerRotationScale(for: destination.tileID)
-        donorFace.geometry = first
-        receiverFace.geometry = second
-        fitStack(donorFace, layers: donorLayers, depth: NativeDeveloperWoodDice.visualDepth(
-            for: source.tileID, value: sourceValue, gameplayDepth: sourceDepth))
-        fitStack(receiverFace, layers: receiverLayers, depth: NativeDeveloperWoodDice.visualDepth(
-            for: destination.tileID, value: destinationValue, gameplayDepth: destinationDepth))
+        donorLayerAngles = source.developerWoodRestingLayerAngles
+        receiverLayerAngles = destination.developerWoodRestingLayerAngles
+        donorFace.geometry = first.face
+        receiverFace.geometry = second.face
+        let donorDepth = NativeDeveloperWoodDice.visualDepth(
+            for: source.tileID, value: sourceValue, gameplayDepth: sourceDepth)
+        let receiverDepth = NativeDeveloperWoodDice.visualDepth(
+            for: destination.tileID, value: destinationValue, gameplayDepth: destinationDepth)
+        fitStack(first.lower, layers: donorLayers, depth: donorDepth)
+        fitStack(second.lower, layers: receiverLayers, depth: receiverDepth)
+        paintTopPose(donorFace, tileID: source.tileID, depth: donorDepth)
+        paintTopPose(receiverFace, tileID: destination.tileID, depth: receiverDepth)
         heldValue = 0
         heldDepth = 0
         donor.isHidden = false
@@ -255,8 +269,8 @@ final class NativeDeveloperWoodMesh {
         receiver.position = point(CGPoint(x: f.target.x + dx * CGFloat(press) * 0.10,
                                          y: f.target.y + dy * CGFloat(press) * 0.10), depth: 0)
         receiver.eulerAngles = SCNVector3(-0.17, direction * press * 0.13, 0)
-        paintLayerGive(donorLayers, rotationScale: donorRotationScale, amount: -direction * press * 0.025)
-        paintLayerGive(receiverLayers, rotationScale: receiverRotationScale, amount: direction * press * 0.055)
+        paintLayerGive(donorLayers, restingAngles: donorLayerAngles, amount: -direction * press * 0.025)
+        paintLayerGive(receiverLayers, restingAngles: receiverLayerAngles, amount: direction * press * 0.055)
         receiver.scale = SCNVector3(1 - press * 0.075, 1 + press * 0.06, 1 - press * 0.13)
 
         return true
@@ -281,18 +295,30 @@ final class NativeDeveloperWoodMesh {
         clipper.removeFromSuperview()
     }
 
-    private func fitStack(_ face: SCNNode, layers: [SCNNode], depth: Int) {
+    private func paintTopPose(_ face: SCNNode, tileID: String, depth: Int) {
+        let angle = depth > 1 ? Float(NativeDeveloperWoodDice.topStackAngle(for: tileID)) : 0
+        face.position = depth > 1 ? SCNVector3(angle > 0 ? 3.0 / 136 : -3.0 / 136, 2.0 / 136, 0) : .init()
+        face.eulerAngles = SCNVector3(depth > 1 ? -0.09 : 0, angle * 0.5, angle)
+    }
+
+    private func fitStack(_ geometry: SCNGeometry, layers: [SCNNode], depth: Int) {
         for (index, layer) in layers.enumerated() {
             let visible = index + 1 < depth
-            layer.geometry = visible ? face.geometry : nil
+            layer.geometry = visible ? geometry : nil
             layer.isHidden = !visible
         }
     }
 
-    private func paintLayerGive(_ layers: [SCNNode], rotationScale: CGFloat, amount: Float) {
+    private func paintLayerGive(_ layers: [SCNNode], restingAngles: [CGFloat], amount: Float) {
         for (index, layer) in layers.enumerated() where !layer.isHidden {
-            let rest = Float(NativeDeveloperWoodDice.lowerLayerAngle(at: index, rotationScale: rotationScale))
-            layer.eulerAngles.z = rest + amount * Float(index + 1) / 3
+            let rest = Float(restingAngles[index])
+            let angle = rest + amount * Float(index + 1) / 3
+            let tilt: Float = index.isMultiple(of: 2) ? 0.045 : -0.035
+            layer.eulerAngles = SCNVector3(tilt, -tilt * 0.5, angle)
+            let footprint = Float(NativeDeveloperWoodDice.lowerLayerFootprintScale(angle: CGFloat(angle)))
+            let shrink = (1 - Float(index + 1) * 0.022) * footprint
+            layer.scale.x = shrink
+            layer.scale.y = shrink
         }
     }
 
@@ -342,7 +368,7 @@ final class NativeDeveloperWoodMesh {
 
     private func updateFrame(around a: CGPoint, other b: CGPoint, width: CGFloat) {
         tileWidth = max(1, width)
-        let margin = tileWidth * 0.91
+        let margin = tileWidth * 1.12
         frame = CGRect(x: min(a.x,b.x) - margin, y: min(a.y,b.y) - margin,
                        width: abs(a.x-b.x) + 2 * margin, height: abs(a.y-b.y) + 2 * margin)
         let viewport = frame.offsetBy(dx: -clipper.frame.minX, dy: -clipper.frame.minY)
@@ -355,4 +381,3 @@ final class NativeDeveloperWoodMesh {
                    Float((frame.midY - location.y) / tileWidth), depth)
     }
 }
-#endif

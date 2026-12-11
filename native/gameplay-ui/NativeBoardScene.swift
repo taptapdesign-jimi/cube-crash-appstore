@@ -2639,9 +2639,35 @@ final class NativeBoardScene: SKScene {
     }
     #if DEBUG
     var developerMagnetFaceDemoPending=false
+    #endif
     var developerWoodDiceEnabled = false
     private var developerWoodMesh: NativeDeveloperWoodMesh?
+    private weak var developerWoodDragPullTarget: NativeDiceNode?
+    private var developerWoodHoverOrigin = CGPoint.zero
     private var developerWoodContact: (id: String, generation: UInt64)?
+
+    private func paintDeveloperWoodDragPull(target: NativeDiceNode, toward point: CGPoint) {
+        if developerWoodDragPullTarget !== target {
+            developerWoodDragPullTarget?.releaseDeveloperWoodDragPull(animated: false)
+            developerWoodDragPullTarget = target
+        }
+        target.pullDeveloperWoodToward(point, in: canvasRoot)
+    }
+
+    private func releaseDeveloperWoodDragPull(animated: Bool) {
+        developerWoodDragPullTarget?.releaseDeveloperWoodDragPull(animated: animated)
+        if !animated { developerWoodDragPullTarget = nil }
+    }
+
+    private func followDeveloperWoodHover() {
+        guard !hover.isHidden else { return }
+        let target = developerWoodDragPullTarget
+        let pose = target?.tileID == hoverVisualTargetID && target?.parent === canvasRoot
+            ? target?.developerWoodDragPullPose(in: canvasRoot) : nil
+        let offset = pose?.offset ?? .zero
+        hover.position = CGPoint(x: developerWoodHoverOrigin.x + offset.x, y: developerWoodHoverOrigin.y + offset.y)
+        hover.setScale(pose?.scale ?? 1)
+    }
 
     private func developerWoodViewPoint(_ point: CGPoint, host: any NativeGameplayRenderHost) -> CGPoint {
         host.scenePointToView(canvasRoot.convert(point, to: self), scene: self)
@@ -2659,8 +2685,13 @@ final class NativeBoardScene: SKScene {
         developerWoodMesh = mesh
         let boardTop = developerWoodViewPoint(CGPoint(x: 0, y: geometry.bounds.maxY), host: host).y
         let boardBottom = developerWoodViewPoint(CGPoint(x: 0, y: geometry.bounds.minY), host: host).y
-        mesh.constrain(to: CGRect(x: 0, y: min(boardTop, boardBottom), width: host.renderView.bounds.width,
-                                  height: abs(boardBottom - boardTop)))
+        let viewport = host.renderView.bounds
+        // Allow a tilted stack to extend past the outer cells before clipping
+        // against the viewport. The board limits still own all hit testing.
+        let overhang = developerWoodViewWidth(host: host, geometry: geometry) * 0.65
+        let minY = max(viewport.minY, min(boardTop, boardBottom) - overhang)
+        let maxY = min(viewport.maxY, max(boardTop, boardBottom) + overhang)
+        mesh.constrain(to: CGRect(x: viewport.minX, y: minY, width: viewport.width, height: max(0, maxY - minY)))
         return mesh
     }
 
@@ -2670,12 +2701,16 @@ final class NativeBoardScene: SKScene {
             retireDeveloperWoodFusion()
             return
         }
-        let renderer = developerWoodSurface(host: host, geometry: geometry)
         if let contact = developerWoodContact {
             if contact.generation != engine.state.generation || developerWoodMesh?.advance() != true {
                 retireDeveloperWoodFusion()
             }
             return
+        }
+        // Prepare the renderer once on the admitted board. The surface stays
+        // hidden and stops its render loop until pickup or contact.
+        if developerWoodMesh == nil, isBoardEntryComplete, !host.renderView.isHidden {
+            _ = developerWoodSurface(host: host, geometry: geometry)
         }
         // Touch-down also claims draggedID. Keep the resting face visible
         // until the normal input path recognizes actual drag movement.
@@ -2685,6 +2720,7 @@ final class NativeBoardScene: SKScene {
             developerWoodMesh?.idle()
             return
         }
+        let renderer = developerWoodSurface(host: host, geometry: geometry)
         let pickupScale = CGPoint(x: node.xScale * node.visual.xScale / geometry.scale,
                                   y: node.yScale * node.visual.yScale / geometry.scale)
         _ = renderer.hold(node,
@@ -2728,7 +2764,6 @@ final class NativeBoardScene: SKScene {
         developerWoodMesh?.idle()
     }
 
-    #endif
     private func sourceLevelEndGate(scope:NativeGameplaySourceContext.Scope)->NativeSourceLevelEndCallerFlow.Gate? {
         guard sourceAnimationBindingAdmissionOpen,scope.current,let registry=scope.registries.snapshot(isWild:false) else{return nil}
         if registry.failScreenPending || engine.flags.busyEnding{return .stop}
@@ -4159,9 +4194,7 @@ final class NativeBoardScene: SKScene {
             guard let entry,!entry.retired else{return};entry.root=receipt.id
             let installed = entry.capture?.mainInstalled(receipt.id) == true
             if !installed { entry.capture?.capturedObjectRetired() }
-            #if DEBUG
             if installed { self?.startDeveloperWoodFusion(plan, source: entry.source, destination: entry.destination) }
-            #endif
         },onCompleted:{[weak self,weak entry] in
             guard let self,let entry,let root=entry.root else{return}
             let entered=entry.capture?.mainCompleted(root)==true
@@ -4422,9 +4455,7 @@ final class NativeBoardScene: SKScene {
     }
     private func retireSourceSixContact(_ entry:SourceSixContact) {
         guard !entry.retired else{return};entry.retired=true
-        #if DEBUG
         if let plan = entry.plan { retireDeveloperWoodFusion(id: plan.id) }
-        #endif
         if sourceSixPrepared === entry {sourceSixPrepared=nil}
         if let id=entry.transactionID,sourceSixContacts[id] === entry {sourceSixContacts.removeValue(forKey:id)}
         entry.destination.retireSourceWildDestinationFrames()
@@ -4445,9 +4476,7 @@ final class NativeBoardScene: SKScene {
             service:scope.service,random:{scope.smokeSession.nextVisualRandom()},onFaceCancelled:{[weak entry] in entry?.capture?.destinationFaceRetired()})
     }
     private func playSourceSixMain(_ plan:NativeOrdinaryMovePlan)->Bool {
-        #if DEBUG
         retireDeveloperWoodFusion(id: plan.id)
-        #endif
         guard let entry=sourceSixContacts[plan.id],!entry.retired,let shared=sourceSixShared,let surfaces=sourceSixSurfaces,
               let geometry,shared.canAdmit,sourceSixNodeCurrent(entry.destination,generation:plan.generation),regularSixPresentations[plan.id]==nil else{return false}
         let origin=entry.destination.position,depth=entry.destination.zPosition
@@ -5191,9 +5220,7 @@ final class NativeBoardScene: SKScene {
         let top=geometry.origin.y+(CGFloat(geometry.rows)*NativeBoardGeometry.tile+CGFloat(geometry.rows-1)*NativeBoardGeometry.gap)*geometry.scale
         node.position = .init(x:geometry.origin.x+CGFloat(pose.point.x)*geometry.scale,y:top-CGFloat(pose.point.y)*geometry.scale)
         node.xScale=CGFloat(pose.scaleX)*geometry.scale;node.yScale=CGFloat(pose.scaleY)*geometry.scale;node.dragInnerTilt=CGFloat(pose.rotation)
-        #if DEBUG
         if developerWoodDiceEnabled { node.developerWoodMagnetLift = CGFloat(pose.lift) }
-        #endif
     }
     private func hideSourceMagnetConsumedSix(_ plan:NativeSpecialMovePlan)->Bool {
         guard sourceAnimationBindingAdmissionOpen,engine.state.generation==plan.generation,
@@ -5215,13 +5242,8 @@ final class NativeBoardScene: SKScene {
               let adapter=sourceMagnetGuardAdapter,let captureForceStop=sourceMagnetPullForceStopFactory else{return false}
         let targets=plan.targets.compactMap{nodesByID[$0.id]}
         guard targets.count==plan.targets.count,targets.allSatisfy({sourceMagnetMainNodeCurrent($0,generation:plan.generation) && $0.sourcePhysicalMarkersCovered}) else{return false}
-        #if DEBUG
         let woodPreview = developerWoodDiceEnabled
         let woodPickup = woodPreview && !UIAccessibility.isReduceMotionEnabled
-        #else
-        let woodPreview = false
-        let woodPickup = false
-        #endif
         let nodes=Dictionary(uniqueKeysWithValues:targets.map{($0.tileID,$0)})
         let poses=Dictionary(uniqueKeysWithValues:targets.map{($0.tileID,sourceMagnetPullPose($0,geometry:geometry))})
         // v9 captures the pulled plain Star before motion, or the actual
@@ -5253,13 +5275,11 @@ final class NativeBoardScene: SKScene {
                     return entry.owner?.mergeStarted==true
                 }
                 var presentation = pose
-                #if DEBUG
                 if self.developerWoodDiceEnabled, !woodPickup, !node.isSpecial,
                    let original = entry.original[id] {
                     presentation.scaleX = original.scaleX
                     presentation.scaleY = original.scaleY
                 }
-                #endif
                 self.sourceMagnetPaintPull(node,pose:presentation,geometry:geometry)
                 return current()
             },arrived:{[weak self,weak entry] id in
@@ -5441,10 +5461,8 @@ final class NativeBoardScene: SKScene {
               entry.generation==plan.generation,entry.source.tileID==plan.source.id,entry.destination.tileID==plan.destination.id,
               sourceMagnetMainNodeCurrent(entry.source,generation:plan.generation),sourceMagnetMainNodeCurrent(entry.destination,generation:plan.generation) else{return false}
         sourceMagnetMainPrepared=nil;entry.plan=plan;sourceMagnetMainEntries[plan.id]=entry
-        #if DEBUG
         entry.pullsAfterContact = developerWoodDiceEnabled && !UIAccessibility.isReduceMotionEnabled &&
             sourceMagnetPullScope === scope
-        #endif
         for tile in plan.targets {if let node=nodesByID[tile.id] {entry.targetPoses[tile.id]=(node,node.position,node.xScale,node.yScale,node.visual.zRotation)}}
         var canceled:NativeMoveResult?
         let capture=NativeSourceSpecialMainCapture(plan:plan,source:entry.source,destination:entry.destination,hooks:.init(
@@ -5508,11 +5526,7 @@ final class NativeBoardScene: SKScene {
                 }
                 if !plan.targets.isEmpty {
                     let destination=entry.destination
-                    #if DEBUG
                     let woodPullCount = self.developerWoodDiceEnabled && !UIAccessibility.isReduceMotionEnabled ? plan.targets.count:0
-                    #else
-                    let woodPullCount = 0
-                    #endif
                     let impact=NativeSourceMagnetImpactOwner(node:destination,service:scope.service,generation:plan.generation,woodPullCount:woodPullCount,current:{[weak self,weak destination,scope] in
                         guard let self,let destination else{return false}
                         return self.sourceMagnetMainScope === scope && scope.current && self.engine.pendingSpecial?.id==plan.id && self.sourceMagnetMainNodeCurrent(destination,generation:plan.generation)
@@ -8208,6 +8222,13 @@ final class NativeBoardScene: SKScene {
         lastTouchPoint = point
         guard let geometry,let source=engine.state.tiles.first(where:{$0.id==id}),
               let target=dragTarget(source:source,pointer:nil,now:now) else {clearHover(animated:true);return}
+        if developerWoodDiceEnabled {
+            if dragMoved, !target.isWild, let destination = nodesByID[target.id] {
+                paintDeveloperWoodDragPull(target: destination, toward: node.position)
+            } else {
+                releaseDeveloperWoodDragPull(animated: true)
+            }
+        }
         let geometryKey=CGSize(width:geometry.tileSize,height:geometry.scale)
         if hoverGeometryKey != geometryKey {
             hoverGeometryKey=geometryKey
@@ -8224,6 +8245,8 @@ final class NativeBoardScene: SKScene {
             hoverVisualTargetID = target.id
             hoverTargetID = target.id; hover.isHidden = false
             hover.position = position
+            developerWoodHoverOrigin = position
+            hover.setScale(1)
             hover.removeAction(forKey:"stack-hover-enter")
             hover.removeAction(forKey:"stack-hover-exit")
             if !resumingExit {hover.alpha = 0}
@@ -8244,7 +8267,9 @@ final class NativeBoardScene: SKScene {
                   let target = nodesByID[tile.id], !tile.transientSpawn else { return nil }
             let width=source.isWild ? NativeBoardGeometry.tile*abs(target.xScale):geometry.tileSize
             let height=source.isWild ? NativeBoardGeometry.tile*abs(target.yScale):geometry.tileSize
-            return .init(id:tile.id,bounds:source.isWild ? target.dragContactBounds:target.calculateAccumulatedFrame(),
+            let bounds: CGRect
+            bounds = source.isWild ? target.dragContactBounds : target.developerWoodDropBounds()
+            return .init(id:tile.id,bounds:bounds,
                          pointerBounds:CGRect(x:target.position.x-width/2,y:target.position.y-height/2,width:width,height:height))
         }
         if source.isWild {
@@ -8309,6 +8334,7 @@ final class NativeBoardScene: SKScene {
         let point=releasePoint,moved=dragMoved
         let tile=engine.state.tiles.first(where:{$0.id==id})
         let target=moved ? tile.flatMap{dragTarget(source:$0,pointer:point,now:now)?.cell}:nil
+        releaseDeveloperWoodDragPull(animated: target == nil)
         let oldState = engine.state
         let heldOrigin=sourceHeldOrigin;sourceHeldOrigin=nil
         let source = nodesByID[id]
@@ -8445,9 +8471,7 @@ final class NativeBoardScene: SKScene {
                 },isCurrent:{[weak self,weak source] in
                     guard let self,let source else{return false};return !self.disposed && self.engine.state.generation==plan.generation && self.nodesByID[id] === source && source.parent === self.canvasRoot && source.sourceContactNodeAlive && source.sourceGeneration==plan.generation
                 },onMainRegistered:{[weak self,weak source,weak destination] _ in
-                    #if DEBUG
                     if let source, let destination { self?.startDeveloperWoodFusion(plan, source: source, destination: destination) }
-                    #endif
                 },onMainCompleted:{[weak self] in self?.finishSourceAcceptedStack(plan.id,generation:plan.generation,interrupted:false)},onMainInterrupted:{[weak self] in self?.finishSourceAcceptedStack(plan.id,generation:plan.generation,interrupted:true)})
                 if !ready {finishSourceAcceptedStack(plan.id,generation:plan.generation,interrupted:true);onPresentationFailure?("source_same_node_absorb_setup_failed")}
                 return result
@@ -8536,6 +8560,7 @@ final class NativeBoardScene: SKScene {
     }
 
     private func clearHover(animated:Bool=false) {
+        releaseDeveloperWoodDragPull(animated: animated)
         guard hoverTargetID != nil || !hover.isHidden else { return }
         if animated {
             // Clear target admission now; only its visual receipt fades out.
@@ -8955,11 +8980,9 @@ final class NativeBoardScene: SKScene {
     private func finishSourceAcceptedStack(_ id:String,generation:UInt64,interrupted:Bool) {
         guard let captured=sourceAcceptedStacks[id],captured.plan.generation==generation else{return}
         sourceAcceptedStacks.removeValue(forKey:id) // retire before logical reentry
-        #if DEBUG
         // Hand off both faces at the same commit, rather than compositing
         // the fading mesh over the newly painted result.
         retireDeveloperWoodFusion(id: id)
-        #endif
         if !disposed,engine.state.generation==generation,engine.pendingOrdinaryStack?.id==id {
             if interrupted {
                 sourcePreDebitContacts.removeValue(forKey:id);sourcePreDebitMain.removeValue(forKey:id)
@@ -8978,7 +9001,9 @@ final class NativeBoardScene: SKScene {
                 let previous=engine.state
                 // consume performs the actual captured source removal / destination
                 // normalization. The postcheck event is held until Source release.
-                consume(engine.finishOrdinaryStackAbsorb(receiptID:id,generation:generation),previous:previous)
+                let result = engine.finishOrdinaryStackAbsorb(receiptID:id,generation:generation)
+                consume(result,previous:previous)
+                if result.accepted { queueDeveloperWoodStackAccent(captured.plan) }
                 finishSourceGameplay(.regularMergeHandoff,id:id,generation:generation)
                 // Literal finalizeRegularMergeBoardCommit releases frames/idle
                 // before pre-debit busy query and the one genuine app-wall100.
@@ -8990,6 +9015,25 @@ final class NativeBoardScene: SKScene {
         }
         finishVisual(captured.visual)
     }
+    private func queueDeveloperWoodStackAccent(_ plan: NativeOrdinaryMovePlan) {
+        let targetID = plan.destination.id
+        guard developerWoodDiceEnabled, !suspended, !exitInProgress,
+              sourceAnimationBindingAdmissionOpen, engine.state.generation == plan.generation,
+              let target = nodesByID[targetID] else { return }
+        target.queueDeveloperWoodStackAccent(value: plan.source.value + plan.destination.value) { [weak self, weak target] in
+            guard let self, let target, let geometry = self.geometry else { return }
+            let current: (UInt64) -> Bool = { [weak self, weak target] generation in
+                guard let self, let target else { return false }
+                return self.sourceAnimationBindingAdmissionOpen && !self.suspended && !self.exitInProgress &&
+                    self.engine.state.generation == generation && self.nodesByID[targetID] === target &&
+                    target.parent === self.canvasRoot
+            }
+            self.sourceRegularContactCompanions?.playWoodStackLanding(destination: target, canvas: self.canvasRoot,
+                generation: plan.generation, renderScale: geometry.scale, reduced: self.reducedBoardEffects, current: current)
+        }
+        requestRendering(true)
+    }
+
     private func retireSourceAcceptedStacks() {
         sourceOuterTearingDown=true
         let captured=Array(sourceAcceptedStacks.values)
@@ -10404,9 +10448,7 @@ final class NativeBoardScene: SKScene {
     }
 
     private func retireEffects() {
-        #if DEBUG
         retireDeveloperWoodFusion()
-        #endif
         dragTrail.clear()
         let blast=shortWildBoardBlast;shortWildBoardBlast=nil;blast?.dispose()
         for child in effects.children {
@@ -10743,9 +10785,7 @@ final class NativeBoardScene: SKScene {
                 for (node,motion) in pairs where !arrived.contains(node.tileID) {
                     let pose = motion.sample(time: Double(elapsed))
                     var scale = pose.scale
-                    #if DEBUG
                     if self.developerWoodDiceEnabled, !node.isSpecial { scale = motion.baseScale }
-                    #endif
                     node.position = pose.point; node.setScale(scale); node.visual.zRotation = pose.rotation
                     if pose.converged { arrived.insert(node.tileID) }
                 }
@@ -11484,12 +11524,11 @@ final class NativeBoardScene: SKScene {
         if let binding=sourceMicrotaskInstallation {
             _=binding.renderedHandoff{[self] in sourceDidFinishUpdate()}
         } else {sourceDidFinishUpdate()}
-        #if DEBUG
         if developerWoodDiceEnabled && !suspended {
             for node in nodesByID.values { node.reconcileDeveloperWoodDice() }
+            followDeveloperWoodHover()
             paintDeveloperWoodMesh()
         }
-        #endif
         // Apply after SKActions and rendered-handoff FIFO writers, before pixels.
         applyTutorialSpecialBarFocus();sourceTutorialFourthExitAlpha?.paint();paintTutorialBoardOpacity()
         if exitInProgress {
@@ -11633,11 +11672,11 @@ final class NativeBoardScene: SKScene {
     }
 
     func setSuspended(_ value: Bool,allowHUDFeedback:Bool=false) {
-        #if DEBUG
         if value && developerWoodDiceEnabled {
+            releaseDeveloperWoodDragPull(animated: false)
             retireDeveloperWoodFusion()
+            for node in nodesByID.values { node.cancelDeveloperWoodStackAccent() }
         }
-        #endif
         if value {restartEntryRootDelivery?.cancel();restartEntryRootDelivery=nil}
         if value {renderPipelineProbe?.cancel(scene:self,reason:"suspended")}
         guard !sourceDisposalInProgress else {return }
@@ -11937,11 +11976,9 @@ final class NativeBoardScene: SKScene {
     }
 
     func dispose() {
-        #if DEBUG
         retireDeveloperWoodFusion()
         developerWoodMesh?.dispose()
         developerWoodMesh = nil
-        #endif
         restartEntryRootDelivery?.cancel();restartEntryRootDelivery=nil
         retireClearedResidualExit()
         restoreHUDFeedbackPause()

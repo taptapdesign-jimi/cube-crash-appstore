@@ -42,10 +42,31 @@ import StackToSixGameplay
             let offset=CGPoint(x:(node.position.x-destination.position.x)/renderScale,y:-(node.position.y-destination.position.y)/renderScale)
             guard motion.neighbor(target:Target(node:node.visual,tile:node,generation:generation),offset:offset,renderScale:1,random:{[session] in session.nextVisualRandom()},killOtherVisualTweens:{[weak node] in node?.sourceKillInnerContactTweens()}) else{return false}
         }
-        // Actual target center/depth on canvas, captured before synchronous hot
-        // and puff allocations. regularStack is unlabelled in Source.
-        let origin=canvas.convert(CGPoint.zero,from:destination),depth=Double(destination.zPosition)
-        return smoke.admit(recipe:NativeSharedSmokeRecipes.regularStack(tileDepth:depth,reduced:reduced),canvas:canvas,tile:destination,generation:generation,origin:origin,renderScale:renderScale,monotonicMilliseconds:now(),reduced:reduced,current:{[weak self] generation in self?.disposed==false && current(generation)},acquireActivity:{_ in nil}) != nil
+        let recipe = NativeSharedSmokeRecipes.regularStack(tileDepth: Double(destination.zPosition), reduced: reduced)
+        return admitStackSmoke(recipe, destination: destination, canvas: canvas, generation: generation,
+                               renderScale: renderScale, reduced: reduced, current: current)
+    }
+
+    func playWoodStackLanding(destination: NativeDiceNode, canvas: SKNode, generation: UInt64,
+                              renderScale: CGFloat, reduced: Bool, current: @escaping (UInt64) -> Bool) {
+        guard ready(canvas: canvas, target: destination, generation: generation), current(generation) else { return }
+        var recipe = NativeSharedSmokeRecipes.regularStack(tileDepth: Double(destination.zPosition), reduced: reduced)
+        recipe.bursts = 1
+        recipe.maxParticles = 8
+        recipe.ttl = 0.30
+        recipe.fxTag = "wood-stack-landing-smoke"
+        _ = admitStackSmoke(recipe, destination: destination, canvas: canvas, generation: generation,
+                            renderScale: renderScale, reduced: reduced, current: current)
+    }
+
+    private func admitStackSmoke(_ recipe: NativeSharedSmokeRecipe, destination: NativeDiceNode,
+                                 canvas: SKNode, generation: UInt64, renderScale: CGFloat, reduced: Bool,
+                                 current: @escaping (UInt64) -> Bool) -> Bool {
+        let origin = canvas.convert(CGPoint.zero, from: destination)
+        return smoke.admit(recipe: recipe, canvas: canvas, tile: destination, generation: generation, origin: origin,
+                           renderScale: renderScale, monotonicMilliseconds: now(), reduced: reduced,
+                           current: { [weak self] generation in self?.disposed == false && current(generation) },
+                           acquireActivity: { _ in nil }) != nil
     }
     func pointerDown(_ node:NativeDiceNode){if node.variant != "spaceship" {motion.interruptTarget(ObjectIdentifier(node.visual))}}
     func retire(generation:UInt64){motion.retire(generation:generation);smoke.retire(generation:generation)}

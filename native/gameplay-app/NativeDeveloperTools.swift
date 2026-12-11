@@ -6,7 +6,7 @@ import StackToSixNativeState
 /// route owner; the panel itself has no save or gameplay authority.
 enum NativeDeveloperAction: String, CaseIterable {
     case show, hide, legendary, reset, newCard = "new-card", clean = "clean-board", arcadeClean = "arcade-clean-board", beachClean = "beach-clean-board", area55Clean = "area55-clean-board", fail = "fail-screen", endGame = "end-game", lastMerge = "last-merge", intro, magnetTest = "magnet-test"
-    case woodDice = "wood-dice"
+    case woodDice = "wood-dice", classicDice = "classic-dice"
 
     var title: String {
         switch self {
@@ -24,7 +24,8 @@ enum NativeDeveloperAction: String, CaseIterable {
         case .lastMerge: return "LAST MERGE"
         case .intro: return "Intro"
         case .magnetTest: return "Magnet Test"
-        case .woodDice: return "3D Wood Dice"
+        case .woodDice: return "3D Wood Preview"
+        case .classicDice: return "Classic dice OFF"
         }
     }
 }

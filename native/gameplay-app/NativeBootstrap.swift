@@ -480,7 +480,7 @@ final class NativeBootstrap {
         let mushroomUnlocked=envelope.progression.unlockedSpecialDice.contains("mushroom") || envelope.progression.announcedJourneyDice.contains("mushroom")
         let unlockedJourneyDice=envelope.progression.announcedJourneyDice
         #if DEBUG
-        let firstDropIsMagnet = developerWoodDice && !developerMagnetTest
+        let firstDropIsMagnet = developerWoodPreview && !developerMagnetTest
         #endif
         let engine = NativeGameplayEngine(state: initial, rewardPicker: { state, roll, nextRoll in
             #if DEBUG
@@ -517,6 +517,11 @@ final class NativeBootstrap {
             engine.configureTutorialReward(reward)
         }
         let gameplay = NativeGameplayViewController(engine: engine, resourceRoot: root)
+        #if DEBUG
+        gameplay.woodDiceEnabled = developerWoodPreview || !developerClassicDice
+        #else
+        gameplay.woodDiceEnabled = true
+        #endif
         gameplay.firstPlayTutorialComplete = { [weak self] in self?.envelope.progression.firstPlayTutorialComplete == true }
         gameplay.replaysRestartChrome=freshEntry?.isExitMenuRestart == true && !needsTutorial
         gameplay.keepsGameplayChromeVisibleOnEntry = !gameplay.replaysRestartChrome && freshEntry?.keepsGameplayChromeVisible == true
@@ -815,7 +820,6 @@ final class NativeBootstrap {
               scene.publishSourceInstalledSpawnWriters(scope:scope) else{completion(false);return}
         #if DEBUG
         scene.developerMagnetFaceDemoPending=developerMagnetTest
-        scene.developerWoodDiceEnabled = developerWoodDice
         #endif
         let generation=gameplay.engine.state.generation
         gameplay.configureSourceCompleteNoMoves(scope:scope,persistStuckState:{[weak self,weak gameplay] in
@@ -1859,7 +1863,8 @@ final class NativeBootstrap {
     func launchDeveloperBoard(_ board: Int?) { controller?.launchDeveloperBoard(board) }
     #if DEBUG
     private var developerMagnetTest = false
-    private var developerWoodDice = false
+    private var developerWoodPreview = false
+    private var developerClassicDice = false
     #endif
 
     private func openDeveloperAction(_ action: NativeDeveloperAction, presenter: UIViewController) throws {
@@ -1915,6 +1920,12 @@ final class NativeBootstrap {
             routeFeedback("modal-open");presenter.present(picker,animated:false)
         case .fail:
             presentDeveloperResult(action,board:board,stars:0,presenter:presenter)
+        case .classicDice:
+            #if DEBUG
+            guard current() else { return }
+            developerClassicDice.toggle()
+            app.settingsView.setDeveloperClassicDice(developerClassicDice)
+            #endif
         case .woodDice:
             #if DEBUG
             guard current() else { return }
@@ -2094,6 +2105,9 @@ final class NativeBootstrap {
             // collection interrupts the requested cleared/result sequence.
             profile.progression.completedJourneyBoards = replay ? Set(1...board):Set(1..<board)
             profile.progression.lastOpenedJourneyBoard = board
+            if !arcade, NativeSaveEnvelope.hasRecordedMove(state) {
+                profile.progression.beginAttempt(mode: .journey, board: board)
+            }
             try previewStore.save(profile)
             // Keep preview resources isolated. Only the Magnet fixture needs a fixed draw.
             let ownsPreviewSourceContext = magnetTest || woodDice
@@ -2109,7 +2123,8 @@ final class NativeBootstrap {
                 sourceContext:context,ownsSourceContext:ownsPreviewSourceContext)
             #if DEBUG
             child.developerMagnetTest=magnetTest
-            child.developerWoodDice = woodDice
+            child.developerWoodPreview = woodDice
+            child.developerClassicDice = developerClassicDice
             #endif
             child.completeNativeGameplayEnabled = completeNativeGameplayEnabled
             child.sourceCanonicalGameplaySaveEnabled = sourceCanonicalGameplaySaveEnabled

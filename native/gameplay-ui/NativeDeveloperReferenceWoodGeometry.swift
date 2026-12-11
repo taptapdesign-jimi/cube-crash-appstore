@@ -1,4 +1,3 @@
-#if DEBUG
 import SceneKit
 import UIKit
 
@@ -6,17 +5,8 @@ import UIKit
 /// texture coordinates and pip wells share the same source-pixel coordinates.
 @MainActor
 enum NativeDeveloperReferenceWoodGeometry {
-    private static let pipCenters: [[[CGFloat]]] = [
-        [[74.8, 65.2]],
-        [[48.2, 39.9], [101.9, 89.3]],
-        [[49, 39.1], [75.1, 64.7], [102.9, 89.5]],
-        [[47.7, 39.1], [102.1, 39.1], [48.8, 90.8], [101.6, 90.8]],
-        [[47.2, 38.7], [101.6, 38.5], [75, 65], [47.6, 90.9], [101.7, 91.2]],
-        [[47.7, 39.1], [102.1, 39.1], [47.8, 63.9], [102.3, 63.8], [48.8, 90.8], [101.6, 90.8]]
-    ]
-
     static func make(value: Int) -> SCNGeometry? {
-        guard (1...6).contains(value), let art = NativeDeveloperWoodDice.referenceArtwork(for: value),
+        guard (1...6).contains(value), let art = NativeDeveloperWoodDice.referenceArtwork(for: value, grain: 0),
               let image = art.cgImage else { return nil }
         let w = image.width, h = image.height
         guard let raster = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8,
@@ -64,12 +54,13 @@ enum NativeDeveloperReferenceWoodGeometry {
             return CGPoint(x: center.x + dx * lo, y: center.y + dy * lo)
         }
 
+        let pipCenters = NativeDeveloperWoodDice.pipCenters(for: value, imageScale: imageScale)
         func depth(at pixel: CGPoint, radius: CGFloat) -> CGFloat {
             let cheek = 0.12 + 0.14 * max(0, 1 - pow(radius, 5))
             let baseCurve = 0.15 * pow(max(0, (pixel.y / CGFloat(h) - 0.68) / 0.32), 1.7)
-            let well = pipCenters[value - 1].reduce(CGFloat.zero) { depth, pip in
-                let d = hypot(pixel.x - pip[0] * imageScale, pixel.y - pip[1] * imageScale)
-                return max(depth, 0.055 * pow(max(0, 1 - (d / (9 * imageScale)) * (d / (9 * imageScale))), 2))
+            let well = pipCenters.reduce(CGFloat.zero) { depth, pip in
+                let d = hypot(pixel.x - pip.x, pixel.y - pip.y)
+                return max(depth, 0.072 * pow(max(0, 1 - (d / (9 * imageScale)) * (d / (9 * imageScale))), 2))
             }
             return cheek - baseCurve - well
         }
@@ -135,4 +126,3 @@ enum NativeDeveloperReferenceWoodGeometry {
         return geometry
     }
 }
-#endif

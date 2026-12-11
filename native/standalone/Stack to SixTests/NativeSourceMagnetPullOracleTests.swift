@@ -13,31 +13,42 @@ private struct PullRow:Decodable {let count:Int,seed:Int,zero:Bool,initial:[Pull
   func advanceSourceAnimation(seconds:Double){paint(seconds)}
 }
 @MainActor final class NativeSourceMagnetPullOracleTests:XCTestCase {
- func testWoodLeadDiceWeaveAndKeepClosingIn() throws {
+ func testWoodLeadDiceStretchApartThenFlyStraight() throws {
   let destination=NativeSourceMagnetPullMotion.Point(x:500,y:128)
   let motions=try (0..<4).map { index in
-   try XCTUnwrap(NativeSourceMagnetPullMotion(start:.init(x:Double(index)*40,y:128),
-    destination:destination,rotation:0,scaleX:1,scaleY:1,index:index,count:4,woodPickup:true,random:{0.5}))
+   var draws=[0.1+Double(index)*0.2,0.2+Double(index)*0.19]
+   return try XCTUnwrap(NativeSourceMagnetPullMotion(start:.init(x:Double(index)*40,y:128),
+    destination:destination,rotation:0,scaleX:1,scaleY:1,index:index,count:4,woodPickup:true,random:{draws.removeFirst()}))
   }
   var liftHeights=Set<Double>()
+  var retreatLengths=[Double]()
   for (index,motion) in motions.enumerated() {
-   if index>0 { XCTAssertGreaterThan(motion.delay-motions[index-1].delay,0.08) }
+   if index>0 {
+    let previous=motions[index-1]
+    let stagger=motion.delay-previous.delay
+    XCTAssertEqual(stagger,0.036,accuracy:1e-8)
+    XCTAssertLessThan(stagger,previous.duration-NativeSourceMagnetPullMotion.woodFlightDuration)
+   }
    let pickup=motion.sample(seconds:0.055)
-   XCTAssertGreaterThan(pickup.point.x,motion.start.x)
+   XCTAssertLessThan(pickup.point.x,motion.start.x)
    XCTAssertGreaterThan(pickup.lift,0)
    liftHeights.insert(pickup.lift)
    let flightStart=motion.duration-NativeSourceMagnetPullMotion.woodFlightDuration
-   let orbit=motion.sample(seconds:flightStart*0.6)
-   XCTAssertGreaterThan(abs(orbit.point.y-motion.start.y),8)
-   XCTAssertEqual(orbit.point.y < motion.start.y,index.isMultiple(of:2))
-   let crossed=motion.sample(seconds:motion.duration*0.72)
-   XCTAssertGreaterThan(abs(crossed.point.y-motion.start.y),8)
-   XCTAssertLessThan((orbit.point.y-motion.start.y)*(crossed.point.y-motion.start.y),0)
-   var previousDistance=hypot(motion.start.x-destination.x,motion.start.y-destination.y)
+   let launch=motion.sample(seconds:flightStart).point
+   let retreatLength=hypot(launch.x-motion.start.x,launch.y-motion.start.y)
+   XCTAssertGreaterThan(retreatLength,40)
+   XCTAssertLessThan(retreatLength,85)
+   XCTAssertGreaterThan(abs(launch.y-motion.start.y),20)
+   XCTAssertEqual(launch.y>motion.start.y,index.isMultiple(of:2))
+   XCTAssertLessThan(launch.x,pickup.point.x,"The stretch continues after lift before release")
+   retreatLengths.append(retreatLength)
+   var previousDistance=hypot(launch.x-destination.x,launch.y-destination.y)
    for step in 1...100 {
-    let pose=motion.sample(seconds:motion.duration*Double(step)/100)
-    let distance=hypot(pose.point.x-destination.x,pose.point.y-destination.y)
-    XCTAssertLessThan(distance,previousDistance,"The field must keep drawing each die inward")
+    let pose=motion.sample(seconds:flightStart+NativeSourceMagnetPullMotion.woodFlightDuration*Double(step)/100)
+    let dx=pose.point.x-destination.x,dy=pose.point.y-destination.y
+    let distance=hypot(dx,dy)
+    XCTAssertLessThan(distance,previousDistance)
+    XCTAssertEqual(dx*(launch.y-destination.y)-dy*(launch.x-destination.x),0,accuracy:1e-6)
     previousDistance=distance
    }
    let landing=motion.sample(seconds:motion.duration)
@@ -46,6 +57,7 @@ private struct PullRow:Decodable {let count:Int,seed:Int,zero:Bool,initial:[Pull
    XCTAssertEqual(landing.lift,0)
   }
   XCTAssertEqual(liftHeights.count,4)
+  XCTAssertEqual(Set(retreatLengths).count,4)
   let arrivals=motions.map { $0.delay+$0.duration }
   XCTAssertEqual(arrivals,arrivals.sorted())
   XCTAssertLessThan(try XCTUnwrap(arrivals.last),0.65)

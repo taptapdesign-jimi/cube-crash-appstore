@@ -1,48 +1,228 @@
-#if DEBUG
 import SpriteKit
 import UIKit
 
-/// Uses the approved reference pixels as the face for the disposable
-/// Developer board. The gameplay tile still owns position, input and stacks.
+/// Paints the approved wood dice. The gameplay tile still owns position,
+/// input, and stack depth.
 @MainActor
 final class NativeDeveloperWoodDice: SKNode {
-    static let depthScale: CGFloat = 0.8316
-    static let bevelStartFraction: CGFloat = 0.81
+    static let depthScale: CGFloat = 1.0
+    static let bevelStartFraction = faceY[3] / 152
     static let transparentFace = SKShader(source: "void main() { gl_FragColor = vec4(0.0); }")
-    static func referenceArtwork(for value: Int) -> UIImage? {
-        UIImage(named: "DeveloperHoneyBrownWood\(value)")
-    }
-
-    private static let artwork: [(single: SKTexture, stacked: SKTexture)]? = {
-        let images = (1...6).compactMap { referenceArtwork(for: $0) }
-        guard images.count == 6 else { return nil }
-        return images.map { image in
-            let size = image.size
-            let seam = (size.height * bevelStartFraction * image.scale).rounded() / image.scale
-            let format = UIGraphicsImageRendererFormat()
-            format.scale = image.scale
-            let renderer = UIGraphicsImageRenderer(size: size, format: format)
-            func texture(bevelScale: CGFloat) -> SKTexture {
-                let artwork = renderer.image { output in
-                    let context = output.cgContext
-                    context.saveGState()
-                    context.clip(to: CGRect(x: 0, y: 0, width: size.width, height: seam))
-                    image.draw(at: .zero)
-                    context.restoreGState()
-                    context.clip(to: CGRect(x: 0, y: seam, width: size.width, height: size.height - seam))
-                    // Compress only the lower bevel. Face pixels stay on their original grid.
-                    image.draw(in: CGRect(x: 0, y: seam * (1 - bevelScale),
-                                          width: size.width, height: size.height * bevelScale))
-                }
-                return SKTexture(image: artwork)
+    // Match the warm tint and normalized lower fade of home-shadow@3x.png.
+    // The existing drag and contact owners supply the overall opacity.
+    static let dividerShadowArtwork: UIImage = {
+        let size = CGSize(width: 128, height: 128)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: size, format: format).image { output in
+            let tint = UIColor(red: 214 / 255, green: 150 / 255, blue: 109 / 255, alpha: 1)
+            let colors = [1.0, 0.94, 0.62, 0.37, 0.15, 0].map {
+                tint.withAlphaComponent($0).cgColor
             }
-            return (texture(bevelScale: depthScale), texture(bevelScale: depthScale * 0.5))
+            guard let ramp = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                        colors: colors as CFArray,
+                                        locations: [0, 0.40, 0.58, 0.73, 0.87, 1]) else { return }
+            let center = CGPoint(x: 64, y: 64)
+            output.cgContext.drawRadialGradient(ramp, startCenter: center, startRadius: 0,
+                                                endCenter: center, endRadius: 64, options: [])
         }
     }()
+    static let dividerShadowTexture = SKTexture(image: dividerShadowArtwork)
+
+    private static let pipCenters: [[[CGFloat]]] = [
+        [[74.8, 65.2]],
+        [[48.2, 39.9], [101.9, 89.3]],
+        [[49, 39.1], [75.1, 64.7], [102.9, 89.5]],
+        [[47.7, 39.1], [102.1, 39.1], [48.8, 90.8], [101.6, 90.8]],
+        [[47.2, 38.7], [101.6, 38.5], [75, 65], [47.6, 90.9], [101.7, 91.2]],
+        [[47.7, 39.1], [102.1, 39.1], [47.8, 63.9], [102.3, 63.8], [48.8, 90.8], [101.6, 90.8]]
+    ]
+
+    // Stretch the pip-bearing face while fixing the outer bounds. Lowering
+    // the bevel break keeps more of the die readable as a single face.
+    private static let xCuts: [CGFloat] = [0, 30, 122, 152]
+    private static let faceX: [CGFloat] = [0, 27.7, 124.3, 152]
+    private static let yCuts: [CGFloat] = [0, 24, 104, 123, 152]
+    private static let faceY: [CGFloat] = [0, 20, 107.2, 128, 152]
+
+    static func pipCenters(for value: Int, imageScale: CGFloat) -> [CGPoint] {
+        // Every pip is inside the central segment of each axis.
+        func map(_ position: CGFloat, from cuts: [CGFloat], to face: [CGFloat]) -> CGFloat {
+            let progress = (position - cuts[1]) / (cuts[2] - cuts[1])
+            return (face[1] + progress * (face[2] - face[1])) * imageScale
+        }
+        return pipCenters[value - 1].map { point in
+            CGPoint(x: map(point[0], from: xCuts, to: faceX),
+                    y: map(point[1], from: yCuts, to: faceY))
+        }
+    }
+
+    private static let grainAngles: [CGFloat] = [8, 37, 66, 98, 127, 158]
+    static let grainVariantCount = grainAngles.count
+
+    static func grainVariant(for tileID: String) -> Int {
+        let hash = tileID.utf8.reduce(UInt64(14_695_981_039_346_656_037)) {
+            ($0 ^ UInt64($1)) &* 1_099_511_628_211
+        }
+        return Int((hash ^ (hash >> 32)) % UInt64(grainVariantCount))
+    }
+
+    private static let faces: [[UIImage]]? = {
+        let images = (1...6).compactMap { UIImage(named: "DeveloperHoneyBrownWood\($0)") }
+        guard images.count == 6 else { return nil }
+        return images.enumerated().map { index, image in
+            let scale = image.size.width / 152
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = image.scale
+            let renderer = UIGraphicsImageRenderer(size: image.size, format: format)
+            let base = renderer.image { output in
+                let context = output.cgContext
+                context.setShouldAntialias(false)
+                for row in 0..<(yCuts.count - 1) {
+                    for column in 0..<(xCuts.count - 1) {
+                        let x = faceX[column] * scale
+                        let y = faceY[row] * scale
+                        let width = (faceX[column + 1] - faceX[column]) * scale
+                        let height = (faceY[row + 1] - faceY[row]) * scale
+                        let sx = width / (xCuts[column + 1] - xCuts[column])
+                        let sy = height / (yCuts[row + 1] - yCuts[row])
+                        context.saveGState()
+                        context.clip(to: CGRect(x: x, y: y, width: width, height: height))
+                        image.draw(in: CGRect(x: x - xCuts[column] * sx, y: y - yCuts[row] * sy,
+                                              width: 152 * sx, height: 152 * sy))
+                        context.restoreGState()
+                    }
+                }
+                context.setShouldAntialias(true)
+            }
+            let centers = pipCenters(for: index + 1, imageScale: scale)
+            return grainAngles.enumerated().map { variant, angle in
+                renderer.image { output in
+                    let context = output.cgContext
+                    base.draw(at: .zero)
+                    paintWoodGrain(angle: angle, variant: variant, in: context, scale: scale)
+                    restoreOriginalPipSize(from: image, value: index + 1, centers: centers,
+                                           scale: scale, format: format)
+                    lightenLowerBevel(in: context, size: image.size)
+                    softenPipInteriors(centers, scale: scale, in: context)
+                }
+            }
+        }
+    }()
+
+    static func referenceArtwork(for value: Int, grain: Int) -> UIImage? {
+        faces?[value - 1][grain]
+    }
+
+    private static func paintWoodGrain(angle: CGFloat, variant: Int, in context: CGContext, scale: CGFloat) {
+        context.saveGState()
+        context.setBlendMode(.sourceAtop)
+        context.translateBy(x: 76 * scale, y: 76 * scale)
+        context.rotate(by: angle * .pi / 180)
+        context.scaleBy(x: scale, y: scale)
+        context.setLineCap(.round)
+        var seed = UInt64(variant + 1)
+        func sample() -> CGFloat {
+            seed = seed &* 6_364_136_223_846_793_005 &+ 1
+            return CGFloat((seed >> 40) & 0xFFFF) / 65_535
+        }
+        var x: CGFloat = -107
+        while x < 107 {
+            x += 2.0 + sample() * 4.5
+            let startY = -112 + sample() * 138
+            let length = 28 + sample() * 173
+            let drift = (sample() - 0.5) * 13
+            context.setLineWidth(0.35 + sample() * 0.51)
+            context.setStrokeColor(UIColor(red: 0.52, green: 0.37, blue: 0.26,
+                                           alpha: 0.03 + sample() * 0.05).cgColor)
+            context.move(to: CGPoint(x: x, y: startY))
+            context.addCurve(to: CGPoint(x: x + drift, y: startY + length),
+                             control1: CGPoint(x: x + drift * 0.45, y: startY + length * 0.28),
+                             control2: CGPoint(x: x - drift * 0.35, y: startY + length * 0.68))
+            context.strokePath()
+        }
+        context.restoreGState()
+    }
+
+    private static func restoreOriginalPipSize(from image: UIImage, value: Int, centers: [CGPoint],
+                                               scale: CGFloat, format: UIGraphicsImageRendererFormat) {
+        let radius = 15 * scale
+        let patchSize = CGSize(width: 2 * radius, height: 2 * radius)
+        let patchCenter = CGPoint(x: radius, y: radius)
+        let colors = [UIColor.white.cgColor, UIColor.white.cgColor, UIColor.clear.cgColor]
+        guard let feather = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                       colors: colors as CFArray, locations: [0, 0.8, 1]) else { return }
+        let renderer = UIGraphicsImageRenderer(size: patchSize, format: format)
+        for (original, center) in zip(pipCenters[value - 1], centers) {
+            let patch = renderer.image { output in
+                image.draw(at: CGPoint(x: radius - original[0] * scale, y: radius - original[1] * scale))
+                let context = output.cgContext
+                context.setBlendMode(.destinationIn)
+                context.drawRadialGradient(feather, startCenter: patchCenter, startRadius: 0,
+                                           endCenter: patchCenter, endRadius: radius, options: [.drawsAfterEndLocation])
+            }
+            patch.draw(at: CGPoint(x: center.x - radius, y: center.y - radius))
+        }
+    }
+
+    private static func lightenLowerBevel(in context: CGContext, size: CGSize) {
+        let tint = UIColor(red: 0.95, green: 0.88, blue: 0.78, alpha: 0.28)
+        guard let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                        colors: [tint.withAlphaComponent(0).cgColor, tint.cgColor] as CFArray,
+                                        locations: [0, 1]) else { return }
+        context.saveGState()
+        context.setBlendMode(.sourceAtop)
+        context.drawLinearGradient(gradient, start: CGPoint(x: 0, y: size.height * bevelStartFraction),
+                                   end: CGPoint(x: 0, y: size.height), options: [])
+        context.restoreGState()
+    }
+
+    private static func softenPipInteriors(_ centers: [CGPoint], scale: CGFloat, in context: CGContext) {
+        let wood = UIColor(red: 0.94, green: 0.87, blue: 0.77, alpha: 0.20)
+        let colors = [wood.cgColor, wood.cgColor, wood.withAlphaComponent(0).cgColor]
+        guard let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                        colors: colors as CFArray, locations: [0, 0.60, 1]) else { return }
+        for center in centers {
+            context.drawRadialGradient(gradient, startCenter: center, startRadius: 0,
+                                       endCenter: center, endRadius: 8.5 * scale, options: [])
+        }
+    }
+
+    private static let lowerFaces: [[UIImage]]? = faces?.map { variants in
+        variants.map { image in
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = image.scale
+            return UIGraphicsImageRenderer(size: image.size, format: format).image { output in
+                image.draw(at: .zero)
+                let context = output.cgContext
+                let wood = UIColor(red: 0.91, green: 0.81, blue: 0.69, alpha: 1)
+                let colors = [0.03, 0.08, 0.22].map { wood.withAlphaComponent($0).cgColor }
+                guard let tint = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                            colors: colors as CFArray, locations: [0, 0.72, 1]) else { return }
+                context.setBlendMode(.sourceAtop)
+                context.drawLinearGradient(tint, start: .zero, end: CGPoint(x: 0, y: image.size.height), options: [])
+            }
+        }
+    }
+
+    static func lowerArtwork(for value: Int, grain: Int) -> UIImage? {
+        lowerFaces?[value - 1][grain]
+    }
+
+    private static let artwork: [[SKTexture]]? = faces?.map { $0.map { SKTexture(image: $0) } }
+    private static let lowerTextures: [[SKTexture]]? = lowerFaces?.map { $0.map { SKTexture(image: $0) } }
     static var isAvailable: Bool { artwork != nil }
 
     private static let lowerLayerAngles: [CGFloat] = [-0.22, 0.245, -0.19]
-    static let lowerLayerOffsets: [CGFloat] = [-6, 6, -4]
+    static let lowerLayerOffsets: [CGFloat] = [-9, 7, -5]
+    static let lowerLayerStep: CGFloat = 13
+
+    static func lowerLayerFootprintScale(angle: CGFloat) -> CGFloat {
+        // A turned square projects wider at diagonal angles. Tuck those
+        // corners in while retaining a small, readable lower lip.
+        let span = abs(cos(angle)) + abs(sin(angle))
+        return 1 / (1 + 0.75 * (span - 1))
+    }
 
     /// Keep a stack's pose stable as it moves between the board and live mesh.
     static func lowerLayerRotationScale(for tileID: String) -> CGFloat {
@@ -51,9 +231,21 @@ final class NativeDeveloperWoodDice: SKNode {
         return seed & 2 == 0 ? magnitude : -magnitude
     }
 
-    static func lowerLayerAngle(at index: Int, rotationScale: CGFloat) -> CGFloat {
-        lowerLayerAngles[index] * rotationScale
+    static func defaultLowerLayerAngles(for tileID: String) -> [CGFloat] {
+        let scale = lowerLayerRotationScale(for: tileID)
+        return lowerLayerAngles.map { $0 * scale }
     }
+
+    static func topStackAngle(for tileID: String) -> CGFloat {
+        lowerLayerRotationScale(for: tileID) * .pi / 45
+    }
+
+    private var topStackAngle: CGFloat { displayedDepth > 1 ? stackedTopAngle : 0 }
+    private var topStackOffset: CGPoint {
+        guard displayedDepth > 1 else { return .zero }
+        return CGPoint(x: stackedTopAngle > 0 ? 3 : -3, y: 2)
+    }
+    private var topStackHeight: CGFloat { displayedDepth > 1 ? 0.97 : 1 }
 
     static func visualDepth(for tileID: String, value: Int, gameplayDepth: Int) -> Int {
         // The preview opens with both poses available to pick up. The
@@ -62,14 +254,16 @@ final class NativeDeveloperWoodDice: SKNode {
         return isSample ? max(2, gameplayDepth) : gameplayDepth
     }
 
-    private let rotationScale: CGFloat
+    private(set) var restingLayerAngles: [CGFloat]
+    private let stackedTopAngle: CGFloat
+    private let grain: Int
     private let contents = SKNode()
     private let sprite = SKSpriteNode()
     private let stackLayers = (1...3).map { index in
         let layer = SKSpriteNode()
         let side = CGFloat(136 - index * 3)
         layer.size = CGSize(width: side, height: side)
-        layer.position = CGPoint(x: lowerLayerOffsets[index - 1], y: -CGFloat(index * 8) * NativeDeveloperWoodDice.depthScale)
+        layer.position = CGPoint(x: lowerLayerOffsets[index - 1], y: -CGFloat(index) * lowerLayerStep * depthScale)
         layer.zPosition = -CGFloat(index)
         layer.isHidden = true
         return layer
@@ -78,7 +272,9 @@ final class NativeDeveloperWoodDice: SKNode {
     private var displayedDepth = 0
 
     init(tileID: String) {
-        rotationScale = Self.lowerLayerRotationScale(for: tileID)
+        restingLayerAngles = Self.defaultLowerLayerAngles(for: tileID)
+        stackedTopAngle = Self.topStackAngle(for: tileID)
+        grain = Self.grainVariant(for: tileID)
         super.init()
         addChild(contents)
         contents.addChild(sprite)
@@ -87,22 +283,76 @@ final class NativeDeveloperWoodDice: SKNode {
 
     required init?(coder: NSCoder) { fatalError("Use Developer dice initializer") }
 
+    private static let postStackAccentKey = "wood.postStackAccent"
+    private static let dragPullKey = "wood.dragPull"
+    private var dragPullDestination: CGPoint?
+
+    func pullToward(_ localPoint: CGPoint) {
+        guard !UIAccessibility.isReduceMotionEnabled else { return }
+        let distance = hypot(localPoint.x, localPoint.y)
+        let fraction = distance > 0 ? min(14, distance) / distance : 0
+        let destination = CGPoint(x: localPoint.x * fraction, y: localPoint.y * fraction)
+        guard dragPullDestination.map({ hypot($0.x - destination.x, $0.y - destination.y) > 0.4 }) ?? true else { return }
+        dragPullDestination = destination
+        let move = SKAction.move(to: destination, duration: 0.085)
+        move.timingMode = .easeOut
+        let lift = NativeBoardMotion.scale(from: CGPoint(x: contents.xScale, y: contents.yScale),
+                                           to: CGPoint(x: 1.04, y: 1.04), duration: 0.12, ease: .backOut(2))
+        contents.run(.group([move, lift]), withKey: Self.dragPullKey)
+    }
+
+    func releaseDragPull(animated: Bool) {
+        guard animated else {
+            dragPullDestination = nil
+            contents.removeAction(forKey: Self.dragPullKey)
+            contents.position = .zero
+            contents.setScale(1)
+            return
+        }
+        guard dragPullDestination != nil else { return }
+        dragPullDestination = nil
+        let move = NativeBoardMotion.move(from: contents.position, to: .zero, duration: 0.14, ease: .sineInOut)
+        let settle = NativeBoardMotion.scale(from: CGPoint(x: contents.xScale, y: contents.yScale),
+                                             to: CGPoint(x: 1, y: 1), duration: 0.14, ease: .sineInOut)
+        contents.run(.group([move, settle]), withKey: Self.dragPullKey)
+    }
+
+    func dragPullPose(in canvas: SKNode) -> (offset: CGPoint, scale: CGFloat) {
+        let start = convert(CGPoint.zero, to: canvas)
+        let pulled = contents.convert(CGPoint.zero, to: canvas)
+        return (CGPoint(x: pulled.x - start.x, y: pulled.y - start.y), contents.xScale)
+    }
+
+    func measureWithoutDragPull(_ measure: () -> CGRect) -> CGRect {
+        let offset = contents.position, scaleX = contents.xScale, scaleY = contents.yScale
+        guard offset != .zero || scaleX != 1 || scaleY != 1 else { return measure() }
+        contents.position = .zero
+        contents.setScale(1)
+        defer { contents.position = offset; contents.xScale = scaleX; contents.yScale = scaleY }
+        return measure()
+    }
+
     func show(_ value: Int, depth: Int) {
+        if displayedValue != value || displayedDepth != depth {
+            cancelPostStackAccent()
+            releaseDragPull(animated: false)
+        }
         if displayedValue != value {
             displayedValue = value
-            let art = Self.artwork?[value - 1]
-            sprite.texture = art?.single
+            sprite.texture = Self.artwork?[value - 1][grain]
             sprite.size = CGSize(width: 136, height: 136)
-            for layer in stackLayers { layer.texture = art?.stacked }
+            for layer in stackLayers { layer.texture = Self.lowerTextures?[value - 1][grain] }
         }
         if displayedDepth != depth {
             let addedLayer = displayedDepth > 0 && depth > displayedDepth
             displayedDepth = depth
+            restoreTopStackPose()
             for (index, layer) in stackLayers.enumerated() {
                 let active = index + 1 < depth
                 layer.isHidden = !active
                 layer.removeAction(forKey: "wood.layerSettle")
-                let rest = Self.lowerLayerAngle(at: index, rotationScale: rotationScale)
+                let rest = restingLayerAngles[index]
+                layer.setScale(Self.lowerLayerFootprintScale(angle: active ? rest : 0))
                 let direction: CGFloat = rest < 0 ? -1 : 1
                 guard active, addedLayer, !UIAccessibility.isReduceMotionEnabled else {
                     layer.zRotation = active ? rest : 0
@@ -117,8 +367,94 @@ final class NativeDeveloperWoodDice: SKNode {
         }
     }
 
+    @discardableResult
+    func playPostStackAccent(onLand: @escaping () -> Void) -> Bool {
+        guard displayedDepth > 1, !isHidden, contents.alpha > 0,
+              !UIAccessibility.isReduceMotionEnabled else { return false }
+        cancelPostStackAccent()
+        let rear = stackLayers[0]
+        rear.removeAction(forKey: "wood.layerSettle")
+        let startAngle = rear.zRotation
+        let direction: CGFloat = Bool.random() ? 1 : -1
+        let base = rear.position
+        let side: CGFloat = base.x < 0 ? -1 : 1
+        let lowestIndex = min(displayedDepth - 2, stackLayers.count - 1)
+        let lowest = lowestIndex > 0 ? stackLayers[lowestIndex] : nil
+        lowest?.removeAction(forKey: "wood.layerSettle")
+        let lowestStart = lowest?.zRotation ?? restingLayerAngles[lowestIndex]
+        let lowestBase = lowest?.position ?? .zero
+        func sampleTurn() -> CGFloat {
+            // Keep the full range while favoring a more visible turn.
+            (10 + 80 * sqrt(CGFloat.random(in: 0...1))) * .pi / 180
+        }
+        let rearTurn = direction * sampleTurn()
+        let lowestTurn = lowest.map { _ in -direction * sampleTurn() } ?? 0
+        let topAngle = CGFloat.random(in: 6...10) * .pi / 180
+        let topDirection: CGFloat = Bool.random() ? 1 : -1
+        let duration = 0.50
+        let motion = SKAction.customAction(withDuration: duration) { [weak self] _, elapsed in
+            guard let self else { return }
+            let progress = min(1, max(0, elapsed / CGFloat(duration)))
+            func pulse(from start: CGFloat, to end: CGFloat) -> CGFloat {
+                sin(.pi * min(1, max(0, (progress - start) / (end - start))))
+            }
+            let frontHop = pulse(from: 0, to: 0.72)
+            let rearHop = pulse(from: 0, to: 1)
+            let turn = NativeBoardMotion.Ease.sineInOut.sample((progress - 0.08) / 0.39)
+            let rock = pulse(from: 0, to: 0.40) - 0.72 * pulse(from: 0.40, to: 0.73)
+            let stretch = pulse(from: 0, to: 0.56)
+            let squash = pulse(from: 0.68, to: 0.84)
+            let rebound = pulse(from: 0.82, to: 1)
+            self.sprite.position.y = self.topStackOffset.y + 11 * frontHop
+            self.sprite.zRotation = self.topStackAngle + topDirection * topAngle * rock
+            self.sprite.xScale = 1 - 0.06 * stretch + 0.12 * squash + 0.12 * rebound
+            self.sprite.yScale = self.topStackHeight * (1 + 0.14 * stretch - 0.18 * squash + 0.12 * rebound)
+            rear.position = CGPoint(x: base.x + side * 11 * rearHop, y: base.y + 11 * rearHop)
+            rear.zRotation = startAngle + rearTurn * turn
+            rear.setScale(Self.lowerLayerFootprintScale(angle: rear.zRotation))
+            if let lowest {
+                lowest.position = CGPoint(x: lowestBase.x - side * 7 * rearHop, y: lowestBase.y + 5 * rearHop)
+                lowest.zRotation = lowestStart + lowestTurn * turn
+                lowest.setScale(Self.lowerLayerFootprintScale(angle: lowest.zRotation))
+            }
+        }
+        let landing = SKAction.run { [weak self] in
+            guard let self else { return }
+            self.restingLayerAngles[0] = startAngle + rearTurn
+            if lowest != nil { self.restingLayerAngles[lowestIndex] = lowestStart + lowestTurn }
+            self.restorePostStackAccentPose()
+            onLand()
+        }
+        run(.sequence([motion, landing]), withKey: Self.postStackAccentKey)
+        return true
+    }
+
+    func cancelPostStackAccent() {
+        guard action(forKey: Self.postStackAccentKey) != nil else { return }
+        removeAction(forKey: Self.postStackAccentKey)
+        restorePostStackAccentPose()
+    }
+
+    private func restoreTopStackPose() {
+        sprite.position = topStackOffset
+        sprite.zRotation = topStackAngle
+        sprite.xScale = 1
+        sprite.yScale = topStackHeight
+    }
+
+    private func restorePostStackAccentPose() {
+        restoreTopStackPose()
+        let lowestIndex = min(displayedDepth - 2, stackLayers.count - 1)
+        for index in 0...max(0, lowestIndex) where index == 0 || index == lowestIndex {
+            let layer = stackLayers[index]
+            layer.position = CGPoint(x: Self.lowerLayerOffsets[index], y: -CGFloat(index + 1) * Self.lowerLayerStep * Self.depthScale)
+            layer.zRotation = restingLayerAngles[index]
+            layer.setScale(Self.lowerLayerFootprintScale(angle: layer.zRotation))
+        }
+    }
+
     func setFusionCovered(_ covered: Bool) {
+        if covered { cancelPostStackAccent() }
         contents.alpha = covered ? 0 : 1
     }
 }
-#endif

@@ -283,6 +283,15 @@ final class JimiNativeSettingsView: UIView, UIGestureRecognizerDelegate, UIScrol
         scroll.setContentOffset(.zero,animated: false)
         setNeedsLayout()
     }
+    func setDeveloperClassicDice(_ enabled: Bool) {
+        guard let index = NativeDeveloperAction.allCases.firstIndex(of: .classicDice),
+              developerButtons.indices.contains(index) else { return }
+        let button = developerButtons[index]
+        button.setTitle(enabled ? "Classic dice ON" : "Classic dice OFF", for: .normal)
+        button.accessibilityValue = enabled ? "On" : "Off"
+        button.accessibilityTraits = enabled ? [.button, .selected] : .button
+    }
+
     func scrollViewDidScroll(_ scrollView:UIScrollView) {
         header.updateBackgroundForScroll(scrollView)
     }

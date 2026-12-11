@@ -14,31 +14,38 @@ struct NativeSourceMagnetPullMotion {
  static let woodLaunchStagger=0.048
  static let woodFlightDuration=0.20
  private static let woodPeelDuration=0.055
- private static let woodLiftStagger=0.085
+ private static let woodLiftStagger=0.036
  private static let woodLiftFractions=[0.28,0.12,0.34,0.19]
+ private static let woodLeadSpread=[-0.95,0.80,-0.56,1.10]
  private let woodLift:Double
- private let woodWeaveWidth:Double
- private let woodWeaveTiming:Double
+ private let woodRetreatDistance:Double
+ private let woodRetreatSide:Double
+ private let woodStretchesBeforeLaunch:Bool
  private let woodLaunchDelay:Double
  static func woodFirstLaunch(count:Int)->Double {
   max(woodPeelDuration,Double(max(0,min(count,4)-1))*woodLiftStagger)+0.015
  }
  private let woodPickup:Bool
- private let tileSize:Double
  let duration:Double
  init?(start:Point,destination:Point,rotation:Double,scaleX:Double,scaleY:Double,index:Int,count:Int,tileSize:Double=128,woodPickup:Bool=false,random:()->Double) {
   guard [start.x,start.y,destination.x,destination.y,rotation,scaleX,scaleY,tileSize].allSatisfy(\.isFinite),count>0,index>=0,index<count,tileSize>0 else{return nil}
   let first=random(),second=random()
   guard first.isFinite,second.isFinite,(0..<1).contains(first),(0..<1).contains(second) else{return nil}
   self.start=start;self.destination=destination;self.startRotation=rotation;self.scaleX=scaleX;self.scaleY=scaleY
-  self.tileSize=tileSize;self.woodPickup=woodPickup
+  self.woodPickup=woodPickup
   let dx=start.x-destination.x,dy=start.y-destination.y,distance=hypot(dx,dy)
   away=Point(x:start.x+(distance>0 ? dx/distance:0)*tileSize*0.63,y:start.y+(distance>0 ? dy/distance:0)*tileSize*0.63)
   let woodLean = min(13,7+distance/tileSize)*(dx != 0 ? (dx>0 ? -1.0:1.0):(second<0.5 ? 1.0:-1.0))
   rotationTarget=rotation+(woodPickup ? woodLean:(10+first*20)*(second<0.5 ? 1:-1))*Double.pi/180
   woodLift=tileSize*Self.woodLiftFractions[index % Self.woodLiftFractions.count]
-  woodWeaveWidth=tileSize*(0.90+0.38*first)*(index.isMultiple(of:2) ? 1:-1)
-  woodWeaveTiming=0.79+0.45*second
+  woodStretchesBeforeLaunch=woodPickup && index<Self.woodLeadSpread.count
+  if woodStretchesBeforeLaunch {
+   woodRetreatDistance=tileSize*(0.24+0.20*first)
+   woodRetreatSide=Self.woodLeadSpread[index]+(second-0.5)*0.36
+  }else{
+   woodRetreatDistance=tileSize*(0.08+0.10*first)
+   woodRetreatSide=second*0.50-0.25
+  }
   if woodPickup {
    let leadCount=min(count,4)
    let firstLaunch=Self.woodFirstLaunch(count:count)
@@ -72,22 +79,20 @@ struct NativeSourceMagnetPullMotion {
    let scale=1+0.18*pickup*(1-settle)
    let dx=from.x-destination.x,dy=from.y-destination.y
    let distance=hypot(dx,dy)
-   // Keep closing the gap during the drift. Match its inward speed at the
-   // start of the final pull, then settle at the exact destination.
-   let driftDistance=0.16
-   let driftProgress=clamp(t/woodLaunchDelay)
-   let incomingSlope=driftDistance*Self.woodFlightDuration/woodLaunchDelay
-   let finish=phase*phase*(3-2*phase)
-   let travel=driftDistance*driftProgress + (1-driftDistance)*finish
-    + incomingSlope*phase*(1-phase)*(1-phase)
-   // The existing visual draws vary each lane's width and crossing time.
-   // Alternate sides early, then cross back during the final pull.
-   let progress=t/duration
-   let wave=sin(2*Double.pi*pow(progress,woodWeaveTiming))*sin(.pi*progress)
-   let angle=woodWeaveWidth/max(tileSize,distance)*wave
-   let radius=1-travel
-   let point=Point(x:destination.x+(dx*cos(angle)-dy*sin(angle))*radius,
-                   y:destination.y+(dx*sin(angle)+dy*cos(angle))*radius)
+   let outwardX=distance>0 ? dx/distance : 1
+   let outwardY=distance>0 ? dy/distance : 0
+   let retreat=Point(x:from.x+(outwardX-outwardY*woodRetreatSide)*woodRetreatDistance,
+                     y:from.y+(outwardY+outwardX*woodRetreatSide)*woodRetreatDistance)
+   // The lead dice stretch toward distinct endpoints until release. Every
+   // return is a straight line from its endpoint to contact.
+   let retreatProgress=woodStretchesBeforeLaunch ? power2Out(t/woodLaunchDelay):pickup
+   let point:Point
+   if t<woodLaunchDelay {
+    point=Point(x:from.x+(retreat.x-from.x)*retreatProgress,y:from.y+(retreat.y-from.y)*retreatProgress)
+   }else{
+    point=Point(x:destination.x+(retreat.x-destination.x)*(1-settle),
+                y:destination.y+(retreat.y-destination.y)*(1-settle))
+   }
    return Pose(point:point,rotation:fromRotation+(rotationTarget-fromRotation)*pickup*(1-settle),
                scaleX:scaleX*scale,scaleY:scaleY*scale,converged:t>=duration-0.000001,
                lift:woodLift*pickup*(1-settle))

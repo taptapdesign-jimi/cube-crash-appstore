@@ -1,3 +1,330 @@
+## 2026-12-11 · Wood dice become the Native gameplay default
+
+Journey and Arcade now use the approved wood dice, stack pose, drag
+attraction and staggered Magnet pull in normal Native gameplay. The
+Debug Developer panel's Classic dice toggle selects the original style
+on the next board entry for the current app session. The isolated 3D
+Wood Preview retains its forced first Magnet. Regular reward selection
+and the real profile storage are unchanged. The isolated Journey
+Last Merge fixture now records its synthetic attempt so resume opens
+the intended final pair.
+
+Full deterministic QA, Native target audit, Debug build, motion
+oracles, mounted Magnet/Merge 6, the Classic switch and mounted
+Journey/Arcade tutorial routes passed. Installed Debug on the retained
+iPhone 13 Simulator (PID 19251, Silent Mode On), with matching dylib
+and canonical save hashes at launch. Visually verified the regular
+Endurance Continue board with wood faces and original Balloon art.
+Release built with the promoted gameplay path and all six wood assets.
+The later isolated DEV fixture repair was verified in Debug.
+
+## 2026-12-11 · Soft-lean stack pose in Wood DEV
+
+Stack tops rest at a stable signed 4.8–6 degree twist with a small
+offset and subtle board foreshortening. Live SceneKit pickup and
+contact use the same twist and shallow layer tilts. Landing and
+cancellation restore the adjusted board pose. Mounted three-layer
+test, full deterministic QA and Native target audit passed. Debug app installed and launched
+on the retained iPhone 13 Simulator (PID 15620, Silent Mode On), with
+matching dylib and canonical save hashes at launch. Played two stack
+drops and inspected the settled three-die stack in Wood DEV.
+
+## 2026-12-11 · Visible lower die in Wood DEV
+
+Increased the lower die's shared board and drag offset so the rotated
+corner remains readable at rest. The turn still uses diagonal width
+compensation. The mounted turn test passed with that compensation.
+Final Debug build installed on the retained iPhone 13 Simulator
+(PID 13620), with matching dylib and canonical save hashes at launch.
+Dropped a two onto a three and inspected the settled stack in Wood DEV.
+
+## 2026-12-11 · Compact Wood DEV stack layers
+
+Tightened lower-layer spacing and reduced the turn's lateral travel.
+SpriteKit and SceneKit share angle-based compensation so lower corners
+stay tucked during turns and drag. Full QA, Native target audit, Debug
+build, and mounted deep-stack and dense Magnet tests passed. Installed
+on the retained iPhone 13 Simulator (PID 11683), with matching dylib and
+canonical save hashes at launch. Played a stack drop in Wood DEV and
+left the board open.
+
+## 2026-12-11 · Continuous, lighter Wood DEV stack edges
+
+Lower layers use a continuous bevel and gentler wood tint in both
+SpriteKit and SceneKit, with aligned tighter offsets and more substantial
+sidewalls. The 3D viewport allows space around the board for raised stacks.
+Inspected the mounted left/right drag capture
+/tmp/stack-to-six-rounded-stack-drag.mp4. Full QA, Native target audit,
+Debug build and mounted dense-board drag passed. The preceding material
+build also passed mounted three-layer and Merge 6 checks. Installed dylib
+and canonical saves matched on retained iPhone 13 Simulator (PID 10684,
+Silent Mode On). Wood DEV active.
+
+## 2026-12-11 · One-way lower-stack turn
+
+A randomly chosen left or right 10–90 degree turn settles at its reached
+angle without a reverse turn. The deepest layer still turns opposite
+the rear layer on deeper stacks. SpriteKit retains committed angles and
+SceneKit borrows them on pickup and contact. Cancellation restores only
+the last committed pose.
+
+Full QA, Native target audit, Debug build, dense Wood DEV fixture and mounted
+deep-stack test passed. The deep-stack retry allows for SpriteKit angle
+quantization and verifies monotonic motion and retained endpoints.
+Installed dylib and canonical saves matched on retained iPhone 13
+Simulator (PID 8285, Silent Mode On). Left Wood DEV open.
+
+## 2026-12-11 · Faster lower-die turn easing
+
+The Wood DEV lower layers use a sine ease-in-out on the outward turn
+and return. The turn reaches its peak in 195 ms and settles 145 ms
+later. The 10–90 degree random draw favors larger angles. Full QA, Native
+target audit, Debug build and mounted deep-stack test passed. Installed
+dylib and canonical saves matched on retained iPhone 13 Simulator
+(PID 6772, Silent Mode On). Left Wood DEV open.
+
+## 2026-12-11 · Lower-layer turns restricted to 10–90 degrees
+
+Updated both random lower-die turn ranges to 10–90 degrees. The mounted
+deep-stack test passed with the new cap, opposing directions, and exact
+restoration. Full QA, Native target audit and Debug build passed. Installed
+dylib and canonical saves matched on retained iPhone 13 Simulator (PID 5632,
+Silent Mode On). Left Wood DEV open.
+
+## 2026-12-11 · Wood DEV target outline follows its die
+
+The existing stack/merge stroke reads the attracted die's painted offset
+and scale after SpriteKit updates. It follows the die during approach
+and return while neutral bounds keep the canonical drop selection.
+Both mounted tests passed, including frame-level outline alignment and
+the original Native stroke. Full QA, Native target audit and Debug build
+passed. Installed dylib and canonical saves matched on retained iPhone 13
+Simulator (PID 4717, Silent Mode On). Left Wood DEV open.
+
+## 2026-12-11 · Random lower-layer Wood DEV turns
+
+Each animated lower layer samples a fresh 30–360 degree turn per stack
+accent. On deep stacks the lowest layer moves in the opposite direction
+from the rear layer. The landing eases to the closest equivalent resting
+angle before restoring the exact pose. Full QA, Native target audit, Debug
+build and both mounted stack tests passed. Installed dylib and canonical
+saves matched on retained iPhone 13 Simulator (PID 3718, Silent Mode On).
+Left Wood DEV open.
+
+## 2026-12-11 · Restore compatible drag attraction in Wood DEV
+
+The existing eligible hover selects one regular target. Its Wood DEV
+art leans up to 14 logical points toward the held piece and scales to
+1.04. It eases home when the pointer leaves and clears before merge
+handoff. Neutral bounds still drive hit-testing and drop admission.
+
+Full QA, Native target audit, Debug build, and all 16 focused drag and dense-board
+tests passed. The mounted test verified visible pull, fixed logical
+target position, accepted merge and release reset. Reviewed
+/tmp/stack-to-six-wood-drag-attraction.mp4. Installed dylib and canonical
+saves matched through launch on the retained iPhone 13 Simulator
+(PID 2799, Silent Mode On). Left Wood DEV open.
+
+## 2026-12-11 · Early, softer Wood DEV stack accent
+
+The half-second accent starts at the accepted stack's mesh-to-board
+handoff, while the original impact is still active. The front die rocks
+by a random 6–10 degrees, stretches up to 14 percent, squashes up to 18
+percent and rebounds before settling. Rear and lower turns still oppose
+on deep stacks. Verified the overlapping contact in the dense-board run
+and reviewed /tmp/stack-to-six-soft-stack-accent.mp4. The mounted deep-stack
+check passed after adjusting its angle tolerance for sampled random peaks.
+
+Full QA, Native target audit and normal Debug build passed. Installed dylib and
+canonical saves matched on retained iPhone 13 Simulator (PID 1119, Silent
+Mode On). Left the warmer Wood DEV board open.
+
+## 2026-12-11 · Restored original warm Wood DEV palette
+
+Removed the Ash color correction and exposure reduction after the user
+found the faces gray and dark. Restored the pre-Ash bevel tint and
+softened the varied overlay grain to 3–8 percent brush opacity. The
+post-stack rock, bounce and counter-spin are in this build. Full QA, Native
+target audit and Debug build passed. Installed dylib and canonical saves matched
+on retained iPhone 13 Simulator (PID 99550, Silent Mode On). Inspected the
+board and left Wood DEV open. Screenshot /tmp/stack-to-six-restored-warm-wood.png.
+
+## 2026-12-11 · Wood DEV stack rock, bounce and counter-spin
+
+The 380 ms post-stack accent rocks the front die up to four degrees in
+both directions, squashes its height by up to ten percent, and rebounds
+up to 1.10 scale. The nearest rear layer spins once. On stacks of three
+or more, the lowest visible layer completes the opposite turn. Every
+participating layer restores its rest pose before the existing landing
+puff or on interruption.
+
+Full QA, Native target audit and both mounted tests passed, including three-layer
+poses, cancellation, and the dense Merge/Magnet fixture. Debug installed
+and launched on retained iPhone 13 Simulator (PID 98789, Silent Mode On).
+Installed dylib and saves matched. Left Wood DEV open.
+
+## 2026-12-11 · Dimmer warm Wood DEV
+
+Reduced the wood material's linear exposure to 85 percent, retaining the
+warm ten-percent wash and stable varied grain. Full QA passed on the
+preceding palette pass. The final exposure change passed the Native target
+audit and Debug build. Exact Native Debug installed and launched on
+retained iPhone 13 Simulator (PID 97778, Silent Mode On). Installed dylib
+and canonical saves matched. Reviewed Wood DEV and left it open.
+Screenshot /tmp/stack-to-six-dimmer-warm-wood.png.
+
+## 2026-12-11 · Warm wood with a light wash and varied grain
+
+Returned the Wood DEV faces to the previous warm palette, retaining ten
+percent of the Ash color correction and the per-tile grain directions.
+The SceneKit preparation fix and post-stack hop, 360 turn and landing puff
+are in the final build. Native target audit and Debug build passed.
+Installed dylib and canonical saves matched on the retained iPhone 13
+Simulator (PID 97252, Silent Mode On). Inspected the settled board and
+left Wood DEV open. Screenshot /tmp/stack-to-six-warm-wood-grain.png.
+
+## 2026-12-11 · Washed Ash Wood DEV and post-stack hop
+
+The DEV face uses cooler, less saturated Washed Ash with six stable
+grain directions selected by tile ID. SpriteKit and SceneKit use the same
+painted face. SceneKit preparation now receives a flat typed geometry
+array, fixing the reproduced sceneRef crash on entering Wood DEV.
+
+After ordinary stack contact settles, the front die makes a small hop as
+the first rear layer spins 360 degrees in a 320 ms accent. One short puff
+uses the existing smoke renderer at landing. The accent is visual only
+and cancels on pointer-down, suspension, or changed artwork.
+
+Full QA and both mounted Wood DEV tests passed, including dense Magnet
+and Merge 6. Inspected the repaired board and frame sequence
+/tmp/stack-to-six-wood-stack-accent.mp4. Normal Debug installed over the
+retained iPhone 13 Simulator and launched (PID 96468, Silent Mode On).
+Installed dylib and canonical saves matched. Left Wood DEV open.
+
+## 2026-12-11 · Overlapping four-die Wood DEV Magnet stretch
+
+The first four dice stretch separately toward wider, varied endpoints.
+Each starts 36 ms after the preceding die, while earlier stretches are
+still active. Releases overlap and each 200 ms return runs straight to
+contact. The remaining targets retain the shorter retreat.
+
+Full QA, Native target audit, 13 focused tests including the mounted dense board,
+and normal Debug build passed. Inspected the mounted replay
+/tmp/stack-to-six-magnet-overlapping-stretch.mp4. Installed dylib and
+canonical saves matched through normal launch on retained iPhone 13
+Simulator (PID 92778, Silent Mode On). Left Wood DEV open.
+
+## 2026-12-11 · Divider-style Wood DEV shadow
+
+Sampled the HUD divider’s warm peach-brown tint and fading opacity profile
+for the shared Wood DEV shadow artwork. The existing SpriteKit drag owner
+paints a wider shadow with a small downward bias, and the SceneKit contact
+plane uses the same tint/fade. Retiring Wood DEV restores the original
+SpriteKit texture and size. Full QA, Native target audit and normal Debug build
+passed. Installed dylib and saves matched through normal launch on the
+retained iPhone 13 Simulator (PID 90524, Silent Mode On). Wood DEV opened.
+Manual drag capture was interrupted by the board’s One More overlay.
+
+## 2026-12-11 · Wood DEV Magnet retreat and straight pull
+
+Each target makes one short outward move using captured per-die random
+distance and direction. The existing stagger hands each die to a straight
+200 ms pull into exact contact. The standard Native pull retains its
+original timeline, verified by the 32,400-field Source oracle.
+
+Full QA, Native target audit, 13 focused tests including the mounted dense board,
+and normal Debug build passed. Inspected the mounted replay
+/tmp/stack-to-six-magnet-straight-pull.mp4. Installed dylib and canonical
+saves matched through launch on the retained iPhone 13 Simulator
+(PID 88951, Silent Mode On). Left Wood DEV open for review.
+
+## 2026-12-11 · Original pip dimensions in Wood DEV
+
+The broader face mapping had enlarged pip artwork 5 percent horizontally
+and 9 percent vertically. Restored the saved source pixels at their
+original scale using feathered patches at the current centers. The
+existing pip lighting and 3D well alignment use those same centers.
+Full QA, Native target audit and Debug build passed. Installed dylib and canonical
+saves matched through normal launch on retained iPhone 13 Simulator
+(PID 87700, Silent Mode On). Inspected Wood DEV and the three-way crop
+/tmp/sts-wood-pip-size-comparison.png.
+
+## 2026-12-11 · Brighter Wood DEV installed on iPhone 13 blue
+
+Native target audit and signed Debug build passed. Installed
+com.taptapdesign.stacktosix.native over the existing app on iPhone 13 blue
+and launched normally. Both canonical saves matched byte for byte.
+This build includes the 20 percent pip-center tint and the brighter lower
+bevel. Physical visual review remains open.
+
+## 2026-12-11 · Brighter Wood DEV bevel artwork
+
+Replaced the added dark bevel ramp with a cream wood tint, fading from
+zero at the bevel break to 28 percent at the bottom. The resting sprite
+and live mesh use the shared artwork. Full QA, Native target audit and
+Debug build passed. Retained iPhone 13 Simulator installed and launched normally
+(PID 85920, Silent Mode On). Installed dylib and canonical saves matched.
+Verified the mounted board against the earlier screenshot and left Wood
+DEV open. Comparison /tmp/sts-wood-bevel-before-after.png.
+
+## 2026-12-11 · Lighter Wood DEV lower bevel
+
+Reduced the shared warm bevel shadow peak from 20 to 10 percent opacity.
+SpriteKit and SceneKit use the same adjusted wood artwork. Full QA, Native
+target audit and Debug build passed. Installed dylib and both canonical saves
+matched through launch on the retained iPhone 13 Simulator (PID 85002,
+Silent Mode On). Reviewed the mounted board and left Wood DEV open.
+Screenshot /tmp/sts-wood-light-bevel.png.
+
+## 2026-12-11 · Soft 20 percent lift in Wood DEV pip interiors
+
+The saved pip shading now has a matte wood tint at 20 percent opacity in
+the center, feathering to zero at the rim. The horizontal pip-bearing
+region measures 96.6 versus the saved 92 source units, a 5 percent increase
+within the same 136-point sprite width. Native target audit and normal
+Debug build passed. Installed dylib and canonical saves matched on retained
+iPhone 13 Simulator (PID 83130, Silent Mode On). Inspected the mounted
+board and left Wood DEV open. Screenshot /tmp/sts-wood-soft-pips.png.
+
+## 2026-12-11 · Restored saved Wood DEV pip shading
+
+Removed the extra warm well gradient so the resting SpriteKit face and live
+SceneKit mesh read the saved Honey Brown pip shading. The newer face mapping
+and lower bevel still use their existing paths. Native target audit and
+normal Debug build passed. Installed dylib and canonical saves matched
+through normal launch on retained iPhone 13 Simulator (PID 82670,
+Silent Mode On). Inspected the mounted Wood DEV board and left it open.
+Screenshot /tmp/sts-wood-saved-pips.png.
+
+## 2026-12-11 · Lighter pips and fuller Wood DEV bevel
+
+Lightened the pip walls and midtones while retaining the warm reflection
+inside each well. Restored the pre-reduction depth factor (0.8316 to 1.0,
+about 20% thicker). The lower bevel gains a warm shadow ramp capped at
+20% opacity. The existing face width and pip spacing are preserved.
+
+Full QA, Native target audit, and normal Debug build passed. Installed over
+the retained iPhone 13 Simulator and launched normally (PID 81662).
+The installed dylib matched and both canonical saves stayed byte-identical.
+Silent Mode On. Compared the settled board and left 3D Wood Dice DEV open.
+Comparison `/tmp/sts-wood-lighter-comparison.png`. Physical review remains open.
+
+## 2026-12-11 · Broader Wood DEV faces and recessed pips
+
+Lowered the Wood DEV face-to-bevel break from 81% to 84% and spread the
+pip layout 5% horizontally and 9% vertically. The resting SpriteKit art
+and held SceneKit meshes share the same face and pip coordinates. The
+pips have a darker upper wall and a warm lower reflection. Original art
+bytes, board footprint, thickness factor, and gameplay rules are preserved.
+
+Full QA, Native target audit, and normal Debug build passed. Installed over
+the retained iPhone 13 Simulator and launched normally (PID 80507).
+Verified both canonical saves through install, launch, and DEV drag,
+and matched the installed dylib. Silent Mode On. Reviewed the board
+and a held five, then left 3D Wood Dice DEV open. Comparison
+`/tmp/sts-wood-face-before-after.png`; held frame `/tmp/sts-wood-held.png`.
+Physical visual review remains open.
+
 ## 2026-12-11 · Wood DEV installed on iPhone 13 blue
 
 Signed Native Debug built with the restored stack selector and current Wood

@@ -258,7 +258,14 @@ final class JimiNativeSettingsTests: XCTestCase {
         try await wait("settings") { app.route == .settings && app.settingsView.isUserInteractionEnabled }
         app.settingsView.developer.sendActions(for: .touchUpInside)
         let before = try store.load()
+        let classicIndex = try XCTUnwrap(NativeDeveloperAction.allCases.firstIndex(of: .classicDice))
+        let classic = app.settingsView.developerButtons[classicIndex]
+        XCTAssertEqual(classic.currentTitle, "Classic dice OFF")
         for choice in [NativeWildArchetype.tnt.rawValue,"flower","ordinary","bloob-ball"] {
+            if choice == "ordinary" || choice == "bloob-ball" {
+                classic.sendActions(for: .touchUpInside)
+                XCTAssertEqual(classic.accessibilityValue, choice == "ordinary" ? "On" : "Off")
+            }
             if choice == "ordinary" || choice == "bloob-ball" {
                 let index=try XCTUnwrap(NativeDeveloperAction.allCases.firstIndex(of:.endGame))
                 app.settingsView.developerButtons[index].sendActions(for:.touchUpInside)
@@ -276,6 +283,7 @@ final class JimiNativeSettingsTests: XCTestCase {
             func game() -> NativeGameplayViewController? { previewApp.children.compactMap { $0 as? NativeGameplayViewController }.first }
             try await wait("last merge entry") { game()?.boardScene?.isBoardEntryComplete == true && game()?.beforeSourceGameplayAdmission == nil }
             let gameplay = try XCTUnwrap(game()), scene = try XCTUnwrap(gameplay.boardScene)
+            XCTAssertEqual(scene.developerWoodDiceEnabled, choice != "ordinary")
             XCTAssertEqual(gameplay.engine.state.activeTiles.count,2)
             XCTAssertTrue(NativeSaveEnvelope.hasRecordedMove(gameplay.engine.state),"Synthetic final pair must survive normal resume admission")
             XCTAssertEqual(gameplay.engine.state.tiles.first { $0.id == "dev-wild" }?.variant,choice == "flower" || choice == "bloob-ball" ? choice : nil)
@@ -319,6 +327,87 @@ final class JimiNativeSettingsTests: XCTestCase {
 
     func testWoodDiceFirstDropAndDenseMagnetPullKeepBoardPlayable() async throws {
         try await exerciseDeveloperMagnet(dense: true)
+    }
+
+    func testDeepWoodStackAccentCounterTurnsAndRestoresPose() async throws {
+        if UIAccessibility.isReduceMotionEnabled { throw XCTSkip("Reduce Motion disables the stack accent") }
+        let previous = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows).first(where: \.isKeyWindow)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.windowScene = previous?.windowScene
+        let controller = UIViewController()
+        let renderer = SKView(frame: window.bounds)
+        controller.view = renderer
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        let scene = SKScene(size: window.bounds.size)
+        renderer.presentScene(scene)
+        defer { renderer.presentScene(nil); window.isHidden = true; previous?.makeKeyAndVisible() }
+
+        let die = NativeDeveloperWoodDice(tileID: "deep-wood-test")
+        scene.addChild(die)
+        die.position = CGPoint(x: 195, y: 422)
+        die.show(5, depth: 3)
+        let layers = try XCTUnwrap(die.children.first).children
+        let front = layers[0], rear = layers[1], lowest = layers[2]
+        let rearRest = rear.zRotation, lowestRest = lowest.zRotation
+        let topRest = front.zRotation
+        let topOffset = front.position
+        let topHeight = front.yScale
+        XCTAssertGreaterThan(abs(topRest), 0.08)
+        XCTAssertLessThan(abs(topRest), 0.11)
+        XCTAssertNotEqual(topOffset, .zero)
+        var landings = 0
+        XCTAssertTrue(die.playPostStackAccent { landings += 1 })
+        var minTopAngle: CGFloat = 0, maxTopAngle: CGFloat = 0
+        var peakScale: CGFloat = 1, smallestHeight: CGFloat = 1
+        var counterTurned = false
+        var rearTravel: CGFloat = 0, lowestTravel: CGFloat = 0
+        let deadline = CACurrentMediaTime() + 3
+        while landings == 0 && CACurrentMediaTime() < deadline {
+            minTopAngle = min(minTopAngle, front.zRotation - topRest)
+            maxTopAngle = max(maxTopAngle, front.zRotation - topRest)
+            peakScale = max(peakScale, front.yScale / topHeight)
+            smallestHeight = min(smallestHeight, front.yScale / topHeight)
+            let rearTurn = rear.zRotation - rearRest
+            let lowestTurn = lowest.zRotation - lowestRest
+            counterTurned = counterTurned || (abs(rearTurn) > 0.12 && abs(lowestTurn) > 0.12 && rearTurn * lowestTurn < 0)
+            XCTAssertLessThanOrEqual(abs(rearTurn), .pi / 2 + 1e-6)
+            XCTAssertLessThanOrEqual(abs(lowestTurn), .pi / 2 + 1e-6)
+            XCTAssertLessThanOrEqual(rear.frame.width, 145)
+            XCTAssertLessThanOrEqual(lowest.frame.width, 145)
+            XCTAssertGreaterThanOrEqual(abs(rearTurn) + 1e-6, rearTravel)
+            XCTAssertGreaterThanOrEqual(abs(lowestTurn) + 1e-6, lowestTravel)
+            rearTravel = abs(rearTurn)
+            lowestTravel = abs(lowestTurn)
+            try await Task.sleep(for: .milliseconds(8))
+        }
+        XCTAssertEqual(landings, 1)
+        XCTAssertLessThan(minTopAngle, -0.045)
+        XCTAssertGreaterThan(maxTopAngle, 0.045)
+        XCTAssertGreaterThan(max(-minTopAngle, maxTopAngle), 0.075)
+        XCTAssertLessThanOrEqual(max(-minTopAngle, maxTopAngle), 10 * .pi / 180 + 1e-6)
+        XCTAssertGreaterThan(peakScale, 1.11)
+        XCTAssertLessThan(smallestHeight, 0.86)
+        XCTAssertTrue(counterTurned)
+        XCTAssertEqual(front.zRotation, topRest)
+        XCTAssertEqual(front.xScale, 1)
+        XCTAssertEqual(front.yScale, topHeight)
+        let settledRear = rear.zRotation, settledLowest = lowest.zRotation
+        XCTAssertGreaterThanOrEqual(abs(settledRear - rearRest) + 1e-6, 10 * .pi / 180)
+        XCTAssertGreaterThanOrEqual(abs(settledLowest - lowestRest) + 1e-6, 10 * .pi / 180)
+        XCTAssertEqual(settledRear, die.restingLayerAngles[0], accuracy: 1e-6)
+        XCTAssertEqual(settledLowest, die.restingLayerAngles[1], accuracy: 1e-6)
+
+        XCTAssertTrue(die.playPostStackAccent { landings += 1 })
+        try await Task.sleep(for: .milliseconds(110))
+        die.cancelPostStackAccent()
+        XCTAssertEqual(front.position, topOffset)
+        XCTAssertEqual(front.xScale, 1)
+        XCTAssertEqual(front.yScale, topHeight)
+        XCTAssertEqual(rear.zRotation, settledRear, accuracy: 1e-6)
+        XCTAssertEqual(lowest.zRotation, settledLowest, accuracy: 1e-6)
+        XCTAssertEqual(landings, 1)
     }
 
     func testWoodDiceOrdinaryMergeSixShowsItsContact() async throws {
@@ -368,11 +457,37 @@ final class JimiNativeSettingsTests: XCTestCase {
         XCTAssertEqual(gameplay.engine.state.mode,.arcade)
         XCTAssertEqual(gameplay.engine.state.stage,dense ? 1 : 4)
         let input=try XCTUnwrap(gameplay.sourceScope?.sourceMicrotaskTasks)
-        func drag(_ source:String,_ target:String) async throws {
+        func drag(_ source:String,_ target:String,checkWoodPull:Bool=false) async throws {
             let a=try XCTUnwrap(scene.sourceNativeTileNode(source))
             let b=try XCTUnwrap(scene.sourceNativeTileNode(target))
             let from=scene.convert(a.position,from:try XCTUnwrap(a.parent))
             let to=scene.convert(b.position,from:try XCTUnwrap(b.parent))
+            if checkWoodPull && !UIAccessibility.isReduceMotionEnabled {
+                let origin = b.position
+                input.inputTask {
+                    XCTAssertTrue(scene.beginDrag(at:from))
+                    scene.moveDrag(to:CGPoint(x:to.x-16,y:to.y),now:CACurrentMediaTime())
+                }
+                let die = try XCTUnwrap(b.visual.children.compactMap { $0 as? NativeDeveloperWoodDice }.first)
+                let contents = try XCTUnwrap(die.children.first)
+                try await wait("wood-compatible-drag-pull") { contents.xScale >= 1.035 && contents.position.x < -5 }
+                XCTAssertEqual(b.position, origin)
+                let outline = try XCTUnwrap(scene.childNode(withName: "//native-stack-hover"))
+                let canvas = try XCTUnwrap(outline.parent)
+                let offset = try XCTUnwrap(b.developerWoodDragPullPose(in: canvas))
+                XCTAssertEqual(outline.position.x, origin.x + offset.offset.x, accuracy: 1e-4)
+                XCTAssertEqual(outline.position.y, origin.y + offset.offset.y, accuracy: 1e-4)
+                XCTAssertEqual(outline.xScale, offset.scale, accuracy: 1e-4)
+                let neutralBounds = b.developerWoodDropBounds()
+                XCTAssertGreaterThan(b.calculateAccumulatedFrame().width, 0)
+                XCTAssertGreaterThan(neutralBounds.width, 0)
+                input.inputTask {
+                    XCTAssertTrue(scene.finishDrag(at:to,now:CACurrentMediaTime())?.accepted==true)
+                }
+                XCTAssertEqual(contents.position, .zero)
+                XCTAssertEqual(contents.xScale, 1)
+                return
+            }
             input.inputTask {
                 XCTAssertTrue(scene.beginDrag(at:from))
                 scene.moveDrag(to:to,now:CACurrentMediaTime())
@@ -408,7 +523,28 @@ final class JimiNativeSettingsTests: XCTestCase {
             return
         }
         if dense {
-            try await drag("dev-wood-2-2", "dev-wood-3-2")
+            let stacked = try XCTUnwrap(scene.sourceNativeTileNode("dev-wood-0-1"))
+            let stackCenter = scene.convert(stacked.position, from: try XCTUnwrap(stacked.parent))
+            input.inputTask {
+                XCTAssertTrue(scene.beginDrag(at: stackCenter))
+                scene.moveDrag(to: CGPoint(x: stackCenter.x - 26, y: stackCenter.y - 20))
+            }
+            try await Task.sleep(for: .milliseconds(210))
+            input.inputTask {
+                scene.moveDrag(to: CGPoint(x: stackCenter.x + 34, y: stackCenter.y - 20))
+            }
+            try await Task.sleep(for: .milliseconds(210))
+            input.inputTask { scene.cancelDrag(pointerCancelled: true) }
+            try await Task.sleep(for: .milliseconds(450))
+            XCTAssertEqual(scene.sourceNativeTileNode("dev-wood-0-1")?.value, 5)
+            try await drag("dev-wood-2-2", "dev-wood-3-2", checkWoodPull:true)
+            if !UIAccessibility.isReduceMotionEnabled {
+                let target = try XCTUnwrap(scene.sourceNativeTileNode("dev-wood-3-2"))
+                let die = try XCTUnwrap(target.visual.children.compactMap { $0 as? NativeDeveloperWoodDice }.first)
+                try await wait("wood-stack-accent-starts") { die.action(forKey: "wood.postStackAccent") != nil }
+                XCTAssertTrue(target.sourceOuterOwners.mergeImpact, "The accent starts during the original impact")
+                try await wait("wood-stack-accent-settles") { die.action(forKey: "wood.postStackAccent") == nil }
+            }
             try await wait("wood-magnet-first-drop") {
                 gameplay.engine.state.wildSpawnCount == 1 && !gameplay.engine.sourceMeterHandoffInProgress
             }
