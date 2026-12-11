@@ -101,6 +101,13 @@ final class NativeDeveloperWoodDice: SKNode {
                     let context = output.cgContext
                     base.draw(at: .zero)
                     paintWoodGrain(angle: angle, variant: variant, in: context, scale: scale)
+                    // Light oat takes a little yellow out of the wood while
+                    // retaining the original grain, shading, and silhouette.
+                    context.saveGState()
+                    context.setBlendMode(.sourceAtop)
+                    context.setFillColor(UIColor(red: 0.90, green: 0.89, blue: 0.89, alpha: 0.17).cgColor)
+                    context.fill(CGRect(origin: .zero, size: image.size))
+                    context.restoreGState()
                     restoreOriginalPipSize(from: image, value: index + 1, centers: centers,
                                            scale: scale, format: format)
                     lightenLowerBevel(in: context, size: image.size)
@@ -195,7 +202,7 @@ final class NativeDeveloperWoodDice: SKNode {
             return UIGraphicsImageRenderer(size: image.size, format: format).image { output in
                 image.draw(at: .zero)
                 let context = output.cgContext
-                let wood = UIColor(red: 0.91, green: 0.81, blue: 0.69, alpha: 1)
+                let wood = UIColor(red: 0.91, green: 0.835, blue: 0.735, alpha: 1)
                 let colors = [0.03, 0.08, 0.22].map { wood.withAlphaComponent($0).cgColor }
                 guard let tint = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
                                             colors: colors as CFArray, locations: [0, 0.72, 1]) else { return }
@@ -368,7 +375,7 @@ final class NativeDeveloperWoodDice: SKNode {
     }
 
     @discardableResult
-    func playPostStackAccent(onLand: @escaping () -> Void) -> Bool {
+    func playPostStackAccent() -> Bool {
         guard displayedDepth > 1, !isHidden, contents.alpha > 0,
               !UIAccessibility.isReduceMotionEnabled else { return false }
         cancelPostStackAccent()
@@ -395,16 +402,18 @@ final class NativeDeveloperWoodDice: SKNode {
         let motion = SKAction.customAction(withDuration: duration) { [weak self] _, elapsed in
             guard let self else { return }
             let progress = min(1, max(0, elapsed / CGFloat(duration)))
-            func pulse(from start: CGFloat, to end: CGFloat) -> CGFloat {
-                sin(.pi * min(1, max(0, (progress - start) / (end - start))))
+            let topProgress = min(1, progress * 1.6)
+            func pulse(at phase: CGFloat, from start: CGFloat, to end: CGFloat) -> CGFloat {
+                sin(.pi * min(1, max(0, (phase - start) / (end - start))))
             }
-            let frontHop = pulse(from: 0, to: 0.72)
-            let rearHop = pulse(from: 0, to: 1)
-            let turn = NativeBoardMotion.Ease.sineInOut.sample((progress - 0.08) / 0.39)
-            let rock = pulse(from: 0, to: 0.40) - 0.72 * pulse(from: 0.40, to: 0.73)
-            let stretch = pulse(from: 0, to: 0.56)
-            let squash = pulse(from: 0.68, to: 0.84)
-            let rebound = pulse(from: 0.82, to: 1)
+            let frontHop = pulse(at: topProgress, from: 0, to: 0.72)
+            let rearHop = pulse(at: progress, from: 0, to: 1)
+            let turn = NativeBoardMotion.Ease.sineInOut.sample((progress - 0.08) / (0.39 / 1.68))
+            let rock = pulse(at: topProgress, from: 0, to: 0.40)
+                - 0.72 * pulse(at: topProgress, from: 0.40, to: 0.73)
+            let stretch = pulse(at: topProgress, from: 0, to: 0.56)
+            let squash = pulse(at: topProgress, from: 0.68, to: 0.84)
+            let rebound = pulse(at: topProgress, from: 0.82, to: 1)
             self.sprite.position.y = self.topStackOffset.y + 11 * frontHop
             self.sprite.zRotation = self.topStackAngle + topDirection * topAngle * rock
             self.sprite.xScale = 1 - 0.06 * stretch + 0.12 * squash + 0.12 * rebound
@@ -423,7 +432,6 @@ final class NativeDeveloperWoodDice: SKNode {
             self.restingLayerAngles[0] = startAngle + rearTurn
             if lowest != nil { self.restingLayerAngles[lowestIndex] = lowestStart + lowestTurn }
             self.restorePostStackAccentPose()
-            onLand()
         }
         run(.sequence([motion, landing]), withKey: Self.postStackAccentKey)
         return true

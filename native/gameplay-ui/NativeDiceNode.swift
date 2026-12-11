@@ -1095,12 +1095,12 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
     private var developerWoodDice: NativeDeveloperWoodDice?
     private var developerWoodOriginalStackAlpha: CGFloat?
     var developerWoodMagnetLift: CGFloat = 0
-    private var developerWoodStackAccent: (value: Int, generation: UInt64, onLand: () -> Void)?
+    private var developerWoodStackAccent: (value: Int, generation: UInt64)?
 
-    func queueDeveloperWoodStackAccent(value: Int, onLand: @escaping () -> Void) {
+    func queueDeveloperWoodStackAccent(value: Int) {
         cancelDeveloperWoodStackAccent()
         guard !UIAccessibility.isReduceMotionEnabled else { return }
-        developerWoodStackAccent = (value, sourceGeneration, onLand)
+        developerWoodStackAccent = (value, sourceGeneration)
     }
 
     func cancelDeveloperWoodStackAccent() {
@@ -1143,7 +1143,7 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
         if let accent = developerWoodStackAccent {
             developerWoodStackAccent = nil
             if !dragging, value == accent.value, sourceGeneration == accent.generation {
-                model.playPostStackAccent(onLand: accent.onLand)
+                model.playPostStackAccent()
             }
         }
     }
@@ -1172,17 +1172,10 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
 
     func setDeveloperWoodFusionCovered(_ covered: Bool) { developerWoodDice?.setFusionCovered(covered) }
 
-    func setDeveloperWoodShadowCovered(_ covered: Bool) {
-        let clear = NativeDeveloperWoodDice.transparentFace
-        if covered, shadow.shader == nil { shadow.shader = clear }
-        else if !covered, shadow.shader === clear { shadow.shader = nil }
-    }
-
     private func retireDeveloperWoodDice() {
         cancelDeveloperWoodStackAccent()
         guard let model = developerWoodDice else { return }
         developerWoodDice = nil
-        setDeveloperWoodShadowCovered(false)
         model.releaseDragPull(animated: false)
         shadow.texture = textures.texture("assets/shadow.png")
         shadow.size = Self.baseShadowSize

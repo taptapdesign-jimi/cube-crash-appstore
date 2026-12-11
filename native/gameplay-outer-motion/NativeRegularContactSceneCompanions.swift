@@ -43,25 +43,6 @@ import StackToSixGameplay
             guard motion.neighbor(target:Target(node:node.visual,tile:node,generation:generation),offset:offset,renderScale:1,random:{[session] in session.nextVisualRandom()},killOtherVisualTweens:{[weak node] in node?.sourceKillInnerContactTweens()}) else{return false}
         }
         let recipe = NativeSharedSmokeRecipes.regularStack(tileDepth: Double(destination.zPosition), reduced: reduced)
-        return admitStackSmoke(recipe, destination: destination, canvas: canvas, generation: generation,
-                               renderScale: renderScale, reduced: reduced, current: current)
-    }
-
-    func playWoodStackLanding(destination: NativeDiceNode, canvas: SKNode, generation: UInt64,
-                              renderScale: CGFloat, reduced: Bool, current: @escaping (UInt64) -> Bool) {
-        guard ready(canvas: canvas, target: destination, generation: generation), current(generation) else { return }
-        var recipe = NativeSharedSmokeRecipes.regularStack(tileDepth: Double(destination.zPosition), reduced: reduced)
-        recipe.bursts = 1
-        recipe.maxParticles = 8
-        recipe.ttl = 0.30
-        recipe.fxTag = "wood-stack-landing-smoke"
-        _ = admitStackSmoke(recipe, destination: destination, canvas: canvas, generation: generation,
-                            renderScale: renderScale, reduced: reduced, current: current)
-    }
-
-    private func admitStackSmoke(_ recipe: NativeSharedSmokeRecipe, destination: NativeDiceNode,
-                                 canvas: SKNode, generation: UInt64, renderScale: CGFloat, reduced: Bool,
-                                 current: @escaping (UInt64) -> Bool) -> Bool {
         let origin = canvas.convert(CGPoint.zero, from: destination)
         return smoke.admit(recipe: recipe, canvas: canvas, tile: destination, generation: generation, origin: origin,
                            renderScale: renderScale, monotonicMilliseconds: now(), reduced: reduced,

@@ -2641,6 +2641,7 @@ final class NativeBoardScene: SKScene {
     var developerMagnetFaceDemoPending=false
     #endif
     var developerWoodDiceEnabled = false
+    var developerSpecialDicePreview = false
     private var developerWoodMesh: NativeDeveloperWoodMesh?
     private weak var developerWoodDragPullTarget: NativeDiceNode?
     private var developerWoodHoverOrigin = CGPoint.zero
@@ -2747,9 +2748,7 @@ final class NativeBoardScene: SKScene {
                                y: target.y - direction.dy / length * distance)
         }
         let renderer = developerWoodSurface(host: host, geometry: geometry)
-        guard renderer.merge(source: source, destination: destination,
-                             sourceValue: plan.source.value, destinationValue: plan.destination.value,
-                             sourceDepth: plan.source.stackDepth, destinationDepth: plan.destination.stackDepth,
+        guard renderer.merge(source: source, sourceValue: plan.source.value, sourceDepth: plan.source.stackDepth,
                              from: developerWoodViewPoint(approach, host: host),
                              to: developerWoodViewPoint(target, host: host),
                              width: developerWoodViewWidth(host: host, geometry: geometry),
@@ -7315,7 +7314,8 @@ final class NativeBoardScene: SKScene {
                             depth: tile.stackDepth, locked: tile.locked)
             } else {
                 node = NativeDiceNode(id: tile.id, value: tile.value, kind: tile.gameplayArchetype?.rawValue ?? "regular",
-                    variant: tile.variant, depth: tile.stackDepth, locked: tile.locked, textures: textures,sourceSpecialIdle:sourceIdleScope?.specialIdle)
+                    variant: tile.variant, depth: tile.stackDepth, locked: tile.locked, textures: textures,
+                    sourceSpecialIdle:sourceIdleScope?.specialIdle)
                 node.onResourceReady = { [weak self] in
                     guard let self, !self.disposed else { return }
                     self.requestRendering(!self.suspended)
@@ -8220,6 +8220,7 @@ final class NativeBoardScene: SKScene {
         if node.sourceOuterDriven {node.sourcePointerMoved(filteredVelocity:pointerVelocity)}
         else {node.updateShadow(direction: CGPoint(x: point.x-lastTouchPoint.x, y: point.y-lastTouchPoint.y))}
         lastTouchPoint = point
+        guard !developerSpecialDicePreview else { return }
         guard let geometry,let source=engine.state.tiles.first(where:{$0.id==id}),
               let target=dragTarget(source:source,pointer:nil,now:now) else {clearHover(animated:true);return}
         if developerWoodDiceEnabled {
@@ -8326,6 +8327,10 @@ final class NativeBoardScene: SKScene {
         guard !sourceDisposalInProgress else {return nil }
         sourceCallbackTime();sourceFrames.pointerEnded()
         guard !disposed,let id=draggedID else{return nil}
+        if developerSpecialDicePreview {
+            cancelDrag(pointerCancelled: true)
+            return nil
+        }
         let pendingSourceMove=sourceDragMoves?.hasPendingSample==true
         retireSourceDragMoves()
         // Accepted v9 interaction: consume the real release sample before lookup.
@@ -8527,6 +8532,7 @@ final class NativeBoardScene: SKScene {
                 // without a new position/scale/shadow return. Pure pause never
                 // calls this destructive path. UIKit pointercancel is onCancel.
                 if pointerCancelled,let held,held.tileID==id,held.generation==engine.state.generation {
+                    if developerSpecialDicePreview { node.sourcePointerUp() }
                     let generation=held.generation
                     _ = node.beginSourceReturn(to:held.position,onCompleted:{[weak self,weak node] in
                         guard let self,!self.disposed,self.engine.state.generation==generation else{return}
@@ -8980,9 +8986,6 @@ final class NativeBoardScene: SKScene {
     private func finishSourceAcceptedStack(_ id:String,generation:UInt64,interrupted:Bool) {
         guard let captured=sourceAcceptedStacks[id],captured.plan.generation==generation else{return}
         sourceAcceptedStacks.removeValue(forKey:id) // retire before logical reentry
-        // Hand off both faces at the same commit, rather than compositing
-        // the fading mesh over the newly painted result.
-        retireDeveloperWoodFusion(id: id)
         if !disposed,engine.state.generation==generation,engine.pendingOrdinaryStack?.id==id {
             if interrupted {
                 sourcePreDebitContacts.removeValue(forKey:id);sourcePreDebitMain.removeValue(forKey:id)
@@ -9013,24 +9016,16 @@ final class NativeBoardScene: SKScene {
                     sourcePreDebitMain[id] != nil {startOrdinaryPostcheck(id:id)}
             }
         }
+        retireDeveloperWoodFusion(id: id)
         finishVisual(captured.visual)
     }
     private func queueDeveloperWoodStackAccent(_ plan: NativeOrdinaryMovePlan) {
         let targetID = plan.destination.id
-        guard developerWoodDiceEnabled, !suspended, !exitInProgress,
+        guard developerWoodDiceEnabled, !disposed, !suspended, !exitInProgress,
               sourceAnimationBindingAdmissionOpen, engine.state.generation == plan.generation,
-              let target = nodesByID[targetID] else { return }
-        target.queueDeveloperWoodStackAccent(value: plan.source.value + plan.destination.value) { [weak self, weak target] in
-            guard let self, let target, let geometry = self.geometry else { return }
-            let current: (UInt64) -> Bool = { [weak self, weak target] generation in
-                guard let self, let target else { return false }
-                return self.sourceAnimationBindingAdmissionOpen && !self.suspended && !self.exitInProgress &&
-                    self.engine.state.generation == generation && self.nodesByID[targetID] === target &&
-                    target.parent === self.canvasRoot
-            }
-            self.sourceRegularContactCompanions?.playWoodStackLanding(destination: target, canvas: self.canvasRoot,
-                generation: plan.generation, renderScale: geometry.scale, reduced: self.reducedBoardEffects, current: current)
-        }
+              let target = nodesByID[targetID], target.parent === canvasRoot,
+              target.sourceGeneration == plan.generation else { return }
+        target.queueDeveloperWoodStackAccent(value: plan.source.value + plan.destination.value)
         requestRendering(true)
     }
 

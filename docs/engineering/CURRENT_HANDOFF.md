@@ -1,3 +1,100 @@
+## 2026-12-11 · Lower dice rotation timing follow-up
+
+The lower turns run at 1.68× the original speed, 20% faster than the
+previous 1.4× setting. Each turn takes about 0.116 seconds. The original smoke plays at stack
+contact, and the post-rotation smoke has been removed. Both mounted
+stack checks passed and the Debug build launched on the iPhone 13
+Simulator with matching save hashes.
+
+## 2026-12-11 · Faster lower dice rotation
+
+The lower dice retain their rotation onset, angle and easing and play the
+turn at 1.4× speed. The turn lasts about 0.14 seconds. The top die, lower
+hop and shared landing retain their prior timing. The mounted deep-stack
+test passed, and the Debug build launched on the iPhone 13 Simulator with
+matching save hashes.
+
+## 2026-12-11 · Faster top die stack motion
+
+The top die plays its hop, rock, squash and rebound at 1.6× speed
+(0.3125 seconds from accent start). The lower layers and landing
+callback retain the shared half-second timeline. The mounted deep-stack
+test passed. The Debug build launched on the retained iPhone 13 Simulator
+with matching save hashes.
+
+## 2026-12-11 · Original Wild and Special drag restored
+
+Wild and Special pieces, including the horseshoe Magnet, use their
+original artwork and drag behavior. Settings → Developer → Wild & Special Drag
+keeps all 22 pieces in alternating cells on a disposable board.
+Release returns the piece to its starting cell without resolving a move.
+Both mounted drag and dense Magnet pull tests passed. The Debug build
+was installed and launched on the retained iPhone 13 Simulator, with
+matching native dylib and both save hashes.
+
+## 2026-12-11 · Magnet drag thickness reduced by 30 percent
+
+Reduced projected Magnet depth from 0.34 to 0.238. Native target audit
+and Debug build passed. Installed on the retained iPhone 13 Simulator
+(PID 32514), with matching dylib and canonical save hashes at launch.
+Checked the diagonal drag and left the Magnet available in Wood Preview.
+
+## 2026-12-11 · Softer Magnet drag shading
+
+Lightened the projected horseshoe sidewall in two steps to a softer
+coral, with a gentler falloff into the inner curve. Checked the final
+shade in a captured diagonal drag. Full deterministic QA passed on
+the final tint, and the mounted dense Magnet check passed during the shading pass. Final Debug installed on the retained
+iPhone 13 Simulator (PID 30848), with matching dylib and canonical save
+hashes at launch. Frame: /tmp/stack-magnet-gentle-inner-drag-frame.png.
+
+## 2026-12-11 · Horseshoe Magnet drag depth
+
+The base horseshoe Magnet uses the Wood drag velocity to pitch and bank
+its existing SpriteKit artwork. Eight projected, shaded slices of the
+same alpha silhouette expose a sidewall while preserving the opening.
+The held node owns the slices and clears them on release, cancel,
+suspension and disposal. No new asset or render loop. The mounted
+plain Magnet test checked the sidewall projection and clearing before
+its dense pull. Spaceship Magnet, full QA and the Native target audit
+passed. Installed Debug on the retained iPhone 13 Simulator (PID 28890,
+matching dylib and canonical save hashes at launch). Visually checked
+the sidewall while the Magnet was held in Wood Preview.
+
+## 2026-12-11 · Light oat wood finish
+
+Applied the selected Light oat direction as a restrained neutral tint
+to the existing wood face and lower layers. Both SpriteKit and live
+SceneKit use the same prepared artwork. Inspected the finish on the
+retained iPhone 13 Simulator and passed the mounted 4 + 1 live-mesh
+handoff test, full deterministic QA, and Native target audit. Debug build installed and
+launched as PID 25866, with matching dylib and canonical save hashes.
+
+## 2026-12-11 · Continuous visible face on Wood 4 + 1
+
+SpriteKit owns the receiving die through drop and stack commit. The
+live SceneKit contact surface carries only the donor. Its retirement
+cannot remove the receiving face. The existing pre-paint board pass
+publishes the accepted five and preserves the stack landing accent.
+The mounted 4 + 1 regression waited for the live donor handoff and
+verified a visible destination throughout the transfer. Mounted dense
+Magnet and Merge 6 passed, as did full QA and the Native target audit.
+Installed the exact Debug build on the retained iPhone 13 Simulator
+(PID 23427, matching dylib and canonical save hashes at launch).
+Recorded a 4 + 1 drop and checked all 544 captured frames for visible
+wood in the destination region. Capture: /tmp/stack-wood-no-blank-drop.mp4.
+
+## 2026-12-11 · v1 3D dice on iPhone 13 blue
+
+GitHub main and annotated tag v1-3d-dice verified at 289f257a.
+Installed the signed standalone Native Debug build from that checkpoint
+to retain the Developer Classic dice switch. Native target audit,
+strict signature validation and all six wood face assets verified.
+Installed over the existing app and confirmed the matching executable
+running as PID 19751. Both canonical saves matched byte for byte before
+install, after install and after launch. Physical gameplay not exercised.
+Local device receipt: /tmp/stack-v1-3d-dice-device/delivery.log.
+
 ## 2026-12-11 · Wood dice become the Native gameplay default
 
 Journey and Arcade now use the approved wood dice, stack pose, drag

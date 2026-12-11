@@ -115,6 +115,7 @@ final class NativeGameplayViewController: UIViewController {
     private var preparedBoardEntryGeneration:UInt64?
     private var initialEntryGateRequested = false,initialEntryGateReleased = false
     var woodDiceEnabled = false
+    var specialDicePreview = false
     private(set) var boardScene: NativeBoardScene?
     private var observations: [NSObjectProtocol] = []
     private var disposed = false
@@ -350,6 +351,7 @@ final class NativeGameplayViewController: UIViewController {
         super.viewDidLoad()
         let scene = NativeBoardScene(engine: engine, resourceRoot: resourceRoot, size: view.bounds.size,sourceInitialConstruction:sourceInitialConstruction)
         scene.developerWoodDiceEnabled = woodDiceEnabled
+        scene.developerSpecialDicePreview = specialDicePreview
         scene.keepsHUDVisibleOnEntry=keepsGameplayChromeVisibleOnEntry
         scene.arcadeMeterBeforeFinalGain=arcadeMeterBeforeFinalGain
         scene.entersWithCarriedArcadeReward=entersWithCarriedArcadeReward

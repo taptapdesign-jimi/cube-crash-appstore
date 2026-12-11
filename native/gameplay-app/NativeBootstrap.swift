@@ -518,7 +518,8 @@ final class NativeBootstrap {
         }
         let gameplay = NativeGameplayViewController(engine: engine, resourceRoot: root)
         #if DEBUG
-        gameplay.woodDiceEnabled = developerWoodPreview || !developerClassicDice
+        gameplay.woodDiceEnabled = developerSpecialDicePreview || developerWoodPreview || !developerClassicDice
+        gameplay.specialDicePreview = developerSpecialDicePreview
         #else
         gameplay.woodDiceEnabled = true
         #endif
@@ -1864,6 +1865,7 @@ final class NativeBootstrap {
     #if DEBUG
     private var developerMagnetTest = false
     private var developerWoodPreview = false
+    private var developerSpecialDicePreview = false
     private var developerClassicDice = false
     #endif
 
@@ -1939,6 +1941,26 @@ final class NativeBootstrap {
             let state = NativeBoardState(tiles: tiles, mode: .arcade, board: 1, stage: 1,
                                          moves: 49, wildMeter: 0.99, arcadeVariant: .endurance)
             let preview = try makeDeveloperGameplayPreview(state: state, woodDice: true)
+            routeFeedback("modal-open")
+            presenter.present(preview, animated: false)
+            #endif
+        case .specialDiceDrag:
+            #if DEBUG
+            guard current() else { return }
+            let cores = NativeWildArchetype.allCases.map { (archetype: $0, variant: nil as String?) }
+            let variants = NativeSpecialDiceRegistry.variants.values.sorted { $0.id < $1.id }
+                .map { (archetype: $0.archetype, variant: Optional($0.id)) }
+            let cells = (0..<9).flatMap { row in
+                stride(from: row % 2, to: 5, by: 2).map { NativeCell(column: $0, row: row) }
+            }
+            let tiles = zip(cells, cores + variants).enumerated().map { index, entry in
+                let (cell, piece) = entry
+                return NativeTile(id: "dev-special-\(index)", cell: cell,
+                                  value: 6, archetype: piece.archetype, variant: piece.variant)
+            }
+            let state = NativeBoardState(tiles: tiles, mode: .arcade, board: 1, stage: 1,
+                                         moves: 49, arcadeVariant: .endurance)
+            let preview = try makeDeveloperGameplayPreview(state: state, specialDicePreview: true)
             routeFeedback("modal-open")
             presenter.present(preview, animated: false)
             #endif
@@ -2090,7 +2112,7 @@ final class NativeBootstrap {
     }
     /// All interactive DEV fixtures use one disposable profile and the normal
     /// gameplay/result assembly. The player's real store is never borrowed.
-    private func makeDeveloperGameplayPreview(state:NativeBoardState,replay:Bool=false,magnetTest:Bool=false,woodDice:Bool=false) throws -> UIViewController {
+    private func makeDeveloperGameplayPreview(state:NativeBoardState,replay:Bool=false,magnetTest:Bool=false,woodDice:Bool=false,specialDicePreview:Bool=false) throws -> UIViewController {
         let board=state.board
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("stacktosix-dev-\(UUID().uuidString)",isDirectory: true)
         let previewStore = NativeSaveStore(directory: directory)
@@ -2110,7 +2132,7 @@ final class NativeBootstrap {
             }
             try previewStore.save(profile)
             // Keep preview resources isolated. Only the Magnet fixture needs a fixed draw.
-            let ownsPreviewSourceContext = magnetTest || woodDice
+            let ownsPreviewSourceContext = magnetTest || woodDice || specialDicePreview
             let context: NativeGameplaySourceContext
             if ownsPreviewSourceContext {
                 context = NativeGameplaySourceContext(service: sourceContext.service,
@@ -2124,6 +2146,7 @@ final class NativeBootstrap {
             #if DEBUG
             child.developerMagnetTest=magnetTest
             child.developerWoodPreview = woodDice
+            child.developerSpecialDicePreview = specialDicePreview
             child.developerClassicDice = developerClassicDice
             #endif
             child.completeNativeGameplayEnabled = completeNativeGameplayEnabled

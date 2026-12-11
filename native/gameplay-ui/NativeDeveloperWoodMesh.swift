@@ -74,21 +74,15 @@ final class NativeDeveloperWoodMesh {
     private let surface: SCNView
     private let camera = SCNNode()
     private let donor = SCNNode()
-    private let receiver = SCNNode()
     private let donorFace = SCNNode()
-    private let receiverFace = SCNNode()
-    private let contactShadow = SCNNode()
     private let donorLayers = makeStackLayers()
-    private let receiverLayers = makeStackLayers()
     private var donorLayerAngles: [CGFloat] = [0, 0, 0]
-    private var receiverLayerAngles: [CGFloat] = [0, 0, 0]
 
     private var frame = CGRect.zero
     private var tileWidth: CGFloat = 1
     private var bank: Float = 0
     private var pitch: Float = 0
     private weak var holding: NativeDiceNode?
-    private weak var receiving: NativeDiceNode?
     private var heldValue = 0
     private var heldDepth = 0
     private var ready = false
@@ -125,28 +119,11 @@ final class NativeDeveloperWoodMesh {
         key.eulerAngles = SCNVector3(-0.45, -0.46, 0)
         scene.rootNode.addChildNode(key)
 
-        let shadowPlane = SCNPlane(width: 1.48, height: 1.22)
-        let shadowMaterial = SCNMaterial()
-        shadowMaterial.diffuse.contents = NativeDeveloperWoodDice.dividerShadowArtwork
-        shadowMaterial.transparency = 0.22
-        shadowMaterial.lightingModel = .constant
-        shadowMaterial.blendMode = .alpha
-        shadowMaterial.transparencyMode = .aOne
-        shadowMaterial.writesToDepthBuffer = false
-        shadowPlane.firstMaterial = shadowMaterial
-        contactShadow.geometry = shadowPlane
-        contactShadow.renderingOrder = -1
-        scene.rootNode.addChildNode(contactShadow)
-        scene.rootNode.addChildNode(receiver)
         scene.rootNode.addChildNode(donor)
         donorFace.scale.z = 0.8 * Float(NativeDeveloperWoodDice.depthScale)
-        receiverFace.scale.z = 0.8 * Float(NativeDeveloperWoodDice.depthScale)
         donor.addChildNode(donorFace)
-        receiver.addChildNode(receiverFace)
         for slab in donorLayers { donor.addChildNode(slab) }
-        for slab in receiverLayers { receiver.addChildNode(slab) }
         donor.isHidden = true
-        receiver.isHidden = true
         clipper.isUserInteractionEnabled = false
         clipper.clipsToBounds = true
         clipper.addSubview(surface)
@@ -205,33 +182,22 @@ final class NativeDeveloperWoodMesh {
     }
 
     @discardableResult
-    func merge(source: NativeDiceNode, destination: NativeDiceNode, sourceValue: Int, destinationValue: Int,
-               sourceDepth: Int, destinationDepth: Int,
+    func merge(source: NativeDiceNode, sourceValue: Int, sourceDepth: Int,
                from: CGPoint, to: CGPoint, width: CGFloat, duration: TimeInterval) -> Bool {
-        guard ready, let first = Self.mesh(value: sourceValue, tileID: source.tileID),
-              let second = Self.mesh(value: destinationValue, tileID: destination.tileID) else { return false }
+        guard ready, let mesh = Self.mesh(value: sourceValue, tileID: source.tileID) else { return false }
         restoreFaces()
+        // The destination stays painted by SpriteKit throughout contact.
+        // SceneKit only carries the donor, so retiring its surface cannot blank the cell.
         holding = source
-        // At Merge 6 the Source receiver already owns the new six face.
-        // Keep that layer visible while only the donor uses the live mesh.
-        receiving = sourceValue + destinationValue == 6 ? nil : destination
         donorLayerAngles = source.developerWoodRestingLayerAngles
-        receiverLayerAngles = destination.developerWoodRestingLayerAngles
-        donorFace.geometry = first.face
-        receiverFace.geometry = second.face
+        donorFace.geometry = mesh.face
         let donorDepth = NativeDeveloperWoodDice.visualDepth(
             for: source.tileID, value: sourceValue, gameplayDepth: sourceDepth)
-        let receiverDepth = NativeDeveloperWoodDice.visualDepth(
-            for: destination.tileID, value: destinationValue, gameplayDepth: destinationDepth)
-        fitStack(first.lower, layers: donorLayers, depth: donorDepth)
-        fitStack(second.lower, layers: receiverLayers, depth: receiverDepth)
+        fitStack(mesh.lower, layers: donorLayers, depth: donorDepth)
         paintTopPose(donorFace, tileID: source.tileID, depth: donorDepth)
-        paintTopPose(receiverFace, tileID: destination.tileID, depth: receiverDepth)
         heldValue = 0
         heldDepth = 0
         donor.isHidden = false
-        receiver.isHidden = receiving == nil
-        receiver.opacity = 1
         let distance = hypot(from.x - to.x, from.y - to.y)
         let reach = min(1, width * 0.73 / max(0.01, distance))
         let origin = CGPoint(x: to.x + (from.x - to.x) * reach, y: to.y + (from.y - to.y) * reach)
@@ -253,12 +219,6 @@ final class NativeDeveloperWoodMesh {
         let dx = f.target.x - f.origin.x
         let dy = f.target.y - f.origin.y
         let direction: Float = dx >= 0 ? 1 : -1
-        contactShadow.position = point(CGPoint(
-            x: f.origin.x + dx * (0.52 + contact * 0.48) + tileWidth * 0.065,
-            y: f.origin.y + dy * (0.52 + contact * 0.48) + tileWidth * 0.16
-        ), depth: -0.3)
-        let shadowScale = 1.0 + Float(1 - contact) * 0.16
-        contactShadow.scale = SCNVector3(shadowScale, shadowScale, 1)
         donor.position = point(CGPoint(x: f.origin.x + dx * contact, y: f.origin.y + dy * contact),
                                depth: Float(0.17 * (1 - contact) + 0.065))
         donor.eulerAngles = SCNVector3(-0.17 - press * 0.08, direction * 0.30 * Float(1 - contact), -direction * 0.085)
@@ -266,24 +226,18 @@ final class NativeDeveloperWoodMesh {
         // Hide the donor only once it is almost centered. A translucent
         // wooden face against the board can look like a bright flash.
         donor.isHidden = contact >= 0.96
-        receiver.position = point(CGPoint(x: f.target.x + dx * CGFloat(press) * 0.10,
-                                         y: f.target.y + dy * CGFloat(press) * 0.10), depth: 0)
-        receiver.eulerAngles = SCNVector3(-0.17, direction * press * 0.13, 0)
         paintLayerGive(donorLayers, restingAngles: donorLayerAngles, amount: -direction * press * 0.025)
-        paintLayerGive(receiverLayers, restingAngles: receiverLayerAngles, amount: direction * press * 0.055)
-        receiver.scale = SCNVector3(1 - press * 0.075, 1 + press * 0.06, 1 - press * 0.13)
 
         return true
     }
 
     func idle() {
-        guard !surface.isHidden || holding != nil || receiving != nil else { return }
+        guard !surface.isHidden || holding != nil else { return }
         restoreFaces()
         fusion = nil
         heldValue = 0
         heldDepth = 0
         donor.isHidden = true
-        receiver.isHidden = true
         surface.isPlaying = false
         surface.isHidden = true
     }
@@ -327,13 +281,8 @@ final class NativeDeveloperWoodMesh {
         didHandoff = false
         surface.delegate = nil
         frameObserver = nil
-        contactShadow.isHidden = true
         holding?.setDeveloperWoodFusionCovered(false)
-        holding?.setDeveloperWoodShadowCovered(false)
-        receiving?.setDeveloperWoodFusionCovered(false)
-        receiving?.setDeveloperWoodShadowCovered(false)
         holding = nil
-        receiving = nil
     }
 
     private func activate() {
@@ -354,14 +303,6 @@ final class NativeDeveloperWoodMesh {
         guard handoffGeneration == generation, !surface.isHidden, let holding else { return }
         didHandoff = true
         holding.setDeveloperWoodFusionCovered(true)
-        receiving?.setDeveloperWoodFusionCovered(true)
-        // A SceneKit shadow sits above SpriteKit. Use it only when both
-        // contact faces live in SceneKit; otherwise it would darken the six.
-        if let receiving {
-            holding.setDeveloperWoodShadowCovered(true)
-            receiving.setDeveloperWoodShadowCovered(true)
-            contactShadow.isHidden = false
-        }
         surface.delegate = nil
         frameObserver = nil
     }
