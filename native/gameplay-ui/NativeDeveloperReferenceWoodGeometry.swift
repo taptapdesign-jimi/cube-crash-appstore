@@ -55,12 +55,13 @@ enum NativeDeveloperReferenceWoodGeometry {
         }
 
         let pipCenters = NativeDeveloperWoodDice.pipCenters(for: value, imageScale: imageScale)
+        let pipRadius = NativeDeveloperWoodDice.pipWellRadius * imageScale
         func depth(at pixel: CGPoint, radius: CGFloat) -> CGFloat {
             let cheek = 0.12 + 0.14 * max(0, 1 - pow(radius, 5))
             let baseCurve = 0.15 * pow(max(0, (pixel.y / CGFloat(h) - 0.68) / 0.32), 1.7)
             let well = pipCenters.reduce(CGFloat.zero) { depth, pip in
-                let d = hypot(pixel.x - pip.x, pixel.y - pip.y)
-                return max(depth, 0.072 * pow(max(0, 1 - (d / (9 * imageScale)) * (d / (9 * imageScale))), 2))
+                let distance = hypot(pixel.x - pip.x, pixel.y - pip.y) / pipRadius
+                return max(depth, 0.072 * pow(max(0, 1 - distance * distance), 2))
             }
             return cheek - baseCurve - well
         }

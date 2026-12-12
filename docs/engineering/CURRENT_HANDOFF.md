@@ -1,3 +1,24 @@
+## 2026-12-12 · Centered wood pips and darker sidewall
+
+The regular Native wood dice now use the approved Classic-relative pip
+size and centered, slightly lowered grid. The SceneKit wells use the
+same centers and radius as the SpriteKit artwork. The lower sidewall
+is slightly darker, with a soft transition below the rim.
+
+Full QA, the Native target audit, and the Debug build passed. Installed
+over the retained iPhone 13 Simulator app and opened 3D Wood Preview. The updated
+dice were visible on the settled board, the installed dylib matched
+the build, both canonical saves matched, and Silent Mode was on.
+Screenshot: /tmp/sts-centered-simulator.png.
+
+## 2026-12-11 · Final v1 3D dice on iPhone 13 blue
+
+Installed and launched the signed Native Release for commit 2a67af14
+(tag v1-3d-dice-final) over the existing app. The compiled Native audit
+and strict signature verification passed. Both canonical saves matched
+byte for byte before installation, after installation and after launch.
+Device receipt at /tmp/stack-v1-3d-final-device/delivery.log.
+
 ## 2026-12-11 · Lower dice rotation timing follow-up
 
 The lower turns run at 1.68× the original speed, 20% faster than the

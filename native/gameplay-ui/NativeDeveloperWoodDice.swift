@@ -45,17 +45,17 @@ final class NativeDeveloperWoodDice: SKNode {
     private static let yCuts: [CGFloat] = [0, 24, 104, 123, 152]
     private static let faceY: [CGFloat] = [0, 20, 107.2, 128, 152]
 
-    static func pipCenters(for value: Int, imageScale: CGFloat) -> [CGPoint] {
-        // Every pip is inside the central segment of each axis.
-        func map(_ position: CGFloat, from cuts: [CGFloat], to face: [CGFloat]) -> CGFloat {
-            let progress = (position - cuts[1]) / (cuts[2] - cuts[1])
-            return (face[1] + progress * (face[2] - face[1])) * imageScale
-        }
-        return pipCenters[value - 1].map { point in
-            CGPoint(x: map(point[0], from: xCuts, to: faceX),
-                    y: map(point[1], from: yCuts, to: faceY))
+    static func pipCenters(for value: Int, imageScale scale: CGFloat) -> [CGPoint] {
+        let grid = [[4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]]
+        return grid[value - 1].map { index in
+            CGPoint(x: (75.5 + CGFloat(index % 3 - 1) * 25) * scale,
+                    y: (67.59 + CGFloat(index / 3 - 1) * 25) * scale)
         }
     }
+
+    // Match the Classic 15-point pip relative to its 128-point face.
+    private static let pipDiameterScale: CGFloat = (15.0 / 128.0 * 133.0) / 17.7
+    static let pipWellRadius: CGFloat = 9 * pipDiameterScale
 
     private static let grainAngles: [CGFloat] = [8, 37, 66, 98, 127, 158]
     static let grainVariantCount = grainAngles.count
@@ -75,6 +75,22 @@ final class NativeDeveloperWoodDice: SKNode {
             let format = UIGraphicsImageRendererFormat()
             format.scale = image.scale
             let renderer = UIGraphicsImageRenderer(size: image.size, format: format)
+            // Clear the baked-in pits with wood from the same coordinates on
+            // faces that have no pip at that grid position.
+            let value = index + 1
+            let clean = renderer.image { _ in
+                image.draw(at: .zero)
+                for position in pipCenters[index] {
+                    let isCenter = (65...85).contains(position[0])
+                    let donor = isCenter ? images[3] : images[0]
+                    let center = CGPoint(x: position[0] * scale, y: position[1] * scale)
+                    let patch = pipPatch(from: donor, at: center, radius: 19 * scale,
+                                         solidFraction: 0.75, format: format)
+                    let origin = CGPoint(x: center.x - patch.size.width / 2,
+                                         y: center.y - patch.size.height / 2)
+                    patch.draw(at: origin)
+                }
+            }
             let base = renderer.image { output in
                 let context = output.cgContext
                 context.setShouldAntialias(false)
@@ -88,14 +104,14 @@ final class NativeDeveloperWoodDice: SKNode {
                         let sy = height / (yCuts[row + 1] - yCuts[row])
                         context.saveGState()
                         context.clip(to: CGRect(x: x, y: y, width: width, height: height))
-                        image.draw(in: CGRect(x: x - xCuts[column] * sx, y: y - yCuts[row] * sy,
+                        clean.draw(in: CGRect(x: x - xCuts[column] * sx, y: y - yCuts[row] * sy,
                                               width: 152 * sx, height: 152 * sy))
                         context.restoreGState()
                     }
                 }
                 context.setShouldAntialias(true)
             }
-            let centers = pipCenters(for: index + 1, imageScale: scale)
+            let centers = pipCenters(for: value, imageScale: scale)
             return grainAngles.enumerated().map { variant, angle in
                 renderer.image { output in
                     let context = output.cgContext
@@ -108,10 +124,9 @@ final class NativeDeveloperWoodDice: SKNode {
                     context.setFillColor(UIColor(red: 0.90, green: 0.89, blue: 0.89, alpha: 0.17).cgColor)
                     context.fill(CGRect(origin: .zero, size: image.size))
                     context.restoreGState()
-                    restoreOriginalPipSize(from: image, value: index + 1, centers: centers,
-                                           scale: scale, format: format)
-                    lightenLowerBevel(in: context, size: image.size)
-                    softenPipInteriors(centers, scale: scale, in: context)
+                    drawCenteredPips(from: image, value: value, centers: centers,
+                                     scale: scale, format: format)
+                    shadeLowerSidewall(in: context, size: image.size)
                 }
             }
         }
@@ -151,48 +166,57 @@ final class NativeDeveloperWoodDice: SKNode {
         context.restoreGState()
     }
 
-    private static func restoreOriginalPipSize(from image: UIImage, value: Int, centers: [CGPoint],
-                                               scale: CGFloat, format: UIGraphicsImageRendererFormat) {
-        let radius = 15 * scale
-        let patchSize = CGSize(width: 2 * radius, height: 2 * radius)
-        let patchCenter = CGPoint(x: radius, y: radius)
+    private static func pipPatch(from image: UIImage, at point: CGPoint, radius: CGFloat,
+                                 solidFraction: CGFloat, format: UIGraphicsImageRendererFormat) -> UIImage {
+        let center = CGPoint(x: radius, y: radius)
         let colors = [UIColor.white.cgColor, UIColor.white.cgColor, UIColor.clear.cgColor]
-        guard let feather = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
-                                       colors: colors as CFArray, locations: [0, 0.8, 1]) else { return }
-        let renderer = UIGraphicsImageRenderer(size: patchSize, format: format)
-        for (original, center) in zip(pipCenters[value - 1], centers) {
-            let patch = renderer.image { output in
-                image.draw(at: CGPoint(x: radius - original[0] * scale, y: radius - original[1] * scale))
-                let context = output.cgContext
-                context.setBlendMode(.destinationIn)
-                context.drawRadialGradient(feather, startCenter: patchCenter, startRadius: 0,
-                                           endCenter: patchCenter, endRadius: radius, options: [.drawsAfterEndLocation])
-            }
-            patch.draw(at: CGPoint(x: center.x - radius, y: center.y - radius))
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: 2 * radius, height: 2 * radius), format: format)
+        return renderer.image { output in
+            image.draw(at: CGPoint(x: radius - point.x, y: radius - point.y))
+            guard let feather = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                           colors: colors as CFArray, locations: [0, solidFraction, 1]) else { return }
+            let context = output.cgContext
+            context.setBlendMode(.destinationIn)
+            context.drawRadialGradient(feather, startCenter: center, startRadius: 0,
+                                       endCenter: center, endRadius: radius, options: [.drawsAfterEndLocation])
         }
     }
 
-    private static func lightenLowerBevel(in context: CGContext, size: CGSize) {
-        let tint = UIColor(red: 0.95, green: 0.88, blue: 0.78, alpha: 0.28)
-        guard let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
-                                        colors: [tint.withAlphaComponent(0).cgColor, tint.cgColor] as CFArray,
-                                        locations: [0, 1]) else { return }
+    private static func drawCenteredPips(from image: UIImage, value: Int, centers: [CGPoint],
+                                         scale: CGFloat, format: UIGraphicsImageRendererFormat) {
+        let radius = 14 * scale
+        let drawnRadius = radius * pipDiameterScale
+        for (original, center) in zip(pipCenters[value - 1], centers) {
+            let originalPoint = CGPoint(x: original[0] * scale, y: original[1] * scale)
+            let patch = pipPatch(from: image, at: originalPoint, radius: radius,
+                                 solidFraction: 0.7, format: format)
+            patch.draw(in: CGRect(x: center.x - drawnRadius, y: center.y - drawnRadius,
+                                  width: 2 * drawnRadius, height: 2 * drawnRadius))
+        }
+    }
+
+    private static func shadeLowerSidewall(in context: CGContext, size: CGSize) {
+        let scale = size.width / 152
+        let tint = UIColor(red: 105.0 / 255, green: 66.0 / 255, blue: 43.0 / 255, alpha: 0.075)
         context.saveGState()
         context.setBlendMode(.sourceAtop)
-        context.drawLinearGradient(gradient, start: CGPoint(x: 0, y: size.height * bevelStartFraction),
-                                   end: CGPoint(x: 0, y: size.height), options: [])
-        context.restoreGState()
-    }
-
-    private static func softenPipInteriors(_ centers: [CGPoint], scale: CGFloat, in context: CGContext) {
-        let wood = UIColor(red: 0.94, green: 0.87, blue: 0.77, alpha: 0.20)
-        let colors = [wood.cgColor, wood.cgColor, wood.withAlphaComponent(0).cgColor]
-        guard let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
-                                        colors: colors as CFArray, locations: [0, 0.60, 1]) else { return }
-        for center in centers {
-            context.drawRadialGradient(gradient, startCenter: center, startRadius: 0,
-                                       endCenter: center, endRadius: 8.5 * scale, options: [])
+        // Follow the curved face edge. Five translucent bands soften the
+        // transition and retain the highlight where the face meets the wall.
+        context.setFillColor(tint.withAlphaComponent(0.0155).cgColor)
+        for offset in 1...5 {
+            let wall = CGMutablePath()
+            wall.move(to: CGPoint(x: 0, y: size.height))
+            for x in 0...152 {
+                let edgeDistance = abs(CGFloat(x) - 75.5) / 62
+                let y = 129 - 26 * pow(edgeDistance, 6) + CGFloat(offset)
+                wall.addLine(to: CGPoint(x: CGFloat(x) * scale, y: y * scale))
+            }
+            wall.addLine(to: CGPoint(x: size.width, y: size.height))
+            wall.closeSubpath()
+            context.addPath(wall)
+            context.fillPath()
         }
+        context.restoreGState()
     }
 
     private static let lowerFaces: [[UIImage]]? = faces?.map { variants in
