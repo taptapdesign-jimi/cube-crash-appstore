@@ -4709,6 +4709,32 @@ final class NativeStarPresentationTests: XCTestCase {
         XCTAssertFalse(f.node.visual.children.contains{$0 === field})
         field.tick(0.5);XCTAssertEqual(draws,12)
     }
+    func testSpecialSizeChangesPaintWithoutScalingRegularGameplayContact() throws {
+        let cases: [(NativeWildArchetype, String, CGFloat)] = [
+            (.juice, "beach-ball", 0.9), (.star, "fish", 1.1), (.star, "bee", 1.1),
+            (.magnet, "honey", 0.95), (.tnt, "coconut", 0.95), (.star, "cubero", 0.95),
+            (.magnet, "spaceship", 1)
+        ]
+        for (archetype, variant, scale) in cases {
+            let f = try SourceWildSkinFixture(root: root, archetype: archetype, variant: variant)
+            defer { f.dispose() }
+            XCTAssertFalse(f.scene.developerSpecialDicePreview)
+            let surface = try XCTUnwrap(f.node.visual.parent)
+            XCTAssertEqual(surface === f.node, scale == 1, variant)
+            XCTAssertEqual(f.node.xScale, f.node.sourceGeometryScale, accuracy: 0.001, variant)
+            guard scale != 1 else { continue }
+            XCTAssertEqual(surface.xScale, scale, accuracy: 0.001, variant)
+            XCTAssertEqual(surface.yScale, scale, accuracy: 0.001, variant)
+            let contact = f.node.dragContactBounds
+            surface.setScale(1)
+            let original = f.node.dragContactBounds
+            XCTAssertEqual(contact.width, original.width, accuracy: 0.001, variant)
+            XCTAssertEqual(contact.height, original.height, accuracy: 0.001, variant)
+            XCTAssertEqual(contact.midX, original.midX, accuracy: 0.001, variant)
+            XCTAssertEqual(contact.midY, original.midY, accuracy: 0.001, variant)
+        }
+    }
+
     func testActualSceneWildMagnetSkinInstallsExpandedInputBeforeTextureAndPreservesCore()async throws {
         let f=try SourceWildSkinFixture(root:root);defer{f.dispose()}
         let geometry=try XCTUnwrap(f.scene.boardGeometry),center=geometry.center(row:0,column:0)
@@ -4723,6 +4749,16 @@ final class NativeStarPresentationTests: XCTestCase {
         await fulfillment(of:[done],timeout:5)
         XCTAssertEqual(f.node.sourceWildSkinAssetPath,"assets/wild-magnet.png")
         XCTAssertEqual(f.node.sourceStarOrbitMetrics.width,122.88,accuracy:0.001)
+        let art = try XCTUnwrap(f.node.visual.childNode(withName: "board-magnet-art"))
+        XCTAssertEqual(art.xScale, 0.9, accuracy: 0.001)
+        XCTAssertEqual(art.yScale, 0.9, accuracy: 0.001)
+        let contact = f.node.dragContactBounds
+        f.node.setDragging(true, sourceOuterTransform: true)
+        XCTAssertEqual(art.xScale, 1, accuracy: 0.001)
+        XCTAssertEqual(art.yScale, 1, accuracy: 0.001)
+        XCTAssertEqual(f.node.dragContactBounds, contact)
+        f.node.setDragging(false, sourceOuterTransform: true)
+        XCTAssertEqual(art.xScale, 0.9, accuracy: 0.001)
         XCTAssertEqual(f.scene.engine.state,before);XCTAssertFalse(f.node.sourcePhysicalMarkersCovered,"skin does not invent constructor marker admission")
     }
     func testActualSceneRepeatedWildSkinReceiptsCannotInflateFaceOrStartDeferredIdle()async throws {

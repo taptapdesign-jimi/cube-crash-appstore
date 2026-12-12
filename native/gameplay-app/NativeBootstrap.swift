@@ -1953,12 +1953,19 @@ final class NativeBootstrap {
             let cells = (0..<9).flatMap { row in
                 stride(from: row % 2, to: 5, by: 2).map { NativeCell(column: $0, row: row) }
             }
-            let tiles = zip(cells, cores + variants).enumerated().map { index, entry in
+            let specialTiles = zip(cells, cores + variants).enumerated().map { index, entry in
                 let (cell, piece) = entry
                 return NativeTile(id: "dev-special-\(index)", cell: cell,
                                   value: 6, archetype: piece.archetype, variant: piece.variant)
             }
-            let state = NativeBoardState(tiles: tiles, mode: .arcade, board: 1, stage: 1,
+            // Use the opposite checkerboard cells so every special keeps
+            // its original slot, including future additions to the fixture.
+            let woodTiles = [
+                NativeTile(id: "dev-size-wood-one", cell: .init(column: 3, row: 0), value: 1),
+                NativeTile(id: "dev-size-wood-four", cell: .init(column: 0, row: 3), value: 4),
+                NativeTile(id: "dev-size-wood-five", cell: .init(column: 4, row: 7), value: 5)
+            ]
+            let state = NativeBoardState(tiles: specialTiles + woodTiles, mode: .arcade, board: 1, stage: 1,
                                          moves: 49, arcadeVariant: .endurance)
             let preview = try makeDeveloperGameplayPreview(state: state, specialDicePreview: true)
             routeFeedback("modal-open")

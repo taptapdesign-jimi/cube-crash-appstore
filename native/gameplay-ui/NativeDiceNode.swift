@@ -182,6 +182,7 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
                 bloobBoardRotation=variant=="bloob" ? .init(seed:seed):nil
                 bloobBoardEntryStart=nil
                 paintBloobRotation()
+                updateBoardSpecialSize()
             }
         }
     }
@@ -362,6 +363,7 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
                 if self.variant != nil {self.sourceRestoredWildFaceHit=CGRect(x:-64,y:-64,width:128,height:128)}
                 self.face.texture=texture;self.face.setScale(1);self.face.size=requested.size
                 self.face.anchorPoint=requested.anchor;self.face.alpha=1;self.face.isHidden=false;self.face.colorBlendFactor=0
+                self.updateBoardMagnetArtScale()
                 self.paintBloobRotation()
                 if self.variant=="cubero" {self.paintArtwork()}
                 self.onResourceReady?()
@@ -441,6 +443,7 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
                 self.face.alpha=1;self.face.isHidden=false;self.face.colorBlendFactor=0
                 if self.variant != nil {self.sourceOpenedWildFaceHit=CGRect(x:-64,y:-64,width:128,height:128)}
                 self.sourceOpenedWildTexture=texture
+                self.updateBoardMagnetArtScale()
                 if self.variant=="cubero" {self.paintArtwork()}
                 self.onResourceReady?()
                 if !valid(){onCancelled()}
@@ -1075,11 +1078,37 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
 
     var sourceMagnetImpactToken:UUID?
     let visual = SKNode()
+    private var boardSpecialSizeSurface: SKNode?
+    private var boardVisualRoot: SKNode { boardSpecialSizeSurface ?? visual }
+
+    private func updateBoardSpecialSize() {
+        guard scene is NativeBoardScene else { return }
+        let scale: CGFloat
+        switch variant {
+        case "beach-ball": scale = 0.9
+        case "honey", "coconut", "cubero": scale = 0.95
+        case "fish", "bee": scale = 1.1
+        default: scale = 1
+        }
+        if let surface = boardSpecialSizeSurface {
+            if surface.xScale != scale { surface.setScale(scale) }
+        } else if scale != 1, let host = visual.parent {
+            // Keep the board input node and the authored inner pose independent.
+            let surface = SKNode()
+            surface.name = "board-special-size"
+            surface.setScale(scale)
+            visual.removeFromParent()
+            host.addChild(surface)
+            surface.addChild(visual)
+            boardSpecialSizeSurface = surface
+        }
+    }
+
     private(set) var finalResidualExitSurface:SKNode?
     func makeFinalResidualExitSurface()->SKNode {
         if let finalResidualExitSurface{return finalResidualExitSurface}
         let surface=SKNode();surface.name="native-cleared-residual-exit"
-        let content=[bloobReactionSurface ?? visual,shadow,sourceShadowContainer].filter{$0.parent === self}
+        let content=[bloobReactionSurface ?? boardVisualRoot,shadow,sourceShadowContainer].filter{$0.parent === self}
         addChild(surface)
         for child in content {child.removeFromParent();surface.addChild(child)}
         finalResidualExitSurface=surface;return surface
@@ -1088,7 +1117,8 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
     func bloobBoardReactionSurface()->SKNode {
         if let bloobReactionSurface{return bloobReactionSurface}
         let surface=SKNode();surface.name="native-bloob-board-reaction"
-        visual.removeFromParent();addChild(surface);surface.addChild(visual)
+        let content = boardVisualRoot
+        content.removeFromParent();addChild(surface);surface.addChild(content)
         bloobReactionSurface=surface;return surface
     }
     private let face = SKSpriteNode()
@@ -1482,7 +1512,8 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
         guard let pixels=textures.sourceRasterPixelSize(for:texture),let logicalMaskWidth=textures.sourceRasterLogicalWidth(for:texture),
               let renderer=NativeSourceWildShimmerRenderer(texture:texture,size:size,anchor:face.anchorPoint,pixelSize:pixels,logicalMaskWidth:logicalMaskWidth,
             cache:textures.sourceWildShimmerGradients) else{sourceWildShimmerID=nil;return false}
-        renderer.mount(in:visual,position:face.position,rotation:face.zRotation,zPosition:face.zPosition+1)
+        let shimmerHost = boardMagnetArt ?? visual
+        renderer.mount(in:shimmerHost,position:face.position,rotation:face.zRotation,zPosition:face.zPosition+1)
         let clock=NativeSourceWildShimmerClock(service:service,width:Double(size.width),height:Double(size.height),
             current:{[weak self] in
                 guard let self else{return false}
@@ -1526,11 +1557,20 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
         // face keeps that decoration out of gameplay contact geometry.
         let body:SKNode = variant == "cubero" ? face:!flowerCanvas.isHidden ? flowerArt:
             !artwork.isHidden && artwork.size.width>0 ? artwork:face
-        guard let bodyParent=body.parent else {return .zero}
+        guard let artworkParent=body.parent else {return .zero}
+        // Contact uses the original face geometry. The Magnet's board-only
+        // wrapper scales the painted artwork independently of gameplay.
+        let bodyParent = artworkParent === boardMagnetArt ? visual : artworkParent
         let frame=body.frame
         let corners=[CGPoint(x:frame.minX,y:frame.minY),CGPoint(x:frame.maxX,y:frame.minY),
                      CGPoint(x:frame.maxX,y:frame.maxY),CGPoint(x:frame.minX,y:frame.maxY)]
-        let points=corners.map{bodyParent.convert($0,to:parent)}
+        let points = corners.map { point in
+            guard let surface = boardSpecialSizeSurface, let host = surface.parent else {
+                return bodyParent.convert(point, to: parent)
+            }
+            // Project into the scale surface, then bypass it for contact.
+            return host.convert(bodyParent.convert(point, to: surface), to: parent)
+        }
         let xs=points.map(\.x),ys=points.map(\.y)
         return CGRect(x:xs.min()!,y:ys.min()!,width:xs.max()!-xs.min()!,height:ys.max()!-ys.min()!)
     }
@@ -1804,6 +1844,7 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
     private var bottleElapsed:TimeInterval = 0
     private var spaceshipElapsed:TimeInterval = 0
     private var elapsed: TimeInterval = 0
+    private var boardMagnetArt: SKNode?
     private var dragging = false
     private var sourceRegistryPending=false,sourceRegistryPaused=false
     private weak var sourceSpecialIdle:NativeSourceSpecialIdleScope?
@@ -1840,6 +1881,7 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
     func paintSourceOuterPositionRotation(_ pose:NativeTileOuterMotion.Pose){guard !disposed else{return};position=pose.position;zRotation = -pose.rotation}
     func installSourceOuterDriver(_ driver:NativeTileOuterTimelineDriver,generation:UInt64,geometryScale:CGFloat) {
         guard !disposed else{return}
+        updateBoardSpecialSize()
         if sourceGeneration != generation {
             sourceGridCell=nil
             retireTntFuse()
@@ -1877,6 +1919,10 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
         self.position=position;xScale=x;yScale=y;zRotation=rotation;visual.position=innerPosition;visual.zRotation=innerRotation
     }
     func synchronizeSourceGeometry(_ scale:CGFloat) {
+        updateBoardSpecialSize()
+        if kind == "wild-magnet", variant == nil, boardMagnetArt == nil {
+            updateBoardMagnetArtScale()
+        }
         guard sourceOuterDriven else{sourceNativeGeometryScale=scale;setScale(scale);return}
         let local=sourceLocalScale;sourceNativeGeometryScale=scale;paintSourceOuterScale(local)
     }
@@ -2154,7 +2200,10 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
             face.size = definition.size; face.anchorPoint = definition.anchor
         }
         let faceHost=variant == "spaceship" ? spaceshipRoot:visual
-        if face.parent !== faceHost {face.removeFromParent();faceHost.addChild(face)}
+        if face.parent !== faceHost && (boardMagnetArt == nil || face.parent !== boardMagnetArt) {
+            face.removeFromParent()
+            faceHost.addChild(face)
+        }
         face.isHidden = false; artwork.isHidden = true
         paintOwnedArtworkVisibility()
         flowerCanvas.isHidden = true
@@ -2769,7 +2818,36 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
         if !ready {if let id=artworkPhaseID {textures.releaseIdlePhase(id)};artworkPhaseID=nil;artworkRunning=false;artworkElapsed=0}
         paintOwnedArtworkVisibility();onResourceReady?()
     }
+    private func updateBoardMagnetArtScale() {
+        guard kind == "wild-magnet", variant == nil, scene is NativeBoardScene else {
+            if let host = boardMagnetArt {
+                if face.parent === host {
+                    face.removeFromParent()
+                    (variant == "spaceship" ? spaceshipRoot : visual).addChild(face)
+                }
+                host.removeFromParent()
+                boardMagnetArt = nil
+            }
+            return
+        }
+        let host: SKNode
+        if let existing = boardMagnetArt {
+            host = existing
+        } else {
+            host = SKNode()
+            host.name = "board-magnet-art"
+            visual.addChild(host)
+            boardMagnetArt = host
+        }
+        if face.parent !== host {
+            face.removeFromParent()
+            host.addChild(face)
+        }
+        host.setScale(dragging ? 1 : 0.9)
+    }
+
     private func paintOwnedArtworkVisibility() {
+        updateBoardMagnetArtScale()
         // A late static Source upload cannot uncover a second base beneath
         // the already prepared animated bucket. Its owner keeps the fallback
         // visible until the complete front/rear artwork is ready.
@@ -2942,7 +3020,14 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
             for child in original.children where child.name != "tutorial-special-burn" {node.addChild(capture(child))}
             return node
         }
-        return capture(visual)
+        let copiedVisual = capture(visual)
+        guard let surface = boardSpecialSizeSurface else { return copiedVisual }
+        let carrier = SKNode()
+        let sizedArt = SKNode()
+        sizedArt.setScale(surface.xScale)
+        sizedArt.addChild(copiedVisual)
+        carrier.addChild(sizedArt)
+        return carrier
     }
 
     func stackFeedback() {

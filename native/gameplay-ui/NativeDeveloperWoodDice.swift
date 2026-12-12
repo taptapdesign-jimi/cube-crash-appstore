@@ -49,7 +49,8 @@ final class NativeDeveloperWoodDice: SKNode {
         let grid = [[4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]]
         return grid[value - 1].map { index in
             CGPoint(x: (75.5 + CGFloat(index % 3 - 1) * 25) * scale,
-                    y: (67.59 + CGFloat(index / 3 - 1) * 25) * scale)
+                    // Four pixels on the approved 640 px preview map to ~1.04 source units.
+                    y: (68.63 + CGFloat(index / 3 - 1) * 25) * scale)
         }
     }
 
@@ -125,7 +126,7 @@ final class NativeDeveloperWoodDice: SKNode {
                     context.fill(CGRect(origin: .zero, size: image.size))
                     context.restoreGState()
                     drawCenteredPips(from: image, value: value, centers: centers,
-                                     scale: scale, format: format)
+                                     scale: scale, format: format, in: context)
                     shadeLowerSidewall(in: context, size: image.size)
                 }
             }
@@ -183,26 +184,36 @@ final class NativeDeveloperWoodDice: SKNode {
     }
 
     private static func drawCenteredPips(from image: UIImage, value: Int, centers: [CGPoint],
-                                         scale: CGFloat, format: UIGraphicsImageRendererFormat) {
+                                         scale: CGFloat, format: UIGraphicsImageRendererFormat,
+                                         in context: CGContext) {
         let radius = 14 * scale
         let drawnRadius = radius * pipDiameterScale
+        let darkBrown = UIColor.black.withAlphaComponent(0.05).cgColor
+        let interiorShade = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                       colors: [darkBrown, darkBrown, UIColor.clear.cgColor] as CFArray,
+                                       locations: [0, 0.8, 1])
         for (original, center) in zip(pipCenters[value - 1], centers) {
             let originalPoint = CGPoint(x: original[0] * scale, y: original[1] * scale)
             let patch = pipPatch(from: image, at: originalPoint, radius: radius,
                                  solidFraction: 0.7, format: format)
             patch.draw(in: CGRect(x: center.x - drawnRadius, y: center.y - drawnRadius,
                                   width: 2 * drawnRadius, height: 2 * drawnRadius))
+            // Shade the carved brown interior while preserving the light rim.
+            if let interiorShade {
+                context.drawRadialGradient(interiorShade, startCenter: center, startRadius: 0,
+                                           endCenter: center, endRadius: pipWellRadius * scale, options: [])
+            }
         }
     }
 
     private static func shadeLowerSidewall(in context: CGContext, size: CGSize) {
         let scale = size.width / 152
-        let tint = UIColor(red: 105.0 / 255, green: 66.0 / 255, blue: 43.0 / 255, alpha: 0.075)
+        let tint = UIColor(red: 105.0 / 255, green: 66.0 / 255, blue: 43.0 / 255, alpha: 0.008)
         context.saveGState()
         context.setBlendMode(.sourceAtop)
         // Follow the curved face edge. Five translucent bands soften the
         // transition and retain the highlight where the face meets the wall.
-        context.setFillColor(tint.withAlphaComponent(0.0155).cgColor)
+        context.setFillColor(tint.cgColor)
         for offset in 1...5 {
             let wall = CGMutablePath()
             wall.move(to: CGPoint(x: 0, y: size.height))

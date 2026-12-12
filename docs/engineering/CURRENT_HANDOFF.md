@@ -1,3 +1,74 @@
+## 2026-12-12 · Approved Special sizes on regular Native boards
+
+Journey and Arcade now share the approved Special sizes with Wild &
+Special Drag: Beach Ball 90%, Fish and Bee 110%, Honey, Coconut, and
+Cubero 95%, and Spaceship at its original scale. The size is applied
+to artwork independently of touch and contact geometry.
+
+Full QA, the Native target audit, Debug build, and the mounted scale
+and dense Magnet tests passed. Installed and launched on the retained
+iPhone 13 Simulator with matching installed dylib and save hashes at
+launch. Verified the Beach Ball in regular Journey Beach Stage 13 and
+left it open. Capture: /tmp/sts-special-live-beach13.png.
+
+## 2026-12-12 · Refined DEV special-die size comparison
+
+Spaceship returns to 100%. Honey, Coconut, and Cubero preview at 95%.
+Beach Ball remains at 90%; Fish and Bee remain at 110%. Scope is Wild &
+Special Drag. Full QA, Native target audit, and Debug build passed. Installed
+and launched on the retained iPhone 13 Simulator with matching save
+and dylib checks. The revised board is open.
+Capture: /tmp/sts-special-scale-refined-simulator.png.
+
+## 2026-12-12 · DEV special-die size comparison
+
+Wild & Special Drag previews Beach Ball and Spaceship at 90% and Fish
+and Bee at 110% through the existing board geometry owner. The sizing
+is scoped to the comparison board. Full QA, the Native target audit,
+and the Debug build passed. The retained iPhone 13 Simulator has the
+updated comparison open, with matched install and save hashes.
+Before/after captures: /tmp/sts-special-size-before-after.png.
+
+## 2026-12-12 · Wood size references in Wild & Special Drag
+
+The isolated DEV board adds regular wood faces 1, 4 and 5 in vacant
+checkerboard cells. The one sits immediately beside the plain Magnet.
+Full QA, the Native target audit, and the Debug build passed. Installed onto the
+retained iPhone 13 Simulator with matching installed dylib and save
+hashes and Silent Mode enabled. Verified all three wood dice on the
+board and confirmed the one snaps back after release over the Magnet.
+The preview remains open. Capture: /tmp/sts-special-comparison-simulator.png.
+
+## 2026-12-12 · Smaller resting horseshoe Magnet
+
+The plain Native Magnet face and shimmer render at 90% on the board and
+full size on pickup. Contact bounds and the expanded touch area retain
+their original geometry. Full QA, Native target audit, the focused
+Magnet scale/contact test, and the mounted dense Magnet pull passed.
+The standalone Debug build launched on the retained iPhone 13 Simulator
+with matching app and save hashes and Silent Mode enabled. The settled
+Magnet is visible in 3D Wood Preview. Capture: /tmp/sts-magnet-rest-simulator.png.
+
+## 2026-12-12 · Wood pip placement and sidewall refinement
+
+Lowered the shared pip grid another 4 px at the 640 px reference scale,
+applied a 5% darkening to the brown centers with a soft edge before
+the highlights, and reduced the lower-sidewall shading. The mesh inherits
+the same centers. Full QA, Native target audit and Debug build passed. Installed
+and launched on the retained iPhone 13 Simulator with matching dylib and
+both save hashes. Silent Mode is on. The 3D Wood Preview is open with the
+revised dice visible. Capture: /tmp/sts-wood-refinement-simulator.png.
+
+## 2026-12-12 · Native 1.0 final installed on iPhone 13 blue
+
+Verified GitHub main and annotated tag v1.0-native-final at 9cbd9f95
+before building and installing the signed standalone Native Release
+(version 1.0, build 1). The compiled Native audit and signature passed.
+Launched the new installation as PID 24220. Both canonical saves matched
+byte for byte before installation, after installation, and after launch.
+Physical gameplay was not exercised. Receipt:
+/tmp/sts-v1.0-native-final-device/delivery.log.
+
 ## 2026-12-12 · Centered wood pips and darker sidewall
 
 The regular Native wood dice now use the approved Classic-relative pip
