@@ -165,7 +165,8 @@ public struct NativeBoardState: Equatable, Codable, Sendable {
     }
     public func validationIssues(allowSourceDetachedGridReferences:Bool=false) -> [String] {
         var issues: [String] = []
-        if columns <= 0 || rows <= 0 || columns * rows > 4096 { issues.append("invalid-grid-shape") }
+        let (cellCount, gridOverflow) = columns.multipliedReportingOverflow(by: rows)
+        if columns <= 0 || rows <= 0 || gridOverflow || cellCount > 4096 { issues.append("invalid-grid-shape") }
         if Set(tiles.map(\.id)).count != tiles.count { issues.append("duplicate-die-id") }
         let live = tiles.filter { !$0.pendingRemoval }
         let detached=sourceDetachedGridTileIDs ?? []

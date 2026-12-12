@@ -9,6 +9,21 @@ final class NativeSourceNoMovesTests:XCTestCase {
         XCTAssertEqual(e.deliverSourceNoMovesTextExit(plan:p,generation:1,delivery:.exited),.acquireInputLock(p))
         return e.acquireSourceNoMovesLock(plan:p,generation:1)
     }
+    func testSettledSpecialOnlyBoardHasNoLegalMove() {
+        let magnet = tile("magnet", 6, 0, .magnet)
+        let star = tile("star", 6, 1, .star)
+        let state = NativeBoardState(tiles: [magnet, star, tile("closed", 0, 2)], moves: 49)
+        XCTAssertFalse(NativeGameplayResolver.canDrop(magnet, onto: star))
+        XCTAssertFalse(NativeGameplayResolver.canDrop(star, onto: magnet))
+        XCTAssertEqual(NativeSourceEndgameChecker.check(state: state).kind, .fail)
+        XCTAssertEqual(NativeNoMovesTriggerClassifier.classify(state: state, origin: .levelEnd), .levelEnd)
+        XCTAssertEqual(NativeSourceEndgameChecker.check(state: state, nonFinalGuard: true).kind, .continue)
+        let playable = NativeBoardState(tiles: [magnet, star, tile("regular", 1, 2)])
+        XCTAssertEqual(NativeSourceEndgameChecker.check(state: playable).kind, .continue)
+        var incoming = NativeNoMovesTileRuntime()
+        incoming.wildHandoff = true
+        XCTAssertEqual(NativeSourceEndgameChecker.check(state: state, runtime: [star.id: incoming]).kind, .continue)
+    }
     func testPinnedFreshChecker129Cases() {
         do {
             var tiles:[NativeTile]=[];var runtime:[String:NativeNoMovesTileRuntime]=[:]

@@ -4726,8 +4726,12 @@ final class NativeStarPresentationTests: XCTestCase {
             XCTAssertEqual(surface.xScale, scale, accuracy: 0.001, variant)
             XCTAssertEqual(surface.yScale, scale, accuracy: 0.001, variant)
             let contact = f.node.dragContactBounds
+            let regularDrop = f.node.developerWoodDropBounds()
+            XCTAssertEqual(surface.xScale, scale, accuracy: 0.001, variant)
             surface.setScale(1)
             let original = f.node.dragContactBounds
+            let originalRegularDrop = f.node.developerWoodDropBounds()
+            XCTAssertEqual(regularDrop, originalRegularDrop, variant)
             XCTAssertEqual(contact.width, original.width, accuracy: 0.001, variant)
             XCTAssertEqual(contact.height, original.height, accuracy: 0.001, variant)
             XCTAssertEqual(contact.midX, original.midX, accuracy: 0.001, variant)

@@ -601,6 +601,55 @@ import StackToSixNativeState
     func testActualJuiceCoroutineLateRetainedDestinationGuardReachesRewardAndResult()async throws {
         try await runOrdinaryResumeRoot(noLocked:false,physicalFinal:true,directFinal:true,coroutineLate:true)
     }
+    func testRestoredMagnetAndStarEnterNoMovesThroughNativeJourney() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("native-special-only-" + UUID().uuidString)
+        let store = NativeSaveStore(directory: directory)
+        var profile = NativeSaveEnvelope(settings: .init(gameSoundsEnabled: false, musicEnabled: false, hapticsEnabled: false))
+        profile.progression.firstPlayTutorialComplete = true
+        profile.journeyRuns[1] = NativeBoardState(tiles: [
+            NativeTile(id: "magnet", cell: .init(column: 0, row: 0), value: 6, archetype: .magnet),
+            NativeTile(id: "star", cell: .init(column: 1, row: 0), value: 6, archetype: .star)
+        ], moves: 49)
+        try store.save(profile)
+        let host = NativeStandaloneViewController(resourceRoot: NativeTestResources.root, store: store,
+                                                  completeNativeGameplayEnabled: true)
+        let previous = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows).first(where: \.isKeyWindow)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.windowScene = previous?.windowScene
+        window.rootViewController = host
+        window.makeKeyAndVisible()
+        defer {
+            host.dispose()
+            window.isHidden = true
+            previous?.makeKeyAndVisible()
+            try? FileManager.default.removeItem(at: directory)
+        }
+        let app = try await awaitMountedApp(host)
+        let homeDeadline = Date().addingTimeInterval(10)
+        while app.home.isHidden && Date() < homeDeadline {
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        XCTAssertFalse(app.home.isHidden)
+        app.navigate(.world(1), interrupt: true)
+        let deadline = Date().addingTimeInterval(30)
+        while Date() < deadline {
+            if let game = app.children.compactMap({ $0 as? NativeGameplayViewController }).first {
+                if game.engine.completedSourceNoMovesReceipt?.resolution.kind == .fail {
+                    XCTAssertNil(game.sourcePresentationFailure)
+                    return
+                }
+            } else {
+                app.world?.onRequest?("continue", 1)
+            }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        let game = app.children.compactMap { $0 as? NativeGameplayViewController }.first
+        let observation = game?.engine.sourceNoMovesRuntimeAuthority?.capture()
+        XCTFail("Special-only restore: route=\(app.children.map { String(describing: type(of: $0)) }), entry=\(String(describing: game?.boardScene?.isBoardEntryComplete)), failure=\(String(describing: game?.sourcePresentationFailure)), terminal=\(String(describing: game?.engine.state.terminal)), fresh=\(String(describing: observation?.freshResult)), runtime=\(String(describing: observation?.tiles)), moves=\(String(describing: game?.engine.state.moves))")
+
+    }
+
     private func runOrdinaryResumeRoot(noLocked:Bool,physicalFinal:Bool=false,directFinal:Bool=false,directArchetype:NativeWildArchetype = .juice,wildDestination:Bool=false,directVariant:String?=nil,lateFinal:Bool=false,coroutineLate:Bool=false,observeFreshEntry:Bool=false)async throws {
         let directory=FileManager.default.temporaryDirectory.appendingPathComponent("native-normal-ordinary-"+UUID().uuidString)
         let store=NativeSaveStore(directory:directory)

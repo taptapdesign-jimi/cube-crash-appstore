@@ -1193,7 +1193,17 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
     }
 
     func developerWoodDropBounds() -> CGRect {
-        developerWoodDice?.measureWithoutDragPull { calculateAccumulatedFrame() } ?? calculateAccumulatedFrame()
+        if let developerWoodDice {
+            return developerWoodDice.measureWithoutDragPull { calculateAccumulatedFrame() }
+        }
+        // Regular-to-Special drops use the whole visible branch, including
+        // authored animation. Ignore only the added cosmetic size transform.
+        let artworkScale = boardMagnetArt ?? boardSpecialSizeSurface
+        guard let artworkScale, artworkScale.xScale != 1 else { return calculateAccumulatedFrame() }
+        let scale = artworkScale.xScale
+        artworkScale.setScale(1)
+        defer { artworkScale.setScale(scale) }
+        return calculateAccumulatedFrame()
     }
 
     var developerWoodRestingLayerAngles: [CGFloat] {

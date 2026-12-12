@@ -241,6 +241,43 @@ final class NativeStateTests: XCTestCase {
         try Data("corrupt again".utf8).write(to:dir.appendingPathComponent("state-v1.json"))
         XCTAssertEqual(try store.load()?.settings,foreign.settings)
     }
+    func testRestoredSpecialOnlyBoardCanReachNoMovesWithoutChangingSave() throws {
+        let dir = try temporary()
+        let store = NativeSaveStore(directory: dir)
+        var profile = NativeSaveEnvelope()
+        profile.journeyRuns[1] = NativeBoardState(tiles: [
+            NativeTile(id: "magnet", cell: .init(column: 0, row: 0), value: 6, archetype: .magnet),
+            NativeTile(id: "star", cell: .init(column: 1, row: 0), value: 6, archetype: .star)
+        ], moves: 49)
+        try store.save(profile)
+        let url = dir.appendingPathComponent("state-v1.json")
+        let bytes = try Data(contentsOf: url)
+        let saved = try XCTUnwrap(store.load())
+        let restored = try XCTUnwrap(saved.resumedRun(mode: .journey, board: 1))
+        XCTAssertEqual(NativeNoMovesTriggerClassifier.classify(state: restored, origin: .levelEnd), .levelEnd)
+        XCTAssertEqual(restored.tiles, profile.journeyRuns[1]?.tiles)
+        XCTAssertEqual(try Data(contentsOf: url), bytes)
+    }
+
+    func testOverflowingPrimaryBoardDimensionsRecoverUnchangedBackup() throws {
+        let dir = try temporary()
+        let store = NativeSaveStore(directory: dir)
+        let primary = dir.appendingPathComponent("state-v1.json")
+        let backup = dir.appendingPathComponent("state-v1.previous.json")
+        var valid = NativeSaveEnvelope()
+        valid.journeyRuns[3] = NativeBoardFactory.make(mode: .journey, board: 3)
+        let backupBytes = try JSONEncoder().encode(valid)
+        try backupBytes.write(to: backup)
+        var malformed = valid
+        malformed.journeyRuns[3]?.columns = .max
+        malformed.journeyRuns[3]?.rows = 2
+        let primaryBytes = try JSONEncoder().encode(malformed)
+        try primaryBytes.write(to: primary)
+        XCTAssertEqual(try store.load(), valid)
+        XCTAssertEqual(try Data(contentsOf: primary), primaryBytes)
+        XCTAssertEqual(try Data(contentsOf: backup), backupBytes)
+    }
+
     func testOrderedExistingPrimaryKeepsActualBackupBytesAndUnorderedSaveDedup() throws {
         let dir=try temporary(),store=NativeSaveStore(directory:dir)
         var previous=NativeSaveEnvelope();previous.savedAt=1000

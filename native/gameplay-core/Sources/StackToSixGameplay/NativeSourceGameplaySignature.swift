@@ -103,6 +103,16 @@ public enum NativeSourceEndgameChecker {
             if !(runtime[t.id]?.explicitFinal ?? false) && (nonFinalGuard || t.nonFinalMerge6){return .init(.continue,reason:"non_final_merge6_guard")}
             return .init(.complete,reason:"only_merge6_remains")
         }
+        // A played board can contain only Specials after restoring a save.
+        // The legacy presence heuristic counts Magnet + another Wild as a
+        // possible move then, even though the drop resolver rejects Wild pairs.
+        // Leave transitional and guarded boards to their existing owners.
+        if !nonFinalGuard, state.moves < state.maxMoves, activeTiles.count >= 2,
+           state.tiles.allSatisfy({ !$0.transientSpawn && !$0.nonFinalMerge6 &&
+               ($0.value == 0 || ($0.isWild && $0.isPlayable)) }),
+           activeTiles.allSatisfy({ (runtime[$0.id] ?? .init()) == .init() }) {
+            return .init(.fail, reason: "no_merges_possible")
+        }
         let boardActive=state.tiles.filter{active($0,runtime:runtime[$0.id] ?? .init(),boardPredicate:true)}
         if activeTiles.count>=2 && anyMerge(boardActive){return .init(.continue,reason:"merges_possible")}
         let physical=activeTiles.reduce(0){$0+max(1,$1.stackDepth)}

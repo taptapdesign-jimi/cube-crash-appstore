@@ -1,3 +1,56 @@
+## 2026-12-12 · Player-led Journey reward and Clean Board pass
+
+On the retained iPhone 13 Simulator, the user cleared Forest 03, revealed
+the Common Flower Day card, reached Clean Board with 38,992 points, and
+saw Continue and Exit. The normal single-collect route passed. The prior
+automated Journey result failure remains a separate double-activation
+test investigation. Capture: /tmp/sts-journey-live-check/journey.mov.
+
+## 2026-12-12 · Edge-drop and save-recovery fixes
+
+Regular-to-Special edge overlap now measures the original accumulated
+bounds independently of the size applied to Special artwork. The 5%
+threshold and release pointer grace remain unchanged. Both mounted
+contact tests passed.
+
+The save validator rejects overflowing board dimensions so normal
+backup recovery can proceed. A played, settled board of only Specials
+can resolve No Moves rather than treating a Magnet plus another Wild
+as a legal pair. Existing guard and handoff cases remain on the
+existing rules. Full QA, Core 578 and State 127 tests passed. A shipping-mode
+mounted Journey restore and a manual isolated Forest 01 resume both
+reached the No Moves result. The ordinary Debug build launched on the
+retained iPhone 13 Simulator with matching installed dylib and save
+hashes and Silent Mode enabled. Logs: /tmp/sts-edge-drop-fix.
+
+## 2026-12-12 · App Store game QA at e8889f1f
+
+Verdict: FAIL for submission, with physical acceptance still open. Full
+deterministic QA passed (4,011 tests), as did Native Core (577) and State
+(125). A pure-engine sweep exercised 480 seeded Journey/Arcade runs,
+20,457 accepted moves, and all 18 named Special variants. Manual fresh
+iPhone Simulator smoke reached the Bee delivery, ordinary-to-Bee merge,
+Backpack detail and cold resume at the same score. Retained Simulator
+canonical saves matched and normal Debug was relaunched.
+
+Confirmed: regular-to-Special edge-drop selection consumes resized
+artwork bounds; the production selector flips acceptance in both
+directions in the boundary probe. Malformed saved dimensions can trap
+before backup recovery. A valid restored Magnet+Star-only fixture can
+report a move when both drops are illegal; normal seeded play did not
+produce that board. Five targeted Journey result tests failed with
+InvalidTransition (failed deinit); Juice reproduced on the retained
+Simulator. Arcade next round/persistence, modal restore, and dense
+Magnet pull passed. Broad hosted QA stopped after 149 passes and 24
+failures including the interruption entry. Retained OS UI QA was 1/2.
+
+Native Release 1.0 (1) archived and passed the compiled/signature audit
+with development signing. App Store export failed for missing Native
+provisioning. Live public privacy/support copy still describes the old
+3D Motion setting. Physical iPhone/iPad acceptance on an exact candidate
+and current App Store Connect asset/build verification remain open.
+Logs: /tmp/sts-appstore-qa-e8889f1f and /tmp/sts-appstore-logic-e8889f1f.
+
 ## 2026-12-12 · Approved Special sizes on regular Native boards
 
 Journey and Arcade now share the approved Special sizes with Wild &
