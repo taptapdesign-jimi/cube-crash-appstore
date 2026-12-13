@@ -2,6 +2,25 @@
   "version": 1,
   "features": [
     {
+      "id": "native-ipad-portrait-prompt",
+      "surfaces": [
+        "native/gameplay-app/NativePortraitPromptView.swift",
+        "native/gameplay-app/NativeStandaloneViewController.swift"
+      ],
+      "entryOwner": "The standalone storyboard root owns the iPadOS 26 startup gate and mounts one prompt in its view before admitting native game startup.",
+      "exitOwner": "The root removes the prompt before starting the game. A detached prompt retires notification observation, stops playback and releases animation frames.",
+      "resourcePolicy": "The prompt loads one 320x320 GIF from NativeAssets, bounded to 60 frames, and the existing Baloo 2 font. Decoded animation frames are retained only during playback.",
+      "animationPolicy": "UIImageView plays the approved 2.4-second two-handed iPad turn and staggered twinkles. The single view owns playback; there is no app timer or independent renderer.",
+      "visibilityPolicy": "Only the attached startup prompt can animate while the application is active. Detachment, inactivity and Reduce Motion stop playback and release frames. The portrait poster remains readable.",
+      "audioPolicy": "Silent. The prompt owns no audio.",
+      "hapticPolicy": "The prompt owns no haptic feedback.",
+      "savePolicy": "The prompt does not access the save store. Existing portrait admission starts the normal bootstrap.",
+      "tests": [
+        "native/standalone/Stack to SixTests/NativePortraitPromptTests.swift"
+      ],
+      "physicalAcceptance": "Confirm prompt readability and the sideways-to-portrait sequence on the connected iPad."
+    },
+    {
       "id": "native-creator-story",
       "bodyOverlayPolicy": "User2026-11-15: Story body is a foreground UILabel overlay above paper within the existing bounded body scroll viewport, avoiding UITextView/TextKit line-fragment clipping of Baloo j/y descenders. Preserve shared18pt/23.4pt paragraph rhythm, text, color, paper geometry and single modal transform/lifecycle. No new timer, source, asset or gameplay/save mutation.",
       "surfaces": [

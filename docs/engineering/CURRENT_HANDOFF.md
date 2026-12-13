@@ -1,3 +1,85 @@
+## 2026-12-13 · Two-handed iPad rotation and twinkles
+
+The iPadOS 26 sideways startup prompt centers a two-handed portrait-turn
+GIF on black with the white Baloo instruction "Turn your iPad upright to
+play." The authored 60-frame, 2.4-second loop uses staggered twinkles.
+UIKit releases the animation frames on detach, inactivity, or Reduce
+Motion. The existing portrait startup gate remains in effect.
+
+The iPad A16 Simulator showed the centered loop and cleared the prompt
+when turned upright. Both focused tests and full deterministic QA passed.
+The Native source and compiled audits and strict signature verification
+passed. The new GIF matched source bytes in the built app. Native asset
+preparation reported pre-existing package-only files, which were retained.
+The retained iPhone Simulator launched with matching saves and Silent Mode on.
+
+Installed and launched the signed build over USB on jimi’s iPad A16,
+PID 1593. Both save files matched through installation and launch.
+Physical appearance awaits user review.
+Receipt: /tmp/sts-ipad-twinkle-delivery/delivery.log.
+
+## 2026-12-13 · Styled iPad portrait startup prompt
+
+The sideways startup prompt now uses solid black, white Baloo 2 text, a
+short orange rotation-arrow animation, and the original Jimbo and Nala
+Creator Story artwork at the bottom. The existing portrait startup gate
+still controls when the game opens. The prompt retires arrow motion on
+detach, inactivity, or Reduce Motion. Simulator visual review confirmed
+the composed prompt, moving arrow, and removal on return to portrait.
+
+Both focused Native tests, feature ownership, full deterministic QA,
+Native audits, and strict signature checks passed. The retained iPhone
+Simulator launched with matching saves and Silent Mode on. Installed
+and launched the signed Release through verified USB on jimi’s iPad A16,
+PID 1522. Both physical save files matched through installation and launch.
+The physical prompt appearance awaits user review.
+Receipt: /tmp/sts-portrait-art/delivery.log.
+
+## 2026-12-13 · Guard sideways iPad cold launch
+
+The user reproduced a stuck letterboxed cold launch on the physical iPad.
+On iPadOS 26, the real storyboard startup now waits while the device is
+sideways, prompts for upright portrait, requests portrait geometry, and
+waits for the rotation to settle before locking and starting the game.
+Orientation checks are logged under iPadPortrait. The iPad A16 Simulator
+showed the prompt on sideways launch, entered full-screen portrait when
+turned upright without restarting, and stayed portrait on the next turn.
+The retained iPhone Simulator launched normally with unchanged saves and
+Silent Mode on.
+
+Full deterministic QA, Native source and signed compiled audits passed.
+Installed through verified
+wired transport on jimi’s iPad A16. Launch PID 1481 and both matching
+canonical save files verified. Physical cold-start rotation confirmation
+pending. Receipt: /tmp/sts-portrait-startup/delivery.log.
+
+## 2026-12-13 · iPad portrait lock installed over USB
+
+On iPadOS 26, Native uses UIKit's orientation lock after the iPad is upright.
+The iPad A16 Simulator stayed in portrait through rotation from Home. A
+sideways cold launch still showed system letterboxing, then recovered to
+full-screen portrait and locked when turned upright. The iPhone 13 Simulator
+showed its normal Home screen after refresh, with matching saves and Silent
+Mode on. Full deterministic QA passed during the change. Final Native source
+and compiled audits and strict signing passed.
+
+Installed the signed Release over USB on jimi’s iPad A16 and verified launch
+as PID 1478. Both saves matched through install and launch. Physical rotation
+awaits the user's test. Receipt: /tmp/sts-ipad-portrait/delivery.log.
+
+## 2026-12-13 · Native Release on jimi’s iPad
+
+Installed standalone Native 1.0 (1) from 03a1d4fe over the existing app on
+the physical iPad (A16). Source and compiled target audits passed. Xcode
+issued an iPad development profile. Refreshed the signature after Xcode
+replaced the asset catalog and profile, then verified it strictly.
+Both canonical saves matched byte for byte before and after install.
+iPadOS initially denied remote launch. The user then confirmed the game
+opens on the iPad. Reinstalled the same build with CoreDevice transport
+verified as wired. Both save files matched through installation and remote
+launch. USB receipt: /tmp/sts-ipad-usb.98LrAI/delivery.log.
+Initial receipt: /tmp/sts-ipad-03a1d4fe/delivery.log.
+
 ## 2026-12-12 · Player-led Journey reward and Clean Board pass
 
 On the retained iPhone 13 Simulator, the user cleared Forest 03, revealed

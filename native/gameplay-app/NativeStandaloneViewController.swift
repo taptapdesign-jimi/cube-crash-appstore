@@ -1,4 +1,5 @@
 import UIKit
+import OSLog
 import StackToSixNativeState
 
 /// Native application root. Archived hybrid shell is not a runtime fallback.
@@ -24,8 +25,88 @@ import StackToSixNativeState
     private let diagnosticsDirectory:URL?
     private(set) var diagnostics:NativeDiagnosticsCapture?
     private(set) var disposed=false
+    private let usesPortraitStartup: Bool
+    private var portraitPrompt: NativePortraitPromptView?
+    private var portraitAdmission: Task<Void, Never>?
+    private var hasLockedPortrait = false
+    private var isObservingDeviceOrientation = false
+    private static let orientationLog = Logger(
+        subsystem: "com.taptapdesign.stacktosix.native", category: "iPadPortrait"
+    )
     override var prefersStatusBarHidden:Bool {true}
+
+    @available(iOS 26.0, *)
+    override var prefersInterfaceOrientationLocked: Bool {
+        hasLockedPortrait
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        guard portraitPrompt != nil, !isObservingDeviceOrientation else { return }
+        isObservingDeviceOrientation = true
+        let notifications = NotificationCenter.default
+        notifications.addObserver(
+            self, selector: #selector(checkPortraitStartup(_:)),
+            name: UIDevice.orientationDidChangeNotification, object: UIDevice.current
+        )
+        notifications.addObserver(
+            self, selector: #selector(checkPortraitStartup(_:)),
+            name: UIApplication.didBecomeActiveNotification, object: nil
+        )
+        UIDevice.current.beginGeneratingDeviceOrientationNotifications()
+        checkPortraitStartup(nil)
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        stopObservingDeviceOrientation()
+    }
+
+    @objc private func checkPortraitStartup(_ notification: Notification?) {
+        portraitAdmission?.cancel()
+        portraitAdmission = nil
+        guard #available(iOS 26.0, *), portraitPrompt != nil,
+              let scene = view.window?.windowScene else { return }
+
+        let orientation = UIDevice.current.orientation
+        Self.orientationLog.notice("Portrait startup: device=\(orientation.rawValue) scene=\(scene.effectiveGeometry.interfaceOrientation.rawValue)")
+        guard orientation == .portrait else { return }
+
+        scene.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait)) { error in
+            Self.orientationLog.notice("Portrait geometry request: \(error.localizedDescription, privacy: .public)")
+        }
+        portraitAdmission = Task { [weak self] in
+            // Let the system finish rotating the window before it can be locked.
+            try? await Task.sleep(for: .milliseconds(500))
+            guard !Task.isCancelled, let self,
+                  UIApplication.shared.applicationState == .active,
+                  UIDevice.current.orientation == .portrait,
+                  let scene = self.view.window?.windowScene,
+                  scene.effectiveGeometry.interfaceOrientation == .portrait else { return }
+
+            Self.orientationLog.notice("Portrait startup admitted")
+            self.stopObservingDeviceOrientation()
+            self.hasLockedPortrait = true
+            self.setNeedsUpdateOfPrefersInterfaceOrientationLocked()
+            self.portraitPrompt?.removeFromSuperview()
+            self.portraitPrompt = nil
+            self.startNativeGame()
+        }
+    }
+
+    private func stopObservingDeviceOrientation() {
+        portraitAdmission?.cancel()
+        portraitAdmission = nil
+        guard isObservingDeviceOrientation else { return }
+        isObservingDeviceOrientation = false
+        let notifications = NotificationCenter.default
+        notifications.removeObserver(self, name: UIDevice.orientationDidChangeNotification, object: UIDevice.current)
+        notifications.removeObserver(self, name: UIApplication.didBecomeActiveNotification, object: nil)
+        UIDevice.current.endGeneratingDeviceOrientationNotifications()
+    }
+
     init(resourceRoot:URL?=nil,store:NativeSaveStore?=nil,diagnosticsArguments:[String]?=nil,diagnosticsPreference:Bool?=nil,diagnosticsDirectory:URL?=nil,sourceTransportEnabled:Bool=false,sourceFreshTutorialEnabled:Bool=false,sourceOrdinaryPresentationEnabled:Bool=false,sourceDirectPresentationEnabled:Bool=false,sourceFreshOrdinaryEnabled:Bool=false,sourceOrdinaryResumeEnabled:Bool=false,sourceMagnetPresentationEnabled:Bool=false,sourceTntPresentationEnabled:Bool=false,sourceOrdinaryEndgamePresentationEnabled:Bool=false,sourceVisualRandom:@escaping()->Double={Double.random(in:0..<1)},completeNativeGameplayEnabled:Bool=false) {
+        usesPortraitStartup = false
         self.resourceRoot=resourceRoot;self.store=store;self.sourceVisualRandom=sourceVisualRandom
         self.completeNativeGameplayEnabled=completeNativeGameplayEnabled
         self.sourceTransportEnabled=completeNativeGameplayEnabled || sourceTransportEnabled || sourceFreshTutorialEnabled || sourceFreshOrdinaryEnabled || sourceOrdinaryResumeEnabled
@@ -49,6 +130,7 @@ import StackToSixNativeState
         let hostedUnitTests=false
         #endif
         let nativeGameplay = !hostedUnitTests
+        usesPortraitStartup = nativeGameplay
         completeNativeGameplayEnabled=nativeGameplay
         sourceVisualRandom={Double.random(in:0..<1)}
         sourceFreshOrdinaryEnabled=nativeGameplay
@@ -66,6 +148,20 @@ import StackToSixNativeState
     override func viewDidLoad() {
         super.viewDidLoad()
         guard !disposed,Bundle.main.bundleIdentifier=="com.taptapdesign.stacktosix.native" else{return}
+        if #available(iOS 26.0, *), usesPortraitStartup, traitCollection.userInterfaceIdiom == .pad {
+            let prompt = NativePortraitPromptView(
+                resourceRoot: Bundle.main.url(forResource: "NativeAssets", withExtension: "bundle")
+            )
+            prompt.frame = view.bounds
+            prompt.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            view.addSubview(prompt)
+            portraitPrompt = prompt
+        } else {
+            startNativeGame()
+        }
+    }
+
+    private func startNativeGame() {
         startDiagnosticsIfRequested()
         do {
             if sourceOrdinaryEndgamePresentationEnabled && (!sourceTransportEnabled || !sourceOrdinaryPresentationEnabled || !(sourceFreshOrdinaryEnabled || sourceOrdinaryResumeEnabled)) {
@@ -128,6 +224,7 @@ import StackToSixNativeState
         }
     }
     func dispose() {
+        stopObservingDeviceOrientation()
         guard !disposed else{return};disposed=true
         diagnostics?.dispose();diagnostics=nil
         bootstrap?.dispose();bootstrap=nil;store=nil;resourceRoot=nil
