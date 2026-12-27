@@ -1,0 +1,76 @@
+{
+  "scope": "PNG concepts only; original fonts, image bytes and runtime preserved",
+  "font": "Baloo2 Medium / Bold / ExtraBold",
+  "bodyColor": "#CF9373",
+  "accent": "#E77449",
+  "concepts": [
+    {
+      "id": 1,
+      "name": "the-late-nights-and-the-naps",
+      "file": "01-the-late-nights-and-the-naps.html",
+      "note": "One compact art-led modal: original laughing duo, two-line playful heading, a short personal message. No statistics, divider, timeline, nested cards or filler sections."
+    },
+    {
+      "id": 2,
+      "name": "a-little-help-from-nala",
+      "file": "02-a-little-help-from-nala.html",
+      "note": "Small portrait floating over quiet paper. Five short lines tell the story; no numbers, timeline, nested cards or large footer."
+    },
+    {
+      "id": 3,
+      "name": "something-worth-making",
+      "file": "03-something-worth-making.html",
+      "note": "Asymmetric small header illustration with one actual studio scene at the lower edge; conversational copy and no statistical UI."
+    }
+  ],
+  "assets": {
+    "game design/output/jimbo-nala-four-more-poses-20261110/05-smijeh.png": {
+      "size": [
+        1536,
+        1024
+      ],
+      "visibleBounds": [
+        45,
+        63,
+        1452,
+        975
+      ]
+    },
+    "game design/output/2026-11-13-goofy-nala/jimi-nala-goofy.png": {
+      "size": [
+        1571,
+        1001
+      ],
+      "visibleBounds": [
+        157,
+        6,
+        1414,
+        993
+      ]
+    },
+    "game design/output/jimbo-nala-four-poses-20261110/01-gore.png": {
+      "size": [
+        1536,
+        1024
+      ],
+      "visibleBounds": [
+        42,
+        60,
+        1483,
+        964
+      ]
+    },
+    "assets/tutorial/settings-plain@3x.png": {
+      "size": [
+        1080,
+        483
+      ],
+      "visibleBounds": [
+        32,
+        6,
+        996,
+        483
+      ]
+    }
+  }
+}

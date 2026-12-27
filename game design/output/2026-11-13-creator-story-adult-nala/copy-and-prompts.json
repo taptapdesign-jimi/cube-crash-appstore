@@ -1,0 +1,60 @@
+{
+  "recommendation": "A short tappable creator card opens Our story modal. Entire card is tappable; Our story and chevron indicate action. Version and Privacy Policy remain separate. Static artwork, standard shared paper modal if later implemented. Concept only.",
+  "cardVariants": [
+    [
+      "A game by Jimi",
+      "with Nala by his side"
+    ],
+    [
+      "Designed & built by Jimi",
+      "with Nala by his side"
+    ],
+    [
+      "Made by Jimi",
+      "with Nala for company"
+    ],
+    [
+      "One creator. One loyal sidekick.",
+      "Meet Jimi & Nala"
+    ],
+    [
+      "Created by Jimi",
+      "Tap Tap Design, Croatia"
+    ]
+  ],
+  "cardAction": "Our story",
+  "modal": {
+    "title": "Hi, I’m Jimi.",
+    "paragraphs": [
+      "I’m the person behind Tap Tap Design, my one-person studio in Croatia.",
+      "I created Stack to Six from the first idea through its design and development.",
+      "Nala is my dog and everyday companion. You’ll meet her in the game, too."
+    ],
+    "closing": "Thanks for playing.",
+    "signature": "Jimi & Nala",
+    "button": "Back to Settings"
+  },
+  "references": [
+    "User-selected Settings portrait composition",
+    "game design/style-masters/journey-approved-20261028.png",
+    "/Users/user/Desktop/Stack to Six Studio/library/identities/jimbo-head/journey-face-source-20261029.png"
+  ],
+  "tool": "built-in image_gen",
+  "initialPrompts": {
+    "art": "Input images: Image 1 is the user's most recent Settings screenshot, the chosen portrait pose/composition and UI edit source. Image 2 is the small approved Journey master controlling warm creamy 3D render and Nala design. Image 3 contains a robot and is irrelevant: ignore it completely. Image 4 is the original high-resolution Journey scene and is the PRIMARY human face-design reference, shared lighting/material reference and Nala reference. Do NOT copy any scene props. Use case: identity-preserve. Create a polished standalone transparent PNG portrait of ONLY Jimi and Nala with ONE small sculpted coral heart floating above/right, matching the exact portrait composition in screenshot Image 1. Heads cheek-to-cheek, Jimi left smiling joyfully with one eye winking, Nala right licking his cheek. Preserve actual facial geometry: softly oval adult human head, restrained cheeks not puffy, gray short hair and tidy short beard, taupe rectangular glasses, peach rounded nose, broad original cartoon smile and fewer large rounded ivory teeth. Nala has her slightly elongated softly rounded muzzle, warm broad brown nose, tan/cream/brown markings, large upright ears, lively eyes, coherent natural tongue touching cheek. Both complete heads with only small shoulders/chest below, slim adult proportions, no body or hands. Improve finish to crisp continuous warm creamy 3D: smooth clean peach skin, quiet short directional hair/beard/fur details, broad soft lighting and open warm shadows; no felt, fibers, canvas weave, quilt pattern, pores, noisy grit, wet plastic, wrinkles, outlines or halos. Do not blur to conceal texture. Render high resolution, generous clean transparent margin, no circle, paper, text or UI. Lower shoulders/chest end with a soft coherent curved silhouette, not a straight photographic crop or white haze. Actual transparent background.",
+    "ui": "Input images: Image 1 is the user's most recent Settings screenshot, the chosen portrait pose/composition and UI edit source. Image 2 is the small approved Journey master controlling warm creamy 3D render and Nala design. Image 3 contains a robot and is irrelevant: ignore it completely. Image 4 is the original high-resolution Journey scene and is the PRIMARY human face-design reference, shared lighting/material reference and Nala reference. Do NOT copy any scene props. Use case: ui-mockup. Deliver ONE polished landscape presentation containing TWO equal-size complete portrait iPhone app screens SIDE BY SIDE, no perspective, no extra labels outside phones. LEFT is Settings: preserve original screenshot header geometry, back, title, three paper Sounds/Music/Vibration cards and toggles, no gear. Refine ONLY lower creator footer. Use the polished heads from image 1, same pose and identity with clean creamy 3D surfaces matching images2/4, no gritty weave or illustration outline. Heads and coral heart sit above and subtly overlap a small rounded warm ivory paper card with light paper grain and soft warm shadow. Exact text in card: 'A game by Jimi' bold rounded warm brown heading, 'with Nala by his side' smaller regular, then 'Our story' followed by a small right chevron as a clearly tappable warm brown text affordance, generous clear padding. Card is a compact personal signature, not a fourth toggle. Below outside card small 'Version 1.0  ·  Privacy Policy'. RIGHT depicts modal opened by that card: Settings screen softly dimmed behind, one centered floating ivory paper modal with soft corners, quiet paper detail, shallow curved lower edge and warm shadow, familiar small circular X close button at upper right. Inside modal small same portrait duo at top, title 'Hi, I’m Jimi.' left-aligned below portrait. Readable warm brown body copy in three short paragraphs exactly: 'I’m the person behind Tap Tap Design, my one-person studio in Croatia.' then 'I created Stack to Six from the first idea through its design and development.' then 'Nala is my dog and everyday companion. You’ll meet her in the game, too.' A small warm final line 'Thanks for playing.' and signature 'Jimi & Nala'. At bottom a compact orange rounded 'Back to the game' button. Enough breathing room, natural simple typography, strong reading contrast, all text fits without tiny print. No extra external links, invented biography, logos or decorative scene props. Keep professional polished real iPhone UI proportions.",
+    "tool": "built-in image_gen"
+  },
+  "polishPrompts": {
+    "artfix": "Edit ONLY image1 (standalone transparent Jimi and Nala portrait with heart), image2 is UI context only. Preserve EXACT head geometry, original face widths, glasses, smile, wink, dog licking pose, both ears, nose, eyes, hair/beard silhouettes, heart position, composition, colors and transparency. Make a final high-quality clean rendering polish: skin on forehead/cheeks/nose/ears has fully smooth continuous soft peach/cream 3D shading, absolutely no skin micrograin, linen/canvas/embossed weave, pores or stippled bumps. Keep clean quiet short directional hair/fur detail localized to hair/beard/dog, not a dense fibrous carpet. Heart smooth creamy coral, no cloth grain. Keep natural depth and crisp material boundaries, broad soft highlights and open shadows; no heavy plastic gloss or global blur. Resolve bottom shoulder/shirt silhouette as a clean gentle continuous convex curve, no pinholes, transparent speckle, white rough fringe, luminous halo or mist. Transparent PNG, no text or additional objects, no background, retain existing generous margin. Never add contour strokes.",
+    "uifix": "Edit ONLY image2, the landscape two-iPhone Settings and About-modal concept. Preserve EVERY pixel and layout as closely as possible, both phone screens and all artwork/text. Make ONLY one text correction in the right phone's orange bottom button: replace 'Back to the game' with exact text 'Back to Settings'. Keep same button width, height, color, typography and placement. No other changes."
+  },
+  "adultCorrection": {
+    "art": "Use case: identity-preserve. Edit image1 standalone Jimi and Nala portrait; image2 original Journey scene is supporting identity/render reference. Nala age correction: Nala is a fully grown adult female dog, NOT a puppy or young baby mascot. Preserve tan/cream/brown markings, upright warm ears, broad brown nose, identity and cheerful licking Jimi's cheek pose. Give her a mature cartoony head: a visibly longer forward-projecting softly rounded muzzle, developed coherent lower jaw, gently longer/narrower adult cheek-to-muzzle silhouette, eyes moderately smaller in proportion to the skull and less baby-round, and a fuller adult neck/chest transition. Keep her friendly stylized soft 3D game design: no pointed wolf muzzle, realistic animal rendering, elderly droop, wrinkles, gray fur, aggressive teeth or heavy jowls. Adult does not mean aged. Preserve original recognizable Nala and large ears, do not turn her into a different breed. Smooth clean warm creamy volumetric render with no drawn outlines, no canvas/linen grain on skin or nose, no mottled noise, no fuzzy halos, clean subtle hair/fur only, soft broad warm highlights/open shadows, no wet plastic or blur. Change ONLY Nala's age proportions and clean surface polish. Preserve Jimi's exact oval face shape, glasses, nose, wink, joyful smile, gray hair/beard, head pose and size; preserve composition, heart and color relationships. Keep same bust portrait with gently curved complete lower shoulder edge. True transparent background, no text, no backing, no paper, no extra objects; crisp clean alpha silhouette with no speckles or white fringe.",
+    "ui": "Use case: ui-mockup. Edit image1 two-phone Settings and About concept. Image2 standalone portrait and image3 Journey source are supporting character references only. Nala age correction: Nala is a fully grown adult female dog, NOT a puppy or young baby mascot. Preserve tan/cream/brown markings, upright warm ears, broad brown nose, identity and cheerful licking Jimi's cheek pose. Give her a mature cartoony head: a visibly longer forward-projecting softly rounded muzzle, developed coherent lower jaw, gently longer/narrower adult cheek-to-muzzle silhouette, eyes moderately smaller in proportion to the skull and less baby-round, and a fuller adult neck/chest transition. Keep her friendly stylized soft 3D game design: no pointed wolf muzzle, realistic animal rendering, elderly droop, wrinkles, gray fur, aggressive teeth or heavy jowls. Adult does not mean aged. Preserve original recognizable Nala and large ears, do not turn her into a different breed. Smooth clean warm creamy volumetric render with no drawn outlines, no canvas/linen grain on skin or nose, no mottled noise, no fuzzy halos, clean subtle hair/fur only, soft broad warm highlights/open shadows, no wet plastic or blur. Apply adult Nala proportions consistently to both small portrait instances in the two phone screens. Keep Jimi exactly recognizable and same joyful wink. Preserve all other UI, two-phone layout, card/control positions, texts, backgrounds and type. Correct ONLY the right phone orange bottom button from 'Back to the game' to exact 'Back to Settings'. Preserve same button geometry and type style. All other copy unchanged. No extra labels or objects."
+  },
+  "files": {
+    "jimi-nala-adult-polished.png": "exec-3e4bbef4-5d16-466a-924a-5210703f71f7.png",
+    "settings-our-story-concept.png": "exec-b0ec8bb6-678f-4a58-8abd-473c506cff41.png"
+  }
+}

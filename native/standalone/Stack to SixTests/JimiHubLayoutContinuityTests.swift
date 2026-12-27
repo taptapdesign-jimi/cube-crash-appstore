@@ -50,6 +50,20 @@ final class JimiHubLayoutContinuityTests: XCTestCase {
         }
     }
 
+    func testArea55FlagRaisesItsFreeEdgeOnTabletAfterDeferredLayout() throws {
+        let artwork = JimiV9Artwork(resourceRoot: NativeTestResources.root)
+        let hub = JimiV9HubView(frame: .zero, assets: artwork)
+        let flag = try XCTUnwrap(hub.bannerRevealTargets.first { $0.worldID == 3 }?.view.subviews.first)
+        for (size, expected) in [(CGSize(width: 820, height: 1180), 6.0), (CGSize(width: 390, height: 844), 2.0)] {
+            hub.frame = CGRect(origin: .zero, size: size)
+            hub.layoutSubviews()
+            XCTAssertEqual(flag.layer.anchorPoint.x, 1)
+            XCTAssertEqual(atan2(flag.transform.b, flag.transform.a) * 180 / .pi, CGFloat(expected), accuracy: 0.001)
+            hub.resetIdlePose()
+            XCTAssertEqual(atan2(flag.transform.b, flag.transform.a) * 180 / .pi, CGFloat(expected), accuracy: 0.001)
+        }
+    }
+
     func testWorldUnitsHaveSixteenPointEdgePaddingAndSpacedProgress() {
         func labels(_ view:UIView)->[UILabel] {
             view.subviews.flatMap { child in (child as? UILabel).map {[$0]} ?? labels(child) }

@@ -1,0 +1,52 @@
+{
+  "status": "Seven connected App Store concept images, not published or integrated into runtime.",
+  "dimensions": [
+    1170,
+    2532
+  ],
+  "story": [
+    "Learn to stack to six",
+    "Meet Wee Bee on the Forest board",
+    "Visit Beach and see Fishy in action",
+    "Visit Area 55 and meet Spaceship",
+    "Find the helpers in Backpack",
+    "Explore the full Journey",
+    "Continue with Arcade"
+  ],
+  "composition": "Deterministic AppKit composition with original logo, Baloo2 fonts, original game screenshots, original tutorial characters and paper/wood assets. Gentle paper/character/text group rotations. UI screenshots uniformly scaled, not generated.",
+  "generated_backgrounds": "Forest reused from the prior premium series. Beach and Area 55 plates generated using the built-in imagegen tool with original world references and approved Journey master.",
+  "fishy": "Actual 1.0-second frame from assets/shop/fish/fishy-bubles-finale-0864x-60fps-hevc.mov, preserved transparent, composited over a real Beach board screenshot from the original iPhone recording at72s. Foreground Fishy is the original fish@3x.png. This is an editorial animation still, not an unedited in-game screenshot.",
+  "spaceship": "Original Area55 world artwork and original Spaceship helper are arranged as an editorial illustration, not a screenshot of a new runtime screen.",
+  "backpack": "Original retained Native Simulator tutorial screenshot copied from /private/tmp/tutorial-backpack-hand-first.png; original UI and source tutorial hand preserved.",
+  "arcade": "Original retained Native UI QA result screenshot, fixture score100, not a claim of a player score.",
+  "outputs": [
+    {
+      "file": "01-play.png",
+      "sha256": "2dc72fe3bc57e46e65530dbd0a548342565e793448a963ac77bc8b4900e8410c"
+    },
+    {
+      "file": "02-wee-bee.png",
+      "sha256": "6ae8124c7ddf041d655c08058a345f4c8678e1414136157327d94ce5d16486b7"
+    },
+    {
+      "file": "03-beach-fishy.png",
+      "sha256": "07c750891771c1029ead38357e1e51df573e69c83e57fd5a8f26f9af96bf69d3"
+    },
+    {
+      "file": "04-area55-spaceship.png",
+      "sha256": "4d272da2e22ad2ff036aefb8fc1e2edcd306f1579137a50efae26bf5eb49ce1e"
+    },
+    {
+      "file": "05-backpack.png",
+      "sha256": "5d04d4d09fc54d8735ad7947067718deb0113b5a39b0e099e0d924d0bd2e58dc"
+    },
+    {
+      "file": "06-journey.png",
+      "sha256": "7f6284ca7e690ee65af6d8383f06e5de91e5392c226c9fca6b9ebd97d1639ff1"
+    },
+    {
+      "file": "07-arcade.png",
+      "sha256": "60d16543a76be3084da1f6d4588a9fae992d898caf99d576de4a63b7170f1c03"
+    }
+  ]
+}

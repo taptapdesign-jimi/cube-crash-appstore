@@ -1,0 +1,26 @@
+{
+  "scope": "Compact PNG concept only; no runtime change",
+  "font": "Original Baloo2 Medium and ExtraBold",
+  "concepts": [
+    {
+      "id": 1,
+      "name": "compact-story-modal",
+      "file": "01-compact-story-modal.html",
+      "note": "Compact reset: plain paper modal, two numbers, one brief introduction and one small original illustration. No timeline, extra cards or footer."
+    }
+  ],
+  "assets": {
+    "game design/output/jimbo-nala-four-more-poses-20261110/08-high-five.png": {
+      "size": [
+        1536,
+        1024
+      ],
+      "visibleBounds": [
+        32,
+        73,
+        1515,
+        943
+      ]
+    }
+  }
+}

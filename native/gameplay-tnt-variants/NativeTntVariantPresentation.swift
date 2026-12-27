@@ -12,13 +12,14 @@ final class NativeTntVariantPresentation: NativeFinitePresentation {
     private(set) var assetsReady = false
     private struct Cloud { let view: UIImageView,index: Int,size: Double,bounce: Double,y: Double,rotation: Double,rotationTravel: Double,squeezePhase: Double,opacityFloor: Double,opacityPeriod: Double }
     private struct Petal { let view: UIImageView,plan: NativeTntVariantPlanning.Flower }
-    private struct Debris { let view: UIView,plan: NativeTntFinale.DiePlan,sizeScale: Double }
+    private struct Debris { let view: UIView,plan: NativeTntFinale.DiePlan,sizeScale: Double,isDie: Bool }
     private let palmUnit=UIView(),rearPalmUnit=UIView()
     private var frontPalms:[UIImageView]=[],rearPalms:[NativeCoconutPalmView]=[]
     private var coconutMotion:NativeCoconutFinaleMotion?
     private var wholeCoconuts:[UIView]=[]
     private let smokePresentationScale:CGFloat,smokeVerticalOffset:CGFloat,bushPresentationScale:CGFloat,flowerArtworkScale:CGFloat
     private let coconutArtworkScale:CGFloat
+    private let barrelBoardDieSide: CGFloat?
     private let variant: Variant
     private let glyphs: NativeSplashGlyphField
     private let effectCenter: CGPoint
@@ -41,7 +42,7 @@ final class NativeTntVariantPresentation: NativeFinitePresentation {
         }
         return (1...12).map { variant == .bloobGas ? "assets/shop/bloog ball/gas animation/gas\($0)@2x.png":"assets/shop/explosion pack/animation/tnt\($0)@2x.png" }+(1...6).map { "assets/shop/barell/wood\($0).png" }+["assets/tile.png"]
     }
-    init(resourceRoot: URL,variant: Variant,viewport: CGSize,preparedArtwork:JimiV9Artwork?=nil,coconutBoardBodySize:CGFloat?=nil,smokePresentationScale:CGFloat=1,smokeVerticalOffset:CGFloat=0,bushPresentationScale:CGFloat=1,blossomCaptionFillsWidth:Bool=false,flowerArtworkScale:CGFloat=1,random: @escaping () -> Double = { Double.random(in:0..<1) }) {
+    init(resourceRoot: URL,variant: Variant,viewport: CGSize,preparedArtwork:JimiV9Artwork?=nil,coconutBoardBodySize:CGFloat?=nil,smokePresentationScale:CGFloat=1,smokeVerticalOffset:CGFloat=0,bushPresentationScale:CGFloat=1,blossomCaptionFillsWidth:Bool=false,flowerArtworkScale:CGFloat=1,barrelBoardDieSide:CGFloat?=nil,random: @escaping () -> Double = { Double.random(in:0..<1) }) {
         // Barrel's additional20% applies once to its smoke frames, never glyphs.
         self.smokePresentationScale=(variant == .barell || variant == .flower) ? smokePresentationScale*(variant == .barell ? 0.80:1):1
         self.bushPresentationScale=variant == .flower ? bushPresentationScale:1
@@ -49,6 +50,7 @@ final class NativeTntVariantPresentation: NativeFinitePresentation {
         coconutArtworkScale=variant == .coconut && NativeTabletLayout.applies(viewport) ? 1.3:1
         // UIKit's positive Y points down; only Barrel smoke gets the24pt shift.
         self.smokeVerticalOffset=variant == .barell ? smokeVerticalOffset+24:0
+        self.barrelBoardDieSide = variant == .barell ? barrelBoardDieSide : nil
         self.variant = variant; effectCenter = CGPoint(x:viewport.width/2,y:viewport.height/2)
         let artwork = preparedArtwork ?? JimiV9Artwork(resourceRoot:resourceRoot)
         if variant == .coconut || variant == .flower {
@@ -90,7 +92,7 @@ final class NativeTntVariantPresentation: NativeFinitePresentation {
             for (index,plan) in woods.enumerated() {
                 let view = UIImageView(image:artwork.image("assets/shop/barell/wood\(sourceOrder[index]).png",densityAware:true))
                 setNaturalBounds(view); view.alpha=0;view.layer.zPosition=plan.depth;addSubview(view)
-                debris.append(Debris(view:view,plan:plan,sizeScale:0.7))
+                debris.append(Debris(view:view,plan:plan,sizeScale:0.7,isDie:false))
             }
             for plan in dice {
                 let die = UIView(frame:CGRect(x:0,y:0,width:64,height:64));die.backgroundColor = .clear
@@ -100,7 +102,7 @@ final class NativeTntVariantPresentation: NativeFinitePresentation {
                     let pip=UIView(frame:CGRect(x:32+CGFloat(index%3-1)*15-3.75,y:32+CGFloat(index/3-1)*15-3.75,width:7.5,height:7.5))
                     pip.backgroundColor=UIColor(red:129.0/255,green:90.0/255,blue:66.0/255,alpha:0.9);pip.layer.cornerRadius=2.2;die.addSubview(pip)
                 }
-                die.alpha=0;die.layer.zPosition=plan.depth;addSubview(die);debris.append(Debris(view:die,plan:plan,sizeScale:1))
+                die.alpha=0;die.layer.zPosition=plan.depth;addSubview(die);debris.append(Debris(view:die,plan:plan,sizeScale:1,isDie:true))
             }
         }
         for index in 0..<(variant == .coconut ? 8:variant == .flower ? 9:12) {
@@ -212,11 +214,16 @@ final class NativeTntVariantPresentation: NativeFinitePresentation {
             petal.view.transform=CGAffineTransform(rotationAngle:pose.rotation).scaledBy(x:scale,y:scale);petal.view.layer.zPosition=pose.depth
             if time>=petal.plan.delay+petal.plan.duration {finishedPetals.insert(index)}
         }
+        // Source shake can put Barrel on an unprojected carrier. Convert the
+        // live board die side to the carrier's current coordinates for dice only.
+        let barrelDieArtworkScale = barrelBoardDieSide.map {
+            $0 / (NativeTntFinale.referenceDieSide * max(1, hypot(transform.a, transform.b)))
+        } ?? artworkScale
         for (index,item) in debris.enumerated() where !finishedDebris.contains(index) {
             if time<item.plan.delay {if item.view.alpha != 0 {item.view.alpha=0};continue}
             let plan=item.plan,p=min(1,max(0,(time-plan.delay)/plan.duration)),point=NativeTntVariantPlanning.point(plan,p)
             let extent=max(1,max(item.view.bounds.width,item.view.bounds.height))
-            let scale=CGFloat(plan.size*item.sizeScale*NativeTntVariantPlanning.scale(plan,p))/extent*artworkScale
+            let scale=CGFloat(plan.size*item.sizeScale*NativeTntVariantPlanning.scale(plan,p))/extent*(item.isDie ? barrelDieArtworkScale : artworkScale)
             item.view.center=CGPoint(x:effectCenter.x+CGFloat(point.0)*artworkScale,y:effectCenter.y+CGFloat(point.1)*artworkScale);item.view.alpha=CGFloat(min(1,p/0.12)*(1-max(0,(p-0.78)/0.22)))
             item.view.transform=CGAffineTransform(rotationAngle:plan.startRotation+plan.rotationTravel*(1-pow(1-p,2.35))).scaledBy(x:scale,y:scale)
             if time>=plan.delay+plan.duration {finishedDebris.insert(index)}

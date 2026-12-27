@@ -1,0 +1,236 @@
+[
+  {
+    "kind" : "background-cover",
+    "scaleX" : 1.6484375,
+    "scaleY" : 1.6484375,
+    "source" : "\/Users\/user\/cube-crash\/game design\/output\/2026-11-15-app-store-nine-real\/forest-background.png"
+  },
+  {
+    "kind" : "original-art-fit",
+    "scaleX" : 1.1428571428571428,
+    "scaleY" : 1.1428571428571428,
+    "source" : "assets\/logo-stacktosix@3x.png"
+  },
+  {
+    "kind" : "whole-screen",
+    "scaleX" : 0.7350427350427351,
+    "scaleY" : 0.73504273504273498,
+    "source" : "game design\/output\/2026-11-15-app-store-five-story-premium\/frame-0046.00.png",
+    "sourceHeight" : 2532,
+    "sourceWidth" : 1170
+  },
+  {
+    "kind" : "original-art-fit",
+    "scaleX" : 0.65765765765765771,
+    "scaleY" : 0.6576576576576576,
+    "source" : "assets\/tutorial\/clear board@3x.png"
+  },
+  {
+    "kind" : "background-cover",
+    "scaleX" : 1.6484375,
+    "scaleY" : 1.6484375,
+    "source" : "\/Users\/user\/cube-crash\/game design\/output\/2026-11-15-app-store-nine-real\/forest-background.png"
+  },
+  {
+    "kind" : "original-art-fit",
+    "scaleX" : 1.1428571428571428,
+    "scaleY" : 1.1428571428571428,
+    "source" : "assets\/logo-stacktosix@3x.png"
+  },
+  {
+    "kind" : "whole-screen",
+    "scaleX" : 0.7350427350427351,
+    "scaleY" : 0.73504273504273498,
+    "source" : "game design\/output\/2026-11-15-app-store-five-story\/sources\/03-special.png",
+    "sourceHeight" : 2532,
+    "sourceWidth" : 1170
+  },
+  {
+    "kind" : "original-art-fit",
+    "scaleX" : 0.56481481481481477,
+    "scaleY" : 0.56481481481481488,
+    "source" : "assets\/tutorial\/special dice@3x.png"
+  },
+  {
+    "kind" : "background-cover",
+    "scaleX" : 1.6484375,
+    "scaleY" : 1.6484375,
+    "source" : "\/Users\/user\/cube-crash\/game design\/output\/2026-11-15-app-store-nine-real\/beach-background.png"
+  },
+  {
+    "kind" : "original-art-fit",
+    "scaleX" : 1.1428571428571428,
+    "scaleY" : 1.1428571428571428,
+    "source" : "assets\/logo-stacktosix@3x.png"
+  },
+  {
+    "kind" : "whole-screen",
+    "scaleX" : 0.72649572649572647,
+    "scaleY" : 0.72649572649572647,
+    "source" : "\/Users\/user\/cube-crash\/game design\/output\/2026-11-16-app-store-refined\/screens\/fishy-real.png",
+    "sourceHeight" : 2532,
+    "sourceWidth" : 1170
+  },
+  {
+    "kind" : "original-art-fit",
+    "scaleX" : 0.5495495495495496,
+    "scaleY" : 0.54954954954954949,
+    "source" : "assets\/tutorial\/clean board@3x.png"
+  },
+  {
+    "kind" : "background-cover",
+    "scaleX" : 1.6484375,
+    "scaleY" : 1.6484375,
+    "source" : "\/Users\/user\/cube-crash\/game design\/output\/2026-11-15-app-store-nine-real\/area55-background.png"
+  },
+  {
+    "kind" : "original-art-fit",
+    "scaleX" : 1.1428571428571428,
+    "scaleY" : 1.1428571428571428,
+    "source" : "assets\/logo-stacktosix@3x.png"
+  },
+  {
+    "cropHeight" : 2100,
+    "cropLeft" : 0,
+    "cropTop" : 0,
+    "cropWidth" : 1170,
+    "kind" : "actual-frame-crop",
+    "scaleX" : 0.75641025641025639,
+    "scaleY" : 0.75641025641025639,
+    "source" : "\/Users\/user\/cube-crash\/game design\/output\/2026-11-16-app-store-refined\/screens\/frame-0145.42.png"
+  },
+  {
+    "kind" : "original-art-fit",
+    "scaleX" : 0.54629629629629628,
+    "scaleY" : 0.54629629629629628,
+    "source" : "assets\/tutorial\/special dice@3x.png"
+  },
+  {
+    "kind" : "background-cover",
+    "scaleX" : 1.6484375,
+    "scaleY" : 1.6484375,
+    "source" : "\/Users\/user\/cube-crash\/game design\/output\/2026-11-15-app-store-nine-real\/forest-background.png"
+  },
+  {
+    "kind" : "original-art-fit",
+    "scaleX" : 1.1428571428571428,
+    "scaleY" : 1.1428571428571428,
+    "source" : "assets\/logo-stacktosix@3x.png"
+  },
+  {
+    "kind" : "whole-screen",
+    "scaleX" : 0.72222222222222221,
+    "scaleY" : 0.72222222222222221,
+    "source" : "\/Users\/user\/cube-crash\/game design\/output\/2026-11-15-app-store-nine-real\/screens\/backpack.png",
+    "sourceHeight" : 2532,
+    "sourceWidth" : 1170
+  },
+  {
+    "kind" : "original-art-fit",
+    "scaleX" : 0.57657657657657657,
+    "scaleY" : 0.57657657657657657,
+    "source" : "assets\/tutorial\/ekipa backpack@3x.png"
+  },
+  {
+    "kind" : "background-cover",
+    "scaleX" : 1.6484375,
+    "scaleY" : 1.6484375,
+    "source" : "\/Users\/user\/cube-crash\/game design\/output\/2026-11-15-app-store-nine-real\/beach-background.png"
+  },
+  {
+    "kind" : "original-art-fit",
+    "scaleX" : 1.1428571428571428,
+    "scaleY" : 1.1428571428571428,
+    "source" : "assets\/logo-stacktosix@3x.png"
+  },
+  {
+    "kind" : "whole-screen",
+    "scaleX" : 0.68376068376068377,
+    "scaleY" : 0.68376068376068377,
+    "source" : "\/Users\/user\/cube-crash\/game design\/output\/2026-11-15-app-store-nine-real\/screens\/journey.png",
+    "sourceHeight" : 2532,
+    "sourceWidth" : 1170
+  },
+  {
+    "kind" : "original-art-fit",
+    "scaleX" : 0.54054054054054057,
+    "scaleY" : 0.54054054054054046,
+    "source" : "assets\/tutorial\/clean board@3x.png"
+  },
+  {
+    "kind" : "background-cover",
+    "scaleX" : 1.6484375,
+    "scaleY" : 1.6484375,
+    "source" : "\/Users\/user\/cube-crash\/game design\/output\/2026-11-15-app-store-nine-real\/forest-background.png"
+  },
+  {
+    "kind" : "original-art-fit",
+    "scaleX" : 1.1428571428571428,
+    "scaleY" : 1.1428571428571428,
+    "source" : "assets\/logo-stacktosix@3x.png"
+  },
+  {
+    "kind" : "whole-screen",
+    "scaleX" : 0.68376068376068377,
+    "scaleY" : 0.68376068376068377,
+    "source" : "\/Users\/user\/cube-crash\/game design\/output\/2026-11-15-app-store-nine-real\/screens\/forest-arena.png",
+    "sourceHeight" : 2532,
+    "sourceWidth" : 1170
+  },
+  {
+    "kind" : "original-art-fit",
+    "scaleX" : 0.53703703703703709,
+    "scaleY" : 0.53703703703703709,
+    "source" : "assets\/tutorial\/special dice@3x.png"
+  },
+  {
+    "kind" : "background-cover",
+    "scaleX" : 1.6484375,
+    "scaleY" : 1.6484375,
+    "source" : "\/Users\/user\/cube-crash\/game design\/output\/2026-11-15-app-store-nine-real\/area55-background.png"
+  },
+  {
+    "kind" : "original-art-fit",
+    "scaleX" : 1.1428571428571428,
+    "scaleY" : 1.1428571428571428,
+    "source" : "assets\/logo-stacktosix@3x.png"
+  },
+  {
+    "kind" : "whole-screen",
+    "scaleX" : 0.68376068376068377,
+    "scaleY" : 0.68376068376068377,
+    "source" : "\/Users\/user\/cube-crash\/game design\/output\/2026-11-15-app-store-nine-real\/screens\/arcade.png",
+    "sourceHeight" : 2532,
+    "sourceWidth" : 1170
+  },
+  {
+    "kind" : "original-art-fit",
+    "scaleX" : 0.6216216216216216,
+    "scaleY" : 0.6216216216216216,
+    "source" : "assets\/tutorial\/hi five@3x.png"
+  },
+  {
+    "kind" : "background-cover",
+    "scaleX" : 1.6484375,
+    "scaleY" : 1.6484375,
+    "source" : "\/Users\/user\/cube-crash\/game design\/output\/2026-11-15-app-store-nine-real\/area55-background.png"
+  },
+  {
+    "kind" : "original-art-fit",
+    "scaleX" : 1.1428571428571428,
+    "scaleY" : 1.1428571428571428,
+    "source" : "assets\/logo-stacktosix@3x.png"
+  },
+  {
+    "kind" : "original-art-fit",
+    "scaleX" : 0.87209302325581395,
+    "scaleY" : 0.87209302325581406,
+    "source" : "assets\/colelctibles\/Area55\/legendary\/06-gold@2x.png"
+  },
+  {
+    "kind" : "original-art-fit",
+    "scaleX" : 0.53153153153153154,
+    "scaleY" : 0.53153153153153154,
+    "source" : "assets\/tutorial\/clean board@3x.png"
+  }
+]

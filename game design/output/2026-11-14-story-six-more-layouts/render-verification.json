@@ -1,0 +1,282 @@
+[
+  {
+    "extraBold" : true,
+    "medium" : true,
+    "missingImages" : 0,
+    "outsideViewport" : [
+
+    ],
+    "page" : "01-pointing-to-the-story.html",
+    "paragraphs" : [
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "18px",
+        "text" : "I’m Jimi. This is Nala.\nI made the game.\nShe supervised the naps.",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "18px",
+        "text" : "The idea came nearly ten years ago.\nA year of late nights and endless tweaks made it real.",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "17px",
+        "text" : "Star came first.\nThen I got a little carried away.",
+        "weight" : "500"
+      }
+    ],
+    "unit" : {
+      "bottom" : 699.5,
+      "height" : 485,
+      "left" : 26,
+      "right" : 364,
+      "top" : 214.5,
+      "width" : 338,
+      "x" : 26,
+      "y" : 214.5
+    }
+  },
+  {
+    "extraBold" : true,
+    "medium" : true,
+    "missingImages" : 0,
+    "outsideViewport" : [
+
+    ],
+    "page" : "02-two-little-notes.html",
+    "paragraphs" : [
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "18px",
+        "text" : "Hi, I’m Jimi. This is Nala.\nOne game maker.\nOne very sleepy supervisor.",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "18px",
+        "text" : "An idea nearly ten years old.\nA year of late nights to bring it to life.",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "17px",
+        "text" : "Star came first.\nThen I got a little carried away.",
+        "weight" : "500"
+      }
+    ],
+    "unit" : {
+      "bottom" : 763.828125,
+      "height" : 613.671875,
+      "left" : 26,
+      "right" : 364,
+      "top" : 150.15625,
+      "width" : 338,
+      "x" : 26,
+      "y" : 150.15625
+    }
+  },
+  {
+    "extraBold" : true,
+    "medium" : true,
+    "missingImages" : 0,
+    "outsideViewport" : [
+
+    ],
+    "page" : "03-ten-and-one.html",
+    "paragraphs" : [
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "16px",
+        "text" : "Nearly",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "18px",
+        "text" : "years since\nthe first idea",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "16px",
+        "text" : "Then",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "18px",
+        "text" : "year of\nlate nights",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "18px",
+        "text" : "I’m Jimi. I made Stack to Six.\nNala kept me company.\nAnd kept the naps on schedule.",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "17px",
+        "text" : "Star came first.\nThen I got a little carried away.",
+        "weight" : "500"
+      }
+    ],
+    "unit" : {
+      "bottom" : 782.890625,
+      "height" : 651.78125,
+      "left" : 26,
+      "right" : 364,
+      "top" : 131.109375,
+      "width" : 338,
+      "x" : 26,
+      "y" : 131.109375
+    }
+  },
+  {
+    "extraBold" : true,
+    "medium" : true,
+    "missingImages" : 0,
+    "outsideViewport" : [
+
+    ],
+    "page" : "04-a-little-imagination.html",
+    "paragraphs" : [
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "18px",
+        "text" : "I’m Jimi. This is Nala,\nmy dog and supervisor.\nWe had different ideas about work.",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "18px",
+        "text" : "The game began as an idea\nnearly ten years ago. A year of late\nnights brought it to life.",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "17px",
+        "text" : "Star came first.\nThen I got a little carried away.",
+        "weight" : "500"
+      }
+    ],
+    "unit" : {
+      "bottom" : 799.359375,
+      "height" : 684.71875,
+      "left" : 26,
+      "right" : 364,
+      "top" : 114.640625,
+      "width" : 338,
+      "x" : 26,
+      "y" : 114.640625
+    }
+  },
+  {
+    "extraBold" : true,
+    "medium" : true,
+    "missingImages" : 0,
+    "outsideViewport" : [
+
+    ],
+    "page" : "05-supervisor-snapshot.html",
+    "paragraphs" : [
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "17px",
+        "text" : "Jimi & Nala. A very small team.",
+        "weight" : "700"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "18px",
+        "text" : "I made Stack to Six.\nNala made sure I had company.\nMostly while she was sleeping.",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "18px",
+        "text" : "Nearly ten years after the first idea\nand a year of late nights,\nhere we are. Thanks for playing!",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "17px",
+        "text" : "Star came first.\nThen I got a little carried away.",
+        "weight" : "500"
+      }
+    ],
+    "unit" : {
+      "bottom" : 782.359375,
+      "height" : 650.71875,
+      "left" : 26,
+      "right" : 364,
+      "top" : 131.640625,
+      "width" : 338,
+      "x" : 26,
+      "y" : 131.640625
+    }
+  },
+  {
+    "extraBold" : true,
+    "medium" : true,
+    "missingImages" : 0,
+    "outsideViewport" : [
+
+    ],
+    "page" : "06-just-one-more-tweak.html",
+    "paragraphs" : [
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "18px",
+        "text" : "That was me, most nights.\nI’m Jimi, the creator.\nThis is Nala, my sleepy supervisor.",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "18px",
+        "text" : "The idea came nearly ten years ago.\nA year of late nights later,\nStack to Six was ready to play.",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "17px",
+        "text" : "Star came first.\nThe rest got a little out of hand.",
+        "weight" : "500"
+      }
+    ],
+    "unit" : {
+      "bottom" : 819,
+      "height" : 488,
+      "left" : 16,
+      "right" : 374,
+      "top" : 331,
+      "width" : 358,
+      "x" : 16,
+      "y" : 331
+    }
+  }
+]

@@ -1,0 +1,37 @@
+{
+  "status": "Generated presentation concepts, not final App Store screenshots; no runtime integration",
+  "references": [
+    "game design/style-masters/journey-approved-20261028.png",
+    "assets/journey@3x.png",
+    "game design/style-masters/jimbo-body-endurance-20261029.png",
+    "/private/tmp/native-ipad-refresh-20261108/renders/gameplay-arcade-820.png"
+  ],
+  "concepts": [
+    {
+      "file": "01-clouds.png",
+      "name": "Oblaci",
+      "headline": "Stack to six. Feel the joy."
+    },
+    {
+      "file": "02-wooden-stage.png",
+      "name": "Drvena pozornica",
+      "headline": "Small moves. Big satisfaction."
+    },
+    {
+      "file": "03-friendly-guides.png",
+      "name": "Jimbo i Nala kao vodiči",
+      "headline": "Your next move. Your little escape."
+    },
+    {
+      "file": "04-journey-island.png",
+      "name": "Putovanje kroz svjetove",
+      "headline": "Three worlds. So many little joys."
+    }
+  ],
+  "production_notes": [
+    "Replace generated wordmark with original Stack to Six logo.",
+    "Insert exact real iPhone screenshots; pictured gameplay is a generated adaptation of a real iPad QA capture, including fixture HUD values.",
+    "Export selected final design at required App Store sizes after layout and copy approval.",
+    "Use original source font/palette for final typography; copy is exploratory."
+  ]
+}

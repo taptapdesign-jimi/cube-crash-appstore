@@ -1,0 +1,34 @@
+{
+  "status": "Reference-led design concepts only, not approved or final App Store captures",
+  "layout_reference": "https://apps.apple.com/gb/app/rumble-stars-football/id1348299880",
+  "layout_observation": "Full-bleed gameplay with themed side scenery, foreground mascot and promotional footer. No device frame. Original game art/content only in generated concepts.",
+  "files": [
+    "01-forest.png",
+    "02-beach.png",
+    "03-area55.png",
+    "04-arcade.png"
+  ],
+  "style_references": [
+    "game design/style-masters/journey-approved-20261028.png",
+    "assets/journey@3x.png"
+  ],
+  "gameplay_reference": "/private/tmp/native-ipad-refresh-20261108/renders/gameplay-arcade-820.png",
+  "theme_reference_roots": [
+    "assets/journey assets/forest/forest world/Forest main.png",
+    "assets/journey assets/beach/Beacj world/beach-main.png",
+    "assets/journey assets/robo/robo world/robo-main.png",
+    "assets/crash-cubes-homepage@3x.png"
+  ],
+  "special_reference_files": [
+    "assets/shop/bee/bee1.png",
+    "assets/shop/fish/fish.png",
+    "assets/shop/spaceship/spaceship.png",
+    "assets/wild-magnet.png"
+  ],
+  "production_notes": [
+    "Generated board layout has adapted geometry and fixture HUD values; replace with exact native iPhone captures, correct world/stage caption and production score before publication.",
+    "Freeze-frame glow/trails illustrate animation intent and are not exact captured gameplay effects; final effects must come from real game captures.",
+    "Cards are static presentation concepts, not video or animated assets.",
+    "No runtime assets, gameplay or app layout changed."
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "source": "physical iPhone 13 blue, com.taptapdesign.stacktosix.native, QuickTime screen recording",
+  "video": "captures/iphone-weebee-juice.mov",
+  "screenshots": [
+    {
+      "file": "captures/01-forest-bee.png",
+      "time_seconds": 53.5,
+      "special": "bee"
+    },
+    {
+      "file": "captures/02-beach-juice.png",
+      "time_seconds": 84,
+      "special": "juice"
+    },
+    {
+      "file": "captures/03-forest-stack.png",
+      "time_seconds": 54.5,
+      "special": "bee"
+    },
+    {
+      "file": "captures/04-beach-juice.png",
+      "time_seconds": 96,
+      "special": "juice"
+    }
+  ],
+  "layout": "Full original video frame placed as a single scaled image. No board/HUD/effect generation or painting. Footer layout and text separate.",
+  "art": "art/jimbo-nala-footer.png generated from original Journey and approved render master; same pair reused for consistency. Footer props are original game PNGs.",
+  "status": "Four exploratory concepts for review, not published App Store assets."
+}

@@ -58,6 +58,7 @@ final class JimiV9HubView: UIView, UIScrollViewDelegate {
     private var visualBounds: [Int: CGRect] = [:]
     private var admittedWorlds = Set<Int>()
     private var idleRequested = false
+    private var area55BannerLayoutAngle: CGFloat?
     private let idleKey = "jimi.v9.hub.idle"
     private struct IdleClock {
         let startedAt: CFTimeInterval
@@ -314,7 +315,7 @@ final class JimiV9HubView: UIView, UIScrollViewDelegate {
         for (index, unit) in worldUnits.enumerated() {
             let id = worldIDs[index]
             let journeyRowShift=journeyCompression*(1-2*(journeyTops[index]-journeyTops[0])/(journeyTops[2]-journeyTops[0]))
-            let tabletRowOffset:CGFloat=tablet && !arcade ? (id == 1 ? 20 : id == 2 ? 40 : id == 3 ? 26 : 0):0
+            let tabletRowOffset:CGFloat=tablet && !arcade ? (id == 1 ? 12 : id == 2 ? 48 : id == 3 ? 26 : 0):0
             let phoneRowOffset:CGFloat = !tablet && !arcade && id == 3 ? 8:0
             let y: CGFloat = arcade ? arcadeY-top+[0,15,34][index] : journeyTops[index]*journeyScale+journeyOffset+journeyRowShift-phoneButtonHeight*(journeyGroupScale-journeyScale)*0.48+tabletRowOffset+phoneRowOffset
             let buttonHeight = arcade ? buttonWidth*ratios[index] : min(journeyWidth*0.468,190)*journeyGroupScale
@@ -373,6 +374,13 @@ final class JimiV9HubView: UIView, UIScrollViewDelegate {
                 art.transform=tablet && arcade && index == 1 ? CGAffineTransform(scaleX:-1,y:1):.identity
             }
             if let banner = banners[id], let flag = flagViews[id] {
+                if id == 3 && !arcade {
+                    let restAngle = bannerAngle(id)
+                    if area55BannerLayoutAngle != restAngle {
+                        area55BannerLayoutAngle = restAngle
+                        banner.transform = CGAffineTransform(rotationAngle: restAngle * .pi / 180)
+                    }
+                }
                 let edge = max(-journeyWidth*0.128, -50)*journeyGroupScale
                 let bx = id == 3 ? edge-38*journeyGroupScale : visualSize-(edge-30*journeyGroupScale)-flagWidth
                 let by = visualSize/2 - (id == 1 ? 14 : id == 2 ? 20 : 26)*journeyGroupScale
@@ -699,7 +707,12 @@ final class JimiV9HubView: UIView, UIScrollViewDelegate {
     }
 
     private func transforms(_ values: [CATransform3D]) -> [NSValue] { values.map { NSValue(caTransform3D: $0) } }
-    private func bannerAngle(_ id: Int) -> CGFloat { id == 1 ? -15 : id == 2 ? 0 : 2 }
+    private func bannerAngle(_ id: Int) -> CGFloat {
+        if id == 1 { return -15 }
+        if id == 2 { return 0 }
+        // Area 55 hangs from its right edge, so a positive angle raises the free left edge.
+        return !arcade && NativeTabletLayout.applies(bounds.size) ? 6 : 2
+    }
     static func worldIslandIdleAnimation(_ track:WorldIslandIdleTrack)->CAKeyframeAnimation {
         idleLoop(keyPath:"transform",values:track.values,times:track.times,duration:track.duration,timing:CAMediaTimingFunction(name:.easeInEaseOut))
     }

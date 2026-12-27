@@ -487,7 +487,7 @@ final class JimiNativeWorldView: UIView, UIScrollViewDelegate {
         // upper36% of the PNG, above its landing, unlike plain islands.
         let row=seven.frame.minY+leftIsland.frame.minY-five.frame.minY-fifthIsland.frame.minY
         let ending=JimiNativeWorldSnapshot.Part([
-            "asset":snapshot.worldID == 1 ? "assets/journey assets/forest/forest world/end of road.png":snapshot.worldID == 2 ? "assets/journey assets/beach/Beacj world/beach closed.png":"assets/journey assets/robo/robo world/no trespassing.png",
+            "asset":snapshot.worldID == 1 ? "assets/journey assets/forest/forest world/end of road carved.png":snapshot.worldID == 2 ? "assets/journey assets/beach/Beacj world/beach closed.png":"assets/journey assets/robo/robo world/no trespassing.png",
             "role":endingRole,"x":seven.frame.minX+leftIsland.frame.minX-unit.frame.minX+offsetX,
             "y":nine.frame.minY+ninthIsland.frame.minY+row-baseHeight*0.36-unit.frame.minY+offsetY,
             "width":width,"height":height,"zIndex":2

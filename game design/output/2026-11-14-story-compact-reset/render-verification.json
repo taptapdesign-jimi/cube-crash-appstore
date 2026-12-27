@@ -1,0 +1,65 @@
+[
+  {
+    "extraBold" : true,
+    "medium" : true,
+    "missingImages" : 0,
+    "outsideViewport" : [
+
+    ],
+    "page" : "01-compact-story-modal.html",
+    "paragraphs" : [
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "14px",
+        "text" : "Nearly",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "17px",
+        "text" : "years since\nthe first idea",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "14px",
+        "text" : "Then",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "17px",
+        "text" : "year of\nlate nights",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "18px",
+        "text" : "I’m Jimi. This is Nala.\nI made the game.\nShe supervised the naps.",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "16px",
+        "text" : "Thanks for playing!",
+        "weight" : "500"
+      }
+    ],
+    "unit" : {
+      "bottom" : 677.421875,
+      "height" : 480.84375,
+      "left" : 32,
+      "right" : 358,
+      "top" : 196.578125,
+      "width" : 326,
+      "x" : 32,
+      "y" : 196.578125
+    }
+  }
+]

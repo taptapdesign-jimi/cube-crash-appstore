@@ -7,6 +7,7 @@ import UIKit
 @MainActor
 final class NativeTntFinale: SKNode, NativeSourceAnimationParticipant {
     static let duration: TimeInterval = 4.2
+    static let referenceDieSide: CGFloat = 47
     static let smokeScale: Double = 1.4 * 1.2 * 1.2
     var onGlyphClock: ((TimeInterval,Bool) -> Void)?
     private struct Frame {
@@ -86,6 +87,7 @@ final class NativeTntFinale: SKNode, NativeSourceAnimationParticipant {
     private var letters: [Letter] = []
     private let title = SKNode()
     private let smokeVerticalOffset:CGFloat
+    private let diePresentationScale: CGFloat
     private let center: CGPoint
     private let frameExitStart = 1.01
     private let titleExitStart: TimeInterval
@@ -94,9 +96,10 @@ final class NativeTntFinale: SKNode, NativeSourceAnimationParticipant {
     private var finishedDice = Set<Int>()
     private var finishedLetters = Set<Int>()
 
-    init(textures: NativeBoardTextures, fontName: String, viewport: CGSize, showsTitle: Bool = true,smokePresentationScale:CGFloat = 1,smokeVerticalOffset:CGFloat = 0,usesCanonicalSmokeSize:Bool=false,sourceConstruction:SourceConstruction?=nil,sourceRandom:(()->Double)?=nil, random: () -> Double = { Double.random(in: 0..<1) }) {
+    init(textures: NativeBoardTextures, fontName: String, viewport: CGSize, showsTitle: Bool = true,smokePresentationScale:CGFloat = 1,smokeVerticalOffset:CGFloat = 0,usesCanonicalSmokeSize:Bool=false,diePresentationScale:CGFloat=1,sourceConstruction:SourceConstruction?=nil,sourceRandom:(()->Double)?=nil, random: () -> Double = { Double.random(in: 0..<1) }) {
         // SpriteKit's positive Y points up; move only the smoke down24pt.
         self.smokeVerticalOffset=smokeVerticalOffset-24
+        self.diePresentationScale = diePresentationScale
         center = CGPoint(x: viewport.width/2,y: viewport.height/2)
         titleExitStart = 0.3 + 3*0.05 + 0.3 + 0.12 + 0.12
         super.init()
@@ -293,7 +296,7 @@ final class NativeTntFinale: SKNode, NativeSourceAnimationParticipant {
             die.node.zRotation = -(plan.startRotation+plan.rotationTravel*impulse)
             let pop = min(1,p/0.12), fade = max(0,(p-0.78)/0.22)
             let live = plan.startScale+(plan.peakScale-plan.startScale)*pop
-            die.node.setScale(plan.size/64*(live+(plan.endScale-live)*fade)); die.node.alpha = pop*(1-fade)
+            die.node.setScale(plan.size/64*(live+(plan.endScale-live)*fade)*diePresentationScale); die.node.alpha = pop*(1-fade)
         }
         for letter in letters where !finishedLetters.contains(letter.index) {
             let enter = 0.3+Double(letter.index)*0.05

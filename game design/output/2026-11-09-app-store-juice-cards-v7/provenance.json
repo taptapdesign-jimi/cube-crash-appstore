@@ -1,0 +1,47 @@
+{
+  "status": "Two design candidates for review; not published or runtime assets",
+  "accepted_direction": "Continue v6 integrated premium3D footer. Do not reuse rejected v5 tilted tray/green poster.",
+  "juice": {
+    "output": "01-juice-real-gameplay.png",
+    "source": "../2026-11-09-app-store-real-v3/captures/04-beach-juice.png",
+    "source_time_seconds": 96,
+    "source_device": "physical iPhone13blue, retained QuickTime recording",
+    "layout": "Actual1170x2532 photograph placed1:1 plus separate transparent beach footer over lower rows",
+    "upper1900px_difference_extrema": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "headline": "FRESH DICE. NEW MOVES.",
+    "subtitle": "Juice adds new dice to your board.",
+    "mechanic_evidence": "NativeBackpackCatalog.swift JUICE:1regular+3closed dice"
+  },
+  "cards": {
+    "output": "02-unlock-legendary-cards.png",
+    "type": "Marketing illustration featuring exact original collectible card, not a gameplay screenshot/reward UI",
+    "original_card": "assets/colelctibles/Area55/legendary/08-gold@2x.png",
+    "original_sha256": "bd6eb8794b8e47baa307db78660b1b738f8b79bc9bf4828f2a4fdf2a7cd821b6",
+    "rendered_card": "Original source scaled proportionally, no redraw or rotation",
+    "headline": "UNLOCK LEGENDARY CARDS",
+    "subtitle": "Earn 3 stars in Journey",
+    "reward_evidence": "NativeJourneyContent.cardAsset(board:stars:doubleDensity:) selects legendary at stars>=3"
+  },
+  "generated_art": [
+    "juice-footer.png",
+    "cards-background.png"
+  ],
+  "overview": "juice-and-cards.png",
+  "dimensions": [
+    1170,
+    2532
+  ]
+}

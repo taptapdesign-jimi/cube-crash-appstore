@@ -1,0 +1,52 @@
+{
+  "status": "Three complete new exploratory concepts, not production/App Store submission",
+  "request": "Reject v9 phone set;3different new compositions with rounded screen edges and drop shadows. No devices or old footer banners.",
+  "concepts": [
+    {
+      "name": "Forest Gallery",
+      "file": "01-forest-gallery.png",
+      "art": "art/forest-background.png",
+      "layout": "Ivory/coral sculptural arc with large editorial close crop of actual gameplay. Native HUD and upper board retained; lower rows intentionally outside photograph crop.",
+      "source": "../2026-11-09-app-store-real-v3/captures/01-forest-bee.png",
+      "copy": [
+        "Make six.",
+        "Stack dice. Clear the board."
+      ]
+    },
+    {
+      "name": "Juice Color Pop",
+      "file": "02-juice-color-pop.png",
+      "art": "art/juice-background.png",
+      "layout": "Aqua/coral glossy shapes with complete proportionally scaled real screenshot, rounded corners/shadow, tiny running duo at very bottom.",
+      "source": "../2026-11-09-app-store-real-v3/captures/04-beach-juice.png",
+      "copy": [
+        "Fresh dice.",
+        "New moves.",
+        "Juice adds new dice."
+      ]
+    },
+    {
+      "name": "Legendary Spotlight",
+      "file": "03-legendary-spotlight.png",
+      "art": "art/cards-background.png",
+      "layout": "Deep ink/gold studio with unchanged original TRANSPORT gold card scaled proportionally, small bottom duo, sparse rocks/bucket; no external robots.",
+      "source": "assets/colelctibles/Area55/legendary/08-gold@2x.png",
+      "source_sha256": "bd6eb8794b8e47baa307db78660b1b738f8b79bc9bf4828f2a4fdf2a7cd821b6",
+      "copy": [
+        "Three stars.",
+        "One Legendary.",
+        "Earn gold cards in Journey."
+      ]
+    }
+  ],
+  "typography": "AvenirNext editorial text, laid out separately from generated artwork",
+  "screens": "Actual physical iPhone13blue captures retained from v3. No generated UI/board/effects.",
+  "generated_assets": "Background illustrations only;selected exact Journey identity/render assets supplied as references. New candidates not automatically approved identity masters.",
+  "apple_artwork": "No Apple device artwork or agreement used. User clarified this is only concept testing;official license deferred.",
+  "runtime_changes": false,
+  "overview": "three-new-concepts.png",
+  "dimensions": [
+    1170,
+    2532
+  ]
+}

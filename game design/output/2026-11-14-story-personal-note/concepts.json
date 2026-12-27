@@ -1,0 +1,28 @@
+{
+  "scope": "One new PNG concept only; no runtime change",
+  "font": "Original Baloo2 Medium, Bold, ExtraBold",
+  "bodyColor": "#CF9373",
+  "accent": "#E77449",
+  "concepts": [
+    {
+      "id": 1,
+      "name": "a-note-from-jimi",
+      "file": "01-a-note-from-jimi.html",
+      "note": "A short personal hello with a small original goofy portrait alongside the title. No numbers, timeline, fact blocks or large bottom illustration."
+    }
+  ],
+  "assets": {
+    "game design/output/2026-11-13-goofy-nala/jimi-nala-goofy.png": {
+      "size": [
+        1571,
+        1001
+      ],
+      "visibleBounds": [
+        157,
+        6,
+        1414,
+        993
+      ]
+    }
+  }
+}

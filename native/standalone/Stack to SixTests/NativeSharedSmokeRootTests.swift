@@ -54,7 +54,7 @@ final class NativeSharedSmokeRootTests:XCTestCase {
             let actual=try XCTUnwrap(frame.handle.texture.cgImage())
             XCTAssertEqual(actual.dataProvider?.data as Data?,NativeSelectedFinaleRaster.materialize(expected)?.dataProvider?.data as Data?)
         }
-        XCTAssertEqual(NativeTabletLayout.barrelSmokeScale(CGSize(width:820,height:1180)),NativeTabletLayout.barrelSmokePresentationScale)
+        XCTAssertEqual(NativeTabletLayout.barrelSmokeScale(CGSize(width:820,height:1180)),NativeTabletLayout.barrelSmokePresentationScale*1.20)
         XCTAssertEqual(NativeTabletLayout.barrelSmokeScale(CGSize(width:390,height:844)),NativeTabletLayout.barrelSmokePresentationScale*0.70,accuracy:0.00001)
     }
     func testSharedBaselinePreservesCurrentBarrelCaptionOnBothDevices() throws {
@@ -156,11 +156,82 @@ final class NativeSharedSmokeRootTests:XCTestCase {
         let old=baseline.children.compactMap{$0 as? SKSpriteNode},new=larger.children.compactMap{$0 as? SKSpriteNode}
         XCTAssertEqual(old.count,12);XCTAssertEqual(new.count,12)
         let matchingBarrelFactor=(1.694*1.15*1.30*1.20*0.85*0.80*0.70*1.20)/NativeTntFinale.smokeScale
-        for (a,b) in zip(old,new) where a.xScale>0 {XCTAssertEqual(Double(b.xScale/a.xScale),matchingBarrelFactor/Double(NativeTabletLayout.animationScale(size)),accuracy:0.0001);XCTAssertEqual(b.alpha,a.alpha)}
+        for (a,b) in zip(old,new) where a.xScale>0 {XCTAssertEqual(Double(b.xScale/a.xScale),matchingBarrelFactor*1.20/Double(NativeTabletLayout.animationScale(size)),accuracy:0.0001);XCTAssertEqual(b.alpha,a.alpha)}
         let oldDice=baseline.children.filter{!($0 is SKSpriteNode)},newDice=larger.children.filter{!($0 is SKSpriteNode)}
         for (a,b) in zip(oldDice,newDice) {XCTAssertEqual(a.position,b.position);XCTAssertEqual(a.xScale,b.xScale);XCTAssertEqual(a.yScale,b.yScale);XCTAssertEqual(a.calculateAccumulatedFrame().size,b.calculateAccumulatedFrame().size)}
         XCTAssertEqual(NativeTabletLayout.smokeSpriteBoost(CGSize(width:390,height:844)),matchingBarrelFactor*0.70,accuracy:0.00001)
     }
+    func testTabletBarrelDiceMatchBoardScaleThroughShakeProjection() throws {
+        let size = CGSize(width: 820, height: 1180)
+        let viewport = NativeTabletLayout.animationViewport(size)
+        let boardDieSide: CGFloat = 88
+        let baseline = NativeTntVariantPresentation(
+            resourceRoot: NativeTestResources.root, variant: .barell, viewport: viewport, random: { 0.5 }
+        )
+        let enlarged = NativeTntVariantPresentation(
+            resourceRoot: NativeTestResources.root, variant: .barell, viewport: viewport,
+            barrelBoardDieSide: boardDieSide, random: { 0.5 }
+        )
+        defer { baseline.dispose(); enlarged.dispose() }
+        let stage = UIView(frame: CGRect(origin: .zero, size: size))
+        stage.addSubview(baseline)
+        stage.addSubview(enlarged)
+
+        let sample = try XCTUnwrap((0..<34).map { 0.2 + Double($0) * 0.10 }.first { time in
+            baseline.paint(seconds: time)
+            enlarged.paint(seconds: time)
+            return baseline.subviews.contains { $0.bounds.size == CGSize(width: 64, height: 64) &&
+                !($0 is UIImageView) && $0.alpha > 0.8 }
+        })
+        let dieIndex = try XCTUnwrap(baseline.subviews.firstIndex {
+            $0.bounds.size == CGSize(width: 64, height: 64) && !($0 is UIImageView) && $0.alpha > 0.8
+        })
+        let original = baseline.subviews[dieIndex]
+        let die = enlarged.subviews[dieIndex]
+        let unprojectedSide = die.bounds.width * hypot(die.transform.a, die.transform.b)
+        let originalSide = original.bounds.width * hypot(original.transform.a, original.transform.b)
+        XCTAssertEqual(die.center, original.center)
+        XCTAssertEqual(die.alpha, original.alpha)
+        XCTAssertEqual(unprojectedSide / originalSide, boardDieSide / (NativeTntFinale.referenceDieSide * 0.70), accuracy: 0.001)
+
+        NativeTabletLayout.projectAnimation(enlarged, viewport: size)
+        enlarged.paint(seconds: sample)
+        let projectedSide = die.bounds.width * hypot(die.transform.a, die.transform.b) * enlarged.transform.a
+        XCTAssertEqual(projectedSide, unprojectedSide, accuracy: 0.01)
+        XCTAssertEqual(die.center, original.center)
+    }
+
+    func testTabletTntFlyingDiceScaleDoesNotMoveTheirLanes() throws {
+        let viewport = NativeTabletLayout.animationViewport(CGSize(width: 820, height: 1180))
+        let textures = NativeBoardTextures(root: NativeTestResources.root)
+        let service = NativeSourceAnimationClockService(
+            wallOriginMilliseconds: 0, sourceWallMillisecondsNow: { 0 }, sourceFrameTransportEnabled: true
+        )
+        let baseline = NativeTntFinale(
+            textures: textures, fontName: "Helvetica", viewport: viewport, showsTitle: false, random: { 0.5 }
+        )
+        let enlarged = NativeTntFinale(
+            textures: textures, fontName: "Helvetica", viewport: viewport, showsTitle: false,
+            diePresentationScale: 1.20, random: { 0.5 }
+        )
+        defer { baseline.dispose(); enlarged.dispose(); textures.dispose(); service.dispose() }
+        XCTAssertTrue(baseline.playSource(service: service, current: { true }, frameSix: {}, completion: {}))
+        XCTAssertTrue(enlarged.playSource(service: service, current: { true }, frameSix: {}, completion: {}))
+        baseline.advanceSourceAnimation(seconds: 0.65)
+        enlarged.advanceSourceAnimation(seconds: 0.65)
+        let old = baseline.children.filter { !$0.isHidden && $0.children.first is SKSpriteNode && $0.alpha > 0 }
+        let new = enlarged.children.filter { !$0.isHidden && $0.children.first is SKSpriteNode && $0.alpha > 0 }
+        XCTAssertFalse(old.isEmpty)
+        XCTAssertEqual(old.count, new.count)
+        for (a, b) in zip(old, new) {
+            XCTAssertEqual(b.xScale, a.xScale * 1.20, accuracy: 0.0001)
+            XCTAssertEqual(b.yScale, a.yScale * 1.20, accuracy: 0.0001)
+            XCTAssertEqual(b.position, a.position)
+            XCTAssertEqual(b.zRotation, a.zRotation)
+            XCTAssertEqual(b.alpha, a.alpha)
+        }
+    }
+
     func testTabletBlossomProjectionEnlargesCaptionWithoutEnlargingFlowerArtwork() throws {
         let size=CGSize(width:820,height:1180),logical=NativeTabletLayout.animationViewport(size)
         let stage=UIView(frame:CGRect(origin:.zero,size:size)),projection=NativeTabletLayout.animationScale(size)

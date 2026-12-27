@@ -66,16 +66,21 @@ final class NativeArcadeCrateTests: XCTestCase {
         XCTAssertFalse(viewportPath.contains(CGPoint(x:screen.bounds.midX,y:halfCurve)))
         let last=IndexPath(item:21,section:0)
         let side=screen.collectionView(screen.grid,layout:screen.grid.collectionViewLayout,sizeForItemAt:last).width
-        XCTAssertLessThanOrEqual(side,floor((screen.bounds.width-48-16)/2))
-        let fifth=try XCTUnwrap(screen.grid.layoutAttributesForItem(at:IndexPath(item:4,section:0))).frame
-        let sixth=try XCTUnwrap(screen.grid.layoutAttributesForItem(at:IndexPath(item:5,section:0))).frame
-        XCTAssertEqual(fifth.minY,sixth.minY)
-        XCTAssertGreaterThan(sixth.minX,fifth.minX)
-        XCTAssertTrue(screen.grid.bounds.contains(fifth))
-        XCTAssertTrue(screen.grid.bounds.contains(sixth))
-        let seventh=try XCTUnwrap(screen.grid.layoutAttributesForItem(at:IndexPath(item:6,section:0))).frame
-        XCTAssertEqual(screen.grid.bounds.intersection(seventh).height,side*0.35,accuracy:0.01)
-        XCTAssertFalse(screen.grid.indexPathsForVisibleItems.contains(IndexPath(item:8,section:0)))
+        let columns = NativeTabletLayout.applies(controller.view.bounds.size) ? 3 : 2
+        let lastFullRowStart = 2 * columns
+        XCTAssertLessThanOrEqual(side,floor((screen.bounds.width-48-CGFloat(columns-1)*16)/CGFloat(columns)))
+        let row = try (lastFullRowStart..<(lastFullRowStart + columns)).map {
+            try XCTUnwrap(screen.grid.layoutAttributesForItem(at:IndexPath(item:$0,section:0))).frame
+        }
+        for (index, frame) in row.enumerated() {
+            XCTAssertEqual(frame.minY,row[0].minY)
+            XCTAssertTrue(screen.grid.bounds.contains(frame))
+            if index > 0 { XCTAssertGreaterThan(frame.minX,row[index-1].minX) }
+        }
+        let previewIndex = 3 * columns
+        let preview = try XCTUnwrap(screen.grid.layoutAttributesForItem(at:IndexPath(item:previewIndex,section:0))).frame
+        XCTAssertEqual(screen.grid.bounds.intersection(preview).height,side*0.35,accuracy:0.01)
+        XCTAssertFalse(screen.grid.indexPathsForVisibleItems.contains(IndexPath(item:previewIndex+columns,section:0)))
         XCTAssertGreaterThan(screen.grid.contentSize.height,screen.grid.bounds.height)
         let output="/tmp/progressive-box-\(UIDevice.current.userInterfaceIdiom == .pad ? "ipad":"iphone")"
         try UIGraphicsImageRenderer(bounds:window.bounds).image{window.layer.render(in:$0.cgContext)}.pngData()?.write(to:URL(fileURLWithPath:output+"-top.png"))
@@ -179,6 +184,49 @@ final class NativeArcadeCrateTests: XCTestCase {
         XCTAssertEqual(screen.collectionView(screen.grid,layout:screen.grid.collectionViewLayout,referenceSizeForHeaderInSection:0).height,0)
     }
 
+    func testFiveDiceGameplayBoxMatchesBackpackWidthAndUsesThreeColumnsOnIPad() throws {
+        let root = NativeTestResources.root
+        let assets = JimiV9Artwork(resourceRoot: root)
+        let motion = NativeRouteMotion(
+            home: JimiV9HomeView(frame: .zero, assets: assets),
+            hub: JimiV9HubView(frame: .zero, assets: assets)
+        )
+        var progression = NativeProgressionState()
+        _ = progression.announceJourneyDie("robo-cube", board: 21)
+        let dice = NativeBackpackCatalog.box(progression)
+        XCTAssertEqual(dice.count, 5)
+        let box = NativeGameplayBackpackController(
+            root: root, sections: [], includesArcade: true, arcadeDice: dice, motion: motion
+        )
+        let backpack = NativeGameplayBackpackController(
+            root: root, sections: Array(NativeBackpackCatalog.sections(progression).prefix(1)), includesArcade: false, motion: motion
+        )
+        defer { box.dispose(); backpack.dispose() }
+
+        for (size, columns) in [(CGSize(width: 820, height: 1180), 3), (CGSize(width: 390, height: 844), 2)] {
+            for controller in [box, backpack] {
+                controller.loadViewIfNeeded()
+                controller.view.frame = CGRect(origin: .zero, size: size)
+                controller.viewDidLayoutSubviews()
+            }
+            let screen = try XCTUnwrap(box.screen)
+            screen.layoutIfNeeded()
+            screen.grid.layoutIfNeeded()
+            let cells = try dice.indices.map {
+                try XCTUnwrap(screen.grid.layoutAttributesForItem(at: IndexPath(item: $0, section: 0))).frame
+            }
+            XCTAssertEqual(box.card.bounds.width, backpack.card.bounds.width, accuracy: 0.001)
+            XCTAssertFalse(screen.grid.isScrollEnabled)
+            for (index, frame) in cells.enumerated() {
+                XCTAssertEqual(frame.minX, cells[index % columns].minX, accuracy: 0.001)
+                XCTAssertEqual(frame.minY, cells[index / columns * columns].minY, accuracy: 0.001)
+                XCTAssertTrue(screen.grid.bounds.contains(frame))
+            }
+            XCTAssertGreaterThan(cells[columns].minY, cells[0].minY)
+            XCTAssertGreaterThan(cells[columns - 1].minX, cells[0].minX)
+        }
+    }
+
     func testGameplayCrateAndJourneyEmbeddedCellsFitTheirOwnViewport() throws {
         let assets = JimiV9Artwork(resourceRoot: NativeTestResources.root)
         let sections = NativeBackpackCatalog.sections(NativeProgressionState())
@@ -200,7 +248,7 @@ final class NativeArcadeCrateTests: XCTestCase {
         // Each modal fits its own subtitle/available height; the cell size may differ.
         for screen in [crateScreen,journeyScreen] {
             let size=screen.collectionView(screen.grid,layout:screen.grid.collectionViewLayout,sizeForItemAt:path)
-            let columns:CGFloat=screen.arcadeCrate ? 3:2
+            let columns:CGFloat=2
             let rows=ceil(CGFloat(screen.collectionView(screen.grid,numberOfItemsInSection:0))/columns)
             XCTAssertGreaterThan(size.width,0);XCTAssertEqual(size.width,size.height)
             XCTAssertLessThanOrEqual(rows*size.height+max(0,rows-1)*16,screen.bounds.height-32+0.1)

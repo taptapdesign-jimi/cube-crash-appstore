@@ -1,0 +1,19 @@
+{
+  "card": {
+    "title": "Behind the game",
+    "body": "I’m Jimi, the creator. This is Nala, my everyday sidekick.",
+    "cta": "Meet us"
+  },
+  "modal": {
+    "title": "Hi, I’m Jimi.",
+    "paragraphs": [
+      "Tap Tap Design is my one-person studio in Croatia.",
+      "For a year and a half, Stack to Six filled my days and quite a few nights. I dreamed it up, designed it, built it and crafted every animation.",
+      "A thousand games later, I still fall for “just one more round.” Apparently, that applies to making games, too.",
+      "Nala is my dog and constant sidekick. I made the game. She made sure I never worked alone."
+    ],
+    "closing": "Thanks for playing.",
+    "signature": "Jimi & Nala"
+  },
+  "note": "Design prototype only. Embedded original Baloo 2 fonts and original primary sculpted CTA raster from the application. Original illustration displayed with a CSS viewport hiding its trampoline; no raster edits. Upper Settings cards retained as reference screenshot. Production code unchanged."
+}

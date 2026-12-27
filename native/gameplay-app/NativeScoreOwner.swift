@@ -182,12 +182,12 @@ final class NativeGameplayBackpackController:UIViewController {
     }
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews();backdrop.frame=view.bounds
-        let tabletJourney=NativeTabletLayout.applies(view.bounds.size) && !includesArcade
+        let tabletCollection=NativeTabletLayout.applies(view.bounds.size)
         let projectedPaperWidth=(NativeTabletLayout.collectionWidth(view.bounds.size,crate:false)-64)/NativeTabletLayout.modalScale(view.bounds.size)
-        let referenceWidth:CGFloat=tabletJourney ? projectedPaperWidth+48:390
+        let referenceWidth:CGFloat=tabletCollection ? projectedPaperWidth+48:390
         let modalBounds=NativeTabletLayout.modalBounds(in:view,card:card,referenceWidth:referenceWidth)
         let modalSafeInsets=NativeTabletLayout.modalSafeInsets(in:view)
-        let width=tabletJourney ? projectedPaperWidth:min(390,max(0,modalBounds.width-48))
+        let width=tabletCollection ? projectedPaperWidth:min(390,max(0,modalBounds.width-48))
         NativeTabletLayout.labelFont(heading,size:NativeTabletLayout.modalTitleSize(view.bounds.size,phone:28))
         let titleHeight=NativeTabletLayout.applies(view.bounds.size) ? max(38.4,ceil(heading.font.lineHeight)):38.4
         heading.frame=CGRect(x:24,y:47.2-titleHeight/2,width:max(0,width-48),height:titleHeight)
@@ -196,7 +196,7 @@ final class NativeGameplayBackpackController:UIViewController {
         let subtitleHeight=ceil(subtitle.sizeThatFits(CGSize(width:subtitleWidth,height:CGFloat.greatestFiniteMagnitude)).height)
         subtitle.frame=CGRect(x:subtitleInset,y:78.4,width:subtitleWidth,height:subtitleHeight)
         let count=includesArcade ? arcadeDice.count:sections.first?.dice.count ?? 0
-        let columns=tabletJourney ? 3:2
+        let columns=tabletCollection ? 3:2
         let rowGap:CGFloat=16,verticalInset:CGFloat=16
         let rows=(count+columns-1)/columns
         let gridTop=subtitle.frame.maxY+24

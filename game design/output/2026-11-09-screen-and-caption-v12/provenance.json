@@ -1,0 +1,43 @@
+{
+  "status": "Three consistent screenshot-and-caption concepts for user review",
+  "layout": "Full original photo placed proportionally at x50,y25,width1070,height2315.58974359, rounded34px corners and subtle shadow. One short caption below; original paper-bg@3x behind. No image-generation output used.",
+  "sources": [
+    {
+      "source": "game design/output/2026-11-09-app-store-real-v3/captures/01-forest-bee.png",
+      "source_sha256": "32851949e08ee58f3c95dfa11bdec143f9202d94bf72b0c2d2aff8707d819fd5",
+      "output": "01-weebee.png",
+      "dimensions": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "source": "game design/output/2026-11-09-app-store-real-v3/captures/04-beach-juice.png",
+      "source_sha256": "a710d7dc4f43836141b5e0c33f3fef4d4b368603a082bd7f9841d25fc366647b",
+      "output": "02-juice.png",
+      "dimensions": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "source": "game design/output/2026-11-09-paper-story-v11/captures/frame-0032.00.png",
+      "source_sha256": "8c3920ad53c38a2ab98466fa224a58334685ea1600d1c10668c80d52d56718c2",
+      "output": "03-journey.png",
+      "dimensions": [
+        1170,
+        2532
+      ]
+    }
+  ],
+  "captions": [
+    "Discover Wee Bee in Forest.",
+    "Juice adds new dice to your board.",
+    "Explore three worlds in Journey."
+  ],
+  "typography": "Original Baloo2-ExtraBold52pt;all measured to fit1060px, no truncation",
+  "source_type": "Physical iPhone13blue screen recording, times53.5s,96s,32s respectively",
+  "original_art": "All original characters/effects/worlds remain embedded in actual screenshots. No external characters, props or marketing banners added.",
+  "production": "Concept test only;no AppStore upload or artwork-license action",
+  "runtime_changes": false
+}

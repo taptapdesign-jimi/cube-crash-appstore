@@ -1,0 +1,326 @@
+[
+  {
+    "id": 1,
+    "path": "assets/tutorial/zajedno likovi box.png",
+    "size": [
+      370,
+      247
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 2,
+    "path": "assets/tutorial/settings.png",
+    "size": [
+      360,
+      247
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 3,
+    "path": "assets/tutorial/jimiinala.png",
+    "size": [
+      280,
+      280
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 4,
+    "path": "assets/tutorial/settings-plain.png",
+    "size": [
+      360,
+      161
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 5,
+    "path": "assets/tutorial/clear board.png",
+    "size": [
+      370,
+      200
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 6,
+    "path": "assets/tutorial/likovi box.png",
+    "size": [
+      370,
+      247
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 7,
+    "path": "assets/tutorial/special dice.png",
+    "size": [
+      360,
+      240
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 8,
+    "path": "assets/tutorial/ekipa backpack.png",
+    "size": [
+      370,
+      247
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 9,
+    "path": "assets/tutorial/clean board.png",
+    "size": [
+      370,
+      247
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 10,
+    "path": "assets/tutorial/hi five.png",
+    "size": [
+      370,
+      247
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 11,
+    "path": "assets/ui/creator-story/jimi-nala.png",
+    "size": [
+      1572,
+      1001
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 12,
+    "path": "game design/output/jimbo-nala-four-poses-20261110/02-dolje.png",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 13,
+    "path": "game design/output/jimbo-nala-four-poses-20261110/03-lijevo.png",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 14,
+    "path": "game design/output/jimbo-nala-four-poses-20261110/04-zamisljeni.png",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 15,
+    "path": "game design/output/jimbo-nala-four-poses-20261110/01-gore.png",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 16,
+    "path": "game design/output/jimbo-nala-four-more-poses-20261110/05-smijeh.png",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 17,
+    "path": "game design/output/jimbo-nala-four-more-poses-20261110/08-high-five.png",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 18,
+    "path": "game design/output/jimbo-nala-four-more-poses-20261110/06-fokusirani.png",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 19,
+    "path": "game design/output/jimbo-nala-four-more-poses-20261110/07-gore-zajedno.png",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 20,
+    "path": "game design/output/jimbo-nala-wave-20261110/jimbo-nala-wave.png",
+    "size": [
+      1199,
+      1312
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 21,
+    "path": "game design/output/jimbo-nala-both-wave-clip-on-20261110/jimbo-nala-both-wave.png",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 22,
+    "path": "game design/output/jimbo-nala-clip-on-20261110/jimbo-nala-clip-on.png",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 23,
+    "path": "game design/output/2026-11-14-laptop-floating-island/jimbo-nala-laptop-island-v5-postits.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 24,
+    "path": "game design/output/2026-11-14-laptop-floating-island/jimbo-nala-laptop-island-v6-hand.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 25,
+    "path": "game design/output/2026-11-14-laptop-floating-island/jimbo-nala-laptop-island-v7-cinematic.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 26,
+    "path": "game design/output/2026-11-14-laptop-floating-island/jimbo-nala-seated-postits-v8.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 27,
+    "path": "game design/output/2026-11-14-laptop-floating-island/jimbo-nala-laptop-island-v3-action.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 28,
+    "path": "game design/output/2026-11-14-laptop-floating-island/jimbo-nala-laptop-island-v2.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 29,
+    "path": "game design/output/2026-11-14-laptop-floating-island/jimbo-nala-laptop-island-v1.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 30,
+    "path": "game design/output/2026-11-14-laptop-floating-island/jimbo-nala-laptop-island-v4-four-legs.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 31,
+    "path": "game design/output/2026-11-14-laptop-floating-island/jimbo-nala-seated-postits-v9-clean.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 32,
+    "path": "game design/output/2026-11-14-thought-bubbles/jimbo-nala-thought-bubbles-v1.png",
+    "size": [
+      1199,
+      1312
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 33,
+    "path": "game design/output/2026-11-14-thought-bubbles/jimbo-nala-thought-bubbles-v2.png",
+    "size": [
+      1199,
+      1312
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 34,
+    "path": "game design/output/2026-11-13-goofy-nala/jimi-nala-goofy.png",
+    "size": [
+      1571,
+      1001
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 35,
+    "path": "game design/output/2026-11-13-creator-story-adult-nala/jimi-nala-adult-polished.png",
+    "size": [
+      1572,
+      1001
+    ],
+    "mode": "RGBA"
+  },
+  {
+    "id": 36,
+    "path": "game design/output/2026-11-13-trampoline-nala-match/jimi-nala-trampoline-matched.png",
+    "size": [
+      1199,
+      1312
+    ],
+    "mode": "RGBA"
+  }
+]

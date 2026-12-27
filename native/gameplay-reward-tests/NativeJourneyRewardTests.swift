@@ -44,6 +44,22 @@ final class NativeJourneyRewardTests:XCTestCase {
             let subtitle=try XCTUnwrap(labels.first{$0.text=="Tap the card to reveal"})
             var entryMoments=0;controller.onSoundMoment={kind,_,_ in if kind=="new-card-unlocked-enter" {entryMoments+=1}}
             let start=clock.time;controller.activate()
+            XCTAssertEqual(heading.text,"New Reward")
+            XCTAssertEqual(subtitle.text,"Tap the card to reveal")
+            let outgoingTitle=try XCTUnwrap(reduced ? heading.layer:heading.subviews.last?.layer)
+            let exit=JimiV9Motion.sampledTrack(JimiV9Motion.navigationCaption(entering:false,reducedMotion:reduced))
+            for layer in [outgoingTitle,subtitle.layer] {
+                let transform=try XCTUnwrap(layer.animation(forKey:"reward.transform.0.0") as? CAKeyframeAnimation)
+                let opacity=try XCTUnwrap(layer.animation(forKey:"reward.opacity.0.0") as? CAKeyframeAnimation)
+                let values=try XCTUnwrap(transform.values as? [NSValue])
+                XCTAssertEqual(transform.duration,exit.duration,accuracy:0.00001)
+                XCTAssertEqual(values.first?.caTransform3DValue.m42,0)
+                XCTAssertEqual(values.last!.caTransform3DValue.m42,exit.poses.last!.y,accuracy:0.00001)
+                XCTAssertEqual(opacity.values as? [Double],exit.poses.map(\.opacity))
+            }
+            let unlockedLabels=controller.view.subviews.compactMap{$0 as? UILabel}
+            let unlockedHeading=try XCTUnwrap(unlockedLabels.first{$0.text==(stars==3 ? "Legendary!":"Common")})
+            let unlockedSubtitle=try XCTUnwrap(unlockedLabels.first{($0.text ?? "").hasPrefix("Unlocked ")})
             let cardDelay=reduced ? 0.16*0.9:NativeJourneyRewardController.unlockedArtworkEntryDelay
             let cardDuration=reduced ? 0.16:NativeRewardMotion.cardEnterDuration
             let headingDelay=cardDelay+cardDuration*0.5
@@ -67,17 +83,17 @@ final class NativeJourneyRewardTests:XCTestCase {
             }
             let card=try XCTUnwrap(face.animation(forKey:"reward.transform.\(cardDelay)") as? CAKeyframeAnimation)
             let titleLayer:CALayer
-            if reduced {titleLayer=heading.layer}else{titleLayer=try XCTUnwrap(heading.subviews.first?.layer)}
+            if reduced {titleLayer=unlockedHeading.layer}else{titleLayer=try XCTUnwrap(unlockedHeading.subviews.first?.layer)}
             let title=try XCTUnwrap(titleLayer.animation(forKey:"reward.transform.\(headingDelay)") as? CAKeyframeAnimation)
-            let caption=try XCTUnwrap(subtitle.layer.animation(forKey:"reward.transform.\(subtitleDelay)") as? CAKeyframeAnimation)
+            let caption=try XCTUnwrap(unlockedSubtitle.layer.animation(forKey:"reward.transform.\(subtitleDelay)") as? CAKeyframeAnimation)
             XCTAssertTrue(face.superlayer === interim.superlayer,"Card and exiting SVG have independent sibling carriers")
             XCTAssertEqual(title.beginTime-card.beginTime,cardDuration*0.5,accuracy:0.025)
             XCTAssertEqual(caption.beginTime-title.beginTime,titleDuration*0.9,accuracy:0.025)
             let navigation=JimiV9Motion.sampledTrack(JimiV9Motion.navigationCaption(entering:true,reducedMotion:reduced))
             assertNavigationCaption(title,on:titleLayer,delay:headingDelay,navigation:navigation)
-            assertNavigationCaption(caption,on:subtitle.layer,delay:subtitleDelay,navigation:navigation)
+            assertNavigationCaption(caption,on:unlockedSubtitle.layer,delay:subtitleDelay,navigation:navigation)
             if reduced {
-                XCTAssertTrue(heading.subviews.allSatisfy{($0.layer.animationKeys() ?? []).isEmpty},"Reduced Motion keeps one delayed title fade without a letter wave")
+                XCTAssertTrue(unlockedHeading.subviews.allSatisfy{($0.layer.animationKeys() ?? []).isEmpty},"Reduced Motion keeps one delayed title fade without a letter wave")
                 XCTAssertEqual((title.values as? [NSValue])?.first?.caTransform3DValue.m42,0)
             }
             clock.advance(start+cardDelay-clock.time-0.0001);XCTAssertEqual(entryMoments,0)

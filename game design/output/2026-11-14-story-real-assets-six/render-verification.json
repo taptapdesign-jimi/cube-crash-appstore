@@ -1,0 +1,275 @@
+[
+  {
+    "extraBold" : true,
+    "medium" : true,
+    "missingImages" : 0,
+    "outsideViewport" : [
+
+    ],
+    "page" : "01-the-story-simple.html",
+    "paragraphs" : [
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "18px",
+        "text" : "Hi, I’m Jimi! This is Nala,\nmy dog and supervisor.\nShe mostly sleeps on the job.",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "18px",
+        "text" : "An idea nearly ten years old.\nA year of late nights and endless tweaks to bring it to life.",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "18px",
+        "text" : "Star came first.\nThen I got a little carried away.",
+        "weight" : "500"
+      }
+    ],
+    "unit" : {
+      "bottom" : 737.609375,
+      "height" : 561.234375,
+      "left" : 26,
+      "right" : 364,
+      "top" : 176.375,
+      "width" : 338,
+      "x" : 26,
+      "y" : 176.375
+    }
+  },
+  {
+    "extraBold" : true,
+    "medium" : true,
+    "missingImages" : 0,
+    "outsideViewport" : [
+
+    ],
+    "page" : "02-hello-from-us.html",
+    "paragraphs" : [
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "18px",
+        "text" : "I made Stack to Six.\nNala kept me company.\nAnd occasionally stayed awake.",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "18px",
+        "text" : "An idea nearly ten years old.\nA year of late nights and endless tweaks to bring it to life.",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "17px",
+        "text" : "Star came first.\nThen I got a little carried away.",
+        "weight" : "500"
+      }
+    ],
+    "unit" : {
+      "bottom" : 722.046875,
+      "height" : 530.109375,
+      "left" : 26,
+      "right" : 364,
+      "top" : 191.9375,
+      "width" : 338,
+      "x" : 26,
+      "y" : 191.9375
+    }
+  },
+  {
+    "extraBold" : true,
+    "medium" : true,
+    "missingImages" : 0,
+    "outsideViewport" : [
+
+    ],
+    "page" : "03-meet-the-team.html",
+    "paragraphs" : [
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "17px",
+        "text" : "An idea nearly ten years old. A year of late nights to make it real.",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "17px",
+        "text" : "Moral support.\nQuality naps.\nExcellent company.",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "17px",
+        "text" : "Star came first.\nThen I got a little carried away.",
+        "weight" : "500"
+      }
+    ],
+    "unit" : {
+      "bottom" : 697,
+      "height" : 480,
+      "left" : 26,
+      "right" : 364,
+      "top" : 217,
+      "width" : 338,
+      "x" : 26,
+      "y" : 217
+    }
+  },
+  {
+    "extraBold" : true,
+    "medium" : true,
+    "missingImages" : 0,
+    "outsideViewport" : [
+
+    ],
+    "page" : "04-made-with-company.html",
+    "paragraphs" : [
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "18px",
+        "text" : "Hi, I’m Jimi. I made Stack to Six\nwith a laptop, a lot of late nights,\nand a very sleepy supervisor.",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "18px",
+        "text" : "The idea arrived nearly ten years ago.\nBringing it to life took a year.\nWhat a journey it’s been!",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "17px",
+        "text" : "Star came first.\nThen I got a little carried away.",
+        "weight" : "500"
+      }
+    ],
+    "unit" : {
+      "bottom" : 798.78125,
+      "height" : 683.578125,
+      "left" : 26,
+      "right" : 364,
+      "top" : 115.203125,
+      "width" : 338,
+      "x" : 26,
+      "y" : 115.203125
+    }
+  },
+  {
+    "extraBold" : true,
+    "medium" : true,
+    "missingImages" : 0,
+    "outsideViewport" : [
+
+    ],
+    "page" : "05-three-little-chapters.html",
+    "paragraphs" : [
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "17px",
+        "text" : "Nearly ten years ago, this game began as a little idea.",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "17px",
+        "text" : "A year of building, tweaking and Nala supervising.",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "17px",
+        "text" : "I’m Jimi. This is Nala.\nThanks for playing!",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "17px",
+        "text" : "Star came first.\nThen I got a little carried away.",
+        "weight" : "500"
+      }
+    ],
+    "unit" : {
+      "bottom" : 729.5,
+      "height" : 545,
+      "left" : 26,
+      "right" : 364,
+      "top" : 184.5,
+      "width" : 338,
+      "x" : 26,
+      "y" : 184.5
+    }
+  },
+  {
+    "extraBold" : true,
+    "medium" : true,
+    "missingImages" : 0,
+    "outsideViewport" : [
+
+    ],
+    "page" : "06-thanks-for-playing.html",
+    "paragraphs" : [
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "21px",
+        "text" : "One creator. One supervisor.",
+        "weight" : "700"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "18px",
+        "text" : "I’m Jimi. I made the game.\nThis is Nala. She mostly napped.",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "18px",
+        "text" : "Nearly ten years after the first idea\nand a year of late nights,\nhere we are. What a journey!",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "17px",
+        "text" : "Star came first.\nThen I got a little carried away.",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(231, 116, 73)",
+        "font" : "Baloo",
+        "size" : "19px",
+        "text" : "A little game, made with love.",
+        "weight" : "700"
+      }
+    ],
+    "unit" : {
+      "bottom" : 776.6875,
+      "height" : 639.375,
+      "left" : 26,
+      "right" : 364,
+      "top" : 137.3125,
+      "width" : 338,
+      "x" : 26,
+      "y" : 137.3125
+    }
+  }
+]

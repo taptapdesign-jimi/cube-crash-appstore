@@ -1,0 +1,13 @@
+{
+  "status": "Forest design candidate for user review",
+  "source_capture": "../2026-11-09-app-store-real-v3/captures/01-forest-bee.png",
+  "capture_time_seconds": 53.5,
+  "source_device": "physical iPhone 13 blue",
+  "frame": "Generated from original Forest main.png, pine1.png, journey@3x.png, approved Journey master and bee1.png references. Original files unchanged.",
+  "composition": "Exact recorded gameplay frame scaled once in center; generated surrounding frame restored only below y1680. HUD and all nine board rows visually verified preserved. Original screenshot lower decorative world edge covered by promotional footer.",
+  "output": "forest-real-gameplay.png",
+  "size": [
+    1170,
+    2532
+  ]
+}

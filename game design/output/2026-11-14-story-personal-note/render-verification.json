@@ -1,0 +1,44 @@
+[
+  {
+    "extraBold" : true,
+    "medium" : true,
+    "missingImages" : 0,
+    "outsideViewport" : [
+
+    ],
+    "page" : "01-a-note-from-jimi.html",
+    "paragraphs" : [
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "18px",
+        "text" : "I made Stack to Six.\nNala kept me company.\nAnd kept the naps on schedule.",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "18px",
+        "text" : "Here’s to little breaks\nand “just one more round.”",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "13px",
+        "text" : "Tap Tap Design · Made in Croatia",
+        "weight" : "500"
+      }
+    ],
+    "unit" : {
+      "bottom" : 645.78125,
+      "height" : 415.5625,
+      "left" : 32,
+      "right" : 358,
+      "top" : 230.21875,
+      "width" : 326,
+      "x" : 32,
+      "y" : 230.21875
+    }
+  }
+]

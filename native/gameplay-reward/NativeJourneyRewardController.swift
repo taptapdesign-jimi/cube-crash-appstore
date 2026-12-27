@@ -100,8 +100,8 @@ final class NativeJourneyRewardController:UIViewController,UIGestureRecognizerDe
             reducedMotion ? 0.16:Self.svgExitAnticipation+(NativeMagicCardSource.end-NativeMagicCardSource.hold)*Self.svgExitTimeScale)+0.08
     }
     private let collectBack=UIImageView()
-    private let headingLabel=NativeRewardHeadingLabel()
-    private let subtitle=UILabel(),coach=UILabel()
+    private let introHeading=NativeRewardHeadingLabel(),headingLabel=NativeRewardHeadingLabel()
+    private let introSubtitle=UILabel(),subtitle=UILabel(),coach=UILabel()
     private lazy var coachPaper=NativeSettingsPaperSurface(image:assets.image("assets/modals/paper.png",densityAware:true))
     private let coachCaption=UILabel()
     private let foil=NativeRewardFoil()
@@ -147,9 +147,9 @@ final class NativeJourneyRewardController:UIViewController,UIGestureRecognizerDe
     override func viewDidLoad() {
         super.viewDidLoad();view.backgroundColor=UIColor(red:243/255,green:238/255,blue:232/255,alpha:1)
         paper=NativeAppPaperSurface(artwork:assets);view.addSubview(paper)
-        for label in [headingLabel,subtitle,coach] {label.textAlignment = .center;label.isUserInteractionEnabled=false;view.addSubview(label)}
-        headingLabel.text="New Reward";headingLabel.textColor=NativeTextPalette.accentOrange
-        subtitle.text="Tap the card to reveal";subtitle.textColor=NativeTextPalette.subtitle
+        for label in [introHeading,introSubtitle,headingLabel,subtitle,coach] {label.textAlignment = .center;label.isUserInteractionEnabled=false;view.addSubview(label)}
+        introHeading.text="New Reward";introHeading.textColor=NativeTextPalette.accentOrange
+        introSubtitle.text="Tap the card to reveal";introSubtitle.textColor=NativeTextPalette.subtitle
         coach.text="Tap to collect";coach.accessibilityIdentifier="native.reward.coach-copy"
         coach.textColor = .clear;coach.alpha=0;coach.isAccessibilityElement=true
         coach.layer.zPosition=20;hand.layer.zPosition=30
@@ -177,8 +177,8 @@ final class NativeJourneyRewardController:UIViewController,UIGestureRecognizerDe
         unlockedRotor.layer.addSublayer(glow)
         unlockedRotor.layer.addSublayer(holo)
         tap=UITapGestureRecognizer(target:self,action:#selector(tapped));pan=UIPanGestureRecognizer(target:self,action:#selector(panned(_:)));tap.delegate=self;pan.delegate=self;tap.require(toFail:pan);hero.addGestureRecognizer(tap);hero.addGestureRecognizer(pan)
-        ownedLayers=[view.layer,headingLabel.layer,subtitle.layer,hero.layer,pose.layer,interim.layer,unlocked.layer,interimRotor.layer,unlockedRotor.layer,front.layer,collectBack.layer,hand.layer,coach.layer,glow,holo,coachPaper.layer,coachCaption.layer]
-        headingLabel.layer.opacity=0;subtitle.layer.opacity=0;hero.layer.opacity=0;front.layer.opacity=0;collectBack.layer.opacity=0
+        ownedLayers=[view.layer,introHeading.layer,introSubtitle.layer,headingLabel.layer,subtitle.layer,hero.layer,pose.layer,interim.layer,unlocked.layer,interimRotor.layer,unlockedRotor.layer,front.layer,collectBack.layer,hand.layer,coach.layer,glow,holo,coachPaper.layer,coachCaption.layer]
+        introHeading.layer.opacity=0;introSubtitle.layer.opacity=0;headingLabel.layer.opacity=0;subtitle.layer.opacity=0;hero.layer.opacity=0;front.layer.opacity=0;collectBack.layer.opacity=0
         applyFace(interim,scale:1,y:40,z:0,x:0,ry:0)
         applyFace(unlocked,scale:0,y:22,z:tilt.entryZ,x:tilt.entryX,ry:tilt.entryY,depth:-180)
         let paths=[cardPath,maskPath,"assets/hand-pointer.png",Self.collectBackAssetPath]
@@ -217,8 +217,11 @@ final class NativeJourneyRewardController:UIViewController,UIGestureRecognizerDe
         func place(_ target:UIView,_ rect:CGRect) {
             target.bounds=CGRect(origin:.zero,size:rect.size);target.center=CGPoint(x:rect.midX,y:rect.midY)
         }
-        place(headingLabel,layout.title);place(subtitle,layout.subtitle);place(hero,layout.hero)
-        headingLabel.font=assets.font(size:layout.titleFont,weight:"ExtraBold");subtitle.font=assets.font(size:layout.subtitleFont,weight:"SemiBold")
+        let titleFont=assets.font(size:layout.titleFont,weight:"ExtraBold")
+        let subtitleFont=assets.font(size:layout.subtitleFont,weight:"SemiBold")
+        for label in [introHeading,headingLabel] {place(label,layout.title);label.font=titleFont}
+        for label in [introSubtitle,subtitle] {place(label,layout.subtitle);label.font=subtitleFont}
+        place(hero,layout.hero)
         place(pose,hero.bounds);interim.bounds=hero.bounds;interim.center=CGPoint(x:hero.bounds.midX,y:hero.bounds.midY);unlocked.bounds=hero.bounds;unlocked.center=interim.center
         place(interimRotor,interim.bounds);place(unlockedRotor,unlocked.bounds)
         front.bounds=unlocked.bounds;front.center=CGPoint(x:unlocked.bounds.midX,y:unlocked.bounds.midY);front.transform=CGAffineTransform(translationX:0,y:-4).scaledBy(x:NativeRewardPresentation.unlockedArtworkScale,y:NativeRewardPresentation.unlockedArtworkScale)
@@ -250,8 +253,8 @@ final class NativeJourneyRewardController:UIViewController,UIGestureRecognizerDe
         guard !started,!disposed,!revealRunning,!revealed,!resolved else{return};started=true;phase="entering"
         onSoundMoment?("modal-open",0,generation)
         onSoundMoment?("new-card-happy",0,generation);onHaptic?("medium")
-        enterHeading(delay:0)
-        enterSubtitle(delay:initialSubtitleEntryDelay)
+        enterHeading(introHeading,delay:0)
+        animateCaption(introSubtitle.layer,delay:initialSubtitleEntryDelay)
         later("initial-card",after:0.16) { [weak self] in
             guard let self else{return};self.initialCardAdmitted=true
             self.pose.layer.transform=CATransform3DIdentity;self.hero.layer.opacity=1
@@ -350,7 +353,7 @@ final class NativeJourneyRewardController:UIViewController,UIGestureRecognizerDe
             guard let self else{return}
             self.magic.play(from:NativeMagicCardSource.hold,to:NativeMagicCardSource.end,reduced:self.reducedMotion,durationScale:Self.svgExitTimeScale)
         }
-        headingLabel.layer.opacity=0;subtitle.layer.opacity=0
+        exitIntroCaptions()
         animate(unlocked.layer,"opacity",from:0,to:1,duration:0.001,delay:unlockedDelay)
         let unlockedTextColor=NativeTextPalette.accentOrange
         headingLabel.text=rarity=="legendary" ? "Legendary!":"Common"
@@ -361,8 +364,8 @@ final class NativeJourneyRewardController:UIViewController,UIGestureRecognizerDe
         subtitle.attributedText=copy
         let enter=reducedMotion ? 0.16:NativeRewardMotion.cardEnterDuration
         animateCardEntrance(unlocked.layer,from:NativeRewardMotion.pose(scale:0,y:22,z:tilt.entryZ,x:tilt.entryX,ry:tilt.entryY,depth:-180),to:NativeRewardMotion.pose(scale:1.17,y:40,z:tilt.restZ,x:tilt.restX,ry:tilt.restY),delay:unlockedDelay)
-        enterHeading(delay:headingEntryDelay)
-        enterSubtitle(delay:subtitleEntryDelay)
+        enterHeading(headingLabel,delay:headingEntryDelay)
+        animateCaption(subtitle.layer,delay:subtitleEntryDelay)
         later("reveal-haptic",after:0.176){ [weak self] in self?.onHaptic?("light") }
         if rarity=="legendary" {
             later("unlocked-effects",after:unlockedDelay+enter) { [weak self] in
@@ -586,30 +589,42 @@ final class NativeJourneyRewardController:UIViewController,UIGestureRecognizerDe
     private func spatial(scale:Double=1,scaleX:Double?=nil,scaleY:Double?=nil,y:Double=0,z:Double=0,x:Double=0,ry:Double=0,depth:Double=0)->CATransform3D {
         NativeRewardMotion.pose(scale:scale,scaleX:scaleX,scaleY:scaleY,y:y,z:z,x:x,ry:ry,depth:depth).transform
     }
-    private func enterHeading(delay:Double) {
-        headingLabel.layer.transform=CATransform3DIdentity
-        headingLabel.setNeedsLayout();headingLabel.layoutIfNeeded()
+    private func enterHeading(_ label:NativeRewardHeadingLabel,delay:Double) {
+        label.layer.transform=CATransform3DIdentity
+        label.setNeedsLayout();label.layoutIfNeeded()
         if reducedMotion {
-            headingLabel.glyphs.forEach{$0.layer.opacity=1;$0.layer.transform=CATransform3DIdentity}
-            enterCaption(headingLabel.layer,delay:delay);return
+            animateCaption(label.layer,delay:delay);return
         }
-        headingLabel.layer.opacity=1
+        label.layer.opacity=1
         let start=CACurrentMediaTime()
-        for (index,glyph) in headingLabel.glyphs.enumerated() {
-            enterCaption(glyph.layer,delay:delay+Double(index)*Self.titleLetterStagger,startTime:start)
+        for (index,glyph) in label.glyphs.enumerated() {
+            animateCaption(glyph.layer,delay:delay+Double(index)*Self.titleLetterStagger,startTime:start)
         }
     }
-    private func enterSubtitle(delay:Double) {enterCaption(subtitle.layer,delay:delay)}
-    private func enterCaption(_ layer:CALayer,delay:Double,startTime:Double?=nil) {
-        let sample=JimiV9Motion.sampledTrack(JimiV9Motion.navigationCaption(entering:true,reducedMotion:reducedMotion))
+    private func exitIntroCaptions() {
+        let start=CACurrentMediaTime()
+        let duration=JimiV9Motion.navigationCaption(entering:false,reducedMotion:reducedMotion).duration
+        let layers=reducedMotion ? [introHeading.layer]:introHeading.glyphs.reversed().map(\.layer)
+        // Fit the reverse letter wave before the unlocked title begins.
+        let steps=Double(max(1,layers.count-1))
+        let stagger=min(Self.titleLetterStagger,max(0,headingEntryDelay-duration)/steps)
+        introHeading.accessibilityElementsHidden=true
+        introSubtitle.accessibilityElementsHidden=true
+        for (index,layer) in layers.enumerated() {
+            animateCaption(layer,delay:Double(index)*stagger,entering:false,startTime:start)
+        }
+        animateCaption(introSubtitle.layer,delay:0,entering:false,startTime:start)
+    }
+    private func animateCaption(_ layer:CALayer,delay:Double,entering:Bool=true,startTime:Double?=nil) {
+        let sample=JimiV9Motion.sampledTrack(JimiV9Motion.navigationCaption(entering:entering,reducedMotion:reducedMotion))
         let times=(0..<sample.poses.count).map{Double($0)/Double(sample.poses.count-1)}
         let values=sample.poses.map {pose -> NSValue in
             let transform=CATransform3DScale(CATransform3DMakeTranslation(pose.x,pose.y,0),pose.scaleX,pose.scaleY,1)
             return NSValue(caTransform3D:transform)
         }
         let start=startTime ?? CACurrentMediaTime()
-        keyframes(layer,"transform",values:values,times:times,duration:sample.duration,delay:delay,final:NSValue(caTransform3D:CATransform3DIdentity),startTime:start)
-        keyframes(layer,"opacity",values:sample.poses.map{$0.opacity},times:times,duration:sample.duration,delay:delay,final:1,startTime:start)
+        keyframes(layer,"transform",values:values,times:times,duration:sample.duration,delay:delay,final:entering ? NSValue(caTransform3D:CATransform3DIdentity):values.last,startTime:start)
+        keyframes(layer,"opacity",values:sample.poses.map{$0.opacity},times:times,duration:sample.duration,delay:delay,final:entering ? 1:0,startTime:start)
     }
     private func animateCardEntrance(_ layer:CALayer,from:NativeRewardMotion.Pose,to:NativeRewardMotion.Pose,delay:Double=0,fromRest:Bool=false) {
         let curve:(Double)->Double=reducedMotion ? JimiV9Motion.Ease.powerOut(2).value:(fromRest ? NativeRewardMotion.cardRestBounceProgress:NativeRewardMotion.cardEnterProgress)
@@ -666,7 +681,7 @@ final class NativeJourneyRewardController:UIViewController,UIGestureRecognizerDe
         }
     }
     private func cancelTasks(){for task in tasks.values {task.cancel()};tasks.removeAll()}
-    private func removeAnimations(){headingLabel.glyphs.forEach{$0.layer.removeAllAnimations()};foil.stop();magic.stop();unlockedEffects.stop();for layer in ownedLayers {layer.removeAllAnimations()}}
+    private func removeAnimations(){(introHeading.glyphs+headingLabel.glyphs).forEach{$0.layer.removeAllAnimations()};foil.stop();magic.stop();unlockedEffects.stop();for layer in ownedLayers {layer.removeAllAnimations()}}
     private func settle(_ action:Action){guard !disposed else{return};let callback=onFinish;onFinish=nil;dispose(notify:false);callback?(action)}
     func dispose(notify:Bool=true){guard !disposed else{return};disposed=true;magicPreparationWaiters.removeAll();phase="disposed";epoch &+= 1;cancelTasks();removeAnimations();resources.release(resourceOwner);preparationLease.cancel();preparedImages.removeAll();maskImage=nil;glow.contents=nil;magic.dispose();unlockedEffects.dispose();front.image=nil;collectBack.image=nil;hand.image=nil;holo.mask=nil;for observer in observations {NotificationCenter.default.removeObserver(observer)};observations.removeAll();onSoundMoment=nil;onHaptic=nil;onAssetFailure=nil;onCollectStarted=nil;let callback=onFinish;onFinish=nil;if notify {callback?(.cancelled)}}
 }

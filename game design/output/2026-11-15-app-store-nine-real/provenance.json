@@ -1,0 +1,65 @@
+{
+  "status": "Nine marketing concepts for review; no publication or runtime integration.",
+  "output_dimensions": [
+    1170,
+    2532
+  ],
+  "geometry": "Raw CGImage pixel dimensions for every original screen and artwork. Uniform scaling and rotation only. Backgrounds now use uniform cover crop. No nonuniform world/screen transforms. See uniform-scaling-audit.json.",
+  "spaceship": {
+    "source": "screens/spaceship-gameplay.mov",
+    "seconds": 146.75,
+    "frame": "screens/spaceship-pull.png",
+    "provenance": "Actual retained Native iPhone13 Simulator, Area55 board23; real authored beam and dice/debris capture. No generated or composited effect."
+  },
+  "fresh_screens": [
+    "journey",
+    "forest-arena",
+    "beach-arena",
+    "area55-arena",
+    "backpack",
+    "arcade"
+  ],
+  "arenas": "Three original full Native screenshots uniformly fitted in an editorial overview.",
+  "legendary": "Original assets/colelctibles/Area55/legendary/06-gold@2x.png; NativeJourneyContent identifies art06 as Peekaboo.",
+  "prior_sources": "Gameplay and WeeBee retain physical-phone video captures; Fishy remains the previously declared original-animation-frame composition over the real Beach screen.",
+  "backgrounds": "Previously generated built-in imagegen background plates, now uniformly cropped. No new generation in this revision.",
+  "capture_state": "Normal gameplay used to capture Spaceship, board23 score45 to405, saved through ordinary Exit. No profile reset/restore. Independent app-container replacement during capture; current canonical slots re-resolved and valid.",
+  "outputs": [
+    {
+      "file": "01-play.png",
+      "sha256": "67f2d0d2d59500fe859b0e10bc69b8ac836cc73552fd40a5137eb5319d12227e"
+    },
+    {
+      "file": "02-wee-bee.png",
+      "sha256": "0def6bfba333fc9c3c28a5e02553b8b2f7919bc2a2444eff68cb38d6c8d075ba"
+    },
+    {
+      "file": "03-beach-fishy.png",
+      "sha256": "63243a9e7dc6537b265b6811bfdde4633d06c111da430f77d3871468c498ebb1"
+    },
+    {
+      "file": "04-area55-spaceship.png",
+      "sha256": "b57a3a61b04afa9f844d3bcf41befe67154bc4286162da89f0496fc96c0017f6"
+    },
+    {
+      "file": "05-backpack.png",
+      "sha256": "c983992cab1164bf8d05db0d024838235e1d733ed25f2197b88a7b7b91ce5073"
+    },
+    {
+      "file": "06-journey.png",
+      "sha256": "d9bee624aaf46e45207998309329ac5c1d846b57b7ffd680f5d2b0a9c4a317f2"
+    },
+    {
+      "file": "07-arenas.png",
+      "sha256": "24cbe55a8fc13c948bc7f6d4163a11f3180d5fc3c7b80fa739137066331ec4b3"
+    },
+    {
+      "file": "08-arcade.png",
+      "sha256": "82e08be83b2b921a7c2385d887810cc97796a8d51e06919f94a1073b9675e760"
+    },
+    {
+      "file": "09-legendary-peekaboo.png",
+      "sha256": "399a8ee1bda06820bbfc5065f39996c3d5bb07194e80aa9ebb46d8c12211252a"
+    }
+  ]
+}

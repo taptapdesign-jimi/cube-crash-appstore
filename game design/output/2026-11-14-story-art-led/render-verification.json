@@ -1,0 +1,156 @@
+[
+  {
+    "extraBold" : true,
+    "medium" : true,
+    "missingImages" : 0,
+    "outsideViewport" : [
+
+    ],
+    "page" : "01-the-late-nights-and-the-naps.html",
+    "paragraphs" : [
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "18px",
+        "text" : "I’m Jimi. This is Nala.\nI hope our little game gives you\na good reason for one more round.",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "16px",
+        "text" : "Thanks for playing.\nJimi & Nala\n",
+        "weight" : "700"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "13px",
+        "text" : "Tap Tap Design · Made with love in Croatia",
+        "weight" : "500"
+      }
+    ],
+    "unit" : {
+      "bottom" : 676.5,
+      "height" : 474,
+      "left" : 25,
+      "right" : 365,
+      "top" : 202.5,
+      "width" : 340,
+      "x" : 25,
+      "y" : 202.5
+    }
+  },
+  {
+    "extraBold" : true,
+    "medium" : true,
+    "missingImages" : 0,
+    "outsideViewport" : [
+
+    ],
+    "page" : "02-a-little-help-from-nala.html",
+    "paragraphs" : [
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "14px",
+        "text" : "Behind the game",
+        "weight" : "700"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "18px",
+        "text" : "One little idea.\nA year of late nights.\nA dog who slept through most of it.",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "18px",
+        "text" : "That’s how Stack to Six came to life.",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "16px",
+        "text" : "Hope it makes you smile.\nJimi & Nala",
+        "weight" : "700"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "13px",
+        "text" : "Tap Tap Design · Made with love in Croatia",
+        "weight" : "500"
+      }
+    ],
+    "unit" : {
+      "bottom" : 721.5,
+      "height" : 564,
+      "left" : 25,
+      "right" : 365,
+      "top" : 157.5,
+      "width" : 340,
+      "x" : 25,
+      "y" : 157.5
+    }
+  },
+  {
+    "extraBold" : true,
+    "medium" : true,
+    "missingImages" : 0,
+    "outsideViewport" : [
+
+    ],
+    "page" : "03-something-worth-making.html",
+    "paragraphs" : [
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "14px",
+        "text" : "A note from the creator",
+        "weight" : "700"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "18px",
+        "text" : "I’m Jimi. I made Stack to Six.\nNala kept me company,\none nap at a time.",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "18px",
+        "text" : "I hope our little world gives you\na good reason for one more round.",
+        "weight" : "500"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "16px",
+        "text" : "Thanks for being here.",
+        "weight" : "700"
+      },
+      {
+        "color" : "rgb(207, 147, 115)",
+        "font" : "Baloo",
+        "size" : "13px",
+        "text" : "Tap Tap Design · Made with love in Croatia",
+        "weight" : "500"
+      }
+    ],
+    "unit" : {
+      "bottom" : 725.609375,
+      "height" : 572.234375,
+      "left" : 25,
+      "right" : 365,
+      "top" : 153.375,
+      "width" : 340,
+      "x" : 25,
+      "y" : 153.375
+    }
+  }
+]

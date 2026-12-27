@@ -1,3 +1,136 @@
+## 2026-12-28 · Privacy Policy and Game Support published
+
+Published the redesigned canonical pages through the signed-in cPanel
+File Manager. Both live pages and all 13 deployed files matched the release
+package over HTTPS. On live Safari, the Game Support illustration opened
+the Privacy Policy and the Privacy Policy illustration jumped to its
+summary. Previous live HTML and logo are backed up in
+`/tmp/sts-app-style/pre-deploy/`.
+
+## 2026-12-28 · App-styled Privacy Policy and Game Support draft
+
+The canonical web package now uses the app's Baloo 2 typography, paper
+texture, orange and cocoa palette, current logo and Jimbo/Nala Journey
+reading artwork on Privacy Policy, with Jimbo and Nala laughing over
+a book on a small Forest island. Game Support uses the original Logo Addons
+illustration of Jimbo asleep in his orange armchair, restored to a 1100 ×
+1430 transparent image for the expanded hero. Both heroes use the
+Home cloud behind the artwork and share the responsive layout and local font.
+The full-width layout uses a left-aligned logo, right-aligned navigation,
+and the app paper texture behind the entire page. Both pages use two
+CSS cloud layers with gentle drift, scroll-linked depth where supported,
+soft fades beyond the hero edges,
+and static clouds with Reduce Motion. The local motion script adds gentle
+pointer-driven 3D tilt to the hero artwork and different pointer offsets
+and turns to the cloud layers. Browser checks cover mouse motion, reset,
+scroll depth, and Reduced Motion on both pages. The reading content aligns with
+the hero, with no border at the handoff. Both illustrations use up to twice
+the previous display width, capped by the available viewport.
+The Privacy Policy footer badge reads Effective at launch · January 2027. The canonical
+links and the policy and support body copy are preserved. Privacy Contact uses the Native sculpted orange and cream CTA faces for
+Email us and Game Support, with the original destinations. Game Support
+uses the orange CTA for Email Support. The mailto address and subject are
+preserved. The draft was checked at 320, 390, 820 and 1440 px, including font loading
+and reciprocal navigation. The public pages still require hosting access
+for upload. Preview evidence: /tmp/sts-app-style/.
+
+## 2026-12-28 · New Reward captions exit on reveal
+
+Tapping a revealable reward card now sends the visible New Reward title
+and its instruction through the shared reverse navigation caption track.
+The title letters exit in a short reverse wave before the existing unlocked
+title entry. Reduced Motion fades the two captions. Both caption pairs
+follow the reward's existing pause and teardown. Card, cue and unlock
+timings use the existing paths. All 34 Native reward tests passed, including
+the caption tracks and repeated phone/tablet collection. Fast and full QA
+and the Native target audit passed. The normal Debug app installed and
+launched on the retained iPhone 13 and iPad A16 Simulators with matching
+build and save hashes. The iPhone showed Silent Mode On.
+Evidence: /tmp/sts-reward-caption/.
+
+## 2026-12-27 · App Store Privacy and Support web design
+
+The canonical FTP package in `release/stacktosix-privacy-policy/` now uses
+the current Stack to Six logo and Jimbo/Nala Journey artwork. Privacy and
+Support share a responsive stylesheet, reciprocal navigation and local
+assets. The repository's policy and support copy, effective date and
+canonical URLs are preserved. Browser checks passed at 320, 390, 820 and
+1440 px, including both navigation links, local artwork and no horizontal
+overflow. The public server still serves the pre-redesign pages. The redesigned
+package is a draft while the user compares four PNG concepts in
+/tmp/sts-policy-redesign/concepts/.
+
+## 2026-12-27 · Forest carved End of Road artwork
+
+The Native Forest ending uses the selected carved cocoa sign island at 1×
+and 2× (200 × 218 and 400 × 436). The original is retained as a separate
+asset. The phone and iPad endings use the existing final-Stage layout,
+cloud layering, scroll extent and artwork lease. The focused Native Forest
+test passed and its phone and iPad viewport renders were inspected beside
+Stages 09 and 10. Fast QA, full QA and the Native asset audit passed.
+The normal Debug build of com.taptapdesign.stacktosix.native installed
+over the retained iPhone 13 and iPad A16 Simulator apps. The packaged
+2× bytes and pre/post-install save hashes matched on both. Both
+launched normally and the iPhone showed Silent Mode On.
+Evidence: /tmp/sts-forest-carved/.
+
+## 2026-12-24 · Native Release installed on iPhone 13 blue
+
+Built the current working tree for the physical iPhone 13 blue. Source and
+compiled Native audits passed, strict signing verification passed, and the
+signed Release installed over the existing Native app. Both canonical saves
+matched the pre-install snapshot byte for byte immediately after installation.
+SpringBoard denied launch with a signing, entitlements, or developer-trust
+error. The embedded profile includes the phone and the bundle ID matches.
+User action on the phone may be required to trust the developer.
+Build, install, and save evidence: /tmp/sts-iphone-dec24/.
+
+## 2026-12-13 · iPad Journey island placement and Area 55 flag
+
+Forest moved 8 points up and Beach 8 points down in the iPad Journey hub.
+Their island, flag and interaction geometry share the new offsets. Area
+55 retained its row position. Its flag now rests at 6 degrees on iPad
+(previously 2), with the left edge raised about the original right pivot.
+The existing flag sway is centered on the new rest angle. Phone hub
+positions and the phone flag angle retain their existing settings.
+
+Full QA and the focused deferred-layout flag test passed. Normal native
+builds installed with matching save hashes on the iPad A16 and retained
+iPhone Simulators. iPhone Silent Mode was on. Visually checked the updated
+Journey hub on iPad and left it open. Logs: /tmp/sts-journey-eight-point/
+and /tmp/sts-journey-area55-tilt/.
+
+## 2026-12-13 · Three-column Arcade Box modal on iPad
+
+The in-game Box now shares the iPad Backpack paper width and three
+columns. Five dice fit in two rows (three and two). Larger collections
+retain scrolling and the curved edge. The phone modal remains two
+columns. No collection contents, unlock, gameplay or save logic changed.
+
+All 11 focused Arcade Crate tests and full deterministic QA passed.
+Verified the rendered three-column modal on the iPad A16 test host
+(/tmp/sts-ipad-box-grid/expanded-preview.png) and five-die row fit.
+Normal Debug installed on iPad and retained iPhone Simulators, with
+save hashes matching before and after each installation. The iPad is
+open on Slow Burn; the first-play tutorial withheld the live Box.
+iPhone Silent Mode verified on. Logs: /tmp/sts-ipad-box-grid/.
+
+## 2026-12-13 · iPad Barrel and TNT smoke and flying dice
+
+Barrel and core TNT smoke sprites grow 20% on iPad. Barrel's flying dice
+use the live board die side, including when Source shake removes the tablet
+projection. The original TNT's flying dice grow at least 20% and use the
+live board width as the scale floor. This is presentation only. Phone sizes,
+wood debris, captions, flight lanes, timing and gameplay rules retain their
+existing behavior.
+
+Both iPad A16 Simulator Last Merge routes were exercised. The smoke and
+larger flying dice were visible in each, and Barrel advanced to its reward.
+All 28 focused tests, Native source audit and full deterministic QA passed.
+The retained iPhone Simulator launched with matching saves and Silent Mode.
+Physical build compiled but device delivery is pending macOS signing
+approval. Logs: /tmp/sts-ipad-finale-size/.
+
 ## 2026-12-13 · Two-handed iPad rotation and twinkles
 
 The iPadOS 26 sideways startup prompt centers a two-handed portrait-turn
@@ -79,6 +212,16 @@ opens on the iPad. Reinstalled the same build with CoreDevice transport
 verified as wired. Both save files matched through installation and remote
 launch. USB receipt: /tmp/sts-ipad-usb.98LrAI/delivery.log.
 Initial receipt: /tmp/sts-ipad-03a1d4fe/delivery.log.
+
+## 2026-12-12 · Story portfolio Simulator recordings
+
+Captured the native Home carousel, Settings and mode-entry flows on the
+existing iPhone 13 and an iPad Pro 11-inch (M5) Simulator. Installed the
+already-built, verified `com.taptapdesign.stacktosix.native` app from the
+retained iPhone Simulator onto the iPad Simulator for capture. The iPad
+ends in the Journey hub and the iPhone in the Arcade hub. The Story
+project embeds the muted recordings. No game source or physical device
+changes.
 
 ## 2026-12-12 · Player-led Journey reward and Clean Board pass
 

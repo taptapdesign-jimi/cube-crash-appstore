@@ -1,0 +1,142 @@
+{
+  "font": "Baloo2 Medium 18 / ExtraBold 32, with documented heading and metadata variations",
+  "bodyColor": "#CF9373",
+  "accent": "#E77449",
+  "scope": "Offline PNG concepts only. No runtime modifications. Original images and fonts loaded directly.",
+  "concepts": [
+    {
+      "id": 1,
+      "name": "the-story-simple",
+      "file": "01-the-story-simple.html",
+      "note": "Closest to current modal; shorter copy, original flush-bottom laptop artwork and separate fact."
+    },
+    {
+      "id": 2,
+      "name": "hello-from-us",
+      "file": "02-hello-from-us.html",
+      "note": "Welcoming wave above paper; playful supervisor copy, one simple card."
+    },
+    {
+      "id": 3,
+      "name": "meet-the-team",
+      "file": "03-meet-the-team.html",
+      "note": "Two cast sections use the thinking and pointing poses, concise role-based copy."
+    },
+    {
+      "id": 4,
+      "name": "made-with-company",
+      "file": "04-made-with-company.html",
+      "note": "One warm island hero at the center, two concise text groups and integrated fact."
+    },
+    {
+      "id": 5,
+      "name": "three-little-chapters",
+      "file": "05-three-little-chapters.html",
+      "note": "Three short chapters, each tied to one existing character pose; no dates or new story claims."
+    },
+    {
+      "id": 6,
+      "name": "thanks-for-playing",
+      "file": "06-thanks-for-playing.html",
+      "note": "Thank-you-first version with laughing duo and shorter friendly copy."
+    }
+  ],
+  "assets": {
+    "assets/tutorial/settings-plain@3x.png": {
+      "size": [
+        1080,
+        483
+      ],
+      "visibleBounds": [
+        32,
+        6,
+        996,
+        483
+      ]
+    },
+    "game design/output/jimbo-nala-both-wave-clip-on-20261110/jimbo-nala-both-wave.png": {
+      "size": [
+        1536,
+        1024
+      ],
+      "visibleBounds": [
+        10,
+        57,
+        1485,
+        971
+      ]
+    },
+    "game design/output/jimbo-nala-four-poses-20261110/04-zamisljeni.png": {
+      "size": [
+        1536,
+        1024
+      ],
+      "visibleBounds": [
+        95,
+        22,
+        1448,
+        997
+      ]
+    },
+    "game design/output/jimbo-nala-four-poses-20261110/02-dolje.png": {
+      "size": [
+        1536,
+        1024
+      ],
+      "visibleBounds": [
+        34,
+        62,
+        1470,
+        989
+      ]
+    },
+    "assets/tutorial/jimiinala@3x.png": {
+      "size": [
+        840,
+        840
+      ],
+      "visibleBounds": [
+        7,
+        5,
+        833,
+        833
+      ]
+    },
+    "game design/output/jimbo-nala-four-more-poses-20261110/06-fokusirani.png": {
+      "size": [
+        1536,
+        1024
+      ],
+      "visibleBounds": [
+        20,
+        84,
+        1492,
+        938
+      ]
+    },
+    "assets/tutorial/hi five@3x.png": {
+      "size": [
+        1110,
+        741
+      ],
+      "visibleBounds": [
+        22,
+        53,
+        1095,
+        682
+      ]
+    },
+    "game design/output/jimbo-nala-four-more-poses-20261110/05-smijeh.png": {
+      "size": [
+        1536,
+        1024
+      ],
+      "visibleBounds": [
+        45,
+        63,
+        1452,
+        975
+      ]
+    }
+  }
+}

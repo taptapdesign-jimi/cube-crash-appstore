@@ -26,15 +26,16 @@ enum NativeTabletLayout {
     // Current iPad Barrel is the shared smoke baseline on the390pt canvas.
     // Full-screen projection remains separate; captions and debris never use it.
     static let barrelSmokePresentationScale:CGFloat=1.694*1.15*1.30*1.20*0.85
+    private static let tabletExplosionSmokeBoost: CGFloat = 1.20
     static func barrelSmokeScale(_ size:CGSize)->CGFloat {
-        barrelSmokePresentationScale*(applies(size) ? 1:0.70)
+        barrelSmokePresentationScale*(applies(size) ? tabletExplosionSmokeBoost:0.70)
     }
     static func smokeSpriteBoost(_ size:CGSize)->CGFloat {
         // Live Barrel shake retains an unprojected smoke carrier. Core TNT's
         // parent still projects dice/glyphs; cancel that projection only here.
         let baseline=barrelSmokePresentationScale*0.80*0.70*1.20/(1.4*1.2*1.2)
         // Phone TNT uses the same smoke scale as the phone Barrel owner.
-        return applies(size) ? baseline/animationScale(size):baseline*0.70
+        return applies(size) ? baseline*tabletExplosionSmokeBoost/animationScale(size):baseline*0.70
     }
     static func smokeVerticalOffset(_ size:CGSize)->CGFloat {applies(size) ? animationViewport(size).height*0.1:0}
     static func tntSmokeVerticalOffset(_ size:CGSize)->CGFloat {

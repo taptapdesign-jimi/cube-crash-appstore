@@ -1,0 +1,16 @@
+{
+  "source": "settings-source.png, simctl capture of retained Native QA iPhone 13 on 2026-11-14",
+  "scope": "Three design prototypes, no Native code/build/install changes. Upper Settings cards are the untouched actual capture. Current DEV gear remains in screenshot.",
+  "fonts": [
+    "Baloo2-Medium.ttf",
+    "Baloo2-ExtraBold.ttf"
+  ],
+  "paper": "assets/modals/paper.png with NativeModalPaperView uniform opaque-inset cover recipe",
+  "cta": "assets/ui/native-end-run-cta-shallow-v4/primary/restart-240-4x.png",
+  "copy": [
+    "Tap Tap Design is my one-person studio in Croatia.",
+    "For a year and a half, Stack to Six filled my days and quite a few nights. I dreamed it up, designed it, built it and crafted every animation.",
+    "A thousand games later, I still fall for “just one more round.” Apparently, that applies to making games, too.",
+    "Nala is my dog and constant sidekick. I made the game. She made sure I never worked alone."
+  ]
+}

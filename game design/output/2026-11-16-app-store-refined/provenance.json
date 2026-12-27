@@ -1,0 +1,87 @@
+{
+  "status": "Completed nine promotional PNG concepts for user visual review. Not published or integrated into the app.",
+  "validation": "PASS: nine RGB PNGs without alpha at1170x2532; unchanged eight image hashes; uniform scaling; revised Fishy full-size visual inspection; ZIP integrity.",
+  "fishy": {
+    "board_source": "screens/fishy-gameplay.mov",
+    "board_seconds": 1123.0,
+    "board_frame": "screens/fishy-real.png",
+    "bubble_source": "assets/shop/fish/bubbly-fast-hevc.mov",
+    "bubble_seconds": 1.1,
+    "bubble_frame": "screens/fishy-original-bubbles-1.10.png",
+    "presentation": "Editorial composition: original Native bubble frame over the full real Beach board with idle Fishy; five columns, proportional scaling, Native 1.10s bubble viewport transform. Not a single captured activation screenshot. No invented bubble artwork."
+  },
+  "spaceship": {
+    "source": "../2026-11-15-app-store-nine-real/screens/spaceship-gameplay.mov",
+    "seconds": 145.42,
+    "frame": "screens/frame-0145.42.png",
+    "presentation": "Single proportional crop before WOOMBUU text; original ship, dice, glow and board. No recreated effects."
+  },
+  "other_sources": "Existing gameplay, Wee Bee, Backpack, Journey, Forest and Arcade screenshots from previous sets. Original tutorial character cutouts and Peekaboo card. Background plates reused from previous set.",
+  "changes": "Fishy correction: full five-column board instead of enlarged three-column crop; dice approximately 43 percent smaller; original game bubbles added. Other eight images byte-identical to previous delivery.",
+  "runtime_changes": false,
+  "outputs": [
+    {
+      "file": "01-play.png",
+      "width": 1170,
+      "height": 2532,
+      "color": "RGB, no alpha",
+      "sha256": "53abf49363e3393f0afc943a22a984d2107af16cdc698bfe423dead98e632622"
+    },
+    {
+      "file": "02-wee-bee.png",
+      "width": 1170,
+      "height": 2532,
+      "color": "RGB, no alpha",
+      "sha256": "9248d2daa36a7be0e280e337c6788bbb3c1884c6b7cbdf234876779e3dd1facc"
+    },
+    {
+      "file": "03-beach-fishy.png",
+      "width": 1170,
+      "height": 2532,
+      "color": "RGB, no alpha",
+      "sha256": "c5d5fb318c0dba40ffa60c7c6a17c21351db0d9c501394049899133401012122"
+    },
+    {
+      "file": "04-area55-spaceship.png",
+      "width": 1170,
+      "height": 2532,
+      "color": "RGB, no alpha",
+      "sha256": "644b90d720dac12b77de8bc723b60dbb2e30e2335335f7961cc8b6faaa6538db"
+    },
+    {
+      "file": "05-backpack.png",
+      "width": 1170,
+      "height": 2532,
+      "color": "RGB, no alpha",
+      "sha256": "e07eafc02a29e6d51f9da09eb3696d451af30dda8323756801d9b5138cf1f605"
+    },
+    {
+      "file": "06-journey.png",
+      "width": 1170,
+      "height": 2532,
+      "color": "RGB, no alpha",
+      "sha256": "956f04595f71477dbb7ddb1bc19af4ffcd2b635265c553fa7a52a9643ab92f7b"
+    },
+    {
+      "file": "07-arenas.png",
+      "width": 1170,
+      "height": 2532,
+      "color": "RGB, no alpha",
+      "sha256": "bb5db68df36e9cb1fdfb921f47bd17ec50bd9585ecdbdf8fc9a12b0af115f2b9"
+    },
+    {
+      "file": "08-arcade.png",
+      "width": 1170,
+      "height": 2532,
+      "color": "RGB, no alpha",
+      "sha256": "ce023655c6212430593c90c398c66e7f206b41ef83682c4f11528004922c3146"
+    },
+    {
+      "file": "09-legendary-peekaboo.png",
+      "width": 1170,
+      "height": 2532,
+      "color": "RGB, no alpha",
+      "sha256": "7537d8f6b8e42a53196e9c6fc634064682efcea65d5464fb6bea12422eed2c33"
+    }
+  ]
+}

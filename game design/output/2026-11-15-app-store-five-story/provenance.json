@@ -1,0 +1,64 @@
+{
+  "status": "Five concept images for review, no runtime changes or publishing.",
+  "rendering": "Deterministic AppKit composition using original bitmap assets and original Baloo2 fonts; no image generation used for these five concepts.",
+  "screenshot_policy": "Whole screenshots are uniformly scaled. Rounded outer clip and foreground characters/sheet overlap are presentation layers; screenshot contents are not redrawn, stretched, or generated.",
+  "logo": "Original assets/logo-stacktosix@3x.png, uniformly scaled.",
+  "sheet": "Flat horizontal top, 42px upper corner radius, full bleed sides and bottom.",
+  "sources": [
+    {
+      "file": "game design/output/2026-11-15-app-store-five-story/sources/contact-0.png",
+      "sha256": "77c03cc7602e062c8ec9eda6fae9b0aff778f48abc9b069d94bf57dac1fe741e"
+    },
+    {
+      "file": "game design/output/2026-11-15-app-store-five-story/sources/02-cleared.png",
+      "sha256": "1f765693ed9b7eef9465c68f99bb9f5580d825062a8688f88f8c6de6a7bfddee"
+    },
+    {
+      "file": "game design/output/2026-11-15-app-store-five-story/sources/frame-0048.00.png",
+      "sha256": "ea2845e3e6bd98b344e6fc437ff15b5edd08a61694b1d25a348bad6c150c3e42"
+    },
+    {
+      "file": "game design/output/2026-11-15-app-store-five-story/sources/04-journey.png",
+      "sha256": "8c3920ad53c38a2ab98466fa224a58334685ea1600d1c10668c80d52d56718c2"
+    },
+    {
+      "file": "game design/output/2026-11-15-app-store-five-story/sources/03-special.png",
+      "sha256": "32851949e08ee58f3c95dfa11bdec143f9202d94bf72b0c2d2aff8707d819fd5"
+    },
+    {
+      "file": "game design/output/2026-11-15-app-store-five-story/sources/05-arcade-result.png",
+      "sha256": "95860bd4ea972d087373c11f34fecb1dade15e433766e913648dea3780eb13dd"
+    },
+    {
+      "file": "assets/logo-stacktosix@3x.png",
+      "sha256": "5d4eafde9e224d48aabb507bc8a4a9de1d89e78c3a9343f41687597b4b5cfeb4"
+    },
+    {
+      "file": "assets/tutorial/clear board@3x.png",
+      "sha256": "ca196453c158f04f81815b16fc80a338f8180bce9f2a748343775bfb4158dcb1"
+    },
+    {
+      "file": "assets/tutorial/clean board@3x.png",
+      "sha256": "a8d7c5f7b0fda5b8f115c34d8e5a233f669b0d7e62a6dcdb3fd9905ce2ebcf1d"
+    },
+    {
+      "file": "assets/tutorial/special dice@3x.png",
+      "sha256": "b60a4f53eabba05a71e1d0063d7c82f7addc3be55342ff774e51b5217f070007"
+    },
+    {
+      "file": "assets/tutorial/ekipa backpack@3x.png",
+      "sha256": "cfd322fab3627e4281795f3f6fec5bcb55bef560adb2d9f32334c49f1ae2fcaf"
+    },
+    {
+      "file": "assets/tutorial/hi five@3x.png",
+      "sha256": "b62b9ae474a6c624e7afcc9a023cd4a83c615b4b6c13da668c95fe221395cc2f"
+    }
+  ],
+  "capture_provenance": {
+    "frame-0048.00.png": "Physical iPhone capture from original Nov 9 recording, exact 48.0 second frame.",
+    "02-cleared.png": "Existing Native Simulator screenshot /private/tmp/tutorial-arcade-cleared-pureDice.png.",
+    "03-special.png": "Physical iPhone capture from existing app-store-real-v3, 53.5 seconds.",
+    "04-journey.png": "Physical iPhone capture from existing paper-story-v11, 32.0 seconds.",
+    "05-arcade-result.png": "Existing rendered Native UI QA screenshot /private/tmp/native-consistency-review/result-arcade-true-true.png; fixture score100, not a player score claim."
+  }
+}

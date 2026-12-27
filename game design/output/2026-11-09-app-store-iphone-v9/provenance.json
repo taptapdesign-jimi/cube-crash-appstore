@@ -1,0 +1,45 @@
+{
+  "status": "Working presentation concepts for user review, no App Store submission",
+  "changes": [
+    "Forest/Juice now use same large straight black phone working mockup",
+    "Real captured screen remains proportionally scaled and all9board rows visible",
+    "Accepted illustrated3D footers retained; original forest bushes and Beach palms only at bottom edges",
+    "Legendary hero-card v8 retained unchanged as third companion concept"
+  ],
+  "outputs": [
+    "01-forest-iphone.png",
+    "02-juice-iphone.png",
+    "03-legendary-cards.png"
+  ],
+  "captures": [
+    "../2026-11-09-app-store-real-v3/captures/01-forest-bee.png",
+    "../2026-11-09-app-store-real-v3/captures/04-beach-juice.png"
+  ],
+  "frame": {
+    "type": "Own vector working mockup, not an Apple marketing asset",
+    "source": "art/draw-frame.swift",
+    "screen_aperture": [
+      75,
+      79,
+      1170,
+      2532
+    ],
+    "native_size": [
+      1320,
+      2691
+    ],
+    "notch": "Working schematic presentation; replace with official artwork after authorization if chosen"
+  },
+  "apple_artwork": {
+    "download_url": "https://devimages-cdn.apple.com/design/resources/download/Bezel-iPhone-13.dmg",
+    "license": "App Store Marketing Artwork License Agreement",
+    "accepted": false,
+    "status": "Mount canceled at license. Asked user for explicit authorization; no response received before fallback. No official asset mounted/extracted/used.",
+    "terms_copy": "art/apple-artwork-license.txt"
+  },
+  "legendary": {
+    "source": "../2026-11-09-app-store-cards-v8/legendary-card-foreground.png",
+    "unchanged": true
+  },
+  "runtime_changes": false
+}

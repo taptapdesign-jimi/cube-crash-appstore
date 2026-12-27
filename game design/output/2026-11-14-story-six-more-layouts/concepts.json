@@ -1,0 +1,118 @@
+{
+  "font": "Original Baloo2 Medium, Bold, ExtraBold",
+  "bodyColor": "#CF9373",
+  "accent": "#E77449",
+  "scope": "Offline concept PNGs only. Original source image bytes preserved.",
+  "concepts": [
+    {
+      "id": 1,
+      "name": "pointing-to-the-story",
+      "file": "01-pointing-to-the-story.html",
+      "note": "Asymmetric heading with existing left-pointing pose; left aligned note and restrained footer."
+    },
+    {
+      "id": 2,
+      "name": "two-little-notes",
+      "file": "02-two-little-notes.html",
+      "note": "Two compact stacked notes, one for the duo and one for the origin; same type and original clipped duo."
+    },
+    {
+      "id": 3,
+      "name": "ten-and-one",
+      "file": "03-ten-and-one.html",
+      "note": "Time-led composition with two large numbers, accurate nearly-ten-years qualifier and high-five hero."
+    },
+    {
+      "id": 4,
+      "name": "a-little-imagination",
+      "file": "04-a-little-imagination.html",
+      "note": "Uses existing thought-bubbles artwork as narrative center, with its dreaming dog and game idea."
+    },
+    {
+      "id": 5,
+      "name": "supervisor-snapshot",
+      "file": "05-supervisor-snapshot.html",
+      "note": "Goofy portrait as a separate small snapshot above one concise story note; original face and heart preserved."
+    },
+    {
+      "id": 6,
+      "name": "just-one-more-tweak",
+      "file": "06-just-one-more-tweak.html",
+      "note": "Bottom-anchored note with laptop artwork perched on top, short first-person copy and quiet integrated fact."
+    }
+  ],
+  "assets": {
+    "game design/output/jimbo-nala-four-poses-20261110/03-lijevo.png": {
+      "size": [
+        1536,
+        1024
+      ],
+      "visibleBounds": [
+        25,
+        96,
+        1501,
+        926
+      ]
+    },
+    "game design/output/jimbo-nala-clip-on-20261110/jimbo-nala-clip-on.png": {
+      "size": [
+        1536,
+        1024
+      ],
+      "visibleBounds": [
+        55,
+        84,
+        1430,
+        932
+      ]
+    },
+    "game design/output/jimbo-nala-four-more-poses-20261110/08-high-five.png": {
+      "size": [
+        1536,
+        1024
+      ],
+      "visibleBounds": [
+        32,
+        73,
+        1515,
+        943
+      ]
+    },
+    "game design/output/2026-11-14-thought-bubbles/jimbo-nala-thought-bubbles-v2.png": {
+      "size": [
+        1199,
+        1312
+      ],
+      "visibleBounds": [
+        5,
+        5,
+        1198,
+        1311
+      ]
+    },
+    "game design/output/2026-11-13-goofy-nala/jimi-nala-goofy.png": {
+      "size": [
+        1571,
+        1001
+      ],
+      "visibleBounds": [
+        157,
+        6,
+        1414,
+        993
+      ]
+    },
+    "assets/tutorial/settings-plain@3x.png": {
+      "size": [
+        1080,
+        483
+      ],
+      "visibleBounds": [
+        32,
+        6,
+        996,
+        483
+      ]
+    }
+  }
+}

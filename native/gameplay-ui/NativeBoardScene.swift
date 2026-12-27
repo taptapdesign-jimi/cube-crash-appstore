@@ -10225,6 +10225,14 @@ final class NativeBoardScene: SKScene {
         })
     }
     private var finaleViewport:CGSize {NativeTabletLayout.animationViewport(size)}
+    var tabletFinaleBoardDieSide: CGFloat? {
+        NativeTabletLayout.applies(size) ? geometry?.tileSize : nil
+    }
+    private var tntFinaleDieScale: CGFloat {
+        guard NativeTabletLayout.applies(size) else { return 1 }
+        let reference = NativeTntFinale.referenceDieSide * NativeTabletLayout.animationScale(size)
+        return max(1.20, (tabletFinaleBoardDieSide ?? reference) / reference)
+    }
     private func coreTntFinale() {
         if sourceStackCoreFaceReceiptsEnabled {
             let late=engine.pendingSourceLateFinalMerge
@@ -10254,7 +10262,7 @@ final class NativeBoardScene: SKScene {
                 onTntGlyphClock?(clockID,NativeTntFinale.duration,true)
                 onSourcePresentationFailure?("source_tnt_direct_final_constructor_unavailable",generation);return
             }
-            let owner=NativeTntFinale(textures:textures,fontName:finaleFontName,viewport:finaleViewport,showsTitle:false,smokePresentationScale:NativeTabletLayout.smokeSpriteBoost(size),smokeVerticalOffset:NativeTabletLayout.tntSmokeVerticalOffset(size),usesCanonicalSmokeSize:true,
+            let owner=NativeTntFinale(textures:textures,fontName:finaleFontName,viewport:finaleViewport,showsTitle:false,smokePresentationScale:NativeTabletLayout.smokeSpriteBoost(size),smokeVerticalOffset:NativeTabletLayout.tntSmokeVerticalOffset(size),usesCanonicalSmokeSize:true,diePresentationScale:tntFinaleDieScale,
                 sourceConstruction:captured,sourceRandom:{[weak scope] in scope?.mathRandom.next() ?? .nan})
             sourceTntFinaleSourceConstructionCount+=1
             configureTntGlyphClock(owner,id:clockID);owner.setScale(NativeTabletLayout.animationScale(size));owner.zPosition=999998;effects.addChild(owner)
@@ -10282,7 +10290,7 @@ final class NativeBoardScene: SKScene {
             }
             return
         }
-        let owner = NativeTntFinale(textures: textures,fontName: finaleFontName,viewport: finaleViewport,showsTitle: onTntGlyphClock == nil,smokePresentationScale:NativeTabletLayout.smokeSpriteBoost(size),smokeVerticalOffset:NativeTabletLayout.tntSmokeVerticalOffset(size),usesCanonicalSmokeSize:true)
+        let owner = NativeTntFinale(textures: textures,fontName: finaleFontName,viewport: finaleViewport,showsTitle: onTntGlyphClock == nil,smokePresentationScale:NativeTabletLayout.smokeSpriteBoost(size),smokeVerticalOffset:NativeTabletLayout.tntSmokeVerticalOffset(size),usesCanonicalSmokeSize:true,diePresentationScale:tntFinaleDieScale)
         configureTntGlyphClock(owner)
         owner.setScale(NativeTabletLayout.animationScale(size));owner.zPosition = 999998; effects.addChild(owner)
         let receipt = beginVisual(); onRenderingDemand?(true)
@@ -11032,7 +11040,7 @@ final class NativeBoardScene: SKScene {
                 sourceRandom = {[weak scope] in scope?.mathRandom.next() ?? .nan}
                 sourceTntFinaleSourceConstructionCount+=1
             }
-            let owner = NativeTntFinale(textures: textures,fontName: finaleFontName,viewport: finaleViewport,showsTitle: onTntGlyphClock == nil,smokePresentationScale:NativeTabletLayout.smokeSpriteBoost(size),smokeVerticalOffset:NativeTabletLayout.tntSmokeVerticalOffset(size),usesCanonicalSmokeSize:true,
+            let owner = NativeTntFinale(textures: textures,fontName: finaleFontName,viewport: finaleViewport,showsTitle: onTntGlyphClock == nil,smokePresentationScale:NativeTabletLayout.smokeSpriteBoost(size),smokeVerticalOffset:NativeTabletLayout.tntSmokeVerticalOffset(size),usesCanonicalSmokeSize:true,diePresentationScale:tntFinaleDieScale,
                 sourceConstruction:sourceConstruction,sourceRandom:sourceRandom,random:draw)
             configureTntGlyphClock(owner,id:clockID); owner.setScale(NativeTabletLayout.animationScale(size));owner.zPosition = 999998; effects.addChild(owner)
             if sourceTntMainScope != nil {registerSourceCoreTntShakeTarget(owner,ownerID:plan.id,generation:plan.generation)}

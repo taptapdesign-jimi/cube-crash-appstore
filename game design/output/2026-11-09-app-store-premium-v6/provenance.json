@@ -1,0 +1,28 @@
+{
+  "status": "Single new design candidate, not accepted/published",
+  "rejected_direction": "Do not reuse v5 tilted tray, flat green-gradient poster and oversized top headline. User explicitly rejects it.",
+  "capture": "../2026-11-09-app-store-real-v3/captures/01-forest-bee.png",
+  "source": "Actual physical iPhone recording53.5s",
+  "composition": "Original1170x2532 screenshot laid out1:1. Separate original bush PNGs at outer edges and new transparent illustrated footer over lower rows. Actual gameplay center not repainted/generated.",
+  "center_pixel_difference_extrema": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      0
+    ]
+  ],
+  "art": "New single reference-led footer with integrated Jimbo/Nala/Wee Bee/foliage/3D lettering. Original bush1@2x and bush2@2x used unchanged.",
+  "references": [
+    "../2026-11-09-app-store-themed-v2/01-forest.png",
+    "assets/journey@3x.png",
+    "game design/style-masters/journey-approved-20261028.png",
+    "assets/shop/bee/bee1.png"
+  ]
+}

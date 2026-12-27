@@ -1,0 +1,53 @@
+{
+  "font": "Original Baloo2 Medium / Bold / ExtraBold",
+  "bodyColor": "#CF9373",
+  "accent": "#E77449",
+  "container": "assets/ui/stage-info-card-01.png, existing Native World info-panel family",
+  "scope": "PNG design exploration only. Runtime and original assets unchanged.",
+  "concepts": [
+    {
+      "id": 1,
+      "name": "our-little-timeline",
+      "file": "01-our-little-timeline.html",
+      "note": "Recommended: one timeline, three milestones, star fact integrated into the first milestone, one high-five illustration at the end."
+    },
+    {
+      "id": 2,
+      "name": "quiet-vertical-story",
+      "file": "02-quiet-vertical-story.html",
+      "note": "Quieter text-led alternative, compact duo portrait at the top and a clear vertical reading path."
+    },
+    {
+      "id": 3,
+      "name": "time-to-high-five",
+      "file": "03-time-to-high-five.html",
+      "note": "Closest refinement of the selected reference; keeps the big numbers and adds a quiet now milestone."
+    }
+  ],
+  "assets": {
+    "game design/output/jimbo-nala-four-more-poses-20261110/08-high-five.png": {
+      "size": [
+        1536,
+        1024
+      ],
+      "visibleBounds": [
+        32,
+        73,
+        1515,
+        943
+      ]
+    },
+    "game design/output/jimbo-nala-clip-on-20261110/jimbo-nala-clip-on.png": {
+      "size": [
+        1536,
+        1024
+      ],
+      "visibleBounds": [
+        55,
+        84,
+        1430,
+        932
+      ]
+    }
+  }
+}

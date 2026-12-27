@@ -1,0 +1,10 @@
+{
+  "scope": "Design prototype only. Fourth Settings row, all artwork contained inside paper. Existing upper cards unchanged in actual screenshot.",
+  "paper": "assets/modals/paper.png, same 316x110 original Settings surface; uniform width crop at 0.5, opacity 0.8",
+  "fonts": "Original Baloo2 ExtraBold / Medium",
+  "chevron": "assets/chevron-back@3x.png, the exact Journey Hub back image, rendered with horizontal mirror",
+  "copy": [
+    "Behind the game",
+    "Learn more"
+  ]
+}

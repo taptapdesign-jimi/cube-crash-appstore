@@ -1,0 +1,18 @@
+{
+  "status": "Focused card composition candidate",
+  "output": "legendary-card-foreground.png",
+  "original_card": "assets/colelctibles/Area55/legendary/08-gold@2x.png",
+  "original_card_sha256": "bd6eb8794b8e47baa307db78660b1b738f8b79bc9bf4828f2a4fdf2a7cd821b6",
+  "card_placement": {
+    "x": 25,
+    "y": 25,
+    "width": 1120,
+    "height": 1658.294574
+  },
+  "correction": "Card enlarged to main foreground. Jimbo/Nala small at very bottom only; external robot/flowers/foliage removed; quiet rocks/buckets retained. Robots inside original card unchanged.",
+  "copy": [
+    "UNLOCK LEGENDARY CARDS",
+    "Earn 3 stars in Journey"
+  ],
+  "unchanged": "Juice v7 and all original assets/application code"
+}

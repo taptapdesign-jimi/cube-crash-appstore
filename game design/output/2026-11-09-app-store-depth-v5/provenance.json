@@ -1,0 +1,20 @@
+{
+  "status": "Two alternate design candidates, not published",
+  "outputs": [
+    "01-depth-filled.png",
+    "02-depth-weebee.png"
+  ],
+  "sources": [
+    {
+      "frame": 42,
+      "file": "captures/frame-0042.00.png"
+    },
+    {
+      "frame": 53.5,
+      "file": "../2026-11-09-app-store-real-v3/captures/01-forest-bee.png"
+    }
+  ],
+  "source_device": "physical iPhone 13 blue, original retained QuickTime recording",
+  "composition": "Actual screenshot photograph cropped to board, scaled and rotated -3 degrees. HUD omitted, lower board edge partly cropped. Graphic rounded plate/shadow added outside screenshot. Actual screenshot content not redrawn.",
+  "art": "Generated sage backdrop; original bee1@2x and pine1@2x PNGs; same reference-generated transparent Jimbo/Nala duo as v3. No native artwork changes."
+}

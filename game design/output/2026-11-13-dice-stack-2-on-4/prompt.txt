@@ -1,0 +1,7 @@
+Tool: built-in image_gen, transparent background. Candidate only, no runtime replacement.
+
+Initial edit prompt:
+Edit the latest illustration of the friendly cartoon man and dog. The man on the left is stacking his wooden die (front face: two dots) on top of the dog's wooden die (front face: four dots). Show the two dice clearly one above the other, with the man's hands placing the upper die and the dog's paws holding the lower die. Tilt the man's head and eyes downward toward his dog. Keep the dog's head, happy expression and upward-looking eyes as they are in the reference. Keep the same characters, glasses, clothes, warm soft 3D rendering and colors. The dice have blank top surfaces. Keep the whole stack and both faces visible in a horizontal illustration with a transparent background.
+
+Final refinement prompt:
+Refine the latest transparent illustration. Keep the vertical stack (man's die value 2 on top, dog's die value 4 below), all hands and paws, and the dog's exact upward gaze and happy expression unchanged. Adjust ONLY the man's head and eyes: make his head more upright, with a slight forward/downward nod instead of the strong sideways tilt. His eyes should sit a little HIGHER than the dog's eyes, and his pupils should clearly look DOWN AND RIGHT toward the dog and lower die, not upward. Keep his happy smile, glasses and identity. Preserve the same warm soft 3D illustration, blank dice top faces, framing and transparent background.
