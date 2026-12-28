@@ -174,11 +174,26 @@ final class NativeArcadeCrateTests: XCTestCase {
     func testFullscreenCrateReusesArcadeSectionHeadingAndCountWithoutDescription() throws {
         let assets=JimiV9Artwork(resourceRoot:NativeTestResources.root)
         let screen=NativeBackpackView(frame:.init(x:0,y:0,width:390,height:844),assets:assets,title:"Box",arcadeCrate:true)
-        screen.apply([]);screen.layoutIfNeeded();screen.grid.layoutIfNeeded()
-        let header=screen.collectionView(screen.grid,viewForSupplementaryElementOfKind:UICollectionView.elementKindSectionHeader,at:.init(item:0,section:0))
+        let window = UIWindow(frame: screen.frame)
+        let host = UIViewController()
+        host.view = screen
+        window.rootViewController = host
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true; window.rootViewController = nil }
         func labels(_ view:UIView)->[UILabel] {view.subviews.flatMap{($0 as? UILabel).map{[$0]} ?? labels($0)}}
-        let text=labels(header).compactMap(\.text).filter{!$0.isEmpty}
-        XCTAssertEqual(Set(text),Set(["Arcade","4 / 4"]))
+        func headerText(for dice: [NativeBackpackCatalog.Die]? = nil) throws -> Set<String> {
+            screen.apply([], arcadeDice: dice)
+            screen.layoutIfNeeded()
+            screen.grid.layoutIfNeeded()
+            let header = try XCTUnwrap(screen.grid.supplementaryView(
+                forElementKind: UICollectionView.elementKindSectionHeader, at: IndexPath(item: 0, section: 0)))
+            return Set(labels(header).compactMap(\.text).filter { !$0.isEmpty })
+        }
+        XCTAssertEqual(try headerText(), Set(["Arcade", "4 / 22"]))
+        let fullCatalog = NativeBackpackCatalog.arcade + NativeBackpackCatalog.forest
+            + NativeBackpackCatalog.beach + NativeBackpackCatalog.area
+        XCTAssertEqual(try headerText(for: Array(fullCatalog.prefix(14))), Set(["Arcade", "14 / 22"]))
+        XCTAssertEqual(try headerText(for: fullCatalog), Set(["Arcade", "22 / 22"]))
         XCTAssertEqual(screen.collectionView(screen.grid,layout:screen.grid.collectionViewLayout,referenceSizeForHeaderInSection:0).height,100)
         screen.useModalLayout()
         XCTAssertEqual(screen.collectionView(screen.grid,layout:screen.grid.collectionViewLayout,referenceSizeForHeaderInSection:0).height,0)

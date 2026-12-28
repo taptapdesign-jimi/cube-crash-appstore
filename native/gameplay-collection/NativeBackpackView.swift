@@ -1,5 +1,6 @@
 import UIKit
 import StackToSixGameplay
+import StackToSixNativeState
 
 /// Reusable cells load only when they intersect the scroll viewport.
 /// The existing visible presentation lease also owns unlocked artwork idle.
@@ -284,7 +285,11 @@ final class NativeBackpackView:UIView,UICollectionViewDataSource,UICollectionVie
     }
     func collectionView(_ collectionView:UICollectionView,viewForSupplementaryElementOfKind kind:String,at indexPath:IndexPath)->UICollectionReusableView {
         let header=collectionView.dequeueReusableSupplementaryView(ofKind:kind,withReuseIdentifier:"section",for:indexPath) as! NativeBackpackSectionHeader
-        if arcadeCrate {header.apply(title:"Arcade",detail:nil,count:"\(NativeScoreDisplay.text(arcadeDice.count)) / \(NativeScoreDisplay.text(arcadeDice.count))",assets:assets)}
+        if arcadeCrate {
+            let total = NativeArcadeBoxContent.baseIDs.count + NativeArcadeBoxContent.journeyIDs.count
+            let count = "\(NativeScoreDisplay.text(arcadeDice.count)) / \(NativeScoreDisplay.text(total))"
+            header.apply(title: "Arcade", detail: nil, count: count, assets: assets)
+        }
         else if includesArcade && indexPath.section==0 {header.apply(title:"Arcade",detail:"Always ready to play! Unlock more dice in Journey for even more fun.",count:nil,assets:assets)}
         else {let section=sections[indexPath.section-(includesArcade ? 1:0)];header.apply(title:section.title,detail:nil,count:"\(NativeScoreDisplay.text(section.count)) / \(NativeScoreDisplay.text(section.dice.count))",assets:assets)}
         return header

@@ -1,3 +1,16 @@
+## 2026-12-29 · Arcade Box shows total collection progress
+
+The full-screen Arcade Box shows the number of available dice against the
+complete catalog of 22: four starters and eighteen Journey discoveries.
+The denominator comes from the same Box content catalog. Focused Native
+coverage passed for 4 / 22, 14 / 22 and 22 / 22, and verified the embedded
+Box layout still hides the section header. Fast and full QA, the gameplay
+lock and the Native target audit passed. Built normal Native Debug and
+installed over the retained iPhone 13 Simulator. Normal launch PID 7978,
+both canonical saves byte-identical at launch, and Silent Mode On.
+Visually verified 14 / 22 in the Box and left that screen open.
+Evidence: `/tmp/sts-box-collection-total/`.
+
 ## 2026-12-29 · Final polish Git checkpoint
 
 The `final-polish` tag captures the current Native project, release-site
