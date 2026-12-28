@@ -85,7 +85,7 @@ final class NativeStateTests: XCTestCase {
             envelope.journeyRuns[2] = .init(tiles:[.init(id:"a",cell:.init(column:0,row:0),value:1)],board:2,moves:49,longestCombo:count,combo:count,earnedComboBonus:500)
             envelope.journeyRunSavedAt[2]=1000
             envelope.progression.finishAttempt(mode:.journey,board:1,score:100,longestCombo:count,cubesCracked:1,clean:true,now:999)
-            envelope.progression.finishAttempt(mode:.arcade,board:1,score:100,longestCombo:count,cubesCracked:1,clean:true,now:999)
+            envelope.progression.finishAttempt(mode:.arcade,board:1,score:100,longestCombo:count,cubesCracked:1,clean:false,now:999)
             XCTAssertTrue(try store.save(envelope))
             let loaded=try XCTUnwrap(store.load())
             XCTAssertEqual(loaded.journeyRuns[2]?.combo,count)

@@ -20,8 +20,10 @@ final class NativeArcadeVariantPersistenceTests: XCTestCase {
             progression.beginAttempt(mode:.arcade,board:index+2,arcadeVariant:variant,now:100)
             progression.finishAttempt(mode:.arcade,board:index+2,score:(index+1)*1000,
                 longestCombo:index+3,cubesCracked:index+4,clean:true,arcadeVariant:variant,now:101)
+            XCTAssertNil(progression.arcadeStats(for:variant).completedComboHistory)
+            XCTAssertEqual(progression.arcadeStats(for:variant).longestCombo,0)
             progression.finishAttempt(mode:.arcade,board:index+3,score:(index+1)*100,
-                longestCombo:1,cubesCracked:2,clean:false,arcadeVariant:variant,now:102)
+                longestCombo:index+3,cubesCracked:2,clean:false,arcadeVariant:variant,now:102)
         }
         var loaded=try JSONDecoder().decode(NativeProgressionState.self,from:JSONEncoder().encode(progression))
         for (index, variant) in NativeArcadeVariant.allCases.enumerated() {
@@ -31,7 +33,7 @@ final class NativeArcadeVariantPersistenceTests: XCTestCase {
             XCTAssertEqual(stats.cubesCracked,index+6)
             XCTAssertEqual(stats.highestStageOpened,index+3)
             XCTAssertEqual(stats.scoreHistory?.map(\.value),[(index+1)*100])
-            XCTAssertEqual(stats.comboHistory?.map(\.value),[index+3,1])
+            XCTAssertEqual(stats.completedComboHistory,[.init(value:index+3,date:102)])
         }
         let endurance=loaded.arcadeStats(for:.endurance),slow=loaded.arcadeStats(for:.slowBurn)
         loaded.resetArcadeStats(for:.pureDice)

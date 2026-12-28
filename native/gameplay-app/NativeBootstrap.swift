@@ -438,6 +438,7 @@ final class NativeBootstrap {
         if consumedPending, let pending = envelope.pendingArcadeRound {
             state = try freshForInitialEntry(boardNumber:pending.round,generation:freshEntry?.generation ?? ((envelope.arcadeRun?.generation ?? 0)+1))
             state?.score = pending.score
+            state?.longestCombo = pending.longestCombo ?? 0
             state?.lastSpecialMergeWorld = pending.lastSpecialMergeWorld
             state?.wildMeter = envelope.activeArcadeVariant == .pureDice ? 0 : (pending.meterProgress ?? 0.25)
             envelope.pendingArcadeRound = nil
@@ -1654,7 +1655,8 @@ final class NativeBootstrap {
                 let carried=carriesMeter ? (gameplay.engine.nextArcadeStageMeter ?? state.wildMeter):nil
                 next.pendingArcadeRound = .init(round:state.board+1,score:score,ownerID:"native-\(state.generation)-\(state.revision)",
                     meterProgress:carried ?? (state.effectiveArcadeVariant == .slowBurn ? state.wildMeter:nil),
-                    lastSpecialMergeWorld:state.lastSpecialMergeWorld,meterBeforeFinalGain:carried.map{_ in state.wildMeter})
+                    lastSpecialMergeWorld:state.lastSpecialMergeWorld,meterBeforeFinalGain:carried.map{_ in state.wildMeter},
+                    longestCombo:state.longestCombo)
             }
         }
         next.savedAt = Date().timeIntervalSince1970
@@ -1668,6 +1670,7 @@ final class NativeBootstrap {
         }
         var state = fresh(mode: .arcade, board: pending.round, generation: gameplay.engine.state.generation + 1)
         state.lastSpecialMergeWorld = pending.lastSpecialMergeWorld
+        state.longestCombo = pending.longestCombo ?? 0
         state.score = pending.score; state.wildMeter = envelope.activeArcadeVariant == .pureDice ? 0 : (pending.meterProgress ?? 0.25)
         gameplay.engine.restart(state: state); attemptCommitted = false
         audio?.beginGeneration(gameplay.engine.state.generation,preservingArcadeCelebration:true)

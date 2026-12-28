@@ -20,6 +20,7 @@ enum NativeDeveloperReferenceWoodGeometry {
         let sectors = 96, faceRings = 36
         let imageScale = CGFloat(min(w, h)) / 152
         let units = 135 * imageScale
+        let outlineScale = NativeDeveloperWoodDice.outlineScale(for: value)
         var vertices: [SCNVector3] = []
         var texturePoints: [CGPoint] = []
         var triangles: [Int32] = []
@@ -35,8 +36,8 @@ enum NativeDeveloperReferenceWoodGeometry {
             // Central UVs and the carved pips retain their original positions.
             let corner = min(1, max(0, (min(abs(x), abs(y)) - 0.26) / 0.19))
             let squareness = 1 + 0.095 * corner * corner
-            vertices.append(SCNVector3(Float(x * taper * squareness),
-                                       Float(y * taper * squareness), Float(depth)))
+            vertices.append(SCNVector3(Float(x * taper * squareness * outlineScale.width),
+                                       Float(y * taper * squareness * outlineScale.height), Float(depth)))
             let uv = uvPixel ?? pixel
             texturePoints.append(CGPoint(x: uv.x / CGFloat(w), y: uv.y / CGFloat(h)))
         }

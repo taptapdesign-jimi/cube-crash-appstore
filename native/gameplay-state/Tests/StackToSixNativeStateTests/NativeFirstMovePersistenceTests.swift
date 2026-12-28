@@ -26,17 +26,20 @@ final class NativeFirstMovePersistenceTests:XCTestCase {
         for variant in NativeArcadeVariant.allCases {
             envelope.activeArcadeVariant=variant
             var state=NativeBoardFactory.make(mode:.arcade,board:3,arcadeVariant:variant)
-            state.score=987;state.wildMeter=0.25
+            state.score=987;state.wildMeter=0.25;state.longestCombo=39
             envelope.recordPlayableRun(state,now:1000)
             XCTAssertNil(envelope.arcadeRun)
             XCTAssertEqual(envelope.pendingArcadeRound?.round,3)
             XCTAssertEqual(envelope.pendingArcadeRound?.score,987)
+            XCTAssertEqual(envelope.pendingArcadeRound?.longestCombo,39)
             XCTAssertEqual(envelope.pendingArcadeRound?.meterProgress,0.25)
             state.moves -= 1
             envelope.recordPlayableRun(state,now:1000)
             XCTAssertNil(envelope.pendingArcadeRound)
             let loaded=try JSONDecoder().decode(NativeSaveEnvelope.self,from:JSONEncoder().encode(envelope))
-            XCTAssertEqual(loaded.resumedRun(mode:.arcade,board:3,now:1001)?.tiles,state.tiles)
+            let resumed=try XCTUnwrap(loaded.resumedRun(mode:.arcade,board:3,now:1001))
+            XCTAssertEqual(resumed.tiles,state.tiles)
+            XCTAssertEqual(resumed.longestCombo,39);XCTAssertEqual(resumed.combo,0)
         }
     }
     func testLegacyCleanupKeepsPlayedRunsAndEveryVariantsEarnedRound() {
@@ -49,7 +52,7 @@ final class NativeFirstMovePersistenceTests:XCTestCase {
         for variant in NativeArcadeVariant.allCases {
             envelope.activeArcadeVariant=variant
             var state=NativeBoardFactory.make(mode:.arcade,board:4,arcadeVariant:variant)
-            state.score=345;state.wildMeter=0.17
+            state.score=345;state.wildMeter=0.17;state.longestCombo=34
             envelope.arcadeRun=state
         }
         envelope.activeArcadeVariant = .pureDice
@@ -61,6 +64,7 @@ final class NativeFirstMovePersistenceTests:XCTestCase {
             XCTAssertNil(envelope.arcadeRun)
             XCTAssertEqual(envelope.pendingArcadeRound?.round,4)
             XCTAssertEqual(envelope.pendingArcadeRound?.score,345)
+            XCTAssertEqual(envelope.pendingArcadeRound?.longestCombo,34)
             XCTAssertEqual(envelope.pendingArcadeRound?.meterProgress,0.17)
         }
     }

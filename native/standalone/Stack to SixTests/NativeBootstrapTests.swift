@@ -667,7 +667,7 @@ final class NativeBootstrapTests:XCTestCase {
         let store=NativeSaveStore(directory:directory)
         var seed=NativeSaveEnvelope(settings:.init(gameSoundsEnabled:false,musicEnabled:false,hapticsEnabled:false),arcadeRun:NativeBoardFactory.make(mode:.arcade,board:1))
         seed.progression.firstPlayTutorialComplete=true
-        seed.pendingArcadeRound = .init(round:3,score:345,ownerID:"accepted-round")
+        seed.pendingArcadeRound = .init(round:3,score:345,ownerID:"accepted-round",longestCombo:39)
         try store.save(seed)
         let bootstrap=try NativeBootstrap(root:NativeTestResources.root,store:store,showStudioIntro:false)
         let host=UIViewController(),window=UIWindow(frame:CGRect(x:0,y:0,width:390,height:844))
@@ -678,10 +678,12 @@ final class NativeBootstrapTests:XCTestCase {
         app.navigate(.gameplay,interrupt:true);try await waitUntil {app.route == .gameplay}
         let game=try XCTUnwrap(app.children.first as? NativeGameplayViewController)
         XCTAssertEqual(game.engine.state.board,3);XCTAssertEqual(game.engine.state.score,345)
+        XCTAssertEqual(game.engine.state.longestCombo,39);XCTAssertEqual(game.engine.state.combo,0)
         XCTAssertEqual(game.engine.state.wildMeter,0.25)
         // Entry alone preserves earned progress as metadata, not a played layout.
         let saved=try XCTUnwrap(store.load());XCTAssertNil(saved.arcadeRun)
         XCTAssertEqual(saved.pendingArcadeRound?.round,3);XCTAssertEqual(saved.pendingArcadeRound?.score,345)
+        XCTAssertEqual(saved.pendingArcadeRound?.longestCombo,39)
         XCTAssertEqual(saved.progression.arcadeStats.highestStageOpened,3)
     }
     func testLifecyclePauseRetainsLastSafeSaveAndResumesCapturedWildTransaction() async throws {

@@ -60,14 +60,13 @@ struct NativeScoreModalModel {
         let arcade = state.mode == .arcade
         let board = progression.boardStats[state.board] ?? NativeBoardStats()
         let arcadeStats = progression.arcadeStats(for: state.effectiveArcadeVariant)
-        let value = combo ? (arcade ? arcadeStats.longestCombo : board.longestCombo)
-            : (arcade ? arcadeStats.highScore : board.highScore)
+        let value = combo ? board.longestCombo : (arcade ? arcadeStats.highScore : board.highScore)
         title = combo ? "Combo" : "High Score"
         subtitle = arcade ? state.effectiveArcadeVariant.title
             : (combo ? "Stack and merge quickly\nto boost your score." : "\(Self.stageName(state.board)) · Recent scores")
         isGameplayHistory=true
         historyIcon=combo ? "assets/combo-icon.png":"assets/highscore-icon.png"
-        let saved=combo ? (arcade ? arcadeStats.comboHistory:board.comboHistory)
+        let saved=combo ? (arcade ? (arcadeStats.completedComboHistory ?? []):board.comboHistory)
             : (arcade ? arcadeStats.scoreHistory:board.scoreHistory)
         let points=saved ?? (value>0 ? [.init(value:value,date:nil)]:[])
         if !arcade && !combo {

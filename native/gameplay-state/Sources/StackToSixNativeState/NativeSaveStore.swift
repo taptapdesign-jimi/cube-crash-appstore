@@ -5,12 +5,13 @@ public enum NativeSaveError: Error, Equatable { case unsupportedVersion(Int), wr
 public struct NativePendingArcadeRound: Codable, Equatable, Sendable {
     public var round: Int
     public var score: Int
+    public var longestCombo: Int?
     public var ownerID: String?
     public var meterProgress: Double?
     public var lastSpecialMergeWorld: String?
     public var meterBeforeFinalGain: Double?
-    public init(round:Int,score:Int,ownerID:String?=nil,meterProgress:Double?=nil,lastSpecialMergeWorld:String?=nil,meterBeforeFinalGain:Double?=nil) {
-        self.round=round;self.score=score;self.ownerID=ownerID;self.meterProgress=meterProgress
+    public init(round:Int,score:Int,ownerID:String?=nil,meterProgress:Double?=nil,lastSpecialMergeWorld:String?=nil,meterBeforeFinalGain:Double?=nil,longestCombo:Int?=nil) {
+        self.round=round;self.score=score;self.ownerID=ownerID;self.longestCombo=longestCombo;self.meterProgress=meterProgress
         self.lastSpecialMergeWorld=lastSpecialMergeWorld;self.meterBeforeFinalGain=meterBeforeFinalGain
     }
 }
@@ -132,7 +133,7 @@ public struct NativeSaveEnvelope: Codable, Equatable, Sendable {
             issues += Self.boardIssues(board)
         }
         for pending in Array(arcadeVariantPendingRounds.values) + [endurancePendingRound].compactMap({$0}) {
-            if pending.round < 1 || pending.score < 0 || pending.meterProgress.map({!$0.isFinite || $0 < 0}) == true ||
+            if pending.round < 1 || pending.score < 0 || (pending.longestCombo ?? 0) < 0 || pending.meterProgress.map({!$0.isFinite || $0 < 0}) == true ||
                 pending.meterBeforeFinalGain.map({!$0.isFinite || $0 < 0 || $0 > (pending.meterProgress ?? 0)}) == true {issues.append("invalid-pending-arcade-round")}
         }
         let variantKeys = Set(arcadeVariantPendingRounds.keys).union(arcadeVariantRunSavedAt.keys).union(progression.arcadeVariantStats.keys)
@@ -163,7 +164,7 @@ public struct NativeSaveEnvelope: Codable, Equatable, Sendable {
         } else {
             arcadeRun=played ? state:nil
             arcadeRunSavedAt=played ? now:nil
-            pendingArcadeRound=played ? nil:.init(round:state.board,score:state.score,meterProgress:state.wildMeter,lastSpecialMergeWorld:state.lastSpecialMergeWorld)
+            pendingArcadeRound=played ? nil:.init(round:state.board,score:state.score,meterProgress:state.wildMeter,lastSpecialMergeWorld:state.lastSpecialMergeWorld,longestCombo:state.longestCombo)
         }
     }
     /// Discard legacy entry-only layouts without losing earned Arcade progression.
@@ -175,7 +176,7 @@ public struct NativeSaveEnvelope: Codable, Equatable, Sendable {
         for variant in NativeArcadeVariant.allCases {
             activeArcadeVariant=variant
             if let run=arcadeRun,!Self.hasResumableLayout(run) {
-                if pendingArcadeRound==nil {pendingArcadeRound = .init(round:run.board,score:run.score,meterProgress:run.wildMeter,lastSpecialMergeWorld:run.lastSpecialMergeWorld)}
+                if pendingArcadeRound==nil {pendingArcadeRound = .init(round:run.board,score:run.score,meterProgress:run.wildMeter,lastSpecialMergeWorld:run.lastSpecialMergeWorld,longestCombo:run.longestCombo)}
                 arcadeRun=nil;arcadeRunSavedAt=nil
             }
         }

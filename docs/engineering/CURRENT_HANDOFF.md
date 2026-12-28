@@ -1,10 +1,192 @@
+## 2026-12-29 · Final polish Git checkpoint
+
+The `final-polish` tag captures the current Native project, release-site
+updates and Wood design comparisons. Three historical App Store captures
+exceed the Git blob limit. Their original paths, byte counts, SHA-256 hashes
+and release-asset names are recorded in `FINAL_POLISH_LARGE_ARTIFACTS.json`.
+
+## 2026-12-29 · Uniform Wood face dimensions
+
+Each Wood face now has its own normalization for transparent artwork margins.
+Measured all six visible outlines at 128 × 128 board units in the Native
+render at 4×. The shared Classic pip spacing, grain variation and lighter
+rim are retained. The rest sprite, stack layers and live mesh use the
+same per-face normalization.
+Preview: `game design/output/2026-12-29-wood-rim-concepts/wood-matched-faces.png`.
+
+Fast and full QA, the gameplay lock and Native target audit passed.
+Built normal Native Debug and
+installed over the retained iPhone 13 Simulator. Launched as PID 5628.
+Both canonical saves matched after install and launch and Silent Mode was
+On. Visually checked the resumed Forest Stage 3 board and left it open.
+Evidence: `/tmp/sts-wood-uniform-faces/`.
+
+## 2026-12-29 · Thinner, lighter Wood rim
+
+Scaled the Soft Round Rim bands to 70% of their previous width and
+lightened the brown rim tint. The warm lower wall keeps its existing
+tint. Reviewed all six faces using the Native artwork renderer.
+Preview: `game design/output/2026-12-29-wood-rim-concepts/wood-lighter-rim.png`.
+
+Fast and full QA, the gameplay lock and Native target audit passed.
+Built normal Native Debug and
+installed over the retained iPhone 13 Simulator. Launched as PID 3739,
+verified both saves at launch and confirmed Silent Mode was On. Visually
+checked the new rim on Forest Stage 3 and left the board open to play.
+Evidence: `/tmp/sts-wood-light-rim/`.
+
+## 2026-12-29 · Soft Round Rim Wood finish
+
+Applied the selected Soft Round Rim and the warmer OG-inspired bottom
+band to the ordinary Wood dice. Face textures cache the rim masks per
+value and reuse them across grain variants and the live mesh. The board
+footprint and pip grid keep their existing dimensions.
+
+Fast and full QA, the gameplay lock and Native target audit passed.
+Built normal Native Debug,
+installed over the retained iPhone 13 Simulator and launched as PID 2618.
+Both canonical saves matched after install and launch and Silent Mode was
+On. Verified the resumed Forest board visually and left it open for play.
+Evidence: `/tmp/sts-wood-soft-rim/`.
+
+## 2026-12-29 · Wood rim concepts for selection
+
+The user rejected the shallower bevel as too boxy. Reverted that pass and
+rendered four PNG-only rim concepts from the preceding Wood finish. Each
+shows faces 1–6 with the original face color, grain and pips. The concepts
+vary the width, lower roll and highlight of the perimeter shading.
+Reviewed all four in `game design/output/2026-12-29-wood-rim-concepts/`.
+Selection is pending.
+
+Restored normal Native Debug on the retained iPhone 13 Simulator as PID
+1480. Installed dylib matched the preceding matched-size build and both
+canonical saves matched after install and launch. Silent Mode was On.
+Evidence: `/tmp/sts-wood-rim-preview/`.
+
+## 2026-12-29 · Wood dice fit the Classic footprint
+
+The shared Wood artwork scale matches the largest visible outline to the
+Classic 128 × 128 board-unit footprint. The six rendered faces measure
+126–128 wide and 125.5–128 high because the source outlines vary slightly.
+The same scale applies to the resting sprites, stack layers and live pickup
+mesh. The board-unit pip grid, hit areas and shadow styling retain their
+existing settings. Reviewed the six-face Native renderer comparison in
+`game design/output/2026-12-29-og-vs-wood-dice/og-vs-wood-matched-size.png`.
+
+Fast and full QA (4,011 tests), the gameplay lock (330 tests) and the
+Native target audit passed. Built normal Native Debug,
+installed over the retained iPhone 13 Simulator and launched as PID 99336.
+The build and installed dylib matched, both canonical saves matched after
+install and launch, and SpringBoard Silent Mode was On.
+Evidence: `/tmp/sts-wood-og-size/`.
+
+## 2026-12-29 · Wood dice pip spacing matches Classic
+
+Wood faces use the Classic 25.6 board-unit pip grid, up from 22.4.
+The existing pip size, face dimensions and bottom shadow are retained.
+The resting textures and pickup mesh use the same pip centers. Visually
+checked faces 1–6 using the Native artwork renderer in the Simulator.
+The comparison is in `game design/output/2026-12-29-og-vs-wood-dice/`.
+
+Fast and full QA (4,011 tests), the gameplay lock (330 tests) and the
+Native target audit passed. Built, installed over the
+retained iPhone 13 Simulator and launched normal Native Debug as PID 98083.
+Built and installed dylibs matched, both canonical saves matched after
+install and launch, and SpringBoard Silent Mode was On.
+Evidence: `/tmp/sts-wood-og-spacing/`.
+
+## 2026-12-29 · Shared Arcade island-to-CTA clearance
+
+Endurance, One Lucky Drop and Slow Burn now all set the 16pt CTA gap
+directly from the lowest painted stone. Clouds stay within the island's
+bottom edge. The 24pt description-to-artwork spacing is retained.
+
+The focused geometry test passed for all three modes at 320, 375 and 390pt
+phone widths and projected iPad width. Fast QA, full QA and the Native target
+audit passed. Installed the normal Debug build over the retained iPhone 13
+Simulator and launched as PID 96126. Both saves matched their pre-test
+bytes after install and launch. Silent Mode was On. Visually inspected
+all three settled modals and left Slow Burn open.
+Evidence: `/tmp/sts-arcade-island-gap/`.
+
+## 2026-12-29 · Slow Burn island-to-CTA clearance
+
+Slow Burn now sets its 16pt CTA gap from the lowest painted stone, with
+the lower clouds kept behind the island. The description-to-artwork gap
+is still 24pt. Endurance and One Lucky Drop retain their shared layout.
+
+The focused geometry test passed on compact phone, iPhone 13 and projected
+iPad layouts. Fast and full QA and the Native target audit passed. The normal Debug
+build was installed over the retained iPhone 13 Simulator and launched
+as PID 94825. Both latest saves matched byte for byte after install, launch
+and opening the Slow Burn preview. Silent Mode was On. Visually inspected
+and left the settled Slow Burn card open. Evidence: `/tmp/sts-slow-burn-island-gap/`.
+
+## 2026-12-29 · Arcade spacing and in-app privacy date
+
+Endurance, One Lucky Drop and Slow Burn now use 24pt from the description
+to the visible main illustration and 16pt from the bottom of the artwork
+and clouds to Play or Continue. The shared layout compensates for tablet
+projection. The in-app Privacy Policy footer reads
+“Last updated: January 2027.”
+
+The focused spacing test passed at 320, 375 and 390pt phone widths and the
+projected iPad width. Fast and full QA and the Native target audit passed. The normal
+debug build installed and launched on the retained iPhone 13 as PID 93556.
+Verified the footer string in the installed binary and checked that both
+saves matched their pre-test bytes. Home rendered with Silent Mode On.
+Logs: `/tmp/sts-arcade-spacing-24-16/`.
+
+## 2026-12-28 · Arcade modal illustration spacing
+
+Endurance, One Lucky Drop and Slow Burn share 32pt of resting clearance
+above and below their illustration and cloud group. The layout accounts
+for the different transparent illustration margins, compensates for
+tablet projection and fits the group as a unit on compact viewports.
+Original artwork, CTA dimensions and the existing motion owners are retained.
+
+PASS focused spacing assertions for all three modes at 320, 375 and 390pt
+phone widths and projected iPad width, cloud motion lifecycle, fast and full
+QA (4,011 tests), Native identity and normal Debug build. Reviewed mounted
+390 and 320pt captures for all three modes. The older broad capture test
+still reports mismatches in its Hub geometry, paper bounds, CTA width
+and tilt expectations. Captures and logs: `/tmp/sts-arcade-spacing/`.
+
+Installed and launched the normal Native app on the retained iPhone 13 as
+PID 92588. SHA-256 `e9a76b7a39e2bd4bd0bc0b01b0a58b1452759291f0fa62669533d46ac5366592`.
+The latest saves, including the One Lucky Drop finish recorded before
+installation, matched byte for byte after install and launch. Home rendered
+and actual SpringBoard Silent Mode was On.
+
+## 2026-12-28 · Arcade Combo history records finished games
+
+Endurance, One Lucky Drop and Slow Burn now save one Combo result at Game
+Over. Round clears pass the best streak through the pending successor and
+checkpoint paths. Continue restores that best while the live streak starts
+fresh. Existing mixed Arcade Combo rows remain in the save and are excluded
+from the modal because they lack reliable completion provenance. Older
+pending rounds without a saved best start tracking from their available
+checkpoint. Journey continues to record Combo and High Score for successful
+stage clears. Arcade High Score already commits at Game Over.
+
+Fast and full QA (4,011 tests), the gameplay lock (330), Native target audit,
+127 save-state tests and three focused Simulator tests passed. The normal
+Debug app installed and launched on the
+retained iPhone 13 Simulator as PID 90649. Installed dylib SHA-256
+`e1c35568651ede46877aad10ed0f70c529316178fd12f9d008b4f7f0324cda68`;
+both saves matched their pre-test bytes after launch. Actual SpringBoard
+Silent Mode was On. Logs: `/tmp/sts-completed-combos/`.
+
 ## 2026-12-28 · Privacy Policy and Game Support published
 
 Published the redesigned canonical pages through the signed-in cPanel
 File Manager. Both live pages and all 13 deployed files matched the release
 package over HTTPS. On live Safari, the Game Support illustration opened
 the Privacy Policy and the Privacy Policy illustration jumped to its
-summary. Previous live HTML and logo are backed up in
+summary. A follow-up live update moved home navigation to the top-left
+Stack to Six logo and removed links from both hero illustrations. Safari
+verified the Game Support logo returns to the canonical Privacy Policy.
+Previous live HTML and logo are backed up in
 `/tmp/sts-app-style/pre-deploy/`.
 
 ## 2026-12-28 · App-styled Privacy Policy and Game Support draft

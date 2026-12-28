@@ -6,6 +6,23 @@ import UIKit
 @MainActor
 final class NativeDeveloperWoodDice: SKNode {
     static let depthScale: CGFloat = 1.0
+    // Visible bounds measured at the original shared Wood presentation scale.
+    private static let visibleFaceSizes = [
+        CGSize(width: 128, height: 128), CGSize(width: 128, height: 125.75),
+        CGSize(width: 127, height: 125.75), CGSize(width: 128, height: 126.25),
+        CGSize(width: 126, height: 125.5), CGSize(width: 128, height: 126.25)
+    ]
+
+    static func outlineScale(for value: Int) -> CGSize {
+        let visibleSize = visibleFaceSizes[value - 1]
+        return CGSize(width: (128.0 / 123.0) * (128.0 / visibleSize.width),
+                      height: (128.0 / 129.0) * (128.0 / visibleSize.height))
+    }
+
+    static func faceSpriteSize(for value: Int) -> CGSize {
+        let scale = outlineScale(for: value)
+        return CGSize(width: 136 * scale.width, height: 136 * scale.height)
+    }
     static let bevelStartFraction = faceY[3] / 152
     static let transparentFace = SKShader(source: "void main() { gl_FragColor = vec4(0.0); }")
     // Match the warm tint and normalized lower fade of home-shadow@3x.png.
@@ -47,10 +64,14 @@ final class NativeDeveloperWoodDice: SKNode {
 
     static func pipCenters(for value: Int, imageScale scale: CGFloat) -> [CGPoint] {
         let grid = [[4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]]
+        // Convert the Classic board spacing into the wood artwork coordinates.
+        let spriteSize = faceSpriteSize(for: value)
+        let spacingX = 25.6 * 152 / spriteSize.width
+        let spacingY = 25.6 * 152 / spriteSize.height
         return grid[value - 1].map { index in
-            CGPoint(x: (75.5 + CGFloat(index % 3 - 1) * 25) * scale,
+            CGPoint(x: (75.5 + CGFloat(index % 3 - 1) * spacingX) * scale,
                     // Four pixels on the approved 640 px preview map to ~1.04 source units.
-                    y: (68.63 + CGFloat(index / 3 - 1) * 25) * scale)
+                    y: (68.63 + CGFloat(index / 3 - 1) * spacingY) * scale)
         }
     }
 
@@ -113,6 +134,7 @@ final class NativeDeveloperWoodDice: SKNode {
                 context.setShouldAntialias(true)
             }
             let centers = pipCenters(for: value, imageScale: scale)
+            let rim = softRoundRim(for: base, spriteSize: faceSpriteSize(for: value), renderer: renderer)
             return grainAngles.enumerated().map { variant, angle in
                 renderer.image { output in
                     let context = output.cgContext
@@ -128,6 +150,9 @@ final class NativeDeveloperWoodDice: SKNode {
                     drawCenteredPips(from: image, value: value, centers: centers,
                                      scale: scale, format: format, in: context)
                     shadeLowerSidewall(in: context, size: image.size)
+                    for band in rim {
+                        band.draw(at: .zero, blendMode: .sourceAtop, alpha: 1)
+                    }
                 }
             }
         }
@@ -135,6 +160,45 @@ final class NativeDeveloperWoodDice: SKNode {
 
     static func referenceArtwork(for value: Int, grain: Int) -> UIImage? {
         faces?[value - 1][grain]
+    }
+
+    private static func softRoundRim(for base: UIImage, spriteSize: CGSize,
+                                     renderer: UIGraphicsImageRenderer) -> [UIImage] {
+        let bounds = CGRect(origin: .zero, size: base.size)
+        let scaleX = bounds.width / spriteSize.width
+        let scaleY = bounds.height / spriteSize.height
+        let brown = UIColor(red: 0.62, green: 0.40, blue: 0.26, alpha: 1)
+        let light = UIColor(red: 0.96, green: 0.86, blue: 0.73, alpha: 1)
+        let rimWidthScale: CGFloat = 0.70
+
+        func band(radius: CGFloat, lowerDepth: CGFloat, color: UIColor, opacity: CGFloat) -> UIImage {
+            let interior = renderer.image { _ in
+                base.draw(in: bounds)
+                for index in 0..<12 {
+                    let angle = CGFloat(index) * .pi / 6
+                    let vertical = sin(angle)
+                    let depth = vertical > 0 ? lowerDepth : radius
+                    let shifted = bounds.offsetBy(dx: cos(angle) * radius * rimWidthScale * scaleX,
+                                                  dy: -vertical * depth * rimWidthScale * scaleY)
+                    base.draw(in: shifted, blendMode: .destinationIn, alpha: 1)
+                }
+            }
+            return renderer.image { output in
+                base.draw(in: bounds)
+                interior.draw(in: bounds, blendMode: .destinationOut, alpha: 1)
+                output.cgContext.setBlendMode(.sourceIn)
+                output.cgContext.setFillColor(color.withAlphaComponent(opacity).cgColor)
+                output.cgContext.fill(bounds)
+            }
+        }
+
+        // The soft falloff, rim and highlight share one silhouette per face.
+        // Cache them here so the six grain variants reuse the same edge work.
+        return [
+            band(radius: 3.63, lowerDepth: 5.075, color: brown, opacity: 0.0406),
+            band(radius: 2.2, lowerDepth: 3.5, color: brown, opacity: 0.14),
+            band(radius: 0.902, lowerDepth: 0.902, color: light, opacity: 0.10)
+        ]
     }
 
     private static func paintWoodGrain(angle: CGFloat, variant: Int, in context: CGContext, scale: CGFloat) {
@@ -208,7 +272,7 @@ final class NativeDeveloperWoodDice: SKNode {
 
     private static func shadeLowerSidewall(in context: CGContext, size: CGSize) {
         let scale = size.width / 152
-        let tint = UIColor(red: 105.0 / 255, green: 66.0 / 255, blue: 43.0 / 255, alpha: 0.008)
+        let tint = UIColor(red: 151.0 / 255, green: 89.0 / 255, blue: 66.0 / 255, alpha: 0.032)
         context.saveGState()
         context.setBlendMode(.sourceAtop)
         // Follow the curved face edge. Five translucent bands soften the
@@ -303,8 +367,6 @@ final class NativeDeveloperWoodDice: SKNode {
     private let sprite = SKSpriteNode()
     private let stackLayers = (1...3).map { index in
         let layer = SKSpriteNode()
-        let side = CGFloat(136 - index * 3)
-        layer.size = CGSize(width: side, height: side)
         layer.position = CGPoint(x: lowerLayerOffsets[index - 1], y: -CGFloat(index) * lowerLayerStep * depthScale)
         layer.zPosition = -CGFloat(index)
         layer.isHidden = true
@@ -382,8 +444,13 @@ final class NativeDeveloperWoodDice: SKNode {
         if displayedValue != value {
             displayedValue = value
             sprite.texture = Self.artwork?[value - 1][grain]
-            sprite.size = CGSize(width: 136, height: 136)
-            for layer in stackLayers { layer.texture = Self.lowerTextures?[value - 1][grain] }
+            sprite.size = Self.faceSpriteSize(for: value)
+            let outlineScale = Self.outlineScale(for: value)
+            for (index, layer) in stackLayers.enumerated() {
+                let side = CGFloat(136 - (index + 1) * 3)
+                layer.size = CGSize(width: side * outlineScale.width, height: side * outlineScale.height)
+                layer.texture = Self.lowerTextures?[value - 1][grain]
+            }
         }
         if displayedDepth != depth {
             let addedLayer = displayedDepth > 0 && depth > displayedDepth

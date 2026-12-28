@@ -297,9 +297,10 @@ final class NativeArcadeWorldModal: UIView {
         let subtitleWidth = modeIndex == 1 ? contentWidth*0.8 : (contentWidth < 300 ? max(0,contentWidth-16):contentWidth*0.8)
         let subtitleHeight = ceil(subtitle.sizeThatFits(CGSize(width:subtitleWidth,height:CGFloat.greatestFiniteMagnitude)).height)
         subtitle.frame = CGRect(x:(w-subtitleWidth)/2,y:28+38.4*textScale+12,width:subtitleWidth,height:subtitleHeight)
-        // Lift the illustration/footer together while keeping title and top edge fixed.
+        let projectionScale=NativeTabletLayout.modalProjectionScale(of:card)
+        let illustrationTop = subtitle.frame.maxY+24/projectionScale
+        let ctaGap:CGFloat = 16/projectionScale
         let contentLift:CGFloat = 16
-        let artworkY = subtitle.frame.maxY+24-contentLift
         let aspect = (art.image?.size.width ?? 1)/max(1,art.image?.size.height ?? 1)
         // Reduce the preceding aspect-fit image by exactly20percent before
         // applying the small-screen safe-area ceiling.
@@ -313,23 +314,31 @@ final class NativeArcadeWorldModal: UIView {
         // Match Journey info Play/Continue at this same viewport exactly.
         let journeyScale=NativeTabletLayout.journeyScale(modalBounds.size)
         let ctaWidth=max(0,min(contentWidth-32,min(238*journeyScale,326*journeyScale-32)*0.9))
-        let footerHeight:CGFloat = 32+72+40
-        let artworkHeight = min(scaledArtworkHeight,max(0,availableHeight-(artworkY+contentLift)-footerHeight))
-        art.bounds=CGRect(x:0,y:0,width:artworkHeight*aspect,height:artworkHeight)
-        art.center=CGPoint(x:w/2,y:artworkY+artworkHeight/2)
+        let ctaHeight=JimiV9PlainButton.primaryCTAHeight*textScale
+        let footerHeight=ctaGap+ctaHeight+40
+        let artworkHeight = min(scaledArtworkHeight,max(0,availableHeight-illustrationTop-footerHeight))
+        let artworkWidth = artworkHeight*aspect
+        // Vertical painted extents of the shipped 2x illustrations, normalized
+        // to the asset height. Their transparent top margins differ by mode.
+        let paintedTop:CGFloat=[81,78,20][modeIndex]/680.0*artworkHeight
+        let paintedBottom:CGFloat=[665,642,672][modeIndex]/680.0*artworkHeight
+        let cloudClearanceTop=paintedTop-16/projectionScale
+        var bankTop=paintedTop
         // Connected cloud bank borrows the main Arcade Hub's shapes, relative
         // widths and opacity. Overlap is intentional, on one stable2D plane.
         // Clouds inherit the complete paper entry, drag, idle and exit.
         // Unclipped clouds intentionally extend beyond the paper silhouette.
-        cloudStage.frame=CGRect(x:contentInset+12-50,y:artworkY-8,width:contentWidth-24+50,height:artworkHeight+56)
-        let cw=cloudStage.bounds.width-50,ch=cloudStage.bounds.height-40
+        let bankX=contentInset+12-50
+        let bankWidth=contentWidth-24+50
+        let cw=bankWidth-50,ch=artworkHeight+16
+        let cloudHeightLimit=min(ch+12,paintedBottom-cloudClearanceTop)
         let bank:[(CGFloat,CGFloat,CGFloat)]=[(0.33,0.30,272),(0.18,0.56,188),
             (0.67,0.34,248),(0.82,0.60,166),(0.50,0.72,184),(0.24,0.24,180)]
         for (index,cloud) in clouds.enumerated() {
             let (x,y,authoredWidth)=bank[index]
             let ratio=(cloud.image?.size.height ?? 1)/max(1,cloud.image?.size.width ?? 1)
-            let preferred=(art.bounds.width+20)*authoredWidth/390*1.48
-            let width=max(0,min(preferred,cw+24,(ch+12)/max(0.001,ratio)))
+            let preferred=(artworkWidth+20)*authoredWidth/390*1.48
+            let width=max(0,min(preferred,cw+24,cloudHeightLimit/max(0.001,ratio)))
             let height=width*ratio
             cloud.bounds=CGRect(x:0,y:0,width:width,height:height)
             let minX=width/2+10,maxX=cw-width/2-10
@@ -375,12 +384,29 @@ final class NativeArcadeWorldModal: UIView {
             case (2,5):center.x -= 32 // Bring the far lower-right cloud back in.
             default:break
             }
+            // Keep the clouds clear of the description and within the island's bottom edge.
+            center.y=min(max(center.y-8,cloudClearanceTop+height/2),paintedBottom-height/2)
             cloud.center=center
+            bankTop=min(bankTop,center.y-height/2)
         }
-        let playY=artworkY+artworkHeight+16
-        play.cartoonBounceLayoutView.bounds=CGRect(x:0,y:0,width:ctaWidth,height:JimiV9PlainButton.primaryCTAHeight*textScale)
-        play.cartoonBounceLayoutView.center=CGPoint(x:w/2,y:playY+JimiV9PlainButton.primaryCTAHeight*textScale/2);play.layoutCartoonContent()
-        let h=playY+JimiV9PlainButton.primaryCTAHeight*textScale+40
+        // Fit the complete illustration and cloud bank together. The same two
+        // gaps remain available when a compact viewport needs smaller artwork.
+        let paintedHeight=paintedBottom-paintedTop
+        let scale=min(1,max(0,availableHeight-illustrationTop-footerHeight)/max(1,paintedHeight))
+        let fittedHeight=(paintedBottom-bankTop)*scale
+        art.bounds=CGRect(x:0,y:0,width:artworkWidth*scale,height:artworkHeight*scale)
+        art.center=CGPoint(x:w/2,y:illustrationTop+(artworkHeight/2-paintedTop)*scale)
+        let cloudTop=illustrationTop+(bankTop-paintedTop)*scale
+        cloudStage.frame=CGRect(x:bankX,y:cloudTop,width:bankWidth,height:fittedHeight)
+        for cloud in clouds {
+            let center=cloud.center
+            cloud.bounds=CGRect(x:0,y:0,width:cloud.bounds.width*scale,height:cloud.bounds.height*scale)
+            cloud.center=CGPoint(x:(center.x+bankX-w/2)*scale+w/2-bankX,y:(center.y-bankTop)*scale)
+        }
+        let playY=illustrationTop+paintedHeight*scale+ctaGap
+        play.cartoonBounceLayoutView.bounds=CGRect(x:0,y:0,width:ctaWidth,height:ctaHeight)
+        play.cartoonBounceLayoutView.center=CGPoint(x:w/2,y:playY+ctaHeight/2);play.layoutCartoonContent()
+        let h=playY+ctaHeight+40
         card.bounds = CGRect(x:0,y:0,width:w,height:h)
         card.center = CGPoint(x:modalBounds.midX,y:safeTop+availableHeight/2-contentLift/2)
         flip.bounds = card.bounds; flip.center = CGPoint(x:w/2,y:h)

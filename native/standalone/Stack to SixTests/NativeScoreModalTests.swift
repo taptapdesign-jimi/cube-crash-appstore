@@ -303,6 +303,22 @@ final class NativeScoreModalTests:XCTestCase {
         XCTAssertEqual(arcade.currentRounds,0)
         XCTAssertEqual(arcade.history.first?.value,9999)
     }
+    func testArcadeComboShowsCurrentAndOnlyFinishedRunHistory() {
+        var progression = NativeProgressionState()
+        var legacy = NativeArcadeStats()
+        legacy.longestCombo = 39
+        legacy.comboHistory = [.init(value:39,date:1),.init(value:34,date:2)]
+        progression.arcadeVariantStats[NativeArcadeVariant.slowBurn.rawValue] = legacy
+        var state = NativeBoardFactory.make(mode:.arcade,board:6,arcadeVariant:.slowBurn)
+        state.combo = 4
+        let live = NativeScoreModalModel(state:state,progression:progression,combo:true)
+        XCTAssertEqual(live.currentCombo,4)
+        XCTAssertTrue(live.history.isEmpty)
+        progression.finishAttempt(mode:.arcade,board:6,score:29394,longestCombo:45,cubesCracked:0,clean:false,arcadeVariant:.slowBurn,now:3)
+        let finished = NativeScoreModalModel(state:state,progression:progression,combo:true)
+        XCTAssertEqual(finished.history,[.init(value:45,date:3)])
+        XCTAssertEqual(progression.arcadeStats(for:.slowBurn).comboHistory,legacy.comboHistory)
+    }
     func testArcadeModalReadsItsExactVariantRecord() {
         var progression = NativeProgressionState()
         for (index, variant) in NativeArcadeVariant.allCases.enumerated() {

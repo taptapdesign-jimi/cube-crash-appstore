@@ -1,0 +1,47 @@
+{
+  "tag": "final-polish",
+  "note": "GitHub release assets preserve original footage. Concatenate numbered parts in order for the split recording and verify the resulting SHA-256.",
+  "files": [
+    {
+      "path": "game design/output/2026-11-09-app-store-real-v3/captures/iphone-weebee-juice.mov",
+      "bytes": 286876407,
+      "sha256": "b68c0f518b14fde3d2cf1c24cca841608b739f8e7bd322e811bdb6bf40484e36",
+      "assets": [
+        {
+          "name": "iphone-weebee-juice.mov",
+          "bytes": 286876407,
+          "sha256": "b68c0f518b14fde3d2cf1c24cca841608b739f8e7bd322e811bdb6bf40484e36"
+        }
+      ]
+    },
+    {
+      "path": "game design/output/2026-11-15-app-store-nine-real/screens/spaceship-gameplay.mov",
+      "bytes": 239292107,
+      "sha256": "1621c41cb4da01b2a7c0d9c6459983ad27e6eef055fa6b8f851056d4c022eee9",
+      "assets": [
+        {
+          "name": "spaceship-gameplay.mov",
+          "bytes": 239292107,
+          "sha256": "1621c41cb4da01b2a7c0d9c6459983ad27e6eef055fa6b8f851056d4c022eee9"
+        }
+      ]
+    },
+    {
+      "path": "game design/output/2026-11-16-app-store-refined/screens/fishy-gameplay.mov",
+      "bytes": 2213495752,
+      "sha256": "cd2c0743002a2ff2c5c99d6dd570868ab871e4885b30c8d3c07fae9fa7469e88",
+      "assets": [
+        {
+          "name": "fishy-gameplay.mov.part-01",
+          "bytes": 1150000000,
+          "sha256": "2837b42839b7843af4ac6667654fc57ea465dcfb42538b43db9455aa6b514efe"
+        },
+        {
+          "name": "fishy-gameplay.mov.part-02",
+          "bytes": 1063495752,
+          "sha256": "309792a1f2102fd633f3f2ad7a2a295d34801f1d5a9f6406f6c4fe8bb6e2e3d6"
+        }
+      ]
+    }
+  ]
+}

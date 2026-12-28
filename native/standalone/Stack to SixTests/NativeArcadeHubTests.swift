@@ -104,9 +104,9 @@ final class NativeArcadeHubTests: XCTestCase {
             if root.accessibilityIdentifier == id { return root }
             return root.subviews.lazy.compactMap { find($0,id) }.first
         }
-        for size in [CGSize(width:320,height:568),CGSize(width:375,height:812),CGSize(width:390,height:844)] {
+        for size in [CGSize(width:320,height:568),CGSize(width:375,height:812),CGSize(width:390,height:844),CGSize(width:820,height:1180)] {
             let view=NativeArcadeHubView(frame:CGRect(origin:.zero,size:size),assets:JimiV9Artwork(resourceRoot:NativeTestResources.root))
-            for id in view.hub.worldIDs {
+            for (mode,id) in view.hub.worldIDs.enumerated() {
                 view.present();view.finishEntering();view.layoutIfNeeded();view.hub.onWorld?(id)
                 let text=try XCTUnwrap(find(view,"native.arcade-world-modal.description") as? UILabel)
                 let art=try XCTUnwrap(find(view,"native.arcade-world-modal.art"))
@@ -117,11 +117,22 @@ final class NativeArcadeHubTests: XCTestCase {
                 let full=try XCTUnwrap(text.attributedText)
                 let uncapped=full.boundingRect(with:CGSize(width:text.bounds.width,height:.greatestFiniteMagnitude),options:[.usesLineFragmentOrigin,.usesFontLeading],context:nil)
                 XCTAssertLessThanOrEqual(ceil(uncapped.height),text.bounds.height+0.5,"Line limit must not truncate copy")
-                XCTAssertLessThanOrEqual(text.bounds.height,ceil(19*1.3*Double(text.numberOfLines))+0.5)
+                let tablet = NativeTabletLayout.applies(size)
+                let layoutSize = tablet ? CGSize(width:390,height:size.height/1.4):size
+                XCTAssertLessThanOrEqual(text.bounds.height,ceil(19*1.3*CGFloat(text.numberOfLines))+0.5)
                 XCTAssertGreaterThan(art.bounds.height,40)
-                XCTAssertLessThanOrEqual(art.bounds.width,(min(390,size.width-40)-30)*0.8+0.5)
-                XCTAssertEqual(art.frame.minY-text.frame.maxY,24,accuracy:0.01)
-                XCTAssertEqual(play.cartoonBounceFrame.minY-art.frame.maxY,32,accuracy:0.01)
+                XCTAssertLessThanOrEqual(art.bounds.width,(min(390,layoutSize.width-40)-30)*0.8+0.5)
+                let bank=try XCTUnwrap(find(view,"native.arcade-world-modal.clouds"))
+                let projection:CGFloat = tablet ? 1.4:1
+                let paintedTop=art.frame.minY+art.bounds.height*[81,78,20][mode]/680.0
+                XCTAssertEqual((paintedTop-text.frame.maxY)*projection,24,accuracy:0.01)
+                XCTAssertEqual((play.cartoonBounceFrame.minY-bank.frame.maxY)*projection,16,accuracy:0.01)
+                let islandBottom=art.frame.minY+art.bounds.height*[665,642,672][mode]/680.0
+                XCTAssertEqual((play.cartoonBounceFrame.minY-islandBottom)*projection,16,accuracy:0.01)
+                for cloud in bank.subviews {
+                    XCTAssertGreaterThanOrEqual(cloud.frame.minY,-0.01)
+                    XCTAssertLessThanOrEqual(cloud.frame.maxY,bank.bounds.height+0.01)
+                }
                 let close=try XCTUnwrap(find(view,"native.arcade-world-modal.close") as? JimiV9PlainButton)
                 for enabled in [true,false,true] {
                     close.isEnabled=enabled;close.setNeedsLayout();close.layoutIfNeeded()
@@ -129,16 +140,17 @@ final class NativeArcadeHubTests: XCTestCase {
                     XCTAssertEqual(try XCTUnwrap(close.imageView).bounds.size,CGSize(width:24,height:24))
                     XCTAssertEqual(close.bounds.size,CGSize(width:52,height:52))
                 }
-                let paper=try XCTUnwrap(find(view,"native.arcade-world-modal.paper"))
+                let content=try XCTUnwrap(bank.superview)
                 if id == view.hub.worldIDs[1] {
                     XCTAssertEqual(text.text,"Get one lucky Special die\nto help you per round.")
-                    XCTAssertEqual(text.frame.minX,paper.bounds.width*0.1,accuracy:0.01)
-                    XCTAssertEqual(text.bounds.width,paper.bounds.width*0.8,accuracy:0.01)
+                    let contentWidth = content.bounds.width/(tablet ? 1.2:1)
+                    XCTAssertEqual(text.frame.midX,content.bounds.midX,accuracy:0.01)
+                    XCTAssertEqual(text.bounds.width,contentWidth*0.8,accuracy:0.01)
                 }
-                XCTAssertEqual(play.bounds.width,min((size.width < 768 ? 226:250)*1.05,paper.bounds.width-32),accuracy:0.01,"Arcade Play uses the Journey card CTA width")
+                XCTAssertEqual(play.bounds.width,214.2*NativeTabletLayout.journeyScale(layoutSize),accuracy:0.01)
                 XCTAssertEqual(play.bounds.height,80.64,accuracy:0.01)
-                XCTAssertEqual(play.cartoonBounceFrame.midX,paper.bounds.midX,accuracy:0.01)
-                XCTAssertEqual(paper.bounds.height-play.cartoonBounceFrame.maxY,40,accuracy:0.01)
+                XCTAssertEqual(play.cartoonBounceFrame.midX,content.bounds.midX,accuracy:0.01)
+                XCTAssertEqual(content.bounds.height-play.cartoonBounceFrame.maxY,40,accuracy:0.01)
                 view.hide()
             }
         }

@@ -46,6 +46,8 @@ public struct NativeArcadeStats: Codable, Equatable, Sendable {
     public var longestCombo = 0
     public var scoreHistory:[NativeJourneyStatPoint]?
     public var comboHistory:[NativeJourneyStatPoint]?
+    /// Legacy comboHistory mixes stage clears with finished runs.
+    public var completedComboHistory:[NativeJourneyStatPoint]?
     public var cubesCracked = 0
     public var highestStageOpened = 1
     public var lastPlayed: TimeInterval = 0
@@ -235,9 +237,10 @@ public struct NativeProgressionState: Codable, Equatable, Sendable {
                 stats.scoreHistory=NativeJourneyStatPoint.recording(.init(value:score,date:now,roundsWon:board-1),
                     in:stats.scoreHistory,legacyBest:stats.highScore)
                 stats.highScore=max(stats.highScore,score)
+                stats.completedComboHistory=NativeJourneyStatPoint.recording(
+                    .init(value:longestCombo,date:now),in:stats.completedComboHistory,legacyBest:0)
+                stats.longestCombo = stats.completedComboHistory?.first?.value ?? 0
             }
-            stats.comboHistory=NativeJourneyStatPoint.recording(.init(value:longestCombo,date:now),in:stats.comboHistory,legacyBest:stats.longestCombo)
-            stats.longestCombo = max(stats.longestCombo, longestCombo)
             stats.cubesCracked += cubesCracked; stats.lastPlayed = now
             if clean { stats.highestStageOpened = max(stats.highestStageOpened, board + 1) }
             setArcadeStats(stats, for: arcadeVariant)
