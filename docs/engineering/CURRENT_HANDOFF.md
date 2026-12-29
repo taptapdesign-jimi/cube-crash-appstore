@@ -1,3 +1,18 @@
+## 2026-12-29 · Final polish on iPhone 13 blue
+
+The published `final-polish-iphone` tag resolves to `95dd1eba`, including
+the Box collection total of 22. Built the signed standalone Native Release
+from that commit. Native source and compiled audits and strict signature
+verification passed. Release disables the Settings Developer shortcut and
+its action handler at compile time.
+
+Installed over the existing Native app on iPhone 13 blue and launched
+normally as PID 86658. Verified that the running executable belongs to the
+new installation and that both canonical saves matched byte for byte
+before install, after install and after launch. Physical gameplay and
+visual acceptance remain for device review.
+Evidence: `/tmp/sts-final-polish-iphone/`.
+
 ## 2026-12-29 · Arcade Box shows total collection progress
 
 The full-screen Arcade Box shows the number of available dice against the
