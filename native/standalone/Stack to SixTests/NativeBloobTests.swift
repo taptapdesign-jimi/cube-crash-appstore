@@ -298,7 +298,7 @@ import StackToSixNativeState
         while !selected.readyFamilies.contains("bloob"),Date()<deadline {try await Task.sleep(for:.milliseconds(10))}
         XCTAssertTrue(selected.readyFamilies.contains("bloob"))
         XCTAssertNotNil(selected.artwork.preparedBloobReverse)
-        XCTAssertEqual(selected.artwork.preparedImageCount,3)
+        XCTAssertEqual(selected.artwork.preparedImageCount,2)
         selected.retain(variants:[]);XCTAssertNil(selected.artwork.preparedBloobReverse)
         selected.dispose()
     }

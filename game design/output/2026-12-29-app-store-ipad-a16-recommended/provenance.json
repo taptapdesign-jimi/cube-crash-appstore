@@ -1,0 +1,257 @@
+{
+  "type": "report",
+  "text": "Linked A16 section created",
+  "section": "4467:8565",
+  "source": "4467:8320",
+  "row": "4467:8566",
+  "gap": 300,
+  "frames": [
+    {
+      "id": "4467:8567",
+      "name": "01 · Journey Begins / iPad A16",
+      "phoneId": "4467:8392",
+      "source": "a16/home.png",
+      "text": [
+        "JOURNEY \nBEGINS ",
+        "Merge dice to make six. Explore three worlds."
+      ],
+      "bounds": [
+        {
+          "x": 183.34595274925232,
+          "y": 1967.47265625,
+          "w": 694.8019725810555,
+          "h": 219.2142642532417
+        },
+        {
+          "x": 177.132705506232,
+          "y": 2168.0234375,
+          "w": 691.0581885740758,
+          "h": 125.2087706710081
+        }
+      ],
+      "captureSHA256": "1572c1508083efac980a12f3c3a832d334d05572534f105747d3e8a85214515b",
+      "nativeScreenshot": "sources/01-journey-begins.png",
+      "export": "screenshots/01-journey-begins.png"
+    },
+    {
+      "id": "4467:8579",
+      "name": "02 · Beam Up / iPad A16",
+      "phoneId": "4467:8321",
+      "source": "Native A16 mounted WOOMBUU Wood dice capture, wide debris spread in the blue tractor beams",
+      "text": [
+        "BEAM UP!",
+        "Use the saucer to \npull dice off the board."
+      ],
+      "bounds": [
+        {
+          "x": 142.44921875,
+          "y": 2053.961424291134,
+          "w": 422.24800872802734,
+          "h": 122.24774318933487
+        },
+        {
+          "x": 160.833984375,
+          "y": 2171.9504183530807,
+          "w": 503.21183121204376,
+          "h": 129.37972462177277
+        }
+      ],
+      "captureSHA256": "b113871a3bb355c1b63931c885280da698eba6858a982457917260faa3955aaa",
+      "nativeScreenshot": "sources/02-beam-up.png",
+      "export": "screenshots/02-beam-up.png",
+      "verification": "NativeWildMergeSixRootTests/testSpaceshipWoodDiceCapture, PASS. Four ordinary Wood dice verified among the actual pull targets.",
+      "requestedOffsetFromMainSeconds": -0.1
+    },
+    {
+      "id": "4467:8590",
+      "name": "03 · Fresh Juice. Fresh Dice. / iPad A16",
+      "phoneId": "4467:8341",
+      "source": "a16-linked/juice-4.png",
+      "text": [
+        "FRESH JUICE. FRESH DICE.",
+        "Activate Juice to add \n4 to 6 dice to the board."
+      ],
+      "bounds": [
+        {
+          "x": 158.07779479026794,
+          "y": 1956.48046875,
+          "w": 579.3863749761149,
+          "h": 220.7118273905362
+        },
+        {
+          "x": 145.85239086300135,
+          "y": 2173.00390625,
+          "w": 546.4917859723828,
+          "h": 125.40339333293377
+        }
+      ],
+      "captureSHA256": "2aa5d9e199c0e9f64256c61e700e58aa9c36b6cbfb5209de8ab8d1c01007fa62",
+      "nativeScreenshot": "sources/03-fresh-juice-fresh-dice.png",
+      "export": "screenshots/03-fresh-juice-fresh-dice.png"
+    },
+    {
+      "id": "4467:8601",
+      "name": "04 · Three Islands / iPad A16",
+      "phoneId": "4467:8331",
+      "source": "a16/worlds.png",
+      "text": [
+        "3 ISLANDS",
+        "Discover a new set of\nstages on each island."
+      ],
+      "bounds": [
+        {
+          "x": 1010.62890625,
+          "y": 2033.642222121358,
+          "w": 449.1566017270088,
+          "h": 130.39118890464306
+        },
+        {
+          "x": 1018.68359375,
+          "y": 2151.2606576532125,
+          "w": 487.1965396106243,
+          "h": 135.36036349833012
+        }
+      ],
+      "captureSHA256": "a08ebad6e556e65f7624173fffb4d7d7da71718e378c1828431fa7d27516753f",
+      "nativeScreenshot": "sources/04-three-islands.png",
+      "export": "screenshots/04-three-islands.png"
+    },
+    {
+      "id": "4467:8612",
+      "name": "05 · Collect Cards / iPad A16",
+      "phoneId": "4467:8372",
+      "source": "a16-linked/cards.png",
+      "text": [
+        "COLLECT CARDS",
+        "Clear more stages. Reveal hidden cards."
+      ],
+      "bounds": [
+        {
+          "x": 1062.5859375,
+          "y": 1948.1296770200133,
+          "w": 393.40586614608765,
+          "h": 217.97774485498667
+        },
+        {
+          "x": 1079.5390625,
+          "y": 2160.5196086558644,
+          "w": 491.44734764751047,
+          "h": 131.47849925429182
+        }
+      ],
+      "captureSHA256": "525a00d23454caf0640e5d43cf10d694c85619f3540035f4145b2bfc8d39d121",
+      "nativeScreenshot": "sources/05-collect-cards.png",
+      "export": "screenshots/05-collect-cards.png"
+    },
+    {
+      "id": "4467:8623",
+      "name": "06 · Three Stars. One Legend. / iPad A16",
+      "phoneId": "4467:8361",
+      "source": "a16/gold-5.png",
+      "text": [
+        "THREE STARS. ONE LEGEND.",
+        "Ace a stage to unlock \na Legendary card."
+      ],
+      "bounds": [
+        {
+          "x": 832.984375,
+          "y": 1933.648500288422,
+          "w": 643.6445061737759,
+          "h": 250.481611405914
+        },
+        {
+          "x": 853.04296875,
+          "y": 2145.097719038422,
+          "w": 634.7669607425196,
+          "h": 156.9017569175412
+        }
+      ],
+      "captureSHA256": "b5ef24f96a45489abf88d17f163e096bcd27003489148ed2ee0634a26b3dace9",
+      "nativeScreenshot": "sources/06-three-stars-one-legend.png",
+      "export": "screenshots/06-three-stars-one-legend.png"
+    },
+    {
+      "id": "4467:8635",
+      "name": "07 · Play Again / iPad A16",
+      "phoneId": "4467:8382",
+      "source": "a16-linked/replay.png",
+      "text": [
+        "PLAY \nAGAIN",
+        "Replay any stage. Go for three stars."
+      ],
+      "bounds": [
+        {
+          "x": 157.49884057044983,
+          "y": 1965.6171875,
+          "w": 285.76753467321396,
+          "h": 201.9739405028522
+        },
+        {
+          "x": 155.58912988752127,
+          "y": 2183.734375,
+          "w": 620.4287543471,
+          "h": 120.28144778731803
+        }
+      ],
+      "captureSHA256": "8739e49bd93907c2e79315eb73ff7342f5f23f7a21ef6c8adc23a768b6aaf9bb",
+      "nativeScreenshot": "sources/07-play-again.png",
+      "export": "screenshots/07-play-again.png"
+    },
+    {
+      "id": "4467:8646",
+      "name": "08 · Wee Bee Buzzes In / iPad A16",
+      "phoneId": "4467:8351",
+      "source": "a16-linked/bee-3.png",
+      "text": [
+        "WEE BEE BUZZES IN",
+        "2 new dice on board."
+      ],
+      "bounds": [
+        {
+          "x": 971.2235754728317,
+          "y": 2035.125,
+          "w": 456.7752822637558,
+          "h": 205.9888024944812
+        },
+        {
+          "x": 968.0090440008789,
+          "y": 2227.58984375,
+          "w": 447.3125640656799,
+          "h": 62.902400095015764
+        }
+      ],
+      "captureSHA256": "212e7db401d9cbeb4140939ab43e1845af376df8ea00790406fe0b0677e041a1",
+      "nativeScreenshot": "sources/08-wee-bee-buzzes-in.png",
+      "export": "screenshots/08-wee-bee-buzzes-in.png"
+    },
+    {
+      "id": "4467:8657",
+      "name": "09 · Beat Your Best Score / iPad A16",
+      "phoneId": "4467:8403",
+      "source": "a16/arcade.png",
+      "text": [
+        "BEAT YOUR BEST SCORE",
+        "Play 3 Arcade modes."
+      ],
+      "bounds": [
+        {
+          "x": 942.37109375,
+          "y": 2003.0116221316275,
+          "w": 593.7452815089055,
+          "h": 229.73622637911467
+        },
+        {
+          "x": 956.28515625,
+          "y": 2222.909948773682,
+          "w": 463.2195340618491,
+          "h": 79.09029560536146
+        }
+      ],
+      "captureSHA256": "6e11ce42abde4077956db7a958b96fbc42a46fb29a06ac91a76212d1654887d9",
+      "nativeScreenshot": "sources/09-beat-your-best-score.png",
+      "export": "screenshots/09-beat-your-best-score.png"
+    }
+  ],
+  "captureDevice": "iPad (A16) Simulator on iOS 26.5",
+  "captureContext": "Isolated Native Studio with staged gameplay and progression. Marketing review captures."
+}

@@ -4,6 +4,17 @@ import UIKit
 /// resource and save owners; no scaled screenshot or additional render clock.
 enum NativeTabletLayout {
     static func applies(_ size:CGSize)->Bool {size.width>=600 && size.height>=850 && size.height>size.width}
+    /// The authored 11-inch layout is the baseline. Use the extra canvas on
+    /// larger tablets gradually, including intermediate portrait widths.
+    static func expandedWidthProgress(_ size:CGSize)->CGFloat {
+        guard applies(size) else{return 0}
+        return min(1,max(0,(size.width-820)/(1032-820)))
+    }
+    /// Project the A16 composition by viewport width while each surface
+    /// keeps its own vertical fit and safe-area constraints.
+    static func referenceWidthScale(_ size:CGSize)->CGFloat {
+        applies(size) ? max(1,size.width/820):1
+    }
     // Full-screen authored effects use the phone's390pt canvas. Uniformly
     // project its lengths and trajectories, retaining the tablet aspect ratio.
     static func animationScale(_ size:CGSize)->CGFloat {applies(size) ? size.width/390:1}
@@ -103,14 +114,15 @@ enum NativeTabletLayout {
         collectionWidth(size,crate:false)
     }
     static func navigationSideInset(_ size:CGSize)->CGFloat {
-        (size.width-settingsWidth(size))/2+(applies(size) ? 32:24)
+        let inset=(size.width-settingsWidth(size))/2+(applies(size) ? 32:24)
+        return inset-max(0,inset-84)*expandedWidthProgress(size)
     }
     static func paperWidth(_ size:CGSize,padding:CGFloat=80)->CGFloat {
         min(applies(size) ? 500:390,max(0,size.width-padding))
     }
     static func worldFrame(_ bounds:CGRect)->CGRect {
         guard applies(bounds.size) else{return bounds}
-        let width=min(680,bounds.width-64)
+        let width=min(680*referenceWidthScale(bounds.size),bounds.width-64)
         return CGRect(x:bounds.midX-width/2,y:bounds.minY,width:width,height:bounds.height)
     }
     static func journeyScale(_ size:CGSize)->CGFloat {

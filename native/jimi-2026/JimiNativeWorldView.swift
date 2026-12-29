@@ -517,6 +517,9 @@ final class JimiNativeWorldView: UIView, UIScrollViewDelegate {
         }
         scrollView.contentInset.bottom = safeAreaInsets.bottom
         let row=JimiV9NavigationHeader.RowLayout(bounds:bounds,safeAreaTop:safeAreaInsets.top)
+        if snapshot.worldID == 3 {
+            header.setHomeDividerImage(NativeTabletLayout.applies(bounds.size) ? artwork.image("assets/home-shadow.png") : nil)
+        }
         header.frame = CGRect(x:0,y:0,width:bounds.width,height:row.headerHeight())
         NativeTabletLayout.labelFont(title,size:row.titleFontSize)
         title.frame = row.titleFrame(for:title)

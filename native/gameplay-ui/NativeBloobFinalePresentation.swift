@@ -2,12 +2,11 @@ import UIKit
 
 /// One finite clock owns the hero reverse, ordinary escape sprites and decorative outgoing dice.
 @MainActor final class NativeBloobFinalePresentation:NativeFinitePresentation {
-    nonisolated static var assets:[String] {[NativeBloobArt.path,NativeBloobReverseArt.path,"assets/tile.png"]}
+    nonisolated static var assets:[String] {[NativeBloobArt.path,NativeBloobReverseArt.path]}
     let assetReady:Bool
     private let glyphs:NativeSplashGlyphField
     let motion:NativeBloobFinaleMotion
-    private var dice:[Int:UIView]=[:]
-    private var dieImage:UIImage?
+    private var dice:[Int:UIImageView]=[:]
     private var carriers:[Int:UIView]=[:]
     private var heroReverse:NativeBloobReverseView?
     private var reverseRecipe:NativeBloobReverseArt?
@@ -24,12 +23,11 @@ import UIKit
         motion=NativeBloobFinaleMotion(viewport:viewport,origin:origin,random:random)
         let artwork=preparedArtwork ?? JimiV9Artwork(resourceRoot:resourceRoot)
         let idleAtlas=artwork.image(NativeBloobArt.path,densityAware:false)
-        let tileImage=artwork.image("assets/tile.png",densityAware:true)
-        assetReady=idleAtlas != nil && artwork.preparedBloobReverse != nil && tileImage != nil
+        assetReady=idleAtlas != nil && artwork.preparedBloobReverse != nil && NativeDeveloperWoodDice.isAvailable
         glyphs=NativeSplashGlyphField.clankStyle(artwork:artwork,text:"BLOOB",random:random)
         super.init(viewport:viewport,duration:max(motion.duration,glyphs.duration))
         accessibilityIdentifier="native-bloob-finale";clipsToBounds=true
-        idlePixels=idleAtlas?.cgImage;reverseRecipe=artwork.preparedBloobReverse;dieImage=tileImage
+        idlePixels=idleAtlas?.cgImage;reverseRecipe=artwork.preparedBloobReverse
         for i in motion.reverseBalls.indices {makeCarrier(i)}
         for i in motion.fakeDice.indices {makeFakeDie(i)}
         glyphs.frame=bounds;glyphs.layer.zPosition=10;addSubview(glyphs)
@@ -53,23 +51,18 @@ import UIKit
         addSubview(carrier);carriers[index]=carrier
     }
     private func makeFakeDie(_ index:Int) {
-        guard dice[index]==nil,let image=dieImage else{return}
-        let plan=motion.fakeDice[index]
-        // Same preserved tile and pip recipe as Barrel's decorative dice.
-        let die=UIView(frame:CGRect(x:0,y:0,width:64,height:64));die.isUserInteractionEnabled=false
-        die.accessibilityIdentifier="native-bloob-fake-die-\(index)"
-        let tile=UIImageView(image:image);tile.frame=die.bounds;die.addSubview(tile)
-        let pips=[1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]][plan.value] ?? []
-        for index in pips {
-            let pip=UIView(frame:CGRect(x:32+CGFloat(index%3-1)*15-3.75,y:32+CGFloat(index/3-1)*15-3.75,width:7.5,height:7.5))
-            pip.backgroundColor=UIColor(red:129.0/255,green:90.0/255,blue:66.0/255,alpha:0.9)
-            pip.layer.cornerRadius=2.2;die.addSubview(pip)
-        }
+        guard dice[index] == nil else { return }
+        let plan = motion.fakeDice[index]
+        guard let face = NativeDeveloperWoodDice.debrisArtwork(for: plan.value, index: index) else { return }
+        let die = UIImageView(image: face)
+        die.bounds = CGRect(x: 0, y: 0, width: 64, height: 64)
+        die.contentMode = .scaleAspectFit
+        die.accessibilityIdentifier = "native-bloob-fake-die-\(index)"
         die.alpha=0;die.layer.zPosition=7;addSubview(die);dice[index]=die
     }
     private func removeFakeDie(_ index:Int) {
         guard let die=dice.removeValue(forKey:index) else{return}
-        die.subviews.compactMap{$0 as? UIImageView}.forEach{$0.image=nil}
+        die.image=nil
         die.removeFromSuperview()
     }
     private func removeCarrier(_ index:Int) {
@@ -136,7 +129,6 @@ import UIKit
         for i in Array(carriers.keys) {removeCarrier(i)}
         idlePixels=nil;reverseRecipe=nil
         for i in Array(dice.keys) {removeFakeDie(i)}
-        dieImage=nil
         super.dispose()
     }
 }

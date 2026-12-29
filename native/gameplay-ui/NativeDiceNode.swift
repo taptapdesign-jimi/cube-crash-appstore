@@ -1230,7 +1230,6 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
             if let shape = pip as? SKShapeNode, shape.fillShader === clear { shape.fillShader = nil }
         }
     }
-    var backdropOcclusionSprite:SKSpriteNode? {locked && value==0 ? face:nil}
     private let pips = SKNode()
     private let stack = SKNode()
     private static let baseShadowSize = CGSize(width: 128 * 1.42 * 0.7 * 1.1, height: 128 * 1.42 * 0.7 * 1.1)

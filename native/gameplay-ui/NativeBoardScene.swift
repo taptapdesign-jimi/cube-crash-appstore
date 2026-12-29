@@ -2075,7 +2075,6 @@ final class NativeBoardScene: SKScene {
     var sourceInitialStartupReady:Bool {!sourceInitialStartupRejected && (sourceInitialConstruction == nil || sourceInitialConstruction?.isCurrent==true)}
     private let ghosts = SKNode()
     private var ghostNodesByCell:[NativeCell:SKSpriteNode]=[:]
-    var onBackdropOcclusion:(([NativeBoardBackdropCutout])->Void)?
     private let hud = SKNode()
     private let dragTrail=NativeDragTrail()
     private var sourceDragTrailRelease:(()->Void)?
@@ -11494,31 +11493,6 @@ final class NativeBoardScene: SKScene {
         }
     }
 
-    /// Only the lower footer band can intersect background scenery. Sample the
-    /// actual painted hierarchy after all Source/SKAction writers, not Core cells.
-    func backdropOcclusionCutouts()->[NativeBoardBackdropCutout] {
-        guard !disposed,NativeTabletLayout.applies(size) else{return []}
-        let top=size.height-size.width*0.25-48
-        func cutout(_ sprite:SKSpriteNode)->NativeBoardBackdropCutout? {
-            var ancestor:SKNode?=sprite,opacity:CGFloat=1
-            while let node=ancestor,node !== self {
-                if node.isHidden {return nil};opacity *= node.alpha
-                if opacity<=0.001 {return nil};ancestor=node.parent
-            }
-            guard ancestor === self,sprite.texture != nil,sprite.size.width>0,sprite.size.height>0 else{return nil}
-            let origin=sprite.convert(CGPoint.zero,to:self)
-            let x=sprite.convert(CGPoint(x:1,y:0),to:self),y=sprite.convert(CGPoint(x:0,y:1),to:self)
-            let matrix=CGAffineTransform(a:x.x-origin.x,b:origin.y-x.y,c:y.x-origin.x,d:origin.y-y.y,tx:origin.x,ty:size.height-origin.y)
-            let rect=CGRect(x:-sprite.anchorPoint.x*sprite.size.width,y:-sprite.anchorPoint.y*sprite.size.height,width:sprite.size.width,height:sprite.size.height)
-            guard rect.applying(matrix).maxY>=top else{return nil}
-            return .init(rect:rect,transform:matrix)
-        }
-        var result:[NativeBoardBackdropCutout]=[]
-        for node in nodesByID.values {if let sprite=node.backdropOcclusionSprite,let shape=cutout(sprite){result.append(shape)}}
-        for sprite in ghostNodesByCell.values {if let shape=cutout(sprite){result.append(shape)}}
-        return result
-    }
-
     override func didFinishUpdate() {
         #if DEBUG
         if hudLatencySubmissionPending {traceHUDLatency("scene.didFinishUpdate")}
@@ -11552,7 +11526,6 @@ final class NativeBoardScene: SKScene {
             roundIndicator.alpha=min(roundIndicator.alpha,0.2)
         }
         sourceTutorialMeterHUD?.synchronizePreloadSurfaceVisibility()
-        if let onBackdropOcclusion {onBackdropOcclusion(backdropOcclusionCutouts())}
     }
     private func sourceDidFinishUpdate() {
         guard !disposed, !suspended else { return }
@@ -12032,7 +12005,7 @@ final class NativeBoardScene: SKScene {
         ordinaryAbsorbs.removeAll();ordinaryPostchecks.removeAll();ordinarySpawnVisuals.removeAll();ordinaryDeferred.removeAll();ordinaryPrimaryVisuals.removeAll();ordinarySixVisual=nil
         pendingTerminal = nil; pendingTerminalGeneration = nil; visualLifetime += 1; visualOwners = 0
         removeAllActions(); retireEffects(); nodesByID.values.forEach { $0.dispose() }
-        onBackdropOcclusion=nil;retireSourcePhysicalObservers();nodesByID.removeAll();meterTimeoutIDs.removeAll();ghostNodesByCell.removeAll();ghosts.removeAllChildren(); removeAllChildren(); textures.dispose()
+        retireSourcePhysicalObservers();nodesByID.removeAll();meterTimeoutIDs.removeAll();ghostNodesByCell.removeAll();ghosts.removeAllChildren(); removeAllChildren(); textures.dispose()
         onFishIdleFrames?([:],engine.state.generation,true);onFishIdleFrames=nil
         onNativeNoMovesShow=nil;onNativeNoMovesExit=nil;onNativeNoMovesClear=nil;onJourneyBottomDecorShake=nil;captureSourceScreenOverlayShake=nil;sourceCoreTntShakeTargets.removeAll();sourceScreenShakeTargets.removeAll();onPresentationFailure=nil;onSourcePresentationFailure=nil;onStateChange = nil; onTerminal = nil; onFinalMergeProgress = nil; onGameplayEvent = nil; onGameplayReceipt = nil; onSpecialMoment = nil; onAuthoredFinale = nil;onAuthoredTntPresentation = nil;onAuthoredLaserImpact=nil;authoredTntPresentationReady = nil;authoredFinalePresentationReady=nil;onSpecialPresentationCancelled = nil; onTntGlyphClock = nil; onSplashGlyphClock = nil; onHaptic = nil
         onRenderSurfacePreparation=nil

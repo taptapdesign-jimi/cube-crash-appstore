@@ -1,0 +1,479 @@
+{
+  "campaign": "Stack to Six • orange wave",
+  "main_sequence": 8,
+  "optional_closer": 9,
+  "artwork_reference": {
+    "path": "game design/output/2026-12-29-app-store-special-dice-refined/03-special-dice-refined.png",
+    "sha256": "473fb8bc3ec4c5754e16c5930da01105ad82b24b387e15b28c742cea0f8b8e12"
+  },
+  "font_headline": {
+    "path": "assets/fonts/Baloo2-ExtraBold.ttf",
+    "sha256": "343d0a4a7a0621a9bc431a23ebd09ac281801465cced528f4334aed9ccea4f7e"
+  },
+  "font_subtitle": {
+    "path": "assets/fonts/Baloo2-Bold.ttf",
+    "sha256": "31a2115ea92ea3ae2c5d3cec385be100fcf076c6507ff3ec60722ddfff884b91"
+  },
+  "paper": {
+    "path": "assets/paper-bg@3x.png",
+    "sha256": "2b3d36276f7f48b1f312df7347be7ee1f72af7f5b8d0e1a69db3c3a6676e9819"
+  },
+  "cloud": {
+    "path": "assets/board transition/oblak-forest2@2x.png",
+    "sha256": "b983b5ea3f4912d2c57ef2b4487be7201fdceac2c2a876e69ebbca8db0376bf7"
+  },
+  "status": "Marketing review compositions. Historical iPhone action footage and simulator fixtures are included; not release-build verification.",
+  "capture_host": "Dedicated simulator-only marketing harness linked to the existing Native debug objects. Uses the real Native controllers, renderer, game artwork and die gestures. No demo profile was written into the retained native app.",
+  "slides": [
+    {
+      "device": "iPhone",
+      "index": 1,
+      "caption": [
+        "MAKE SIX. MAKE ROOM.",
+        "Match dice that add to six."
+      ],
+      "export": {
+        "path": "game design/output/2026-12-29-app-store-complete/iPhone/01-make-six.png",
+        "sha256": "20eef2dc84aea4f3b40083ed3e25e855d22ccb5a099b4947d2e0e9cd38ad8f75"
+      },
+      "native_capture": {
+        "path": "game design/output/2026-12-29-app-store-playful/sources/merge-46.60-native.png",
+        "sha256": "acf15c9cb4495d08c00c24386f9acebbf070cf65b106bc1654fb5d5ca79c2e0f"
+      },
+      "capture_note": "Physical iPhone 13 gameplay movie at 46.60 s, real merge.",
+      "character_pose": {
+        "path": "assets/tutorial/clear board@3x.png",
+        "sha256": "ca196453c158f04f81815b16fc80a338f8180bce9f2a748343775bfb4158dcb1"
+      },
+      "right_prop": {
+        "path": "assets/nav/cube-nav@3x.png",
+        "sha256": "4b72e310aba929ec4f97ea89b705c2fd42af1f426efd06f3fa9e4ef8377df8aa"
+      }
+    },
+    {
+      "device": "iPhone",
+      "index": 2,
+      "caption": [
+        "SPECIAL DICE!",
+        "One drop can change the board"
+      ],
+      "export": {
+        "path": "game design/output/2026-12-29-app-store-complete/iPhone/02-special-dice.png",
+        "sha256": "473fb8bc3ec4c5754e16c5930da01105ad82b24b387e15b28c742cea0f8b8e12"
+      },
+      "native_capture": {
+        "path": "game design/output/2026-11-15-app-store-nine-real/screens/spaceship-pull.png",
+        "sha256": "6cd951766918673658e682a92698521c4bf01d0a43dd72f37b75ec7caa580c51"
+      },
+      "capture_note": "Historical Native iPhone Simulator Spaceship pull. Finished PNG identical to approved refined 03.",
+      "character_pose": {
+        "path": "assets/tutorial/special dice@3x.png",
+        "sha256": "b60a4f53eabba05a71e1d0063d7c82f7addc3be55342ff774e51b5217f070007"
+      },
+      "right_prop": {
+        "path": "assets/shop/spaceship/spaceship@2x.png",
+        "sha256": "4c20ec3cf63351914b576e91a934676a105b4ad2108f6ad1cd6ae014db8215a4"
+      }
+    },
+    {
+      "device": "iPhone",
+      "index": 3,
+      "caption": [
+        "THREE WORLDS AWAIT!",
+        "From Forest to Beach to Area 55."
+      ],
+      "export": {
+        "path": "game design/output/2026-12-29-app-store-complete/iPhone/03-three-worlds.png",
+        "sha256": "8134e29e07eeeacd72fc9a139f7c84fe599ab95d143e34649ce65f34c68bd0d9"
+      },
+      "native_capture": {
+        "path": "game design/output/2026-12-29-app-store-benefit-concepts/sources/journey-native-source.png",
+        "sha256": "f7988a03d849c3fc081cb5dbd074c9fd417e5fb55f9cd8d28e9cebd41b6cf0ac"
+      },
+      "capture_note": "Dec 29 retained iPhone 13 Simulator Journey hub capture.",
+      "character_pose": {
+        "path": "game design/output/2026-12-29-app-store-orange-campaign/poses/lean.png",
+        "sha256": "eadd8b462732bc3c8a34b727de084824444344004538d3fdbcf0f51912004638"
+      },
+      "right_prop": {
+        "path": "assets/redundant assets/journey-map-homepage@2x.png",
+        "sha256": "5ae7d7ca2a7e9c37c51dd525b3f512a41d01a5cd319f1b7b45e81c61002a7a35"
+      }
+    },
+    {
+      "device": "iPhone",
+      "index": 4,
+      "caption": [
+        "A FRESH SQUEEZE!",
+        "Bring fresh dice into play with Juice."
+      ],
+      "export": {
+        "path": "game design/output/2026-12-29-app-store-complete/iPhone/04-fresh-squeeze.png",
+        "sha256": "4380ff111ccc5283095c0289d2675ad225a657086a7abf69d3117941fed81bbe"
+      },
+      "native_capture": {
+        "path": "game design/output/2026-12-29-app-store-complete/sources/iPhone/04-fresh-squeeze.png",
+        "sha256": "f7e3a8208dba92bc538393c587c23c3f8190423d31d39aef30aa11510ed7ed78"
+      },
+      "capture_note": "Physical iPhone 13 gameplay movie at 96.35 s, Beach Juice activation.",
+      "character_pose": {
+        "path": "assets/tutorial/aboutus@3x.png",
+        "sha256": "df30df23c338ebc3c696d11020805891d98a48eb1ec888cc0184e72535f91dfa"
+      },
+      "right_prop": {
+        "path": "assets/wild-juice@3x.png",
+        "sha256": "a3d9b91e45e9cbce7ef83106b3fd536b50c8c3ebe9ca2165ce615a5b56ffd1d9"
+      }
+    },
+    {
+      "device": "iPhone",
+      "index": 5,
+      "caption": [
+        "HERE COMES WEE BEE!",
+        "Two fresh dice and four closed ones."
+      ],
+      "export": {
+        "path": "game design/output/2026-12-29-app-store-complete/iPhone/05-wee-bee.png",
+        "sha256": "b48ace1458c296e67b1e947d4909ef83ac40b9054c47e34d889be6685d70ec48"
+      },
+      "native_capture": {
+        "path": "game design/output/2026-11-09-app-store-real-v3/captures/01-forest-bee.png",
+        "sha256": "32851949e08ee58f3c95dfa11bdec143f9202d94bf72b0c2d2aff8707d819fd5"
+      },
+      "capture_note": "Physical iPhone 13 gameplay movie at 53.50 s, Forest Wee Bee activation.",
+      "character_pose": {
+        "path": "assets/tutorial/clean board@3x.png",
+        "sha256": "a8d7c5f7b0fda5b8f115c34d8e5a233f669b0d7e62a6dcdb3fd9905ce2ebcf1d"
+      },
+      "right_prop": {
+        "path": "assets/shop/bee/bee1@2x.png",
+        "sha256": "d95883fb2a697a3d8ce505aeafb424ddbe127589e9a3103288e0ef87e89ccc04"
+      }
+    },
+    {
+      "device": "iPhone",
+      "index": 6,
+      "caption": [
+        "GO FOR GOLD!",
+        "Earn three stars for a Legendary card."
+      ],
+      "export": {
+        "path": "game design/output/2026-12-29-app-store-complete/iPhone/06-go-for-gold.png",
+        "sha256": "24c9f5ea6ef7f3a4c3cd09ea33b3843bf8a493adbef9ca25af36d498203f9bd9"
+      },
+      "native_capture": {
+        "path": "game design/output/2026-12-29-app-store-complete/sources/iPhone/06-go-for-gold.png",
+        "sha256": "5d4545317cc47af1cf4c3a765db7e484721c27916aa0bdab7869c843429e32d1"
+      },
+      "capture_note": "iPhone 17 Pro Max Native reward fixture, Forest board 1, three stars, card art 03 gold.",
+      "character_pose": {
+        "path": "assets/tutorial/hi five@3x.png",
+        "sha256": "b62b9ae474a6c624e7afcc9a023cd4a83c615b4b6c13da668c95fe221395cc2f"
+      },
+      "right_prop": {
+        "path": "assets/small-star@3x.png",
+        "sha256": "8d82a109f99043941d52207c354b5c9b45c00835fcdd8be894023386c92bd875"
+      }
+    },
+    {
+      "device": "iPhone",
+      "index": 7,
+      "caption": [
+        "FILL YOUR BACKPACK",
+        "Meet the Special Dice you’ve found."
+      ],
+      "export": {
+        "path": "game design/output/2026-12-29-app-store-complete/iPhone/07-backpack.png",
+        "sha256": "0e1ed4369e12be9a7b999aec52adeea93a02bb3ea6e79bbc982ea2ee2945e19f"
+      },
+      "native_capture": {
+        "path": "game design/output/2026-12-29-app-store-complete/sources/iPhone/07-backpack.png",
+        "sha256": "4a3e7151677265800f21ab8b4030c1233917befacb8dae844a5bdef3ec1b23dc"
+      },
+      "capture_note": "iPhone 17 Pro Max Native Backpack and opened Wee Bee detail, seeded discoveries.",
+      "character_pose": {
+        "path": "assets/tutorial/ekipa backpack@3x.png",
+        "sha256": "cfd322fab3627e4281795f3f6fec5bcb55bef560adb2d9f32334c49f1ae2fcaf"
+      },
+      "right_prop": {
+        "path": "assets/ruksak@2x.png",
+        "sha256": "e87adf9927c5156ff2c9076f9cd6b351dc2d1cec6d69946ea96fd757f2b29698"
+      }
+    },
+    {
+      "device": "iPhone",
+      "index": 8,
+      "caption": [
+        "HOW FAR CAN YOU GO?",
+        "Chase your best across three Arcade modes."
+      ],
+      "export": {
+        "path": "game design/output/2026-12-29-app-store-complete/iPhone/08-arcade.png",
+        "sha256": "40c8c91d93cc874f21adf4d3c06363349c8c20d3af2ca48cd5a5685c8e69621a"
+      },
+      "native_capture": {
+        "path": "game design/output/2026-12-29-app-store-benefit-concepts/sources/arcade-native-source.png",
+        "sha256": "c2bca445339837553e488e5b45f4e115c8a908930ab4de7ecc8ca479b420ced3"
+      },
+      "capture_note": "Dec 29 retained iPhone 13 Simulator Arcade selector capture.",
+      "character_pose": {
+        "path": "game design/output/2026-12-29-app-store-orange-campaign/poses/six.png",
+        "sha256": "f344a7158b9576888894bac0b0aa3ea6ac77cbd0181ddd9fcf1b51d8c44e719c"
+      },
+      "right_prop": {
+        "path": "assets/stats-trophy@3x.png",
+        "sha256": "644ebf1d4ebc519d2776696d45b904c570f7ad96f042b54c49cb5fd3b6343ab6"
+      }
+    },
+    {
+      "device": "iPhone",
+      "index": 9,
+      "caption": [
+        "YOUR JOURNEY STARTS HERE",
+        "Join Jimbo and Nala."
+      ],
+      "export": {
+        "path": "game design/output/2026-12-29-app-store-complete/iPhone/09-home.png",
+        "sha256": "3688a17f57c14bc742287edbc0c0b785d0cac8abb0e8a22590ce85346ceec60f"
+      },
+      "native_capture": {
+        "path": "game design/output/2026-12-29-app-store-complete/sources/iPhone/09-home.png",
+        "sha256": "a8e206c8b5af393eefb3acb3f94101a51b7edcc200d44a47e0d0927a170aad3b"
+      },
+      "capture_note": "iPhone 17 Pro Max Native Journey Home view fixture.",
+      "character_pose": {
+        "path": "assets/tutorial/likovi box@3x.png",
+        "sha256": "586c34d10b2ccf7b867c7f642f47dc21e8010d707ca7a0bc8c57120da61d81a9"
+      },
+      "right_prop": {
+        "path": "assets/nav/collectibles-nav@3x.png",
+        "sha256": "24cf7774b6916a9337e0c730683167acf360148e9749fbedf7468754fbdefbae"
+      }
+    },
+    {
+      "device": "iPad",
+      "index": 1,
+      "caption": [
+        "MAKE SIX. MAKE ROOM.",
+        "Match dice that add to six."
+      ],
+      "export": {
+        "path": "game design/output/2026-12-29-app-store-complete/iPad/01-make-six.png",
+        "sha256": "a216596a67d0e8de96c0a7a8b867f73b8c46da47ad1007f98b06c6a3b098b125"
+      },
+      "native_capture": {
+        "path": "game design/output/2026-12-29-app-store-complete/sources/iPad/01-make-six.png",
+        "sha256": "23c8ea04a043524a8f23c37b446a6e9f5fa2f83df5d86bae2ccf1fcd7d7a72ee"
+      },
+      "capture_note": "Native forest board factory fixture, real ordinary drag in progress, 2 toward 4.",
+      "character_pose": {
+        "path": "assets/tutorial/clear board@3x.png",
+        "sha256": "ca196453c158f04f81815b16fc80a338f8180bce9f2a748343775bfb4158dcb1"
+      },
+      "right_prop": {
+        "path": "assets/nav/cube-nav@3x.png",
+        "sha256": "4b72e310aba929ec4f97ea89b705c2fd42af1f426efd06f3fa9e4ef8377df8aa"
+      }
+    },
+    {
+      "device": "iPad",
+      "index": 2,
+      "caption": [
+        "SPECIAL DICE!",
+        "One drop can change the board"
+      ],
+      "export": {
+        "path": "game design/output/2026-12-29-app-store-complete/iPad/02-special-dice.png",
+        "sha256": "2bd3a94dd9899c4e11e288a27532a13a98aa25932db407d2c8fa2a0c21200bf6"
+      },
+      "native_capture": {
+        "path": "game design/output/2026-12-29-app-store-complete/sources/iPad/02-special-dice.png",
+        "sha256": "16dd1a31941a77425feec44bf4a7e72d3d1fbfe5729c567f3c54e39535d386e9"
+      },
+      "capture_note": "Native Area 55 board 23 finale fixture, genuine accepted last-pair drag and saucer animation.",
+      "character_pose": {
+        "path": "assets/tutorial/special dice@3x.png",
+        "sha256": "b60a4f53eabba05a71e1d0063d7c82f7addc3be55342ff774e51b5217f070007"
+      },
+      "right_prop": {
+        "path": "assets/shop/spaceship/spaceship@2x.png",
+        "sha256": "4c20ec3cf63351914b576e91a934676a105b4ad2108f6ad1cd6ae014db8215a4"
+      }
+    },
+    {
+      "device": "iPad",
+      "index": 3,
+      "caption": [
+        "THREE WORLDS AWAIT!",
+        "From Forest to Beach to Area 55."
+      ],
+      "export": {
+        "path": "game design/output/2026-12-29-app-store-complete/iPad/03-three-worlds.png",
+        "sha256": "1c0491ec83e043a576becd512f66a66ef3e1e9370bc2d9f245fb7936100ebe52"
+      },
+      "native_capture": {
+        "path": "game design/output/2026-12-29-app-store-complete/sources/iPad/03-three-worlds.png",
+        "sha256": "8232be5f85988ec158ebeb80b8084d5cbfdc4aabdad2b5e0a0a15f94d3f27fbe"
+      },
+      "capture_note": "Native Journey hub with seeded world progression.",
+      "character_pose": {
+        "path": "game design/output/2026-12-29-app-store-orange-campaign/poses/lean.png",
+        "sha256": "eadd8b462732bc3c8a34b727de084824444344004538d3fdbcf0f51912004638"
+      },
+      "right_prop": {
+        "path": "assets/redundant assets/journey-map-homepage@2x.png",
+        "sha256": "5ae7d7ca2a7e9c37c51dd525b3f512a41d01a5cd319f1b7b45e81c61002a7a35"
+      }
+    },
+    {
+      "device": "iPad",
+      "index": 4,
+      "caption": [
+        "A FRESH SQUEEZE!",
+        "Bring fresh dice into play with Juice."
+      ],
+      "export": {
+        "path": "game design/output/2026-12-29-app-store-complete/iPad/04-fresh-squeeze.png",
+        "sha256": "e7420afd22bac19eb84fdc17b7122012fd304d78dd8c179e3cb2a9294f46d7fa"
+      },
+      "native_capture": {
+        "path": "game design/output/2026-12-29-app-store-complete/sources/iPad/04-fresh-squeeze.png",
+        "sha256": "e26ac492e51e1633c2cc762d1bc93e8a332b9429b7cc3919d0a872bcf3ccef3a"
+      },
+      "capture_note": "Native Beach board 11 finale fixture, genuine accepted last-pair drag and Juice bubbles.",
+      "character_pose": {
+        "path": "assets/tutorial/aboutus@3x.png",
+        "sha256": "df30df23c338ebc3c696d11020805891d98a48eb1ec888cc0184e72535f91dfa"
+      },
+      "right_prop": {
+        "path": "assets/wild-juice@3x.png",
+        "sha256": "a3d9b91e45e9cbce7ef83106b3fd536b50c8c3ebe9ca2165ce615a5b56ffd1d9"
+      }
+    },
+    {
+      "device": "iPad",
+      "index": 5,
+      "caption": [
+        "HERE COMES WEE BEE!",
+        "Two fresh dice and four closed ones."
+      ],
+      "export": {
+        "path": "game design/output/2026-12-29-app-store-complete/iPad/05-wee-bee.png",
+        "sha256": "6e44a8fe1f9aa237154185d54e9835ef87df2a45a85a3ab168776a1747af90bb"
+      },
+      "native_capture": {
+        "path": "game design/output/2026-12-29-app-store-complete/sources/iPad/05-wee-bee.png",
+        "sha256": "0c74c11e97fb1badda4e02bee80b31911bb5edab65c6b4a3b4a224feef9231bf"
+      },
+      "capture_note": "Native Forest board 1 finale fixture, genuine accepted last-pair drag and Wee Bee animation.",
+      "character_pose": {
+        "path": "assets/tutorial/clean board@3x.png",
+        "sha256": "a8d7c5f7b0fda5b8f115c34d8e5a233f669b0d7e62a6dcdb3fd9905ce2ebcf1d"
+      },
+      "right_prop": {
+        "path": "assets/shop/bee/bee1@2x.png",
+        "sha256": "d95883fb2a697a3d8ce505aeafb424ddbe127589e9a3103288e0ef87e89ccc04"
+      }
+    },
+    {
+      "device": "iPad",
+      "index": 6,
+      "caption": [
+        "GO FOR GOLD!",
+        "Earn three stars for a Legendary card."
+      ],
+      "export": {
+        "path": "game design/output/2026-12-29-app-store-complete/iPad/06-go-for-gold.png",
+        "sha256": "a84a820bd507ed078dadbc6d6d1f877971be48e3b4dc2dd75bb001695df8ba84"
+      },
+      "native_capture": {
+        "path": "game design/output/2026-12-29-app-store-complete/sources/iPad/06-go-for-gold.png",
+        "sha256": "6a371d544a2565deec51039c12c96630a09bad2da99695f134905af705cc14e6"
+      },
+      "capture_note": "Native three-star reward fixture for Forest board 1, revealed original card.",
+      "character_pose": {
+        "path": "assets/tutorial/hi five@3x.png",
+        "sha256": "b62b9ae474a6c624e7afcc9a023cd4a83c615b4b6c13da668c95fe221395cc2f"
+      },
+      "right_prop": {
+        "path": "assets/small-star@3x.png",
+        "sha256": "8d82a109f99043941d52207c354b5c9b45c00835fcdd8be894023386c92bd875"
+      }
+    },
+    {
+      "device": "iPad",
+      "index": 7,
+      "caption": [
+        "FILL YOUR BACKPACK",
+        "Meet the Special Dice you’ve found."
+      ],
+      "export": {
+        "path": "game design/output/2026-12-29-app-store-complete/iPad/07-backpack.png",
+        "sha256": "ff3f87683b0915b0735e83581324128e2ccea8bf97baff70b8d5e40bd9ea825d"
+      },
+      "native_capture": {
+        "path": "game design/output/2026-12-29-app-store-complete/sources/iPad/07-backpack.png",
+        "sha256": "2201a5d95c6199fcbaa3fadd192f85630bf06d8f5c6b607660ca9566215811f2"
+      },
+      "capture_note": "Native Backpack and opened Wee Bee detail, seeded collection.",
+      "character_pose": {
+        "path": "assets/tutorial/ekipa backpack@3x.png",
+        "sha256": "cfd322fab3627e4281795f3f6fec5bcb55bef560adb2d9f32334c49f1ae2fcaf"
+      },
+      "right_prop": {
+        "path": "assets/ruksak@2x.png",
+        "sha256": "e87adf9927c5156ff2c9076f9cd6b351dc2d1cec6d69946ea96fd757f2b29698"
+      }
+    },
+    {
+      "device": "iPad",
+      "index": 8,
+      "caption": [
+        "HOW FAR CAN YOU GO?",
+        "Chase your best across three Arcade modes."
+      ],
+      "export": {
+        "path": "game design/output/2026-12-29-app-store-complete/iPad/08-arcade.png",
+        "sha256": "65e7f4c0bb9d95b542aaab4c2c735ea3c85f7e3474f6da8b513d8d0ebfb47829"
+      },
+      "native_capture": {
+        "path": "game design/output/2026-12-29-app-store-complete/sources/iPad/08-arcade.png",
+        "sha256": "1a9c25b8daf6eb71277eec7a74dcb7867e17ba426fd9f2bf376ad4ce0f875798"
+      },
+      "capture_note": "Native Arcade selector, three original mode islands.",
+      "character_pose": {
+        "path": "game design/output/2026-12-29-app-store-orange-campaign/poses/six.png",
+        "sha256": "f344a7158b9576888894bac0b0aa3ea6ac77cbd0181ddd9fcf1b51d8c44e719c"
+      },
+      "right_prop": {
+        "path": "assets/stats-trophy@3x.png",
+        "sha256": "644ebf1d4ebc519d2776696d45b904c570f7ad96f042b54c49cb5fd3b6343ab6"
+      }
+    },
+    {
+      "device": "iPad",
+      "index": 9,
+      "caption": [
+        "YOUR JOURNEY STARTS HERE",
+        "Join Jimbo and Nala."
+      ],
+      "export": {
+        "path": "game design/output/2026-12-29-app-store-complete/iPad/09-home.png",
+        "sha256": "36ca4070e72a5f44c89d93ba863704953b06f0addfd0bf9d26b6fadb8c1be240"
+      },
+      "native_capture": {
+        "path": "game design/output/2026-12-29-app-store-complete/sources/iPad/09-home.png",
+        "sha256": "9912aee2d2268353dfa76d71b8528da36ece08570f86ffaaca22fed6ae542c1f"
+      },
+      "capture_note": "Native Journey Home view fixture.",
+      "character_pose": {
+        "path": "assets/tutorial/likovi box@3x.png",
+        "sha256": "586c34d10b2ccf7b867c7f642f47dc21e8010d707ca7a0bc8c57120da61d81a9"
+      },
+      "right_prop": {
+        "path": "assets/nav/collectibles-nav@3x.png",
+        "sha256": "24cf7774b6916a9337e0c730683167acf360148e9749fbedf7468754fbdefbae"
+      }
+    }
+  ]
+}

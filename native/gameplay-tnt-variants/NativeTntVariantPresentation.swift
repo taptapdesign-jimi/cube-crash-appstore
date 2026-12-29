@@ -40,7 +40,7 @@ final class NativeTntVariantPresentation: NativeFinitePresentation {
         if variant == .flower {
             return (1...9).map { "assets/shop/bush/bush\($0)@2x.png" }+(1...6).map { "assets/shop/bush/flowr\($0)@2x.png" }
         }
-        return (1...12).map { variant == .bloobGas ? "assets/shop/bloog ball/gas animation/gas\($0)@2x.png":"assets/shop/explosion pack/animation/tnt\($0)@2x.png" }+(1...6).map { "assets/shop/barell/wood\($0).png" }+["assets/tile.png"]
+        return (1...12).map { variant == .bloobGas ? "assets/shop/bloog ball/gas animation/gas\($0)@2x.png":"assets/shop/explosion pack/animation/tnt\($0)@2x.png" }+(1...6).map { "assets/shop/barell/wood\($0).png" }
     }
     init(resourceRoot: URL,variant: Variant,viewport: CGSize,preparedArtwork:JimiV9Artwork?=nil,coconutBoardBodySize:CGFloat?=nil,smokePresentationScale:CGFloat=1,smokeVerticalOffset:CGFloat=0,bushPresentationScale:CGFloat=1,blossomCaptionFillsWidth:Bool=false,flowerArtworkScale:CGFloat=1,barrelBoardDieSide:CGFloat?=nil,random: @escaping () -> Double = { Double.random(in:0..<1) }) {
         // Barrel's additional20% applies once to its smoke frames, never glyphs.
@@ -67,7 +67,7 @@ final class NativeTntVariantPresentation: NativeFinitePresentation {
         let coconutPlan=variant == .coconut ? NativeCoconutFinaleMotion(viewport:viewport,boardBodySize:coconutBoardBodySize ?? 48,random:random):nil
         super.init(viewport:viewport,duration:max(Self.animationDuration,(coconutPlan?.endTime ?? 0)+0.3))
         accessibilityIdentifier = "native-\(variant.rawValue)-finale"
-        assetsReady = Self.assets(variant).allSatisfy { artwork.image($0.replacingOccurrences(of:"@2x.png",with:".png"),densityAware:true) != nil }
+        assetsReady = (variant != .barell || NativeDeveloperWoodDice.isAvailable) && Self.assets(variant).allSatisfy { artwork.image($0.replacingOccurrences(of:"@2x.png",with:".png"),densityAware:true) != nil }
         // Source native-skin burst/debris is allocated before the smoke clock.
         if variant == .coconut,let motion=coconutPlan {
             rearPalmUnit.frame=bounds;rearPalmUnit.layer.zPosition = -0.5;addSubview(rearPalmUnit)
@@ -95,13 +95,10 @@ final class NativeTntVariantPresentation: NativeFinitePresentation {
                 debris.append(Debris(view:view,plan:plan,sizeScale:0.7,isDie:false))
             }
             for plan in dice {
-                let die = UIView(frame:CGRect(x:0,y:0,width:64,height:64));die.backgroundColor = .clear
-                let tile = UIImageView(image:artwork.image("assets/tile.png",densityAware:true));tile.frame=die.bounds;die.addSubview(tile)
-                let pips = [1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]][plan.value] ?? []
-                for index in pips {
-                    let pip=UIView(frame:CGRect(x:32+CGFloat(index%3-1)*15-3.75,y:32+CGFloat(index/3-1)*15-3.75,width:7.5,height:7.5))
-                    pip.backgroundColor=UIColor(red:129.0/255,green:90.0/255,blue:66.0/255,alpha:0.9);pip.layer.cornerRadius=2.2;die.addSubview(pip)
-                }
+                let face = NativeDeveloperWoodDice.debrisArtwork(for: plan.value, index: debris.count)
+                let die = UIImageView(image: face)
+                die.contentMode = .scaleAspectFit
+                die.bounds = CGRect(x: 0, y: 0, width: 64, height: 64)
                 die.alpha=0;die.layer.zPosition=plan.depth;addSubview(die);debris.append(Debris(view:die,plan:plan,sizeScale:1,isDie:true))
             }
         }

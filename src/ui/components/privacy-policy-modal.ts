@@ -46,7 +46,7 @@ export function showPrivacyPolicyModal(): void {
                         <p>Deleting the app removes its locally stored data.</p>
                         <p>Privacy questions can be directed to Tap Tap Design through the App Store support page.</p>
                         <p><a class="settings-privacy-policy-online-link" href="https://taptapdesign.com/stacktosix-privacy-policy/" target="_blank" rel="noopener noreferrer">Read Privacy Policy</a></p>
-                        <p class="settings-privacy-policy-updated">Last updated: August 27, 2026</p>
+                        <p class="settings-privacy-policy-updated">Effective: December 2026</p>
                       </div>
                     </div>
                   </div>

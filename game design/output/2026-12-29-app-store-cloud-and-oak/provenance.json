@@ -1,0 +1,138 @@
+{
+  "status": "Five concepts for selection",
+  "method": "Native captures and previously composed character poses. Original Journey clouds and game paper, Baloo 2, and five softly convex footer compositions.",
+  "paper": {
+    "path": "assets/paper-bg@3x.png",
+    "sha256": "2b3d36276f7f48b1f312df7347be7ee1f72af7f5b8d0e1a69db3c3a6676e9819"
+  },
+  "wood_grain": {
+    "path": "assets/tile@3x.png",
+    "sha256": "bf58dad814aacb7a7ab4d19d997e2fa06754064f9f6e6bbe5e9a4cb28215edd3"
+  },
+  "slides": [
+    {
+      "output": {
+        "path": "game design/output/2026-12-29-app-store-cloud-and-oak/01-make-a-six.png",
+        "sha256": "458aa3936c831c10bdcfedf5a9e67e8d4ce197234a3c000bd9f5b60d9e4309b6"
+      },
+      "native_capture": {
+        "path": "game design/output/2026-12-29-app-store-playful/sources/merge-46.60-native.png",
+        "sha256": "acf15c9cb4495d08c00c24386f9acebbf070cf65b106bc1654fb5d5ca79c2e0f"
+      },
+      "pose": {
+        "path": "game design/output/2026-12-29-app-store-playful/poses/merge.png",
+        "sha256": "a271d1a620ef2b1cbcbd97fca227af1cff4fa6ab17055b23f86a867df43ecd81"
+      },
+      "clouds": [
+        {
+          "path": "assets/board transition/oblak-forest1@2x.png",
+          "sha256": "4db0e6f7eb68cbfde131a3e091601c028574d5585d3341b8ac948d1a6d9eb140"
+        },
+        {
+          "path": "assets/board transition/oblak+srednji.png",
+          "sha256": "1afc1db5334236f291c0aa568b74b53bb73a297b402117a845c03dc3feb90e34"
+        }
+      ]
+    },
+    {
+      "output": {
+        "path": "game design/output/2026-12-29-app-store-cloud-and-oak/02-special-dice.png",
+        "sha256": "4caa3d692378bc61b27fe721ae9f9c56bd9eddccc427b2e0d6e46c0103be75b6"
+      },
+      "native_capture": {
+        "path": "game design/output/2026-11-15-app-store-nine-real/screens/spaceship-pull.png",
+        "sha256": "6cd951766918673658e682a92698521c4bf01d0a43dd72f37b75ec7caa580c51"
+      },
+      "pose": {
+        "path": "game design/output/2026-12-29-app-store-playful/poses/special.png",
+        "sha256": "72b7b6274d689bd7da07a46acf9b2c47a2fdabbfb51d21e77122347c0eaf1e73"
+      },
+      "clouds": [
+        {
+          "path": "assets/board transition/oblak+srednji.png",
+          "sha256": "1afc1db5334236f291c0aa568b74b53bb73a297b402117a845c03dc3feb90e34"
+        },
+        {
+          "path": "assets/board transition/oblak-forest2@2x.png",
+          "sha256": "b983b5ea3f4912d2c57ef2b4487be7201fdceac2c2a876e69ebbca8db0376bf7"
+        }
+      ]
+    },
+    {
+      "output": {
+        "path": "game design/output/2026-12-29-app-store-cloud-and-oak/03-journey.png",
+        "sha256": "5b4b34b78a96fec4ea505eb1de0ef9a79111aa1a6c83dbea5c8dbb3953587142"
+      },
+      "native_capture": {
+        "path": "game design/output/2026-12-29-app-store-benefit-concepts/sources/journey-native-source.png",
+        "sha256": "f7988a03d849c3fc081cb5dbd074c9fd417e5fb55f9cd8d28e9cebd41b6cf0ac"
+      },
+      "pose": {
+        "path": "game design/output/2026-12-29-app-store-playful/poses/journey.png",
+        "sha256": "cb6770a37876770fe32148c84df911c893e95611b74b15801157daa2e44998b8"
+      },
+      "clouds": [
+        {
+          "path": "assets/board transition/oblak-forest2@2x.png",
+          "sha256": "b983b5ea3f4912d2c57ef2b4487be7201fdceac2c2a876e69ebbca8db0376bf7"
+        },
+        {
+          "path": "assets/board transition/oblak+srednji.png",
+          "sha256": "1afc1db5334236f291c0aa568b74b53bb73a297b402117a845c03dc3feb90e34"
+        }
+      ]
+    },
+    {
+      "output": {
+        "path": "game design/output/2026-12-29-app-store-cloud-and-oak/04-collect-cards.png",
+        "sha256": "dc5779d3f8f8df2731e2501775e718ec088f941eab508d1acf96aa0ca22e679e"
+      },
+      "native_capture": {
+        "path": "game design/output/2026-11-15-app-store-nine-real/screens/forest-arena.png",
+        "sha256": "c53ff87d81acf91b23a20f0bc2647b4b2b8bbbc1de5d3c38787884735990138c"
+      },
+      "pose": {
+        "path": "game design/output/2026-12-29-app-store-playful/poses/collection.png",
+        "sha256": "b35736fc40e0528a9c5daf2005d08b4e47409310bf84a034acf8cddff2a98425"
+      },
+      "clouds": [
+        {
+          "path": "assets/board transition/oblak-forest1@2x.png",
+          "sha256": "4db0e6f7eb68cbfde131a3e091601c028574d5585d3341b8ac948d1a6d9eb140"
+        },
+        {
+          "path": "assets/board transition/oblak mali desno.png",
+          "sha256": "645a0166101a01574a91dbfc74285f9a0b52d5a1f9fbcc5f0eaec69f38111116"
+        }
+      ],
+      "interim_card": {
+        "path": "assets/colelctibles/interim@2x.png",
+        "sha256": "bac058bcc5224cd800b0e781c98eb55a2ea8d1bd615af41d63fc675c4d6ecdc0"
+      }
+    },
+    {
+      "output": {
+        "path": "game design/output/2026-12-29-app-store-cloud-and-oak/05-beat-your-high-score.png",
+        "sha256": "77635f206200335c9d64b4ab112d4957aa842f63f448e2db68d2d2ed9b0f24b8"
+      },
+      "native_capture": {
+        "path": "game design/output/2026-12-29-app-store-benefit-concepts/sources/arcade-native-source.png",
+        "sha256": "c2bca445339837553e488e5b45f4e115c8a908930ab4de7ecc8ca479b420ced3"
+      },
+      "pose": {
+        "path": "game design/output/2026-12-29-app-store-playful/poses/arcade.png",
+        "sha256": "e5a835324c56c57899ffe6a846ec7974938078cf7e2df873472bffce4ede9f3c"
+      },
+      "clouds": [
+        {
+          "path": "assets/board transition/oblak mali desno.png",
+          "sha256": "645a0166101a01574a91dbfc74285f9a0b52d5a1f9fbcc5f0eaec69f38111116"
+        },
+        {
+          "path": "assets/board transition/oblak-forest2@2x.png",
+          "sha256": "b983b5ea3f4912d2c57ef2b4487be7201fdceac2c2a876e69ebbca8db0376bf7"
+        }
+      ]
+    }
+  ]
+}

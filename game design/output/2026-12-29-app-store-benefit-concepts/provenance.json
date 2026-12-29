@@ -1,0 +1,88 @@
+{
+  "status": "Five portrait concepts for selection",
+  "canvas": "1320 × 2868, opaque RGB",
+  "capture_notes": {
+    "01": "Historical physical iPhone frame (48.0 s), documented by the five-story provenance.",
+    "02": "Historical Native Simulator Area 55 active Spaceship frame (146.75 s), documented by the nine-real provenance.",
+    "03": "Fresh retained iPhone 13 Native Simulator Journey hub capture on 2026-12-29.",
+    "04": "Fresh retained iPhone 13 Native Simulator Backpack capture on 2026-12-29. Peekaboo is original card artwork presented as an editorial overlay.",
+    "05": "Fresh retained iPhone 13 Native Simulator Arcade mode selector on 2026-12-29."
+  },
+  "method": "Uniform source scaling. Gameplay cut at the footer seam on action slides. Original character PNGs and Baloo 2, with editorial gradients and captions.",
+  "slides": [
+    {
+      "output": {
+        "path": "game design/output/2026-12-29-app-store-benefit-concepts/01-make-a-six.png",
+        "sha256": "aa64d3350c29d3f18d01bcb0b723fb9454068956b2e32b464b6106e6b25e7c00"
+      },
+      "capture": {
+        "path": "game design/output/2026-11-15-app-store-five-story/sources/frame-0048.00.png",
+        "sha256": "ea2845e3e6bd98b344e6fc437ff15b5edd08a61694b1d25a348bad6c150c3e42"
+      },
+      "character": {
+        "path": "assets/tutorial/clear board@3x.png",
+        "sha256": "ca196453c158f04f81815b16fc80a338f8180bce9f2a748343775bfb4158dcb1"
+      }
+    },
+    {
+      "output": {
+        "path": "game design/output/2026-12-29-app-store-benefit-concepts/02-special-dice.png",
+        "sha256": "5bfaf3163b11f1b95e4abecc87b3fbf5b020afef95135e0380b7ce7a625df36e"
+      },
+      "capture": {
+        "path": "game design/output/2026-11-15-app-store-nine-real/screens/spaceship-pull.png",
+        "sha256": "6cd951766918673658e682a92698521c4bf01d0a43dd72f37b75ec7caa580c51"
+      },
+      "character": {
+        "path": "assets/tutorial/special dice@3x.png",
+        "sha256": "b60a4f53eabba05a71e1d0063d7c82f7addc3be55342ff774e51b5217f070007"
+      }
+    },
+    {
+      "output": {
+        "path": "game design/output/2026-12-29-app-store-benefit-concepts/03-journey.png",
+        "sha256": "861ef0695b6556b876b69357a6501de6dba3d17bc0fe1b4c6728e617b87a45d3"
+      },
+      "capture": {
+        "path": "game design/output/2026-12-29-app-store-benefit-concepts/sources/journey-native-source.png",
+        "sha256": "f7988a03d849c3fc081cb5dbd074c9fd417e5fb55f9cd8d28e9cebd41b6cf0ac"
+      },
+      "character": {
+        "path": "assets/journey@3x.png",
+        "sha256": "f16a94ca4f9bb725930943eea88ada3b6ffec6d3167568a7ef79556cb131add8"
+      }
+    },
+    {
+      "output": {
+        "path": "game design/output/2026-12-29-app-store-benefit-concepts/04-legendary-cards.png",
+        "sha256": "231c54c3862700bbe049485c54ad22d6c43e335327cc73ca233a37fc2b866fe4"
+      },
+      "capture": {
+        "path": "game design/output/2026-12-29-app-store-benefit-concepts/sources/backpack-native-source.png",
+        "sha256": "89a2e06a8d0f7d653f3268adcb04884ae1d4f9d5e2430fe778cd96f9a5217fc8"
+      },
+      "character": {
+        "path": "assets/tutorial/ekipa backpack@3x.png",
+        "sha256": "cfd322fab3627e4281795f3f6fec5bcb55bef560adb2d9f32334c49f1ae2fcaf"
+      },
+      "card_art": {
+        "path": "assets/colelctibles/Area55/legendary/06-gold@2x.png",
+        "sha256": "273590c341aeda6cc7a53d8d8628f4b8569988edeee7c8fc5938507aa22120a2"
+      }
+    },
+    {
+      "output": {
+        "path": "game design/output/2026-12-29-app-store-benefit-concepts/05-arcade.png",
+        "sha256": "e60143797a6660b59b1e9472847a20796512f6618b03f9166a5fe968d3f79892"
+      },
+      "capture": {
+        "path": "game design/output/2026-12-29-app-store-benefit-concepts/sources/arcade-native-source.png",
+        "sha256": "c2bca445339837553e488e5b45f4e115c8a908930ab4de7ecc8ca479b420ced3"
+      },
+      "character": {
+        "path": "assets/tutorial/hi five@3x.png",
+        "sha256": "b62b9ae474a6c624e7afcc9a023cd4a83c615b4b6c13da668c95fe221395cc2f"
+      }
+    }
+  ]
+}

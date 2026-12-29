@@ -1,0 +1,63 @@
+{
+  "status": "Three portrait App Store advertising concepts for selection",
+  "artwork": "Built-in ImageGen used for 01 and 02 character poses with the approved Journey render, Journey face and Endurance body references. 03 uses the existing tutorial duo.",
+  "pose_directions": {
+    "lean": "Jimbo and Nala lean together and Jimbo gestures toward the copy.",
+    "six": "Jimbo and Nala meet in a compact high-five."
+  },
+  "native_screens": "Physical iPhone recording iphone-weebee-juice.mov at 46.60 s and 46.90 s, uniformly scaled.",
+  "texture_sources": [
+    {
+      "path": "assets/paper-bg@3x.png",
+      "sha256": "2b3d36276f7f48b1f312df7347be7ee1f72af7f5b8d0e1a69db3c3a6676e9819"
+    },
+    {
+      "path": "assets/board transition/oblak-forest2@2x.png",
+      "sha256": "b983b5ea3f4912d2c57ef2b4487be7201fdceac2c2a876e69ebbca8db0376bf7"
+    }
+  ],
+  "slides": [
+    {
+      "output": {
+        "path": "game design/output/2026-12-29-app-store-orange-campaign/01-make-six-make-room.png",
+        "sha256": "196adf6de8101df68526bdd302d40d5229e140119a7c2b562f41c5547d582625"
+      },
+      "screen": {
+        "path": "game design/output/2026-12-29-app-store-playful/sources/merge-46.60-native.png",
+        "sha256": "acf15c9cb4495d08c00c24386f9acebbf070cf65b106bc1654fb5d5ca79c2e0f"
+      },
+      "pose": {
+        "path": "game design/output/2026-12-29-app-store-orange-campaign/poses/lean.png",
+        "sha256": "eadd8b462732bc3c8a34b727de084824444344004538d3fdbcf0f51912004638"
+      }
+    },
+    {
+      "output": {
+        "path": "game design/output/2026-12-29-app-store-orange-campaign/02-every-move-adds-up.png",
+        "sha256": "9931c04020a4ac8bb51cf405d123b376b34acca2c06c91e02d4465b1c1d6c40a"
+      },
+      "screen": {
+        "path": "game design/output/2026-12-29-app-store-orange-campaign/sources/combo-46.90-native.png",
+        "sha256": "28d74e8336cd0709e1040ebefcbdc48915de729ebbdf1b6887d721667622c6c9"
+      },
+      "pose": {
+        "path": "game design/output/2026-12-29-app-store-orange-campaign/poses/six.png",
+        "sha256": "f344a7158b9576888894bac0b0aa3ea6ac77cbd0181ddd9fcf1b51d8c44e719c"
+      }
+    },
+    {
+      "output": {
+        "path": "game design/output/2026-12-29-app-store-orange-campaign/03-small-dice-big-combos.png",
+        "sha256": "fb94b6bf4522a80c13245188865cfd92fc38c89e5d29355b90bbe15bc26ff7bb"
+      },
+      "screen": {
+        "path": "game design/output/2026-12-29-app-store-playful/sources/merge-46.60-native.png",
+        "sha256": "acf15c9cb4495d08c00c24386f9acebbf070cf65b106bc1654fb5d5ca79c2e0f"
+      },
+      "pose": {
+        "path": "assets/tutorial/clear board@3x.png",
+        "sha256": "ca196453c158f04f81815b16fc80a338f8180bce9f2a748343775bfb4158dcb1"
+      }
+    }
+  ]
+}

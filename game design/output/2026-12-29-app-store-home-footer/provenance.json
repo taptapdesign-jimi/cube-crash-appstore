@@ -1,0 +1,87 @@
+{
+  "sources": {
+    "board": {
+      "path": "game design/output/2026-12-29-app-store-playful/sources/merge-46.60-native.png",
+      "sha256": "acf15c9cb4495d08c00c24386f9acebbf070cf65b106bc1654fb5d5ca79c2e0f"
+    },
+    "nav": {
+      "path": "assets/nav/nav-bg@3x.png",
+      "sha256": "03e45e74ab15f6ff37c1e74d3db384584f8c88354b5cef819b13ff04e6110c0a"
+    },
+    "shadow": {
+      "path": "assets/home-shadow@3x.png",
+      "sha256": "c40fb6509c94d36991a2a2ee983384c0d733383f047952418bbde8d28005b7f0"
+    },
+    "die": {
+      "path": "assets/tile@3x.png",
+      "sha256": "bf58dad814aacb7a7ab4d19d997e2fa06754064f9f6e6bbe5e9a4cb28215edd3"
+    },
+    "paper": {
+      "path": "assets/paper-bg@3x.png",
+      "sha256": "2b3d36276f7f48b1f312df7347be7ee1f72af7f5b8d0e1a69db3c3a6676e9819"
+    },
+    "cloud": {
+      "path": "assets/board transition/oblak-forest2@2x.png",
+      "sha256": "b983b5ea3f4912d2c57ef2b4487be7201fdceac2c2a876e69ebbca8db0376bf7"
+    },
+    "merge": {
+      "path": "game design/output/2026-12-29-app-store-playful/poses/merge.png",
+      "sha256": "a271d1a620ef2b1cbcbd97fca227af1cff4fa6ab17055b23f86a867df43ecd81"
+    },
+    "clear": {
+      "path": "assets/tutorial/clear board@3x.png",
+      "sha256": "ca196453c158f04f81815b16fc80a338f8180bce9f2a748343775bfb4158dcb1"
+    },
+    "hi": {
+      "path": "assets/tutorial/hi five@3x.png",
+      "sha256": "b62b9ae474a6c624e7afcc9a023cd4a83c615b4b6c13da668c95fe221395cc2f"
+    }
+  },
+  "slides": [
+    {
+      "output": {
+        "path": "game design/output/2026-12-29-app-store-home-footer/01-arcade-orange.png",
+        "sha256": "647fefbe53b8e9bfbe0eeb133562cecf708a61f0cd9ad9b125739db2e005b6d4"
+      },
+      "pose": {
+        "path": "game design/output/2026-12-29-app-store-playful/poses/merge.png",
+        "sha256": "a271d1a620ef2b1cbcbd97fca227af1cff4fa6ab17055b23f86a867df43ecd81"
+      },
+      "material": "orange"
+    },
+    {
+      "output": {
+        "path": "game design/output/2026-12-29-app-store-home-footer/02-home-paper.png",
+        "sha256": "68df949ac0027e3ed693d25ca248833a87f50f1327130ca451d29105858068ee"
+      },
+      "pose": {
+        "path": "game design/output/2026-12-29-app-store-playful/poses/merge.png",
+        "sha256": "a271d1a620ef2b1cbcbd97fca227af1cff4fa6ab17055b23f86a867df43ecd81"
+      },
+      "material": "home"
+    },
+    {
+      "output": {
+        "path": "game design/output/2026-12-29-app-store-home-footer/03-pale-dice.png",
+        "sha256": "04acc13b6bceb193bbd6e947e643ae54473f2defbbc7a84dbac09f62914114c8"
+      },
+      "pose": {
+        "path": "assets/tutorial/clear board@3x.png",
+        "sha256": "ca196453c158f04f81815b16fc80a338f8180bce9f2a748343775bfb4158dcb1"
+      },
+      "material": "dice"
+    },
+    {
+      "output": {
+        "path": "game design/output/2026-12-29-app-store-home-footer/04-logo-cream.png",
+        "sha256": "6b43da1e71f6a36d6bb82682f2683c3eaada7768a3f0a218586dc9ed13f7149a"
+      },
+      "pose": {
+        "path": "assets/tutorial/hi five@3x.png",
+        "sha256": "b62b9ae474a6c624e7afcc9a023cd4a83c615b4b6c13da668c95fe221395cc2f"
+      },
+      "material": "logo"
+    }
+  ],
+  "notes": "Same real Native merge capture and copy on all four. Home navigation panel artwork reused directly; orange shoulder and typography derived from the app CTA. Existing character artwork and newly composed layouts."
+}

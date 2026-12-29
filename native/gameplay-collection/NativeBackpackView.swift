@@ -169,6 +169,10 @@ final class NativeBackpackView:UIView,UICollectionViewDataSource,UICollectionVie
     }
     required init?(coder:NSCoder){fatalError("Use assets initializer")}
     func apply(_ sections:[NativeBackpackCatalog.Section],includesArcade:Bool=false,arcadeDice:[NativeBackpackCatalog.Die]?=nil) {self.arcadeDice=arcadeDice ?? NativeBackpackCatalog.arcade;self.includesArcade=arcadeCrate || includesArcade;self.sections=arcadeCrate ? []:sections;seenUnreadDice.removeAll();grid.setContentOffset(CGPoint(x:0,y:-grid.contentInset.top),animated:false);grid.reloadData();setNeedsLayout();layoutIfNeeded()}
+    private var gridWidthScale:CGFloat {
+        embedded ? 1:NativeTabletLayout.referenceWidthScale(bounds.size)
+    }
+
     override func layoutSubviews() {
         super.layoutSubviews()
         layoutModalViewportMask()
@@ -180,7 +184,8 @@ final class NativeBackpackView:UIView,UICollectionViewDataSource,UICollectionVie
         close.imageEdgeInsets=row.iconInsets(UIEdgeInsets(top:10,left:10,bottom:10,right:10),imageHeight:24,inkCenterY:0.5153061224489796)
         header.applyCurve(to:title,icons:[close])
         let previousTop=grid.contentInset.top,previousOffset=grid.contentOffset
-        let contentWidth=embedded ? bounds.width:NativeTabletLayout.collectionWidth(bounds.size,crate:arcadeCrate)
+        let collectionWidth=NativeTabletLayout.collectionWidth(bounds.size,crate:arcadeCrate)
+        let contentWidth=embedded ? bounds.width:min(bounds.width,collectionWidth*gridWidthScale)
         grid.frame=CGRect(x:bounds.midX-contentWidth/2,y:0,width:contentWidth,height:bounds.height)
         if previousTop != height {
             grid.contentInset.top=height
@@ -197,7 +202,7 @@ final class NativeBackpackView:UIView,UICollectionViewDataSource,UICollectionVie
             let metrics=tabletGridMetrics
             if !embedded {
                 let verticalInset=metrics?.verticalInset ?? 0
-                let insets=UIEdgeInsets(top:verticalInset,left:32,bottom:verticalInset,right:32)
+                let insets=UIEdgeInsets(top:verticalInset,left:32*gridWidthScale,bottom:verticalInset,right:32*gridWidthScale)
                 if layout.sectionInset != insets {layout.sectionInset=insets;layout.invalidateLayout()}
             }
             let gap=metrics?.gap ?? 16
@@ -254,12 +259,13 @@ final class NativeBackpackView:UIView,UICollectionViewDataSource,UICollectionVie
     }
     private var tabletGridMetrics:(side:CGFloat,gap:CGFloat,lineGap:CGFloat,verticalInset:CGFloat)? {
         guard !embedded,NativeTabletLayout.applies(bounds.size),grid.bounds.width>64 else{return nil}
-        let width=grid.bounds.width,oldSide=floor((width-64-32)/3)
+        let scale=gridWidthScale
+        let width=grid.bounds.width/scale,oldSide=floor((width-64-32)/3)
         let oldPaintedSide=oldSide*0.97
         let oldVisibleGap=(width-64-3*oldSide)/2+oldSide-oldPaintedSide
         let gap=oldVisibleGap+width*0.02
         let side=(width-64-2*gap)/3
-        return (side,gap,20+oldSide-side,(oldSide-side)/2)
+        return (side*scale,gap*scale,(20+oldSide-side)*scale,(oldSide-side)/2*scale)
     }
     // Standalone embedded layouts without an explicit side fit their rows.
     private var modalItemSide:CGFloat {
@@ -302,7 +308,7 @@ final class NativeBackpackView:UIView,UICollectionViewDataSource,UICollectionVie
         let side=floor((grid.bounds.width-(embedded ? 48:64)-(columns-1)*(embedded ? 16:columns==3 ? 16:20))/columns)
         return CGSize(width:side,height:side)
     }
-    func collectionView(_ collectionView:UICollectionView,layout collectionViewLayout:UICollectionViewLayout,referenceSizeForHeaderInSection section:Int)->CGSize {CGSize(width:grid.bounds.width,height:embedded ? 0:includesArcade && section==0 && !arcadeCrate ? 156:100)}
+    func collectionView(_ collectionView:UICollectionView,layout collectionViewLayout:UICollectionViewLayout,referenceSizeForHeaderInSection section:Int)->CGSize {CGSize(width:grid.bounds.width,height:embedded ? 0:(includesArcade && section==0 && !arcadeCrate ? 156:100)*gridWidthScale)}
     func collectionView(_ collectionView:UICollectionView,didSelectItemAt indexPath:IndexPath) {
         guard isUserInteractionEnabled,!entrySelectionEnabled else{return}
         let die=includesArcade && indexPath.section==0 ? arcadeDice[indexPath.item]:sections[indexPath.section-(includesArcade ? 1:0)].dice[indexPath.item]
@@ -592,7 +598,11 @@ private final class NativeBackpackSectionHeader:UICollectionReusableView {
     func apply(title:String,detail:String?,count:String?,assets:JimiV9Artwork){heading.font=assets.font(size:28,weight:"ExtraBold");heading.textColor=NativeTextPalette.navigationTitle;heading.attributedText=title == "Area 55" ? NSAttributedString(string:title,attributes:[.foregroundColor:NativeTextPalette.navigationTitle]):NativeModalTypography.attributedCollectionTitle(title,baseColor:NativeTextPalette.navigationTitle);self.detail.text=detail;self.detail.font=assets.font(size:18,weight:"Medium");if let detail {self.detail.attributedText=NativeModalTypography.attributedSubtitle(detail,font:assets.font(size:18,weight:"Medium"),alignment:.left)};self.detail.textColor=NativeTextPalette.subtitle;self.count.text=count;self.count.font=assets.font(size:24,weight:"ExtraBold");self.count.textColor=NativeTextPalette.accentOrange;self.count.textAlignment = .right}
     override func layoutSubviews(){
         super.layoutSubviews()
-        let top:CGFloat=detail.text == nil ? 40:32
+        let scale=max(1,bounds.width/744)
+        let top:CGFloat=(detail.text == nil ? 40:32)*scale
+        NativeTabletLayout.labelFont(heading,size:28*scale)
+        NativeTabletLayout.labelFont(count,size:24*scale)
+        NativeTabletLayout.labelFont(detail,size:18*scale)
         CATransaction.begin();CATransaction.setDisableActions(true)
         func place(_ label:UILabel,in rect:CGRect){
             // Route motion has already installed its terminal model transform.
@@ -602,9 +612,9 @@ private final class NativeBackpackSectionHeader:UICollectionReusableView {
             let anchor=label.layer.anchorPoint
             label.layer.position=CGPoint(x:rect.minX+rect.width*anchor.x,y:rect.minY+rect.height*anchor.y)
         }
-        place(heading,in:CGRect(x:32,y:top,width:bounds.width-140,height:40))
-        place(count,in:CGRect(x:bounds.width-112,y:top,width:80,height:40))
-        place(detail,in:CGRect(x:32,y:top+48,width:bounds.width-64,height:56))
+        place(heading,in:CGRect(x:32*scale,y:top,width:bounds.width-140*scale,height:40*scale))
+        place(count,in:CGRect(x:bounds.width-112*scale,y:top,width:80*scale,height:40*scale))
+        place(detail,in:CGRect(x:32*scale,y:top+48*scale,width:bounds.width-64*scale,height:56*scale))
         CATransaction.commit()
     }
 }

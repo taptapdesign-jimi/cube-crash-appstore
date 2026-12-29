@@ -1,0 +1,138 @@
+{
+  "type": "report",
+  "text": "A16 saved",
+  "a16": "4467:8420",
+  "phone": "iPhone  /  1320 × 2868  /  App Store · 01–09",
+  "proMoved": true,
+  "frames": [
+    {
+      "id": "4467:8423",
+      "name": "01 · Forest · Merge  /  iPad A16",
+      "width": 1640,
+      "height": 2360,
+      "text": [
+        "MAKE SIX. MAKE ROOM.",
+        "Match dice that add to six."
+      ],
+      "source": "sources/01-forest.png",
+      "sourceSHA256": "6e10483f4cdd3eaa9d4cfe3bc29d5af6b4ec341efddcfc5fc3ea27447e056fec",
+      "fixtureCapture": "merge-5.png",
+      "export": "screenshots/01-forest.png"
+    },
+    {
+      "id": "4467:8439",
+      "name": "02 · Area 55 · Spaceship  /  iPad A16",
+      "width": 1640,
+      "height": 2360,
+      "text": [
+        "SPECIAL DICE!",
+        "One drop can change the board"
+      ],
+      "source": "sources/02-area-55.png",
+      "sourceSHA256": "34c45cb432e9c83fe598420c3bf092743a6741652c81238e3b990239b2234789",
+      "fixtureCapture": "ship-4.png",
+      "export": "screenshots/02-area-55.png"
+    },
+    {
+      "id": "4467:8455",
+      "name": "03 · Journey · Worlds  /  iPad A16",
+      "width": 1640,
+      "height": 2360,
+      "text": [
+        "THREE WORLDS AWAIT!",
+        "From Forest to Beach to Area 55."
+      ],
+      "source": "sources/03-journey.png",
+      "sourceSHA256": "a08ebad6e556e65f7624173fffb4d7d7da71718e378c1828431fa7d27516753f",
+      "fixtureCapture": "worlds.png",
+      "export": "screenshots/03-journey.png"
+    },
+    {
+      "id": "4467:8471",
+      "name": "04 · Beach · Juice  /  iPad A16",
+      "width": 1640,
+      "height": 2360,
+      "text": [
+        "A FRESH SQUEEZE!",
+        "Bring fresh dice into play with Juice."
+      ],
+      "source": "sources/04-beach.png",
+      "sourceSHA256": "7bc7788823a9be1570e3625f47c7d0af9811ac7c09327753414f5aa5e9f8bd8e",
+      "fixtureCapture": "juice-4.png",
+      "export": "screenshots/04-beach.png"
+    },
+    {
+      "id": "4467:8487",
+      "name": "05 · Forest · Wee Bee  /  iPad A16",
+      "width": 1640,
+      "height": 2360,
+      "text": [
+        "HERE COMES WEE BEE!",
+        "Two fresh dice and four closed ones."
+      ],
+      "source": "sources/05-forest.png",
+      "sourceSHA256": "6826b66f10d97dd09531361e04a5c856860a93ae5d95a58e2e529400aca69817",
+      "fixtureCapture": "bee-3.png",
+      "export": "screenshots/05-forest.png"
+    },
+    {
+      "id": "4467:8503",
+      "name": "06 · Rewards · Legendary  /  iPad A16",
+      "width": 1640,
+      "height": 2360,
+      "text": [
+        "GO FOR GOLD!",
+        "Earn three stars for a Legendary card."
+      ],
+      "source": "sources/06-rewards.png",
+      "sourceSHA256": "b5ef24f96a45489abf88d17f163e096bcd27003489148ed2ee0634a26b3dace9",
+      "fixtureCapture": "gold-5.png",
+      "export": "screenshots/06-rewards.png"
+    },
+    {
+      "id": "4467:8519",
+      "name": "07 · Backpack · Collection  /  iPad A16",
+      "width": 1640,
+      "height": 2360,
+      "text": [
+        "FILL YOUR BACKPACK",
+        "Meet the Special Dice you’ve found."
+      ],
+      "source": "sources/07-backpack.png",
+      "sourceSHA256": "1a8084efaf494946b5337b6b38b3181d2b8e356c73acb59743be6471e3029baf",
+      "fixtureCapture": "backpack.png",
+      "export": "screenshots/07-backpack.png"
+    },
+    {
+      "id": "4467:8535",
+      "name": "08 · Arcade · High score  /  iPad A16",
+      "width": 1640,
+      "height": 2360,
+      "text": [
+        "HOW FAR \nCAN YOU GO?",
+        "Chase your best across \n3 Arcade modes."
+      ],
+      "source": "sources/08-arcade.png",
+      "sourceSHA256": "6e11ce42abde4077956db7a958b96fbc42a46fb29a06ac91a76212d1654887d9",
+      "fixtureCapture": "arcade.png",
+      "export": "screenshots/08-arcade.png"
+    },
+    {
+      "id": "4467:8551",
+      "name": "09 · Home · Optional closer  /  iPad A16",
+      "width": 1640,
+      "height": 2360,
+      "text": [
+        "YOUR JOURNEY STARTS HERE",
+        "Join Jimbo and Nala."
+      ],
+      "source": "sources/09-home.png",
+      "sourceSHA256": "1572c1508083efac980a12f3c3a832d334d05572534f105747d3e8a85214515b",
+      "fixtureCapture": "home.png",
+      "export": "screenshots/09-home.png"
+    }
+  ],
+  "captureDevice": "iPad (A16), iOS 26.5 Simulator",
+  "captureBundle": "com.taptapdesign.carousel.capture",
+  "use": "Marketing review. Isolated Native Studio fixture with staged gameplay and progression."
+}

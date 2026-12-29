@@ -342,25 +342,6 @@ final class NativeTabletLayoutTests:XCTestCase {
         XCTAssertTrue(card.superview === host);XCTAssertEqual(host.subviews.count,2)
         XCTAssertEqual(NativeTabletLayout.modalProjectionScale(of:card),1)
     }
-    func testBackdropOcclusionBindingSurvivesBoardGenerationReplacement() {
-        func state(_ generation:UInt64)->NativeBoardState {
-            .init(columns:7,rows:8,tiles:[
-                .init(id:"locked",cell:.init(column:0,row:7),value:0,locked:true,alpha:0.25),
-                .init(id:"open",cell:.init(column:1,row:7),value:2)],generation:generation)
-        }
-        let engine=NativeGameplayEngine(state:state(1))
-        let scene=NativeBoardScene(engine:engine,resourceRoot:NativeTestResources.root,size:CGSize(width:820,height:1180))
-        scene.layout(size:CGSize(width:820,height:1180),insets:.zero)
-        var received:[NativeBoardBackdropCutout]=[]
-        scene.onBackdropOcclusion={received=$0}
-        engine.restart(state:state(2));scene.synchronize()
-        XCTAssertNotNil(scene.onBackdropOcclusion)
-        scene.didFinishUpdate()
-        XCTAssertFalse(received.isEmpty,"The replacement board must still mask scenery behind locked tiles")
-        scene.dispose();XCTAssertNil(scene.onBackdropOcclusion)
-    }
-
-
     func testPhoneNavigationCompressesHeaderWithUnchangedIconAndTitleSizes() {
         for size in [CGSize(width:390,height:844),CGSize(width:430,height:932)] {
             for safeTop:CGFloat in [0,47,59] {
@@ -519,9 +500,15 @@ final class NativeTabletLayoutTests:XCTestCase {
             let top=size.height-chrome.meterRect.minY,bottom=size.height-size.width*0.20
             let height=(8*NativeBoardGeometry.tile+7*NativeBoardGeometry.gap)*geometry.scale
             let actualTop=size.height-geometry.origin.y-height
-            XCTAssertEqual(actualTop-40-top,bottom-(size.height-geometry.origin.y-40),accuracy:0.001)
+            if size.width <= 820 {
+                XCTAssertEqual(actualTop-40-top,bottom-(size.height-geometry.origin.y-40),accuracy:0.001)
+            }
             XCTAssertGreaterThanOrEqual(actualTop,top)
-            XCTAssertLessThanOrEqual(size.height-geometry.origin.y,bottom+40)
+            if size.width <= 820 {
+                XCTAssertLessThanOrEqual(size.height-geometry.origin.y,bottom+40)
+            } else {
+                XCTAssertGreaterThanOrEqual(geometry.origin.y,size.height*0.085-0.01)
+            }
             let boardWidth=(7*NativeBoardGeometry.tile+6*NativeBoardGeometry.gap)*geometry.scale
             let aligned=NativeGameplayChromePlan.make(viewport:size,safeTop:24,boardBounds:CGRect(x:geometry.origin.x,y:0,width:boardWidth,height:0))
             XCTAssertEqual(aligned.meterRect.minX,geometry.origin.x,accuracy:0.001)
@@ -529,7 +516,20 @@ final class NativeTabletLayoutTests:XCTestCase {
             let previousAvailable=size.height-(top+24)-24-insets.bottom
             let padding:CGFloat=size.width>=768 ? 40:24
             let oldScale=min((size.width-padding*2)/(7*128+6*20),previousAvailable/(9*128+8*20))
-            XCTAssertEqual(geometry.scale,min(oldScale,(bottom-top)/(8*128+7*20)),accuracy:0.001)
+            let previousScale=min(oldScale,(bottom-top)/(8*128+7*20))
+            if size.width <= 820 {
+                XCTAssertEqual(geometry.scale,previousScale,accuracy:0.001)
+            } else {
+                XCTAssertGreaterThan(geometry.scale,previousScale)
+                let legacyGrid=NativeBoardGeometry(columns:7,rows:9,viewport:size,safeInsets:insets)
+                XCTAssertGreaterThan(legacyGrid.scale,min(oldScale,(bottom-top)/(9*128+8*20)))
+                let topEdge=size.height-legacyGrid.origin.y-(9*128+8*20)*legacyGrid.scale
+                let visibleHUD=NativeGameplayChromePlan.make(viewport:size,safeTop:insets.top)
+                let requiredTop=max(top,size.height-visibleHUD.meterRect.minY)+24+32*(size.width/820-1)
+                XCTAssertGreaterThanOrEqual(actualTop,requiredTop-0.01)
+                XCTAssertGreaterThanOrEqual(topEdge,requiredTop-0.01)
+                XCTAssertGreaterThanOrEqual(legacyGrid.origin.y,size.height*0.085-0.01)
+            }
             // The requested taller proportional HUD owns its reserved band;
             // the complete grid must fit that band and preserve every hit.
             for row in 0..<8 {for column in 0..<7 {
@@ -725,30 +725,6 @@ final class NativeTabletLayoutTests:XCTestCase {
             XCTAssertEqual(hits.last,"score","The last digit must not trigger Combo")
         }
     }
-    func testActualPaintedLockedAndGhostCutoutsFollowMotionVisibilityAndRetirement() throws {
-        let size=CGSize(width:820,height:1180)
-        let engine=NativeGameplayEngine(state:.init(columns:7,rows:8,tiles:[
-            .init(id:"locked",cell:.init(column:0,row:7),value:0,locked:true,alpha:0.25),
-            .init(id:"open",cell:.init(column:1,row:7),value:2)]))
-        let scene=NativeBoardScene(engine:engine,resourceRoot:NativeTestResources.root,size:size)
-        defer {scene.dispose()}
-        scene.layout(size:size,insets:.init(top:24,left:0,bottom:20,right:0))
-        let grid=try XCTUnwrap(scene.boardGeometry)
-        func contains(_ column:Int)->Bool {
-            let p=grid.center(row:7,column:column),point=CGPoint(x:p.x,y:size.height-p.y)
-            return scene.backdropOcclusionCutouts().contains{$0.path.contains(point)}
-        }
-        XCTAssertTrue(contains(0));XCTAssertFalse(contains(1));XCTAssertTrue(contains(2))
-        let locked=try XCTUnwrap(scene.sourceNativeTileNode("locked"))
-        let before=scene.backdropOcclusionCutouts()
-        locked.position.y-=12;locked.zRotation=0.2
-        XCTAssertNotEqual(scene.backdropOcclusionCutouts(),before)
-        locked.isHidden=true;XCTAssertFalse(contains(0))
-        let ghost=try XCTUnwrap(scene.childNode(withName:"//native-ghost-2-7"))
-        ghost.removeFromParent();XCTAssertFalse(contains(2))
-        scene.onBackdropOcclusion={_ in}
-        scene.dispose();XCTAssertNil(scene.onBackdropOcclusion);XCTAssertTrue(scene.backdropOcclusionCutouts().isEmpty)
-    }
     func testNavigationArtworkFollowsCurveWithoutRotatingHitTargets() {
         for width:CGFloat in [390,820] {
             let header=JimiV9NavigationHeader(frame:CGRect(x:0,y:0,width:width,height:80))
@@ -796,28 +772,34 @@ final class NativeTabletLayoutTests:XCTestCase {
     func testAllHomeSlidesHaveLargerContainedArtworkAndStableExitPivot() {
         for size in sizes {
             let home=JimiV9HomeView(frame:CGRect(origin:.zero,size:size),assets:assets)
+            let widthScale=max(1,size.width/820)
+            var iconCenters:[CGFloat]?
             for index in 0..<3 {
                 home.selectSlide(index,animated:false);home.layoutSubviews()
                 let hero=home.heroView,button=home.ctaView
-                XCTAssertEqual(hero.bounds.width,min(500,size.width*0.63,size.height*0.44)*1.20,accuracy:0.01)
+                let targetWidth=min(500*widthScale,size.width*0.63,size.height*0.44*widthScale)*1.20
+                if size.width<=820 {XCTAssertEqual(hero.bounds.width,targetWidth,accuracy:0.01)}
+                else {
+                    XCTAssertLessThanOrEqual(hero.bounds.width,targetWidth)
+                    XCTAssertGreaterThan(hero.bounds.width,targetWidth*0.93)
+                }
                 XCTAssertLessThan(hero.bounds.width,size.width-96)
                 let cta=button.convert(button.bounds,to:home)
                 XCTAssertGreaterThan(cta.minY,hero.frame.maxY)
                 let shadow=home.fixedShadowView,image=assets.image("assets/home-shadow.png")!
                 let paintedHeight=shadow.contentMode == .scaleToFill ? shadow.bounds.height:max(shadow.bounds.height,shadow.bounds.width*image.size.height/image.size.width)
                 let dividerY=shadow.frame.midY-paintedHeight/2
-                XCTAssertEqual(dividerY-cta.maxY,64,accuracy:0.01)
+                XCTAssertEqual(dividerY-cta.maxY,44,accuracy:0.01)
                 let dividerScale=shadow.bounds.width/390
                 let visibleLeft=shadow.frame.minX+17*dividerScale
                 let visibleRight=shadow.frame.minX+377*dividerScale
                 XCTAssertEqual(visibleLeft,size.width-visibleRight,accuracy:0.001)
-                XCTAssertEqual(visibleRight-visibleLeft,home.heroImages[index].bounds.width/0.95+32,accuracy:0.001)
-                let icons=home.navigationButtonViews
-                let oldGap=(min(600,size.width-64)-24-icons.reduce(0){$0+$1.bounds.width})/2
-                for slot in 1..<icons.count {
-                    XCTAssertEqual(icons[slot].frame.minX-icons[slot-1].frame.maxX,oldGap*0.8,accuracy:0.001)
-                }
-                XCTAssertEqual(icons[0].frame.minX,size.width-icons[2].frame.maxX,accuracy:0.001)
+                XCTAssertEqual(visibleRight-visibleLeft,(hero.bounds.width*1.05*0.95+32)*1.05,accuracy:0.001)
+                let centers=home.navigationButtonViews.map { $0.center.x }
+                XCTAssertEqual(centers[0]+centers[2],size.width,accuracy:0.001)
+                XCTAssertEqual(centers[1],size.width/2,accuracy:0.001)
+                if let iconCenters {XCTAssertEqual(centers,iconCenters)}
+                else {iconCenters=centers}
                 if size.width==820,index==0 {
                     let data=UIGraphicsImageRenderer(size:size).pngData {context in
                         UIColor(red:0.97,green:0.95,blue:0.91,alpha:1).setFill();context.fill(CGRect(origin:.zero,size:size))
@@ -825,11 +807,11 @@ final class NativeTabletLayoutTests:XCTestCase {
                     }
                     try? data.write(to:URL(fileURLWithPath:"/tmp/ipad-home-divider-after.png"))
                 }
-                XCTAssertEqual(home.logoView.bounds.width,208*1.28*0.95,accuracy:0.01)
-                XCTAssertEqual(home.logoView.bounds.height,127*1.28*0.95,accuracy:0.01)
-                XCTAssertEqual(cta.minY-hero.frame.maxY,40-88*0.22,accuracy:0.01)
-                XCTAssertEqual(button.bounds.height,88*1.22,accuracy:0.01)
-                XCTAssertEqual(button.titleLabel!.font.pointSize,32*1.22,accuracy:0.01)
+                XCTAssertEqual(home.logoView.bounds.width,208*1.28*0.95*widthScale,accuracy:0.01)
+                XCTAssertEqual(home.logoView.bounds.height,127*1.28*0.95*widthScale,accuracy:0.01)
+                XCTAssertEqual(cta.minY-hero.frame.maxY,40.64*widthScale,accuracy:0.01)
+                XCTAssertEqual(button.bounds.height,88*1.22*widthScale,accuracy:0.01)
+                XCTAssertEqual(button.titleLabel!.font.pointSize,32*1.22*widthScale,accuracy:0.01)
                 let anchor=hero.layer.anchorPoint
                 hero.layer.position.y+=(0.65-anchor.y)*hero.bounds.height
                 hero.layer.anchorPoint=CGPoint(x:anchor.x,y:0.65)
@@ -874,12 +856,15 @@ final class NativeTabletLayoutTests:XCTestCase {
     func testJourneyFitsThreeEnlargedWorldsWithFullWidthCloudsAndStableExit() throws {
         let phone=JimiV9HubView(frame:CGRect(x:0,y:0,width:390,height:844),assets:assets)
         phone.layoutSubviews()
+        var a16WidthShare:CGFloat?
         for size in sizes {
             let hub=JimiV9HubView(frame:CGRect(origin:.zero,size:size),assets:assets)
             hub.layoutSubviews()
             let scale=hub.worldUnits[0].bounds.width/phone.worldUnits[0].bounds.width
-            let baseFit=min(size.width/390,(size.height-(hub.header.bounds.height-32)-48)/(439+390*0.65))
-            XCTAssertEqual(scale,baseFit*1.30*0.95*0.94*0.95,accuracy:0.0001)
+            XCTAssertGreaterThan(scale,1)
+            let widthShare=hub.worldUnits[0].bounds.width/size.width
+            if size.width==820 {a16WidthShare=widthShare}
+            if size.width>820 {XCTAssertEqual(widthShare,try XCTUnwrap(a16WidthShare),accuracy:0.015)}
             var artworkRects:[CGRect]=[]
             for (original,unit) in zip(phone.worldUnits,hub.worldUnits) {
                 XCTAssertEqual(unit.bounds.width,original.bounds.width*scale,accuracy:0.01)
@@ -901,11 +886,13 @@ final class NativeTabletLayoutTests:XCTestCase {
                 XCTAssertLessThan(fillRect.minX,0)
                 XCTAssertGreaterThan(fillRect.maxX,size.width*0.6)
                 if let preceding=artworkRects.dropLast().last {
-                    XCTAssertGreaterThanOrEqual(fillRect.minY,preceding.maxY+7.9,"A later Unit cloud must not paint over preceding World artwork")
+                    let area55ArtworkDrop:CGFloat = unit.tag == 2 ? 21:0
+                    XCTAssertGreaterThanOrEqual(fillRect.minY,preceding.maxY+7.9-area55ArtworkDrop)
                 }
                 XCTAssertFalse(clouds.isEmpty)
                 let originalArt=try XCTUnwrap(all(original).first{$0.accessibilityIdentifier=="native.hub.art.\(unit.tag)"})
-                XCTAssertEqual(art.bounds.width,originalArt.bounds.width*scale,accuracy:0.01)
+                let tabletArtScale:CGFloat=1.05*((unit.tag == 1 || unit.tag == 2) ? 0.97:1)*0.98
+                XCTAssertEqual(art.bounds.width,originalArt.bounds.width*scale*tabletArtScale,accuracy:0.01)
                 let cloudEnvelope=clouds.reduce(CGRect.null) {$0.union($1.convert($1.bounds,to:hub))}
                 XCTAssertEqual(cloudEnvelope.minX,-64,accuracy:0.01)
                 XCTAssertEqual(cloudEnvelope.maxX,size.width+64,accuracy:0.01)
@@ -1032,20 +1019,30 @@ final class NativeTabletLayoutTests:XCTestCase {
         }
     }
     func testBackpackThreeColumnsAlignWithHeadersAndGainEqualVisibleGaps() throws {
+        var a16SideShare:CGFloat?
         for size in sizes {
             let view=NativeBackpackView(frame:CGRect(origin:.zero,size:size),assets:assets)
             view.apply([.init(title:"Forest",dice:NativeBackpackCatalog.forest,unlocked:Set(NativeBackpackCatalog.forest.map(\.id)))])
             view.layoutSubviews();view.grid.layoutIfNeeded()
             let frames=try (0..<3).map{try XCTUnwrap(view.grid.collectionViewLayout.layoutAttributesForItem(at:IndexPath(item:$0,section:0))).frame}
-            XCTAssertEqual(frames[0].minX,32,accuracy:0.01)
-            XCTAssertEqual(frames[2].maxX,view.grid.bounds.width-32,accuracy:0.01)
+            let scale=max(1,size.width/820)
+            let inset=32*scale
+            XCTAssertEqual(view.grid.bounds.width,min(744,size.width-48)*scale,accuracy:0.01)
+            XCTAssertEqual(frames[0].minX,inset,accuracy:0.5)
+            XCTAssertEqual(frames[2].maxX,view.grid.bounds.width-inset,accuracy:0.5)
+            XCTAssertEqual(frames[0].minY,frames[2].minY,accuracy:0.01)
+            let sideShare=frames[0].width/size.width
+            if size.width==820 {a16SideShare=sideShare}
+            if size.width>820 {XCTAssertEqual(sideShare,try XCTUnwrap(a16SideShare),accuracy:0.001)}
             let leftGap=frames[1].minX-frames[0].maxX,rightGap=frames[2].minX-frames[1].maxX
-            XCTAssertEqual(leftGap,rightGap,accuracy:0.01)
-            let oldSide=floor((view.grid.bounds.width-96)/3),oldPainted=oldSide*0.97
-            let oldGap=(view.grid.bounds.width-64-3*oldSide)/2+oldSide-oldPainted
-            XCTAssertEqual(leftGap,oldGap+view.grid.bounds.width*0.02,accuracy:0.01)
-            XCTAssertGreaterThanOrEqual(frames[0].width,oldPainted*0.95)
-            XCTAssertLessThan(frames[0].width,oldPainted)
+            // Flow layout aligns origins to physical screen pixels.
+            XCTAssertEqual(leftGap,rightGap,accuracy:0.51)
+            let referenceWidth=view.grid.bounds.width/scale
+            let oldSide=floor((referenceWidth-96)/3),oldPainted=oldSide*0.97
+            let oldGap=(referenceWidth-64-3*oldSide)/2+oldSide-oldPainted
+            XCTAssertEqual(leftGap,(oldGap+referenceWidth*0.02)*scale,accuracy:0.51)
+            XCTAssertGreaterThanOrEqual(frames[0].width,oldPainted*0.95*scale)
+            XCTAssertLessThan(frames[0].width,oldPainted*scale)
         }
     }
     func testJourneyHUDBackpackTabletUsesThreeColumnsAndWiderPaperOnly() throws {
@@ -1162,7 +1159,7 @@ final class NativeTabletLayoutTests:XCTestCase {
             XCTAssertLessThan(layout.secondary.maxY,size.height-40)
             let canvas=NativeTabletLayout.worldFrame(CGRect(origin:.zero,size:size))
             XCTAssertEqual(canvas.midX,size.width/2)
-            XCTAssertLessThanOrEqual(canvas.width,680)
+            XCTAssertEqual(canvas.width,680*max(1,size.width/820),accuracy:0.01)
             XCTAssertEqual(canvas.height,size.height)
         }
     }

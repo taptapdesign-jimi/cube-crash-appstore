@@ -1,3 +1,12 @@
+## 2026-12-30 · Journey board scenery depth
+
+Across all Native Forest, Beach and Area 55 levels, on iPhone and iPad, original
+bottom scenery sits in front of the board's live dice, locked cells and empty
+placeholders. Preserve the artwork silhouette and its transparent pixels.
+The footer passes touches through to the existing board renderer. Fishy's
+live UIKit die artwork shares the board plane. Scenery placement, entry,
+exit and shake retain their existing owners and timings.
+
 Backpack/Box exit onset follow-up(user2026-11-08): mini-title/count initial
 upward bounce starts100ms after other exiting content. Both captions share
 this exit delay;retain accepted enter+100ms and title/count entry gap. Same
@@ -472,6 +481,12 @@ scale complete Unit positions/parts about canvas centre195. No tablet row-gap,
 column spread, pair compression or special Stage10 centring in this opt-in.
 Cards, clouds, islands, stars, stumps, beams, hit frames and locked offsets share
 this geometry. Phone defaults and all existing motion/lifecycle owners remain.
+
+Tablet portrait canvas refinement (user 2026-12-29): above the A16's
+820pt viewport width, project the 680pt World canvas by the viewport's width
+ratio to A16. Keep the same centered canvas, scaled complete Units, resource
+frames and input geometry. The shared navigation row and its divider still use
+their own locked geometry.
 
 Native Journey gameplay-exit continuity correction(user2026-11-04): regular
 card Play retains current cloud/Unit waves through card contact,then uses the

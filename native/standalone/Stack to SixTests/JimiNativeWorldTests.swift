@@ -2366,7 +2366,7 @@ final class JimiNativeWorldTests: XCTestCase {
         }
     }
 
-    func testArea55HeaderHasNoFloatingDividerArtwork() throws {
+    func testArea55HeaderUsesSharedDividerOnTabletAndKeepsPhoneSpotlight() throws {
         var value=fixture()
         value["worldID"]=3;value["title"]="Area 55"
         var units=try XCTUnwrap(value["units"] as? [[String:Any]])
@@ -2398,6 +2398,23 @@ final class JimiNativeWorldTests: XCTestCase {
         XCTAssertNil(shade.superview)
         XCTAssertEqual(unit.convert(unit.bounds,to:world),tabletCard,"Returning the original unit must not jump")
         XCTAssertFalse(before.isEmpty)
+        for size in [CGSize(width:820,height:1180),CGSize(width:1032,height:1376)] {
+            world.frame.size=size
+            world.setNeedsLayout();world.layoutIfNeeded()
+            let hub=JimiV9HubView(frame:world.bounds,assets:art)
+            hub.setNeedsLayout();hub.layoutIfNeeded()
+            let hubDivider=try XCTUnwrap(descendant(hub.header,"native.navigation.home-divider") as? UIImageView)
+            XCTAssertFalse(divider.isHidden)
+            XCTAssertNotNil(divider.image)
+            XCTAssertEqual(divider.frame,hubDivider.frame)
+            XCTAssertEqual(divider.image?.size,hubDivider.image?.size)
+            XCTAssertEqual(divider.alpha,hubDivider.alpha)
+            hub.stopIdle()
+        }
+        world.frame.size=CGSize(width:390,height:844)
+        world.setNeedsLayout();world.layoutIfNeeded()
+        XCTAssertTrue(divider.isHidden)
+        XCTAssertNil(divider.image)
 
     }
 

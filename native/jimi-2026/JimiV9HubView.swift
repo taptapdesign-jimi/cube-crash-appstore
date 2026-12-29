@@ -275,6 +275,7 @@ final class JimiV9HubView: UIView, UIScrollViewDelegate {
         super.layoutSubviews()
         let width = bounds.width, top = safeAreaInsets.top
         let tablet=NativeTabletLayout.applies(bounds.size)
+        let tabletWidthScale=NativeTabletLayout.referenceWidthScale(bounds.size)
         let journeyWidth:CGFloat = tablet && !arcade ? 390 : width
         scrollView.frame = bounds
         let hubHeight = top + 747 + 128 - min(bounds.height*0.08, 68) - min(bounds.height*0.062, 53) + safeAreaInsets.bottom
@@ -299,11 +300,18 @@ final class JimiV9HubView: UIView, UIScrollViewDelegate {
         let journeyScale:CGFloat = tablet && !arcade
             ? min(width/390,max(0,bounds.height-safeAreaInsets.bottom-24-(row.top+66+24))/(sceneBottom-sceneTop)) : 1
         let journeyOffset:CGFloat = tablet && !arcade ? row.top+66+24-top-sceneTop*journeyScale : 0
-        let journeyGroupScale=journeyScale*(tablet && !arcade ? 1.30*0.95*0.94*0.95*1.05:1)
+        let referenceBounds=CGRect(x:0,y:0,width:820,height:1180)
+        let referenceRow=JimiV9NavigationHeader.RowLayout(bounds:referenceBounds,safeAreaTop:top)
+        let referenceFit=max(0,1180-safeAreaInsets.bottom-24-(referenceRow.top+66+24))/(sceneBottom-sceneTop)
+        // Scale island width from A16 while continuing to fit the row centers
+        // to the current height. Keep the Beach inside the bottom margin.
+        let widthAdjustedJourneyScale = tabletWidthScale > 1 && !arcade
+            ? min(referenceFit*tabletWidthScale,journeyScale*1.065):journeyScale
+        let journeyGroupScale=widthAdjustedJourneyScale*(tablet && !arcade ? 1.30*0.95*0.94*0.95*1.05:1)
         // Retain the previous row centres while shrinking complete World Units.
         let journeyCompression:CGFloat = tablet && !arcade ? max(0,phoneVisualSize*journeyScale*0.30/2-8):0
         let fittedWidth = max(0,(arcadeBottom-arcadeTop-baselineArcadeGap*2)/max(1,ratios.reduce(0,+)))
-        let buttonWidth = arcade ? min(width*0.676,tablet ? 273*1.4:273,fittedWidth)*1.2 : min(journeyWidth*0.676,273)*journeyGroupScale
+        let buttonWidth = arcade ? min(width*0.676,tablet ? 273*1.4*tabletWidthScale:273,fittedWidth)*1.2 : min(journeyWidth*0.676,273)*journeyGroupScale
         // Keep all enlarged islands inside the same viewport. The staggered
         // transparent image envelopes may interleave vertically.
         let arcadeGap = (arcadeBottom-arcadeTop-buttonWidth*ratios.reduce(0,+))/2
@@ -315,13 +323,15 @@ final class JimiV9HubView: UIView, UIScrollViewDelegate {
         for (index, unit) in worldUnits.enumerated() {
             let id = worldIDs[index]
             let journeyRowShift=journeyCompression*(1-2*(journeyTops[index]-journeyTops[0])/(journeyTops[2]-journeyTops[0]))
-            let tabletRowOffset:CGFloat=tablet && !arcade ? (id == 1 ? 12 : id == 2 ? 48 : id == 3 ? 26 : 0):0
+            let beachBottomClearance=min(8,32*(tabletWidthScale-1))
+            let tabletRowOffset:CGFloat=tablet && !arcade ? (id == 1 ? 12 : id == 2 ? 48-beachBottomClearance : id == 3 ? 26 : 0):0
             let phoneRowOffset:CGFloat = !tablet && !arcade && id == 3 ? 8:0
             let y: CGFloat = arcade ? arcadeY-top+[0,15,34][index] : journeyTops[index]*journeyScale+journeyOffset+journeyRowShift-phoneButtonHeight*(journeyGroupScale-journeyScale)*0.48+tabletRowOffset+phoneRowOffset
             let buttonHeight = arcade ? buttonWidth*ratios[index] : min(journeyWidth*0.468,190)*journeyGroupScale
             if arcade { arcadeY += buttonHeight+arcadeGap }
             let originalX: CGFloat = id == 3 ? width+8-buttonWidth : (id == 1 ? -2 : -6)
-            let x: CGFloat = id == 3 ? width-16*journeyGroupScale-buttonWidth : 16*journeyGroupScale
+            let contentInset=16*journeyGroupScale
+            let x: CGFloat = id == 3 ? width-contentInset-buttonWidth : contentInset
             let rect = CGRect(x: x, y: top+y, width: buttonWidth, height: buttonHeight)
             if arcade,index == worldUnits.count-1 {
                 // Scroll extent belongs to authored layout, never the animated

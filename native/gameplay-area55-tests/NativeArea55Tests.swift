@@ -124,11 +124,20 @@ final class NativeArea55Tests: XCTestCase {
             defer{ship.dispose()};ship.layoutIfNeeded()
             let movers=ship.subviews.filter{$0.layer.zPosition<5 && $0.layer.zPosition != 2}
             XCTAssertEqual(movers.count,61)
+            let plans = NativeArea55Motion.debris + NativeArea55Motion.additionalSideDebris + NativeArea55Motion.additionalCargo
+            let dice = try zip(plans, movers).enumerated().compactMap { index, pair -> (UIView, UIImageView)? in
+                let (plan, mover) = pair
+                guard plan.value > 0 else { return nil }
+                let die = try XCTUnwrap(mover.subviews.first as? UIImageView)
+                let face = try XCTUnwrap(NativeDeveloperWoodDice.debrisArtwork(for: plan.value, index: index))
+                XCTAssertTrue(die.image === face)
+                return (mover, die)
+            }
+            XCTAssertEqual(dice.count, 18)
             var deformed=false,rotated=false
             for t in stride(from:0.1,through:2.0,by:0.1) {
                 ship.paint(seconds:t)
-                for mover in movers where !mover.isHidden {
-                    guard let die=mover.subviews.first, !(die is UIImageView) else{continue}
+                for (mover, die) in dice where !mover.isHidden {
                     let transform=die.transform
                     let angle=atan2(transform.b,transform.a)*180 / .pi
                     XCTAssertLessThanOrEqual(abs(angle),40.00001)

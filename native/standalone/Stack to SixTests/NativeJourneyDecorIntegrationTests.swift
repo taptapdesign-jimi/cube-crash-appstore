@@ -25,39 +25,41 @@ final class NativeJourneyDecorIntegrationTests:XCTestCase {
         let window=UIWindow(frame:CGRect(origin:.zero,size:size));window.rootViewController=controller;window.makeKeyAndVisible()
         controller.view.frame=window.bounds;controller.view.setNeedsLayout();controller.view.layoutIfNeeded();return window
     }
-    func testTabletMaskBindsActualFramesSurvivesPauseAndRebindsToNewGenerationWithoutAClock() async throws {
+    func testForegroundFooterKeepsBoardInteractiveAcrossWorldsAndViewports() throws {
         let resources=Resources(),controller=controller(resources)
-        var state=controller.engine.state;state.columns=7;state.rows=8
-        state.tiles.append(.init(id:"locked",cell:.init(column:0,row:7),value:0,locked:true,alpha:0.25))
-        controller.engine.restart(state:state)
+        controller.beforeInitialBoardEntry={_ in}
         let window=mount(controller,size:CGSize(width:820,height:1180))
         defer {controller.dispose();window.isHidden=true}
-        resources.finish(0);controller.view.setNeedsLayout();controller.view.layoutIfNeeded()
-        let scene=try XCTUnwrap(controller.boardScene)
-        let deadline=Date().addingTimeInterval(5)
-        while !scene.isBoardEntryComplete {
-            guard Date()<deadline else{throw CancellationError()};try await Task.sleep(for:.milliseconds(20))
+        let renderer=try XCTUnwrap(controller.view.subviews.compactMap{$0 as? any NativeGameplayRenderHost}.first)
+        var previous:NativeJourneyBottomDecorOwner?
+        let cases:[(Int,CGSize)]=[(1,.init(width:820,height:1180)),(13,.init(width:1032,height:1376)),(26,.init(width:390,height:844))]
+        for (index,entry) in cases.enumerated() {
+            let (board,size)=entry
+            if index>0 {
+                var state=controller.engine.state
+                state.generation += 1
+                state.board=board
+                controller.engine.restart(state:state)
+                controller.refreshFromEngine()
+            }
+            controller.view.frame=CGRect(origin:.zero,size:size)
+            controller.view.setNeedsLayout()
+            controller.view.layoutIfNeeded()
+            let footer=try XCTUnwrap(controller.journeyBottomDecor)
+            XCTAssertEqual(footer.board,board)
+            XCTAssertEqual(footer.frame.size,size)
+            XCTAssertNil(footer.layer.mask)
+            XCTAssertNil(footer.hitTest(CGPoint(x:size.width/2,y:size.height-10),with:nil))
+            let views=controller.view.subviews
+            let fishArtwork=try XCTUnwrap(views.first { $0 is NativeFishIdleOwner })
+            let footerIndex=try XCTUnwrap(views.firstIndex(of:footer))
+            XCTAssertGreaterThan(footerIndex,try XCTUnwrap(views.firstIndex(of:renderer.renderView)))
+            XCTAssertGreaterThan(footerIndex,try XCTUnwrap(views.firstIndex(of:fishArtwork)))
+            if let previous {XCTAssertEqual(previous.phase,.disposed)}
+            previous=footer
         }
-        let first=try XCTUnwrap(controller.journeyBottomDecor);first.showSettled()
-        scene.didFinishUpdate();XCTAssertNotNil(first.layer.mask)
-        controller.setSuspended(true);scene.didFinishUpdate()
-        let revision=first.boardMaskRevision
-        for _ in 0..<60 {scene.didFinishUpdate()}
-        XCTAssertEqual(first.boardMaskRevision,revision);XCTAssertFalse(first.hasActiveClock)
-        controller.setSuspended(false)
-        state=controller.engine.state;state.generation += 1
-        controller.engine.restart(state:state);controller.refreshFromEngine()
-        let replacement=try XCTUnwrap(controller.journeyBottomDecor)
-        XCTAssertFalse(first === replacement);XCTAssertEqual(first.phase,.disposed);XCTAssertNil(first.layer.mask)
-        resources.finish(1);controller.view.setNeedsLayout();controller.view.layoutIfNeeded()
-        scene.didFinishUpdate();XCTAssertNotNil(scene.onBackdropOcclusion)
-        XCTAssertNotNil(replacement.layer.mask)
-        // Returning to phone-sized review removes the opt-in entirely.
-        controller.view.frame=CGRect(x:0,y:0,width:390,height:844)
-        controller.view.setNeedsLayout();controller.view.layoutIfNeeded()
-        XCTAssertNil(scene.onBackdropOcclusion);XCTAssertNil(replacement.layer.mask)
     }
-    func testThemedAdmissionStartsBeforeDecodeAndRevealsOnePreparedFooterBelowCanvas() async throws {
+    func testThemedAdmissionStartsBeforeDecodeAndRevealsOnePreparedFooterAboveCanvas() async throws {
         let resources=Resources(),controller=controller(resources);var release:(()->Void)?,entries=0
         controller.beforeInitialBoardEntry={release=$0};controller.onBoardEntry={_,_ in entries += 1}
         let window=mount(controller);defer{controller.dispose();window.isHidden=true}
@@ -70,7 +72,8 @@ final class NativeJourneyDecorIntegrationTests:XCTestCase {
         XCTAssertTrue(footer.isPrepared);XCTAssertNotNil(renderer.renderedScene);XCTAssertEqual(entries,1)
         try await waitForActualDecorEntry(controller);XCTAssertEqual(footer.phase,.entering)
         XCTAssertTrue(controller.view.subviews.first is NativeAppPaperSurface)
-        XCTAssertTrue(controller.view.subviews[1] === footer);XCTAssertTrue(controller.view.subviews[2] === renderer.renderView)
+        XCTAssertTrue(controller.view.subviews[1] === renderer.renderView)
+        XCTAssertTrue(controller.view.subviews[2] is NativeFishIdleOwner);XCTAssertTrue(controller.view.subviews[3] === footer)
         release?();controller.view.layoutIfNeeded();XCTAssertEqual(entries,1)
     }
     func testBackgroundCancellationRetainsEntryBarrierUntilFreshForegroundReply() throws {

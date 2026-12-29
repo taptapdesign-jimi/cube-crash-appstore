@@ -87,16 +87,18 @@ final class NativeTntVariantTests: XCTestCase {
     private func resourceRoot()->URL {
         NativeTestResources.root
     }
-    func testBarrelSmokeGrowsTwentyPercentOnBothAxesWithoutMovingOrigin()throws {
+    func testBarrelSmokeKeepsItsAuthoredScaleAndVerticalOffset() throws {
         let root=resourceRoot(),art=JimiV9Artwork(resourceRoot:root)
         let expected=try XCTUnwrap(art.image("assets/shop/explosion pack/animation/tnt1.png",densityAware:true)?.pngData())
         let owner=NativeTntVariantPresentation(resourceRoot:root,variant:.barell,viewport:CGSize(width:390,height:844),random:{0.5})
         defer{owner.dispose()}
         let cloud=try XCTUnwrap(owner.subviews.compactMap{$0 as? UIImageView}.first{$0.image?.pngData()==expected})
         let center=cloud.center;owner.paint(seconds:0.31)
-        XCTAssertEqual(cloud.transform.a,1.26*1.2*1.2,accuracy:0.00001)
-        XCTAssertEqual(cloud.transform.d,1.26*1.2*1.2*1.4,accuracy:0.00001)
-        XCTAssertEqual(cloud.center,center)
+        let expectedScale: CGFloat = 1.26 * 1.2 * 1.2 * 0.80 * 0.70
+        XCTAssertEqual(cloud.transform.a, expectedScale, accuracy: 0.00001)
+        XCTAssertEqual(cloud.transform.d, expectedScale * 1.4, accuracy: 0.00001)
+        XCTAssertEqual(cloud.center.x, center.x, accuracy: 0.00001)
+        XCTAssertEqual(cloud.center.y, center.y + 24 * 0.70, accuracy: 0.00001)
     }
     func testFlowerAndBarrelCommitAndSequenceReceiptsAreSeparateAndExactlyOnce() {
         for variant in [NativeTntVariantPresentation.Variant.flower,.barell] {
@@ -122,38 +124,13 @@ final class NativeTntVariantTests: XCTestCase {
         cancelled.onGameplayReady={ XCTFail("disposed owner cannot release gameplay") }
         cancelled.dispose();cancelled.paint(seconds:1)
     }
-    func testCombinedTntPipsMatchOriginalRenderedShapesForEveryFace() throws {
-        let window=UIWindow(frame:CGRect(x:0,y:0,width:390,height:844)),host=UIViewController()
-        window.rootViewController=host;window.makeKeyAndVisible();defer{window.isHidden=true}
-        let preview=SKView(frame:CGRect(x:0,y:0,width:192,height:192));host.view.addSubview(preview)
-        let scene=SKScene(size:CGSize(width:192,height:192));scene.backgroundColor = .clear
-        preview.presentScene(scene);preview.isPaused=true
-        let maps=[1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]]
-        func pixels(_ node:SKNode)throws->Data {
-            scene.removeAllChildren();node.position=CGPoint(x:96,y:96);node.setScale(3);scene.addChild(node)
-            let image=try XCTUnwrap(preview.texture(from:scene,crop:CGRect(origin:.zero,size:scene.size))).cgImage()
-            let bytes=UnsafeMutablePointer<UInt8>.allocate(capacity:192*192*4);defer{bytes.deallocate()}
-            bytes.initialize(repeating:0,count:192*192*4)
-            let context=try XCTUnwrap(CGContext(data:bytes,width:192,height:192,bitsPerComponent:8,bytesPerRow:192*4,space:CGColorSpaceCreateDeviceRGB(),bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue))
-            context.draw(image,in:CGRect(x:0,y:0,width:192,height:192))
-            return Data(bytes:bytes,count:192*192*4)
-        }
+    func testFinaleDiceUseTheSameArtworkAsTheBoardForEveryFace() throws {
         for value in 1...6 {
-            let original=SKNode()
-            for index in maps[value]! {
-                let x=CGFloat(index%3-1)*15,y = -CGFloat(index/3-1)*15
-                let pip=SKShapeNode(rect:CGRect(x:x-3.75,y:y-3.75,width:7.5,height:7.5),cornerRadius:2.2)
-                pip.fillColor=UIColor(red:129.0/255,green:90.0/255,blue:66.0/255,alpha:0.9);pip.strokeColor = .clear;original.addChild(pip)
-            }
-            let combined=NativeTntFinale.makeDiePips(value:value)
-            let before=try pixels(original),after=try pixels(combined)
-            XCTAssertTrue(before.contains{$0>0},"fixture must render visible art")
-            // Same disjoint paths/material at3x must preserve raster output.
-            let differences=zip(before,after).filter{$0 != $1}
-            XCTAssertEqual(differences.count,0,"face \(value), max channel delta \(differences.map{abs(Int($0.0)-Int($0.1))}.max() ?? 0)")
-            XCTAssertEqual(combined.children.count,0)
+            let face = try XCTUnwrap(NativeDeveloperWoodDice.debrisArtwork(for: value, index: value))
+            let boardFace = try XCTUnwrap(NativeDeveloperWoodDice.referenceArtwork(
+                for: value, grain: value % NativeDeveloperWoodDice.grainVariantCount))
+            XCTAssertTrue(face === boardFace)
         }
-        preview.presentScene(nil)
     }
     func testFinishedVariantParticlesStopWritingAndBackwardSeekRestoresVisiblePose() throws {
         for variant in [NativeTntVariantPresentation.Variant.flower,.barell] {
@@ -191,7 +168,7 @@ final class NativeTntVariantTests: XCTestCase {
     }
     func testSelectedVariantArtworkFamiliesPreserveOriginalFilesAndBoundedInventory() {
         XCTAssertEqual(NativeTntVariantPresentation.assets(.flower).count,15)
-        XCTAssertEqual(NativeTntVariantPresentation.assets(.barell).count,19)
+        XCTAssertEqual(NativeTntVariantPresentation.assets(.barell).count,18)
         XCTAssertEqual(NativeBeachBallPresentation.assets.count,6)
         for asset in NativeTntVariantPresentation.assets(.flower)+NativeTntVariantPresentation.assets(.barell)+NativeBeachBallPresentation.assets {
             XCTAssertTrue(FileManager.default.fileExists(atPath:resourceRoot().appendingPathComponent(asset).path),asset)

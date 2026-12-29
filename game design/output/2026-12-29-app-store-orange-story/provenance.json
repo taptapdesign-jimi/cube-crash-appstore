@@ -1,0 +1,76 @@
+{
+  "status": "Three portrait App Store advertising concepts for selection",
+  "method": "Authentic Native captures, pre-existing Stack to Six poses and authored right-edge game props. Warm orange wave, rotated Baloo 2 typography and soft warm-brown type shadow.",
+  "cloud": {
+    "path": "assets/board transition/oblak-forest2@2x.png",
+    "sha256": "b983b5ea3f4912d2c57ef2b4487be7201fdceac2c2a876e69ebbca8db0376bf7"
+  },
+  "slides": [
+    {
+      "output": {
+        "path": "game design/output/2026-12-29-app-store-orange-story/01-stack-to-six.png",
+        "sha256": "41f83ded904c3104e397e156fec12e5e8c1f2ed6459d7d01cd291518633d9dd6"
+      },
+      "screen": {
+        "path": "game design/output/2026-12-29-app-store-playful/sources/merge-46.60-native.png",
+        "sha256": "acf15c9cb4495d08c00c24386f9acebbf070cf65b106bc1654fb5d5ca79c2e0f"
+      },
+      "pose": {
+        "path": "game design/output/2026-12-29-app-store-orange-campaign/poses/lean.png",
+        "sha256": "eadd8b462732bc3c8a34b727de084824444344004538d3fdbcf0f51912004638"
+      },
+      "prop": {
+        "path": "assets/nav/cube-nav@3x.png",
+        "sha256": "4b72e310aba929ec4f97ea89b705c2fd42af1f426efd06f3fa9e4ef8377df8aa"
+      },
+      "copy": [
+        "STACK TO SIX!",
+        "Match dice that add to six"
+      ]
+    },
+    {
+      "output": {
+        "path": "game design/output/2026-12-29-app-store-orange-story/02-keep-it-rolling.png",
+        "sha256": "ecd62cf27cad8f44b700b83752963a085eaa8e540ed66ea0aff61b01b7d2e08e"
+      },
+      "screen": {
+        "path": "game design/output/2026-12-29-app-store-orange-campaign/sources/combo-46.90-native.png",
+        "sha256": "28d74e8336cd0709e1040ebefcbdc48915de729ebbdf1b6887d721667622c6c9"
+      },
+      "pose": {
+        "path": "game design/output/2026-12-29-app-store-orange-campaign/poses/six.png",
+        "sha256": "f344a7158b9576888894bac0b0aa3ea6ac77cbd0181ddd9fcf1b51d8c44e719c"
+      },
+      "prop": {
+        "path": "assets/wild@3x.png",
+        "sha256": "e2f21590ef782ed6dcea5396e1bb9bfd5ff5a3573ebda2c72a7b255aee7f21e9"
+      },
+      "copy": [
+        "KEEP IT ROLLING!",
+        "Chain merges for bigger combos"
+      ]
+    },
+    {
+      "output": {
+        "path": "game design/output/2026-12-29-app-store-orange-story/03-special-dice.png",
+        "sha256": "019b7e003b045b87c084c276b6052683a9735a02e57185aeab89365f6cb90106"
+      },
+      "screen": {
+        "path": "game design/output/2026-11-15-app-store-nine-real/screens/spaceship-pull.png",
+        "sha256": "6cd951766918673658e682a92698521c4bf01d0a43dd72f37b75ec7caa580c51"
+      },
+      "pose": {
+        "path": "assets/tutorial/special dice@3x.png",
+        "sha256": "b60a4f53eabba05a71e1d0063d7c82f7addc3be55342ff774e51b5217f070007"
+      },
+      "prop": {
+        "path": "assets/shop/spaceship/spaceship@2x.png",
+        "sha256": "4c20ec3cf63351914b576e91a934676a105b4ad2108f6ad1cd6ae014db8215a4"
+      },
+      "copy": [
+        "SPECIAL DICE!",
+        "One drop can change the board"
+      ]
+    }
+  ]
+}

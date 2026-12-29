@@ -131,6 +131,28 @@ final class NativeWildMergeSixRootTests:XCTestCase {
     func testSoleBaloonDestinationActualArcadeMergeMountsSVGAndBalloons()async throws {
         try await exercise(archetype:.juice,variant:"baloon",reverse:true,disposeDuringMain:false,moves:49,arcadeRun:true,verifyBaloonRetirement:true)
     }
+    func testSpaceshipWoodDiceCapture() async throws {
+        var board = NativeBoardFactory.make(mode: .journey, board: 26, generation: 9, seed: 7)
+        for i in board.tiles.indices {
+            board.tiles[i].value = 0
+            board.tiles[i].locked = true
+            board.tiles[i].alpha = 0.25
+        }
+        let values = [(12, 6), (17, 2), (7, 4), (11, 5), (18, 3), (22, 2),
+                      (4, 2), (28, 1), (32, 2), (35, 5), (39, 3), (40, 4)]
+        for (index, value) in values {
+            board.tiles[index].value = value
+            board.tiles[index].locked = false
+            board.tiles[index].alpha = 1
+        }
+        board.tiles[12].archetype = .magnet
+        board.tiles[12].variant = "spaceship"
+        board.tiles.swapAt(0, 12)
+        board.tiles.swapAt(1, 17)
+        board.moves = 32
+        try await exercise(archetype: .magnet, variant: "spaceship", reverse: true,
+                           disposeDuringMain: false, capturedBoard: board, captureSpaceship: true)
+    }
     func testSpaceshipDestinationActualSourceParticlesSettleAndContinue()async throws {
         try await exercise(archetype:.magnet,variant:"spaceship",reverse:true)
     }
@@ -499,7 +521,7 @@ final class NativeWildMergeSixRootTests:XCTestCase {
         try await exercise(archetype:.magnet,variant:"bottle",reverse:true,disposeDuringMain:false,moves:49,finalOnly:true,verifyBoardCleared:true)
         try await exercise(archetype:.tnt,variant:"coconut",reverse:false,disposeDuringMain:false,moves:49,finalOnly:true,verifyBoardCleared:true)
     }
-    private func exercise(archetype:NativeWildArchetype,variant:String?,reverse:Bool,disposeDuringMain:Bool=true,pulledKanta:Bool=false,moves:Int=49,finalOnly:Bool=false,starCount:Int=3,capturedBoard:NativeBoardState?=nil,freshStar:Bool=false,verifyStarTail:Bool=false,interveningOrdinary:Bool=false,interveningSix:Bool=false,heldOrdinaryMilliseconds:Int=160,rapidOrdinaryContacts:Int=0,tutorialAssist:Bool=false,arcadeTutorial:Bool=false,laserInterveningStack:Bool=false,laserInterveningSix:Bool=false,arcadeRun:Bool=false,initialMeter:Double?=nil,verifyBaloonRetirement:Bool=false,verifyBoardScale:Bool=false,verifyQueuedBonus:Bool=false,verifyLaserContinuity:Bool=false,verifySparseLaserContinuity:Bool=false,verifyLaserContactBodyContinuity:Bool=false,verifyFilmLaserFootprints:Bool=false,disableFilmRegularMipmaps:Bool=false,warmFilmMoves:Bool=false,pendingFilmSafetySweep:Bool=false,warmFilmLaserRepeats:Bool=false,verifySurvivorEntry:Bool=false,verifyBoardCleared:Bool=false,verifyCounterBlurHandoff:Bool=false)async throws {
+    private func exercise(archetype:NativeWildArchetype,variant:String?,reverse:Bool,disposeDuringMain:Bool=true,pulledKanta:Bool=false,moves:Int=49,finalOnly:Bool=false,starCount:Int=3,capturedBoard:NativeBoardState?=nil,freshStar:Bool=false,verifyStarTail:Bool=false,interveningOrdinary:Bool=false,interveningSix:Bool=false,heldOrdinaryMilliseconds:Int=160,rapidOrdinaryContacts:Int=0,tutorialAssist:Bool=false,arcadeTutorial:Bool=false,laserInterveningStack:Bool=false,laserInterveningSix:Bool=false,arcadeRun:Bool=false,initialMeter:Double?=nil,verifyBaloonRetirement:Bool=false,verifyBoardScale:Bool=false,verifyQueuedBonus:Bool=false,verifyLaserContinuity:Bool=false,verifySparseLaserContinuity:Bool=false,verifyLaserContactBodyContinuity:Bool=false,verifyFilmLaserFootprints:Bool=false,disableFilmRegularMipmaps:Bool=false,warmFilmMoves:Bool=false,pendingFilmSafetySweep:Bool=false,warmFilmLaserRepeats:Bool=false,verifySurvivorEntry:Bool=false,verifyBoardCleared:Bool=false,verifyCounterBlurHandoff:Bool=false,captureSpaceship:Bool=false)async throws {
         let label=(variant ?? archetype.rawValue)+(reverse ? ":destination":":source")
         print("[WildMergeSixRoot] start \(label)")
         let directory=FileManager.default.temporaryDirectory.appendingPathComponent("wild-six-particles-"+UUID().uuidString)
@@ -560,7 +582,11 @@ final class NativeWildMergeSixRootTests:XCTestCase {
             },completeNativeGameplayEnabled:true)
         let previous=UIApplication.shared.connectedScenes.compactMap{$0 as? UIWindowScene}.flatMap(\.windows).first(where:\.isKeyWindow)
         let window=UIWindow(frame:.init(x:0,y:0,width:390,height:844))
-        if interveningOrdinary || verifyLaserContinuity || verifySparseLaserContinuity || verifyFilmLaserFootprints {window.windowScene=try XCTUnwrap(previous?.windowScene,"Overlap/Laser continuity fixture must mount on the actual Simulator UIWindowScene")}
+        if interveningOrdinary || verifyLaserContinuity || verifySparseLaserContinuity || verifyFilmLaserFootprints || captureSpaceship {
+            let scene = try XCTUnwrap(previous?.windowScene, "The fixture needs an actual Simulator window scene")
+            window.windowScene = scene
+            if captureSpaceship { window.frame = scene.screen.bounds }
+        }
         window.rootViewController=host;window.makeKeyAndVisible()
         defer{host.dispose();window.isHidden=true;previous?.makeKeyAndVisible();try? FileManager.default.removeItem(at:directory);timeoutDiagnostic=nil;boardScaleAudit=nil}
         host.loadViewIfNeeded();let app=try XCTUnwrap(host.children.first as? NativeAppController)
@@ -1041,6 +1067,21 @@ final class NativeWildMergeSixRootTests:XCTestCase {
             let ship=try XCTUnwrap(gameplay.view.subviews.compactMap{$0 as? NativeSpaceshipFinalePresentation}.first,
                 "The actual Magnet main must mount WOOMBUU's ship, beams and debris")
             XCTAssertTrue(ship.assetReady);XCTAssertEqual(ship.generation,gameplay.engine.state.generation)
+            if captureSpaceship {
+                XCTAssertTrue(scene.developerWoodDiceEnabled)
+                XCTAssertEqual(pulledNodes.count, 4)
+                func hasWoodFace(_ node: SKNode) -> Bool {
+                    node is NativeDeveloperWoodDice || node.children.contains(where: hasWoodFace)
+                }
+                XCTAssertTrue(pulledNodes.allSatisfy { !$0.isSpecial && hasWoodFace($0) })
+                print("[WoombuuCapture] main \(Date().timeIntervalSince1970)")
+                try await wait(label + ":wood-dice-in-flight") {
+                    zip(pulledNodes, pulledPositions).contains { node, start in
+                        node.sourceMagnetPullProtected && node.position != start && hasWoodFace(node)
+                    }
+                }
+                print("[WoombuuCapture] pull \(Date().timeIntervalSince1970)")
+            }
         }
         if pulledKanta {
             let kanta=try XCTUnwrap(pulledNodes.first{$0.tileID==board.tiles[2].id})

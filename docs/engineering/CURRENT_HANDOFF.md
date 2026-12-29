@@ -1,3 +1,329 @@
+## Final Design checkpoint
+
+The `final-design` checkpoint captures the Native iPhone and iPad design,
+current privacy-policy source, and App Store design assets and handoff. The
+App Store submission must use the standalone Native Release configuration.
+Verify that the Settings DEV gear is absent and the developer panel cannot
+open on both iPhone and iPad before capturing final listing media or submitting.
+See [App Store publishing handoff](../../app%20store%20materials/APP_STORE_PUBLISHING.md).
+
+## 2026-12-30 · Journey scenery in front of the gameplay board
+
+All Native Journey levels use the shared bottom artwork above the board
+canvas and Fishy's live UIKit die artwork, on iPhone and iPad. Removed
+the former tablet-only cell cutout mask and its per-frame collection. The
+footer passes touches through, and board coordinates, gameplay/save rules,
+and existing footer motion use their previous owners. Arcade has no
+matching Journey footer.
+
+PASS for qa:ios, qa:fast, qa:full (4011 tests and KING 330), 20 focused Native
+footer tests, and the normal Debug build. The initial wider footer run found
+a stale tablet anchor assertion and a separate Clean Terminal residual-exit
+assertion. The anchor test now checks the existing 10% tablet drop. The Clean
+Terminal assertion remains outside the passing focused rerun and was not
+changed. The concurrent build left a modified Assets.car seal in shared
+DerivedData. An isolated copy of the complete Simulator build was signed
+and verified before delivery.
+
+Installed over the retained M5 (PID 99089), iPhone 13 (PID 99211), and A16
+(PID 99264). Two canonical save hashes matched on each. Visually inspected
+the Area 55 overlap on the M5 and iPhone 13 using the isolated mounted
+fixture, then normally relaunched the M5 (PID 99619) and iPhone (PID 99618).
+The iPhone confirmed SpringBoard Silent Mode On. At a later read after the
+normal relaunches, the M5 and iPhone current save hashes had changed, while
+their previous save hashes still matched the installation checkpoint. No
+save restore or reset was performed. Captures are
+`/tmp/sts-foreground-footer-m5-area55.png` and
+`/tmp/sts-foreground-footer-iphone-area55.png`.
+Physical acceptance remains NEEDS PHYSICAL TEST.
+
+## Stack to Six Privacy Policy effective date
+
+The shared Native Settings policy, preserved web game modal and canonical
+TAPTAPDESIGN website source now read “Effective: December 2026.” The public
+HTML uses machine-readable month `2026-12`. After the user restored cPanel
+access, published the one-file archive to public_html. The live HTTPS
+response matched the checked-in policy HTML byte for byte.
+
+Full QA, the privacy contract tests and the Native target audit passed. A normal Debug
+build was signed for the Simulator and verified. Installed over and
+launched the M5 (PID 99365), A16 (PID 99453), and dedicated iPhone 13
+(PID 99487). Both save files matched on all three devices through installation
+and launch. The exact date appears in all three installed binaries and in
+the displayed iPhone 13 and M5 policies. The dedicated iPhone reported
+Silent Mode On.
+
+## 2026-12-30 · iPad Pro board clearance below the HUD
+
+The A16 board is the visual reference. The 13-inch iPad Pro reserves about
+8 additional points between the HUD and first dice row, using the existing
+fit above the footer reserve for both eight- and nine-row boards. The gameplay
+HUD, divider, save format and board roster retain their existing owners.
+
+Three focused Simulator tests passed for eight- and nine-row fit, hit targets,
+HUD alignment and rendered grid clearance. Full QA (4,011 tests and KING 330),
+Native target audit and normal Debug build passed. Installed over the retained M5 (PID 96518) and iPhone 13
+(PID 96550), and both save hashes matched on each. SpringBoard reported Silent
+Mode On on the dedicated iPhone. The M5 was left on the existing Area 55
+run after visually comparing the nine-row board against the A16.
+Normal resume advanced run generation, revision and save timestamps.
+Captures: `/tmp/sts-pro-hud-spacing-after.png` and
+`/tmp/sts-pro-hud-spacing-a16.png`. Physical acceptance remains
+NEEDS PHYSICAL TEST.
+
+## 2026-12-30 · App Store publishing handoff
+
+Saved the selected Figma banner, iPhone and iPad screenshot order and
+provenance, Apple upload dimensions, and standalone Native submission
+workflow in [App Store publishing handoff](../../app%20store%20materials/APP_STORE_PUBLISHING.md).
+
+## 2026-12-29 · Selected Figma banner in both local Store Previews
+
+Exported [banner apple](https://www.figma.com/design/kXRVChfRf9yl1gIRxBe5yB/3d-character-Jimi-design?node-id=4468-5)
+directly from Figma at 2172 × 724. The selected file is
+`app store materials/banner/Stack To Six banner - Figma 4468-5.png`.
+The Desktop preview and the packaged preview use byte-identical copies.
+The manifest records the node, dimensions and hash. Earlier banner files
+are retained. This is a local presentation asset.
+
+## 2026-12-29 · A16 Backpack proportions on iPad Pro
+
+The full-screen Backpack and its shared Box grid scale the authored A16
+three-column composition across the M5 viewport. Cards, inter-card gaps,
+section captions, counts and side insets use the same width ratio.
+Focused tablet collection tests passed (2/2), as did `qa:full` (4,011 tests
+and KING 330), `qa:ios`, and the normal Debug build. Installed over and
+launched the verified Native app on M5 (PID 94736), A16 (PID 94759), and
+the rebooted dedicated iPhone 13 (PID 95048). Both canonical save hashes
+matched across each install and launch. The iPhone's live SpringBoard
+Silent Mode is On. Both iPads are open to Backpack, visually checked in
+`/tmp/sts-backpack-m5-after.png` and `/tmp/sts-backpack-a16-after.png`.
+The title row uses its existing geometry. Physical-device acceptance
+remains NEEDS PHYSICAL TEST.
+
+## 2026-12-29 · A16 proportions on iPad Pro and Area 55 header shadow
+
+The 13-inch iPad Pro uses the 820pt A16 width as the reference for Home
+artwork, logo, CTA and bottom navigation, Journey and Arcade Hub artwork,
+and the centered World map canvas. Home and Journey fit their larger artwork
+vertically, and the 7-column board fits the widest A16-relative grid that
+clears the HUD and reserves footer space. The same board geometry owns
+painted tiles, HUD width and touch targets. Area 55 uses Journey's existing
+curved header shadow at both iPad widths, with the shared 66pt navigation row
+and the existing phone treatment.
+
+Focused UIKit/SpriteKit Home, Hub, World, board geometry/hit targets,
+HUD/preload, shared header and Area 55 shadow checks passed. The wider
+tablet XCTest suite also reported five failures in separate modal,
+collection and tutorial assertions. Native target audit and normal
+Debug build passed. Installed over and launched the normal app on
+the retained M5 (PID 93346), A16 (PID 93475) and iPhone 13 (PID 93525).
+Both canonical save hashes matched across each install and launch.
+SpringBoard reported Silent Mode On for the dedicated iPhone.
+Visually checked Home and Journey on the M5 and left both tablets
+on Area 55 with the shadow visible. Captures are
+`/tmp/sts-area55-m5-after.png` and `/tmp/sts-area55-a16-after.png`.
+Physical-device acceptance remains NEEDS PHYSICAL TEST.
+
+## 2026-12-29 · Store Preview uses the recommended iPhone sequence
+
+The Desktop `Stack-to-Six-Store-Preview/index.html` gallery now uses nine
+1320 × 2868 JPEGs exported directly from the
+[recommended iPhone Figma section](https://www.figma.com/design/kXRVChfRf9yl1gIRxBe5yB/?node-id=4467-8320).
+Verified the left-to-right Figma order and that all local image paths resolve.
+The updated preview was opened locally. The Desktop preview banner now
+uses the approved 1914 × 822 artwork. The Mac reference informed a shorter
+hero, larger icon and title, local-link Share control, and matching 40px
+inset for the hero content and first screenshot. The Desktop header now uses one continuous generated forest panorama,
+with a receding path, mushrooms and stumps and Jimbo and Nala on the right.
+The original approved banner is retained as a separate asset. The panorama
+and prompt are in `game design/output/2026-12-29-store-preview-forest-extension/`.
+Verified the single-image composition at 1600px in Chrome. The active detail pass matches the
+original Wee Bee references, cleans the Wood dice to front-face pips,
+and refines Jimbo’s card grip and teeth. The following pass adds three
+Wee Bees over the left clearing and raises the midground pines slightly.
+The final preview pass uses the December 29 approved Forest finish, rounds
+the Wee Bee rear silhouettes, moves Jimbo and Nala inward, and leaves a
+forest margin beyond the fully visible stack of three dice. Verified at
+full-size detail and in a 1600px Chrome render. Earlier passes are retained.
+
+## 2026-12-29 · Corrected iPad A16 Beam Up capture
+
+The [recommended iPad Beam Up frame](https://www.figma.com/design/kXRVChfRf9yl1gIRxBe5yB/?node-id=4467-8579)
+now uses the mounted A16 Wood-dice capture sampled about 0.10 s before the main
+marker, showing dice and debris spread across the blue beams. Its previous Studio image came
+from the older isolated fixture that did not enable Wood dice. The linked
+iPhone Beam Up image was inspected at full resolution and already showed
+the round recessed pips. The corrected Figma PNG, native source, preview
+and provenance are in `game design/output/2026-12-29-app-store-ipad-a16-recommended/`.
+
+PASS for `qa:ios` and the A16 mounted Spaceship Wood capture test. It verified
+four actual resolved ordinary Wood dice and observed the protected pull in
+flight. The prior identical mounted test passed on iPhone 13 and 13-inch
+iPad Pro. Current Native bootstrap defaults to Wood in Debug and uses Wood
+in Release. No gameplay changes were needed for the screenshot correction.
+The normal Standalone Debug build was restored over the A16 Simulator,
+launched as PID 86001, and both canonical save hashes matched across the
+restore. Physical-device visual acceptance remains NEEDS PHYSICAL TEST.
+
+## 2026-12-29 · iPad App Store row from the revised iPhone sequence
+
+The [revised iPad A16 section](https://www.figma.com/design/kXRVChfRf9yl1gIRxBe5yB/?node-id=4467-8565)
+is directly below the [exact linked iPhone section](https://www.figma.com/design/kXRVChfRf9yl1gIRxBe5yB/?node-id=4467-8320).
+This is the recommended sequence beginning with Journey Begins, including
+Collect Cards and Play Again, and ending with Beat Your Best Score. It uses
+the iPhone section's live caption strings, artwork and footer styles with
+nine 1640 × 2360 Native A16 Simulator screens. The source iPhone section and
+earlier drafts were preserved. The iPad row is wrapped in one nine-screen
+frame. All nine Figma exports were decoded and checked for dimensions, matching
+order and exact caption strings. PNGs, a preview and capture provenance are
+in `game design/output/2026-12-29-app-store-ipad-a16-recommended/`.
+Gameplay and progression were staged in the isolated Native Studio fixture.
+The retained A16 Simulator returned to its normal Native app after capture.
+
+## 2026-12-29 · iPad A16 App Store row and wider 13-inch Pro layouts
+
+The [editable iPad A16 section](https://www.figma.com/design/kXRVChfRf9yl1gIRxBe5yB/?node-id=4467-8420)
+is directly below the existing nine-frame iPhone section on APP STORE DESIGNS.
+The existing Pro section was moved below the new A16 row. All nine A16 frames
+use 1640 × 2360 Native Simulator captures from the separate Studio fixture,
+with staged gameplay and progression. The iPhone benefit text was read from
+its live text layers. Individual PNGs, raw captures, provenance and the
+carousel preview are in `game design/output/2026-12-29-app-store-ipad-a16/`.
+These are review compositions pending release-build capture review.
+
+Native tablet layout uses the authored A16 width as the baseline and increases
+selected dimensions through the 13-inch Pro portrait width. The Home slider
+uses larger heroes, logo and CTAs with a wider bottom navigation spread. The
+Journey and Arcade hubs use the extra room for larger artwork and adjusted
+horizontal spacing. Shared header controls sit farther apart on the Pro,
+including Forest, Beach and Area 55. The 66pt shared navigation content height,
+divider geometry, and World map content geometry retain their existing rules.
+
+PASS for qa:fast, qa:full (4011 tests and KING 330), qa:ios, Debug build and
+bundle signature/identity. Visually inspected the three Home slides, Journey
+and Arcade hubs, and all three World headers in the Pro Simulator with a
+fixture linked to the new Native build. Inspected iPhone Home after normal
+launch. Installed over the retained iPhone 13 and 13-inch Pro Simulator apps
+and launched normally (PIDs 84251 and 84458). The two canonical save hashes
+matched before and after each installation. The dedicated iPhone 13 confirmed
+SpringBoard Silent Mode On. Physical acceptance remains NEEDS PHYSICAL TEST.
+
+## 2026-12-29 · WOOMBUU wooden dice and device captures
+
+Spaceship, Barrel, Bloob and core TNT decorative carriers now borrow the board's
+prepared Wood faces and recessed pips. The Spaceship still pulls the four
+resolver-selected live board nodes through its existing motion owner. Values,
+paths, clocks, drawing order and gameplay transactions stay with their existing
+owners. The PNG and SpriteKit effect paths reuse the board art and textures.
+Removed the obsolete blank-tile preload from the affected UIKit effects.
+
+A mounted Native fixture verified four actual wooden pull targets, in-flight
+motion, and gameplay continuation on the retained iPhone 13 and an iPad Pro
+13-inch (M5) Simulator. Both runs passed. The two full-resolution sRGB stills and
+trimmed Simulator movies are in
+`game design/output/2026-12-29-woombuu-wood-dice/`. The fixture used its own
+temporary Journey save. The phone PNG is 1170 × 2532 and the tablet PNG is
+2064 × 2752. The footage is silent.
+
+PASS for 21 selected Native component tests, the two mounted capture runs,
+`qa:fast`, `qa:full` (4011 tests and KING 330), `qa:ios`, and the normal Debug
+build. Adjusted the older Barrel smoke fixture to assert the already-shipping
+scale and offset and the Bloob fixture to expect two preloaded images. The first
+component run exposed the stale Barrel expectation. The corrected rerun passed.
+The full gate rebuilt web distribution with Native bundle sync skipped.
+The standalone Debug app passed bundle ID and signature verification and was
+installed over the retained iPhone 13 QA Simulator app. Normal launch returned
+PID 77463. Both canonical save hashes matched their pre-task values, and
+SpringBoard reported Silent Mode On after launch.
+Physical visual acceptance remains NEEDS PHYSICAL TEST.
+
+## 2026-12-29 · Final App Store mockup banner
+
+The user selected `app store materials/banner/Stack To Six banner.png` (1914 × 822) as the final banner. The other entries in that banner folder were moved to Trash. The local App Store preview uses a byte-identical copy, and the package manifest reflects the selected PNG.
+
+## 2026-12-29 · Editable App Store frames in Figma
+
+The `APP STORE DESIGNS` page of `3d character Jimi design` contains [the iPhone section](https://www.figma.com/design/kXRVChfRf9yl1gIRxBe5yB/?node-id=4462-119) and [the iPad section](https://www.figma.com/design/kXRVChfRf9yl1gIRxBe5yB/?node-id=4462-264). Each contains nine ranked frames with Croatian story notes outside the export boundary. Figma’s node tree confirmed two live Baloo 2 text layers, an editable Bézier wave, two character cutouts and a hidden original PNG in every frame. Native screen captures, clouds, paper and props have separate image layers. The original duo artwork supplies the visible character silhouettes where poses overlap.
+
+All 18 1× frame exports were decoded and dimension-checked. The verified ZIP is `game design/output/2026-12-29-app-store-complete/Stack-to-Six-Figma-PNG.zip`.
+
+## 2026-12-29 · Complete App Store carousel for iPhone and iPad
+
+`game design/output/2026-12-29-app-store-complete/` contains eight campaign screenshots and an optional Journey Home closer for each device. The individual RGB PNGs measure 1320 × 2868 on iPhone and 2064 × 2752 on iPad. Each set has a contact sheet. The delivery ZIP passed a CRC check for all 18 PNGs. The iPhone Special Dice panel matches the selected master byte for byte.
+
+The sequence covers a Forest merge, Area 55 Spaceship, Journey worlds, Beach Juice, Wee Bee, the three-star Forest card, Wee Bee’s Backpack detail and Arcade. The tablet compositions use iPad Pro 13-inch Simulator captures of the Native UI and staged Native gameplay. The iPhone set combines existing device and Simulator gameplay with staged Native reward, collection and Home captures. The provenance file records each source and pose. These are marketing review exports pending release-build capture review.
+
+## 2026-12-29 · Selected Special Dice footer refined
+
+The selected Spaceship concept and its two companion slides are in
+`game design/output/2026-12-29-app-store-special-dice-refined/`. The orange
+wave moved down 108 px, from 19.7% to 16.0% of the Special Dice frame. The
+approved pose overlaps the seam, the copy is preserved, and soft warm light is
+confined to the promotional layers. Three 1320 × 2868 PNGs, a before/after
+and a carousel preview were verified. The design guide records this direction.
+
+## 2026-12-29 · Orange App Store action stories
+
+Three 1320 × 2868 concepts in
+`game design/output/2026-12-29-app-store-orange-story/` pair authentic Native
+merge, combo and Spaceship shots with character art along the left edge, a
+short tilted Baloo 2 headline, and an original game prop at the lower right.
+They retain the selected matte orange and cream treatment. The comparison
+preview and provenance are alongside the PNGs.
+
+## 2026-12-29 · Arcade Orange advertising concepts
+
+Three 1320 × 2868 concepts in
+`game design/output/2026-12-29-app-store-orange-campaign/` develop the orange
+and cream direction with clean wave silhouettes, original English copy and
+real iPhone merge and combo frames. Concepts 01 and 02 use new reference-led
+Jimbo and Nala poses. Concept 03 reuses the authored tutorial illustration.
+Preview, pose sources and provenance are alongside the PNGs.
+
+## 2026-12-29 · Home-inspired App Store footer comparison
+
+Four 1320 × 2868 concepts in
+`game design/output/2026-12-29-app-store-home-footer/` compare Arcade Orange,
+Home Paper, Pale Dice and Logo Cream over the same Native merge capture.
+Home Paper reuses the Home navigation texture and curved shadow. The other
+concepts draw from the sculpted CTA, the pale die body and the logo palette.
+The PNGs, comparison preview and source hashes are development-only.
+
+## 2026-12-29 · Pale wood and cloud App Store concepts
+
+Five 1320 × 2868 portrait revisions in
+`game design/output/2026-12-29-app-store-cloud-and-oak/` keep the real Native
+captures and prior character poses. The lower fifth uses pale wood and paper,
+original Journey clouds, a convex crest and Baloo 2. Character placement varies
+across the set and concept 04 keeps the exact interim card asset. The preview
+and provenance are alongside the PNGs. These are development-only concepts.
+
+## 2026-12-29 · Playful App Store concept revision
+
+Five new 1320 × 2868 portrait concepts use real Native captures, new Jimbo
+and Nala poses, and a simpler benefit footer. Concept 04 composites the original
+`assets/colelctibles/interim@2x.png` around the characters' overlap. Concept 01
+uses the actual six-die frame at 46.60s from the existing iPhone recording.
+The PNGs, contact sheet and source hashes live in
+`game design/output/2026-12-29-app-store-playful/`. The guide records the
+simpler footer and original-prop treatment. These are marketing previews
+outside the runtime resource roots.
+
+## 2026-12-29 · App Store benefit concepts and design skill
+
+Added the development-only App Store style guide in `game design/APP_STORE_STYLE.md`
+and repository skill `.agents/skills/stack-to-six-app-store/SKILL.md`. Five
+1320 × 2868 portrait PNGs, a carousel preview and source hashes are in
+`game design/output/2026-12-29-app-store-benefit-concepts/`.
+
+Reviewed the existing standalone iPhone 13 Simulator app. The Journey,
+Backpack and Arcade slides use fresh captures, and the merge and Spaceship
+slides use documented historical captures. Peekaboo is original card art in an
+editorial layer. The skill and image exports passed their scoped checks.
+The older art reference manifest reports drift against the current source
+tree. No runtime, bundle, physical device or App Store changes were made.
+
 ## 2026-12-29 · Area 55 Soft Coral installed on iPhone 13 blue
 
 Built the signed standalone Native Release with Soft Coral lettering in
@@ -29819,3 +30145,10 @@ Local TAP TAP DESIGN index selected-work: only Stack to Six/3via; true3via icon 
 
 ## 2026-11-16 · Website extracted into independent VS Code/GitHub project
 User chose a new repository on the same GitHub account. Canonical future website project: /Users/user/TAPTAPDESIGN website, workspace TAPTAPDESIGN website.code-workspace. Copied current HTML and16source/reference files with byte hashes; added standalone README/AGENTS/.gitignore/package.json, npm run dev on127.0.0.1:5175, no dependencies. Initial commit2761f2f pushed to private https://github.com/taptapdesign-jimi/taptapdesign-website main with upstream tracking. Old source remains preserved. Reproducible cPanel ZIP removed to unblock ENOSPC; HTML/licenses/upload instructions remain. VS Code new-window workspace open issued; final UI verification blocked by CUA failedToCreateImageDestination. No app code/build/install or Stack to Six remote changes.
+
+## 2026-12-29 · App Store materials collection
+User selected the current local forest-header presentation as the preferred version. Collected copies in `app store materials/`: selected header (source `game design/output/2026-12-29-app-store-header/selected-header.png`, current refinement 16), largest existing Native icon, TAPTAPDESIGN original eye on black SVG/PNG, five 2026-12-29 benefit screenshot concepts, and complete local HTML preview. Manifest records source paths, dimensions and hashes. Packaged preview image references and five-screen count PASS. These remain review materials with submission export dimensions/release-matched screenshot preparation pending. Preview ratings/reviews/technical values are placeholders. No Native runtime changes.
+
+2026-12-29 — Approved Store preview banner: game design/output/2026-12-29-app-store-header/19-approved-open-smile.png. Synced both local previews and the App Store materials package.
+
+2026-12-29 — The approved illustration finish is archived at game design/style-masters/soft-interim-forest-approved-20261229.png. Render guidance now points to it. Version 15 is a separate arm/prop proportion revision for review.

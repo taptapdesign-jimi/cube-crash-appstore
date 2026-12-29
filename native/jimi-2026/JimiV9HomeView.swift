@@ -1364,7 +1364,8 @@ final class JimiV9HomeView: UIView, UIGestureRecognizerDelegate {
             tabletLogoSelected=tablet
             logoImage.image=artwork.image("assets/logo-stacktosix.png",densityAware:true,minimumDensity:tablet ? 3:1)
         }
-        let logoLayoutScale:CGFloat=tablet ? 1.28:1
+        let tabletWidthScale=NativeTabletLayout.referenceWidthScale(bounds.size)
+        let logoLayoutScale:CGFloat=tablet ? 1.28*tabletWidthScale:1
         let logoScale=logoLayoutScale*(tablet ? 0.95:1)
         let logoLayoutHeight:CGFloat=127*logoLayoutScale
         let logoHeight:CGFloat=127*logoScale
@@ -1374,9 +1375,11 @@ final class JimiV9HomeView: UIView, UIGestureRecognizerDelegate {
         // Anchor to that visible line rather than the smaller view bounds.
         let tabletDividerY=height-105.5-max(49,(width*1.2-96)*49/390)/2
         let tabletCTABottom=tabletDividerY-32
-        let tabletHeroTarget=min(500,width*0.63,height*0.44)*1.20
-        let heroSide:CGFloat=tablet ? min(tabletHeroTarget,max(0,tabletCTABottom-88-40-topInset-innerInset-logoLayoutHeight-20)):336
-        let tabletHeroTop=tabletCTABottom-88-40-heroSide
+        let tabletHeroTarget=min(500*tabletWidthScale,width*0.63,height*0.44*tabletWidthScale)*1.20
+        // Preserve the A16 gap below the hero as both the hero and CTA grow.
+        let tabletHeroCTAOffset=128+148*(tabletWidthScale-1)
+        let heroSide:CGFloat=tablet ? min(tabletHeroTarget,max(0,tabletCTABottom-tabletHeroCTAOffset-topInset-innerInset-logoLayoutHeight-20)):336
+        let tabletHeroTop=tabletCTABottom-tabletHeroCTAOffset-heroSide
         // Phone v9 CSS: Home top padding, content safeTop+2vh, logo -30,
         // logo127 + bottom20 + gap16, slider -10vh + slide8vh -16 + hero36.
         // Percentage Journey relative-top with an auto-height container is 0.
@@ -1434,7 +1437,7 @@ final class JimiV9HomeView: UIView, UIGestureRecognizerDelegate {
         // Its CTA has the same net correction (-34 text + 12px margin).
         let heroTop = tablet ? tabletHeroTop-32:topInset + innerInset + 139
         // Shared Settings width plus 5% of that width on each side of the text.
-        let tabletCTAScale:CGFloat=1.22
+        let tabletCTAScale:CGFloat=1.22*tabletWidthScale
         ctas.forEach{NativeTabletLayout.buttonFont($0,size:tablet ? 32*tabletCTAScale:28)}
         var homeCTASize=JimiV9PlainButton.homeCTASize(maxWidth:width-48,font:ctas[2].titleLabel!.font)
         if tablet {homeCTASize.width*=1.15*tabletCTAScale;homeCTASize.height=88*tabletCTAScale}
@@ -1560,8 +1563,8 @@ final class JimiV9HomeView: UIView, UIGestureRecognizerDelegate {
             y:bottomShadow.bounds.height/2-paintedHeight/2+surfaceTopOffset)
         navView.bounds = CGRect(x: 0, y: 0, width: width, height: 120)
         navView.center = CGPoint(x: width/2, y: height - 60 - (tablet ? 8:0))
-        let rowWidth = tablet ? min(600,width-64):(width - 32) * 0.935
-        let inactiveSize:CGFloat=tablet ? 76:64,activeSize:CGFloat=tablet ? 84:72
+        let rowWidth = tablet ? min(600*tabletWidthScale,width-64):(width - 32) * 0.935
+        let inactiveSize:CGFloat=tablet ? 76*tabletWidthScale:64,activeSize:CGFloat=tablet ? 84*tabletWidthScale:72
         let sizes = navButtons.indices.map { $0 == selectedSlide ? activeSize*1.1:inactiveSize*0.9 }
         let fixedGroupWidth=inactiveSize*2+activeSize
         let gap = (rowWidth - 24 - fixedGroupWidth)/2 * (tablet ? 0.8:1)

@@ -864,7 +864,6 @@ final class NativeGameplayViewController: UIViewController {
             self.spriteView.surfacePaused = paused
         }
         boardScene = scene
-        configureBackdropOcclusion()
         scene.onSourcePresentationFailure = {[weak self,weak scene] reason,generation in
             guard let self,let scene,!self.disposed,self.boardScene === scene,let scope=self.sourceScope,scope.current,
                 self.engine.state.generation==generation,self.sourcePresentationFailureGeneration != generation else{return}
@@ -936,7 +935,6 @@ final class NativeGameplayViewController: UIViewController {
         // keep its entry running so Wild idle remains deferred until entry ends.
         let preparedSourceSave = !hasPresentedScene && engine.state.mode == .arcade && beforeSourceInitialBoardReveal != nil
         boardScene.layout(size: spriteView.bounds.size,insets: view.safeAreaInsets,animateEntry: !hasPresentedScene && !preparedSourceSave)
-        configureBackdropOcclusion()
 
         if sourceDirectPresentationEnabled,!sourceDirectHUDInstalled {
             guard installSourceDirectHUDPresentation(scene:boardScene) else {
@@ -1749,15 +1747,6 @@ final class NativeGameplayViewController: UIViewController {
         if owner.isPrepared,!backgrounded,owner.isForeground {completion(true);return}
         decorWaiters.append((engine.state.generation,completion));startDecorPreparation()
     }
-    private func configureBackdropOcclusion() {
-        guard let boardScene else{return}
-        if NativeTabletLayout.applies(spriteView.bounds.size),let footer=journeyBottomDecor {
-            boardScene.onBackdropOcclusion = { [weak footer] cutouts in footer?.updateBoardOcclusion(cutouts) }
-            footer.updateBoardOcclusion(boardScene.backdropOcclusionCutouts())
-        } else {
-            boardScene.onBackdropOcclusion=nil;journeyBottomDecor?.updateBoardOcclusion([])
-        }
-    }
     private func ensureJourneyBottomDecor() {
         guard !disposed,isViewLoaded,engine.state.tutorial?.shouldLockHUD != true,engine.state.mode == .journey,let catalog=journeyDecorCatalog else{return}
         let generation=engine.state.generation
@@ -1768,8 +1757,8 @@ final class NativeGameplayViewController: UIViewController {
             self?.disposed == false && self?.engine.state.generation == $0
         },catalog:catalog,resources:journeyDecorResources?(resourceRoot),isApplicationActive:{[weak self] in self?.backgrounded == false})
         journeyBottomDecor=owner;owner.autoresizingMask=[.flexibleWidth,.flexibleHeight]
-        view.insertSubview(owner,aboveSubview:paperSurface)
-        configureBackdropOcclusion()
+        // Fishy’s live UIKit artwork belongs to the board plane too.
+        view.insertSubview(owner,aboveSubview:fishIdleOwner)
         owner.setSuspended(explicitlySuspended && !exitingBoard)
     }
     private func revealJourneyBottomDecor() {
@@ -1863,7 +1852,7 @@ final class NativeGameplayViewController: UIViewController {
         case "honey":paths=(1...7).map{"assets/shop/honey/bee\($0).png"}
         case "bottle":paths=NativeBottleFinaleMotion.layers.map{"assets/shop/bottle/bottle animation pack/\($0.asset).png"}+(1...6).map{"assets/shop/bottle/bottle animation pack/bubble\($0).png"}
         case "laser-gun":paths=(1...6).map{"assets/shop/gun/lasergun\($0)@2x.png"}+["assets/shop/gun/left laser@2x.png","assets/shop/gun/right laser@2x.png"]
-        case "spaceship":paths=(1...4).map{"assets/shop/spaceship/saucer\($0)@2x.png"}+["assets/shop/spaceship/leftbeam@2x.png","assets/shop/spaceship/rightbeam@2x.png","assets/tile@2x.png"]+NativeArea55Motion.debris.compactMap(\.source)
+        case "spaceship":paths=(1...4).map{"assets/shop/spaceship/saucer\($0)@2x.png"}+["assets/shop/spaceship/leftbeam@2x.png","assets/shop/spaceship/rightbeam@2x.png"]+NativeArea55Motion.debris.compactMap(\.source)
         case "fish":paths=[] // Existing AVPlayer owner retains exact HEVC lifecycle.
         default:return nil
         }

@@ -1,0 +1,120 @@
+{
+  "status": "Five promotional concepts for selection",
+  "image_tool": "Built-in ImageGen, transparent character artwork with existing Stack to Six render masters as references.",
+  "hero_art_direction": {
+    "merge": "Jimbo and Nala tug on one wooden die.",
+    "special": "Jimbo and Nala react as a saucer lifts them.",
+    "journey": "Nala pulls Jimbo along by his backpack strap while he reads the map.",
+    "collection": "Jimbo and Nala peek around the original interim card asset.",
+    "arcade": "Nala reaches for the gold star as Jimbo stretches to catch it."
+  },
+  "capture_notes": {
+    "merge": "Original physical iPhone recording iphone-weebee-juice.mov at 46.60 s, extracted at the original 1170 × 2532 resolution.",
+    "special": "Area 55 Spaceship activation from the archived Native Simulator capture.",
+    "journey": "Retained iPhone 13 Native Simulator capture from 2026-12-29.",
+    "collection": "Archived Forest stage-map capture showing unlocked cards and the next mystery card.",
+    "arcade": "Retained iPhone 13 Native Simulator Arcade mode selector from 2026-12-29."
+  },
+  "method": "Original Native captures were uniformly scaled and composed with separately generated transparent Jimbo and Nala poses. The character artwork, typography and color fields are promotional layers.",
+  "slides": [
+    {
+      "output": {
+        "path": "game design/output/2026-12-29-app-store-playful/01-make-a-six.png",
+        "sha256": "71aa1fca2d7ea51890d7c0dd2a55dd77f489abf789624a0ffbb8ec3be311a9bd"
+      },
+      "game_capture": {
+        "path": "game design/output/2026-12-29-app-store-playful/sources/merge-46.60-native.png",
+        "sha256": "acf15c9cb4495d08c00c24386f9acebbf070cf65b106bc1654fb5d5ca79c2e0f"
+      },
+      "pose": {
+        "path": "game design/output/2026-12-29-app-store-playful/poses/merge.png",
+        "sha256": "a271d1a620ef2b1cbcbd97fca227af1cff4fa6ab17055b23f86a867df43ecd81"
+      },
+      "copy": [
+        "MAKE",
+        "A SIX!",
+        "Match dice that add to six."
+      ]
+    },
+    {
+      "output": {
+        "path": "game design/output/2026-12-29-app-store-playful/02-special-dice.png",
+        "sha256": "97b2ec0b1f3dde3604ee472c11fe5f7be35b2364dab621992bf08518c1b8596a"
+      },
+      "game_capture": {
+        "path": "game design/output/2026-11-15-app-store-nine-real/screens/spaceship-pull.png",
+        "sha256": "6cd951766918673658e682a92698521c4bf01d0a43dd72f37b75ec7caa580c51"
+      },
+      "pose": {
+        "path": "game design/output/2026-12-29-app-store-playful/poses/special.png",
+        "sha256": "72b7b6274d689bd7da07a46acf9b2c47a2fdabbfb51d21e77122347c0eaf1e73"
+      },
+      "copy": [
+        "DICE WITH",
+        "A TWIST!",
+        "Special Dice shake things up."
+      ]
+    },
+    {
+      "output": {
+        "path": "game design/output/2026-12-29-app-store-playful/03-journey.png",
+        "sha256": "60e7676e65b3c67596ca4bb0a7700d22492b426f257810e3b2f5ee850288f4d2"
+      },
+      "game_capture": {
+        "path": "game design/output/2026-12-29-app-store-benefit-concepts/sources/journey-native-source.png",
+        "sha256": "f7988a03d849c3fc081cb5dbd074c9fd417e5fb55f9cd8d28e9cebd41b6cf0ac"
+      },
+      "pose": {
+        "path": "game design/output/2026-12-29-app-store-playful/poses/journey.png",
+        "sha256": "cb6770a37876770fe32148c84df911c893e95611b74b15801157daa2e44998b8"
+      },
+      "copy": [
+        "3 WORLDS",
+        "TO EXPLORE!",
+        "Forest, Beach and Area 55."
+      ]
+    },
+    {
+      "output": {
+        "path": "game design/output/2026-12-29-app-store-playful/04-collect-cards.png",
+        "sha256": "22ebef787e68512e4afe81ddbd2f51a630455cb913aab41963d525ef914860c8"
+      },
+      "game_capture": {
+        "path": "game design/output/2026-11-15-app-store-nine-real/screens/forest-arena.png",
+        "sha256": "c53ff87d81acf91b23a20f0bc2647b4b2b8bbbc1de5d3c38787884735990138c"
+      },
+      "pose": {
+        "path": "game design/output/2026-12-29-app-store-playful/poses/collection.png",
+        "sha256": "b35736fc40e0528a9c5daf2005d08b4e47409310bf84a034acf8cddff2a98425"
+      },
+      "copy": [
+        "FIND YOUR",
+        "NEXT CARD",
+        "Unlock collectible Journey cards."
+      ],
+      "interim_card_art": {
+        "path": "assets/colelctibles/interim@2x.png",
+        "sha256": "bac058bcc5224cd800b0e781c98eb55a2ea8d1bd615af41d63fc675c4d6ecdc0"
+      }
+    },
+    {
+      "output": {
+        "path": "game design/output/2026-12-29-app-store-playful/05-beat-your-high-score.png",
+        "sha256": "d8025edfda278bffb81c3143b32e5784b401a5b198f1b3ced8b703d39962bda9"
+      },
+      "game_capture": {
+        "path": "game design/output/2026-12-29-app-store-benefit-concepts/sources/arcade-native-source.png",
+        "sha256": "c2bca445339837553e488e5b45f4e115c8a908930ab4de7ecc8ca479b420ced3"
+      },
+      "pose": {
+        "path": "game design/output/2026-12-29-app-store-playful/poses/arcade.png",
+        "sha256": "e5a835324c56c57899ffe6a846ec7974938078cf7e2df873472bffce4ede9f3c"
+      },
+      "copy": [
+        "BEAT YOUR",
+        "HIGH SCORE!",
+        "Three Arcade modes."
+      ]
+    }
+  ]
+}

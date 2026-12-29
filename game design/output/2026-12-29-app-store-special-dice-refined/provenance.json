@@ -1,0 +1,69 @@
+{
+  "output": {
+    "path": "game design/output/2026-12-29-app-store-special-dice-refined/03-special-dice-refined.png",
+    "sha256": "473fb8bc3ec4c5754e16c5930da01105ad82b24b387e15b28c742cea0f8b8e12"
+  },
+  "previous": {
+    "path": "game design/output/2026-12-29-app-store-orange-story/03-special-dice.png",
+    "sha256": "019b7e003b045b87c084c276b6052683a9735a02e57185aeab89365f6cb90106"
+  },
+  "screen": {
+    "path": "game design/output/2026-11-15-app-store-nine-real/screens/spaceship-pull.png",
+    "sha256": "6cd951766918673658e682a92698521c4bf01d0a43dd72f37b75ec7caa580c51"
+  },
+  "characters": {
+    "path": "assets/tutorial/special dice@3x.png",
+    "sha256": "b60a4f53eabba05a71e1d0063d7c82f7addc3be55342ff774e51b5217f070007"
+  },
+  "ship": {
+    "path": "assets/shop/spaceship/spaceship@2x.png",
+    "sha256": "4c20ec3cf63351914b576e91a934676a105b4ad2108f6ad1cd6ae014db8215a4"
+  },
+  "cloud": {
+    "path": "assets/board transition/oblak-forest2@2x.png",
+    "sha256": "b983b5ea3f4912d2c57ef2b4487be7201fdceac2c2a876e69ebbca8db0376bf7"
+  },
+  "wave_canvas_percent": {
+    "previous": 19.7,
+    "refined": 16.0
+  },
+  "notes": "The selected wave was moved 108 pixels down. Same approved pose and copy. Restrained warm lighting on the promotional layers; Native screenshot was uniformly scaled and not color graded.",
+  "aligned_companion_slides": [
+    {
+      "output": {
+        "path": "game design/output/2026-12-29-app-store-special-dice-refined/01-stack-to-six-refined.png",
+        "sha256": "b5dd2195f1ef5ac1129f6ed4d5955257fa0c481d7b5b73d394eb45c327c21d94"
+      },
+      "screen": {
+        "path": "game design/output/2026-12-29-app-store-playful/sources/merge-46.60-native.png",
+        "sha256": "acf15c9cb4495d08c00c24386f9acebbf070cf65b106bc1654fb5d5ca79c2e0f"
+      },
+      "characters": {
+        "path": "game design/output/2026-12-29-app-store-orange-campaign/poses/lean.png",
+        "sha256": "eadd8b462732bc3c8a34b727de084824444344004538d3fdbcf0f51912004638"
+      },
+      "prop": {
+        "path": "assets/nav/cube-nav@3x.png",
+        "sha256": "4b72e310aba929ec4f97ea89b705c2fd42af1f426efd06f3fa9e4ef8377df8aa"
+      }
+    },
+    {
+      "output": {
+        "path": "game design/output/2026-12-29-app-store-special-dice-refined/02-keep-it-rolling-refined.png",
+        "sha256": "2ec51f12518ce37719211458cddf30b786ed1219513731bd655bb362eecdc12b"
+      },
+      "screen": {
+        "path": "game design/output/2026-12-29-app-store-orange-campaign/sources/combo-46.90-native.png",
+        "sha256": "28d74e8336cd0709e1040ebefcbdc48915de729ebbdf1b6887d721667622c6c9"
+      },
+      "characters": {
+        "path": "game design/output/2026-12-29-app-store-orange-campaign/poses/six.png",
+        "sha256": "f344a7158b9576888894bac0b0aa3ea6ac77cbd0181ddd9fcf1b51d8c44e719c"
+      },
+      "prop": {
+        "path": "assets/wild@3x.png",
+        "sha256": "e2f21590ef782ed6dcea5396e1bb9bfd5ff5a3573ebda2c72a7b255aee7f21e9"
+      }
+    }
+  ]
+}

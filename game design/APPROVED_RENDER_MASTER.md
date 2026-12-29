@@ -1,5 +1,16 @@
 # Approved Stack to Six render and character master — v8 (Jimbo proportions and Nala muzzle/render lock)
 
+## Current approval · 29 December 2026
+
+For every Stack to Six illustration, open the exact approved finish reference `game design/style-masters/soft-interim-forest-approved-20261229.png` before generation and compare against it at delivery. This is the sole current authority for lighting, color, surface treatment and overall render feel. It supersedes earlier render guidance wherever they differ. Earlier identity, anatomy and prop references still determine their respective designs. The forest composition is specific to the banner. The user approved version 14 for finish and requested slimmer arms and smaller hands and props separately.
+
+- **Light and exposure.** Large, diffuse warm daylight wraps around cheeks, fingers and beveled corners. Use pale cream highlights that roll gradually into peach midtones. Keep shadow detail visible, with short soft contact shadows beneath feet and inside die pips. Reserve deep tones for small readable accents such as pupils and glasses.
+- **Color.** Skin carries the peach warmth. Cream fabric, pale maple and sage foliage remain distinguishable. Use buttery gold on the star, dusty blue on denim and translucent ivory on bee wings. Avoid a uniform yellow wash or aggressive HDR contrast.
+- **Surfaces.** Describe each volume with a broad uninterrupted gradient. Skin, wood and leaves have smooth normals. Keep hair and fur short and directional, visible chiefly at the silhouette. Avoid etched ripples, repeated shadow bands, speckled bump detail, hard highlight rims and dark contours.
+- **Focus and depth.** Keep near eyes, upper teeth, fingers, card artwork and pip counts legible at banner size. Use gentler contrast and softer silhouettes with distance. Preserve detail through material and light choices rather than sharpening or blurring the whole frame.
+- **Character scale.** Keep Jimbo’s long slim limbs, narrow wrists and compact palms. The thumb and four fingers form a relaxed grip. Scale the props to the hand. For this banner the star has inflated rounded tips, the single Interim card has the original central question mark, the bee heads are featureless and the dice show 5, 3 and 1 on their front faces.
+
+
 Explicit user decision, 28 October 2026. This replaces earlier descriptions of
 Jimbo, Nala and the common rendering/material finish. The visual authority is
 `style-masters/journey-approved-20261028.png`, an unchanged copy of

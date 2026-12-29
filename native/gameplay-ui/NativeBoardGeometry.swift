@@ -39,9 +39,30 @@ struct NativeBoardGeometry: Equatable {
             let height=CGFloat(self.rows)*Self.tile+CGFloat(self.rows-1)*Self.gap
             let previousAvailable=max(1,viewport.height-(top+24)-24-safeInsets.bottom)
             let previousHeight=CGFloat(max(9,self.rows))*Self.tile+CGFloat(max(9,self.rows)-1)*Self.gap
-            scale=max(0.001,min(bounds.width/width,bounds.height/height,previousAvailable/previousHeight))
-            // SpriteKit y grows upwards: translate the complete board40pt down.
-            origin=CGPoint(x:viewport.width/2-width*scale/2,y:bounds.midY-height*scale/2-40)
+            let baselineScale=max(0.001,min(bounds.width/width,bounds.height/height,previousAvailable/previousHeight))
+            let widthScale=NativeTabletLayout.referenceWidthScale(viewport)
+            var gridY=bounds.midY-height*baselineScale/2-40
+            if widthScale > 1 {
+                let reference=Self(columns:self.columns,rows:self.rows,
+                    viewport:CGSize(width:820,height:1180),safeInsets:safeInsets)
+                let hud=NativeGameplayChromePlan.make(viewport:viewport,safeTop:safeInsets.top)
+                // Give larger dice the A16's visual breathing room below the
+                // divider. Fit the full grid above the existing footer reserve.
+                let extraClearance=32*(widthScale-1)
+                let gridTop=max(top,viewport.height-hud.meterRect.minY)+24+extraClearance
+                let footer=max(safeInsets.bottom+24,viewport.height*0.085)
+                let fittedScale=max(0.001,(viewport.height-gridTop-footer)/height)
+                scale=max(baselineScale,min(reference.scale*widthScale,fittedScale,bounds.width/width))
+                if scale > baselineScale {
+                    let centeredY=bounds.midY-height*scale/2-40
+                    gridY=min(viewport.height-gridTop-height*scale,max(footer,centeredY))
+                }
+            } else {
+                scale=baselineScale
+            }
+            // Keep the A16 visual center unless the wider grid needs more
+            // headroom; the same geometry owns painting and hit testing.
+            origin=CGPoint(x:viewport.width/2-width*scale/2,y:gridY)
             return
         }
         let meterBottom=viewport.height-chrome.meterRect.minY
@@ -77,17 +98,5 @@ struct NativeBoardGeometry: Equatable {
         guard abs(point.x - center.x) <= tileSize / 2,
               abs(point.y - center.y) <= tileSize / 2 else { return nil }
         return (row, column)
-    }
-}
-
-/// A painted tile silhouette projected into UIKit coordinates. Value-only receipt;
-/// retains no scene/node/resource and is bounded by the current grid roster.
-struct NativeBoardBackdropCutout:Equatable {
-    let rect:CGRect
-    let transform:CGAffineTransform
-    var path:CGPath {
-        var matrix=transform
-        let radius=min(rect.width,rect.height)*0.25
-        return CGPath(roundedRect:rect,cornerWidth:radius,cornerHeight:radius,transform:&matrix)
     }
 }

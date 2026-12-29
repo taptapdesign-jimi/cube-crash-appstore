@@ -167,6 +167,12 @@ final class NativeDeveloperWoodDice: SKNode {
         faces?[value - 1][grain]
     }
 
+    /// Reuse the board's prepared face, including its recessed pips, in finite effects.
+    static func debrisArtwork(for value: Int, index: Int) -> UIImage? {
+        guard (1...6).contains(value) else { return nil }
+        return referenceArtwork(for: value, grain: index % grainVariantCount)
+    }
+
     private static func thinnerLowerBand(from base: UIImage, renderer: UIGraphicsImageRenderer,
                                         scale: CGFloat) -> UIImage {
         let sourceCuts = [faceY[2], faceY[3], visibleBottom]
@@ -348,6 +354,11 @@ final class NativeDeveloperWoodDice: SKNode {
 
     static func lowerArtwork(for value: Int, grain: Int) -> UIImage? {
         lowerFaces?[value - 1][grain]
+    }
+
+    static func debrisTexture(for value: Int, index: Int) -> SKTexture? {
+        guard (1...6).contains(value) else { return nil }
+        return artwork?[value - 1][index % grainVariantCount]
     }
 
     private static let artwork: [[SKTexture]]? = faces?.map { $0.map { SKTexture(image: $0) } }

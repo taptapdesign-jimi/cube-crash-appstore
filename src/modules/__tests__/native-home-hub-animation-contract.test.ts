@@ -164,7 +164,9 @@ describe('native Home/Hub outgoing-pose source contracts', () => {
   test('hero layout preserves its rest rectangle across route and selected-slide pivot changes', () => {
     const layout = home.slice(home.indexOf('override func layoutSubviews()', home.indexOf('final class JimiV9HomeView')))
       .split(/\n {4}(?:private )?func /)[0].replace(/\/\/[^\n]*/g, '');
-    expect(layout).toContain('let heroSide:CGFloat=tablet ? min(tabletHeroTarget,max(0,tabletCTABottom-88-40-topInset-innerInset-logoLayoutHeight-20)):336');
+    expect(layout).toContain('let tabletHeroCTAOffset=128+148*(tabletWidthScale-1)');
+    expect(layout).toContain('let heroSide:CGFloat=tablet ? min(tabletHeroTarget,max(0,tabletCTABottom-tabletHeroCTAOffset-topInset-innerInset-logoLayoutHeight-20)):336');
+    expect(layout).toContain('let tabletHeroTop=tabletCTABottom-tabletHeroCTAOffset-heroSide');
     expect(layout).toContain('heroes[i].bounds = CGRect(x: 0, y: 0, width:heroSide,height:heroSide)');
     expect(layout).toContain('heroes[i].layer.position = CGPoint(');
     expect(layout).toContain('x: width/2 + (heroes[i].layer.anchorPoint.x - 0.5) * heroSide,');

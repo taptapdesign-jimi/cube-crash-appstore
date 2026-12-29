@@ -169,8 +169,9 @@ import StackToSixNativeState
         }
         if tablet {
             XCTAssertEqual(game.engine.state.columns,7);XCTAssertEqual(game.engine.state.rows,8)
-            scene.didFinishUpdate();XCTAssertNotNil(scene.onBackdropOcclusion)
-            XCTAssertNotNil(game.journeyBottomDecor?.layer.mask)
+            let footer=try XCTUnwrap(game.journeyBottomDecor)
+            XCTAssertNil(footer.layer.mask)
+            XCTAssertFalse(footer.isUserInteractionEnabled)
         }
         if continueSaved {
             XCTAssertEqual(bottles.count,1)

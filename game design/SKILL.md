@@ -5,6 +5,11 @@ description: Create or review Stack to Six artwork using its local visual librar
 
 # Stack to Six art direction
 
+## Current approval · 29 December 2026
+
+For every Stack to Six illustration, open the exact approved finish reference `game design/style-masters/soft-interim-forest-approved-20261229.png` before generation and compare against it at delivery. This is the sole current authority for lighting, color, surface treatment and overall render feel. It supersedes earlier render guidance wherever they differ. Earlier identity, anatomy and prop references still determine their respective designs. The forest composition is specific to the banner. The user approved version 14 for finish and requested slimmer arms and smaller hands and props separately.
+
+
 Use this folder as the persistent source of visual knowledge for new Stack to Six artwork. Read [STYLE_GUIDE.md](STYLE_GUIDE.md), then find the relevant family in [REFERENCE_INDEX.md](REFERENCE_INDEX.md). Resolve paths relative to this skill directory.
 
 For every new illustration first read [APPROVED_RENDER_MASTER.md](APPROVED_RENDER_MASTER.md)

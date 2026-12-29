@@ -49,17 +49,11 @@ final class NativeSpaceshipFinalePresentation: NativeFinitePresentation {
             mover.isUserInteractionEnabled = false; mover.layer.zPosition = plan.z
             mover.isHidden = plan.isSideIntake
             if plan.value > 0 {
-                let die = UIView(),base = UIImageView(image: artwork.image("assets/tile@2x.png"))
-                allAssets = allAssets && base.image != nil
-                base.contentMode = .scaleAspectFit; base.frame = CGRect(x: 0,y: 0,width: plan.size,height: plan.size); die.addSubview(base)
-                let points: [[CGPoint]] = [[],[.init(x: 50,y: 50)],[.init(x: 32,y: 32),.init(x: 68,y: 68)],[.init(x: 32,y: 32),.init(x: 50,y: 50),.init(x: 68,y: 68)],[.init(x: 32,y: 32),.init(x: 68,y: 32),.init(x: 32,y: 68),.init(x: 68,y: 68)],[.init(x: 32,y: 32),.init(x: 68,y: 32),.init(x: 50,y: 50),.init(x: 32,y: 68),.init(x: 68,y: 68)]]
-                for point in points[plan.value] {
-                    let pip = UIView(); pip.backgroundColor = UIColor(red: 129/255,green: 90/255,blue: 66/255,alpha: 0.9)
-                    pip.bounds = CGRect(x: 0,y: 0,width: plan.size*0.12,height: plan.size*0.12)
-                    pip.center = CGPoint(x: Double(point.x)*plan.size/100,y: Double(point.y)*plan.size/100)
-                    pip.layer.cornerRadius = plan.size*0.12*0.24; die.addSubview(pip)
-                }
-                visual = die
+                let face = NativeDeveloperWoodDice.debrisArtwork(for: plan.value, index: prepared.count)
+                let image = UIImageView(image: face)
+                image.contentMode = .scaleAspectFit
+                allAssets = allAssets && face != nil
+                visual = image
             } else {
                 let image = UIImageView(image: artwork.image(plan.source!)); image.contentMode = .scaleAspectFit
                 allAssets = allAssets && image.image != nil; visual = image

@@ -1,0 +1,151 @@
+{
+  "selected_banner_source": "app store materials/banner/Stack To Six banner - Figma 4468-5.png",
+  "app_icon_source": "native/standalone/Stack to Six/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png",
+  "assets": [
+    {
+      "file": "app-icon/AppIcon-512@2x.png",
+      "sha256": "c3383dd61f8672f89393804f07af7f10382b39d89d65fbc1ffb0ba74c4c4d960",
+      "dimensions": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "file": "banner/Stack To Six banner.png",
+      "sha256": "a83ac415525a68c086a8ef8c4fcb5c7dbca0a2dfbf451281cd1cd3f477bf4abf",
+      "dimensions": [
+        1914,
+        822
+      ]
+    },
+    {
+      "file": "developer-logo/taptapdesign-developer-black-1024.png",
+      "sha256": "206949442bbd776c6694156a21834e766bda7585b438c5b69f5f49673c8c145c",
+      "dimensions": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "file": "developer-logo/taptapdesign-developer-black.svg",
+      "sha256": "d8ce2cd9000f41c2b1c9089f970932522bcbf471acbedeedfc195056a86875fd"
+    },
+    {
+      "file": "preview/assets/01-make-a-six.png",
+      "sha256": "f74689dbe0e33239e6b72c84927c56f3994c8028cd815e26b3f715cc994fc083",
+      "dimensions": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "file": "preview/assets/02-special-dice.png",
+      "sha256": "746646d2cb9fe5431d5c7edb54dd59c4f73f47e96c71541a800340b14fe81610",
+      "dimensions": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "file": "preview/assets/03-journey.png",
+      "sha256": "fcc97c16622775bab4176b0f478019641aefafe74b984a641089242f48aa0a69",
+      "dimensions": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "file": "preview/assets/04-legendary-cards.png",
+      "sha256": "698b867f7c7824d62c000da34d837c91ec260710b81d31bd30447e5b712ecf9d",
+      "dimensions": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "file": "preview/assets/05-arcade.png",
+      "sha256": "8cd46298fa95dee80fb0dcc652fe2bc4b47c92d9d9d8c329f1e0e20995b1d19f",
+      "dimensions": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "file": "preview/assets/header-forest-adventure.png",
+      "sha256": "a83ac415525a68c086a8ef8c4fcb5c7dbca0a2dfbf451281cd1cd3f477bf4abf",
+      "dimensions": [
+        1914,
+        822
+      ]
+    },
+    {
+      "file": "preview/assets/icon.png",
+      "sha256": "0ef413c0e794ffc4a1e4e2844c59976b2a36bd6064338df7c227f44e0de9d8f1",
+      "dimensions": [
+        120,
+        120
+      ]
+    },
+    {
+      "file": "preview/assets/taptapdesign-developer-black.svg",
+      "sha256": "d8ce2cd9000f41c2b1c9089f970932522bcbf471acbedeedfc195056a86875fd"
+    },
+    {
+      "file": "screenshots/01-make-a-six.png",
+      "sha256": "aa64d3350c29d3f18d01bcb0b723fb9454068956b2e32b464b6106e6b25e7c00",
+      "dimensions": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "file": "screenshots/02-special-dice.png",
+      "sha256": "5bfaf3163b11f1b95e4abecc87b3fbf5b020afef95135e0380b7ce7a625df36e",
+      "dimensions": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "file": "screenshots/03-journey.png",
+      "sha256": "861ef0695b6556b876b69357a6501de6dba3d17bc0fe1b4c6728e617b87a45d3",
+      "dimensions": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "file": "screenshots/04-legendary-cards.png",
+      "sha256": "231c54c3862700bbe049485c54ad22d6c43e335327cc73ca233a37fc2b866fe4",
+      "dimensions": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "file": "screenshots/05-arcade.png",
+      "sha256": "e60143797a6660b59b1e9472847a20796512f6618b03f9166a5fe968d3f79892",
+      "dimensions": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "file": "banner/Stack To Six banner - Figma 4468-5.png",
+      "sha256": "7d044a1b0acb6b84e1f322658ad2428d5607286d3c41ee9c3dc97e11f33584c7",
+      "dimensions": [
+        2172,
+        724
+      ]
+    },
+    {
+      "file": "preview/assets/stack-to-six-banner-figma-4468-5.png",
+      "sha256": "7d044a1b0acb6b84e1f322658ad2428d5607286d3c41ee9c3dc97e11f33584c7",
+      "dimensions": [
+        2172,
+        724
+      ]
+    }
+  ],
+  "selected_banner_figma_node": "https://www.figma.com/design/kXRVChfRf9yl1gIRxBe5yB/3d-character-Jimi-design?node-id=4468-5"
+}
