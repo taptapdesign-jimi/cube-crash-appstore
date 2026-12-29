@@ -1,3 +1,27 @@
+## 2026-12-29 · Area 55 Soft Coral installed on iPhone 13 blue
+
+Built the signed standalone Native Release with Soft Coral lettering in
+both Area 55 ending assets. Source and compiled audits and strict signature
+verification passed. Both packaged PNGs matched the source.
+
+Installed over the existing app on iPhone 13 blue and launched the new
+installation normally as PID 87044. Both canonical saves matched byte for
+byte before installation, after installation and after launch. Physical
+visual acceptance remains open. Evidence is in `/tmp/sts-soft-coral-iphone/`.
+
+## 2026-12-29 · Area 55 ending Soft Coral lettering
+
+Applied the selected Soft Coral to the “NO TRESPASSING” lettering in both
+the 220 and 440px ending artwork. The 440px asset is the selected concept.
+
+Built and installed the normal Native Debug app over the retained iPhone 13
+Simulator and launched as PID 26155. Both installed PNGs matched the source,
+both canonical saves matched after launch, and iOS Silent Mode was On.
+Opened Area 55 in the running app and inspected the installed ending sprite
+separately. Evidence is in `/tmp/sts-area55-soft-coral/`.
+
+Fast and full QA, the gameplay lock, and the Native target audit passed.
+
 ## 2026-12-29 · Final polish Area 55 on iPhone 13 blue
 
 The approved Area 55 ending, 10% Wood finish and TNT/Barrel rumble
