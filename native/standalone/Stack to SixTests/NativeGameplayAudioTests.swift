@@ -2014,7 +2014,7 @@ final class NativeGameplayAudioTests:XCTestCase {
                                   generation: 1, receipt: 1)
             let explosion = try XCTUnwrap(transport.cues.first { $0.voice == voice })
             XCTAssertEqual(transport.cues.filter { $0.voice == voice }.count, 1)
-            XCTAssertEqual(explosion.gain, 0.35, accuracy: 0.000001)
+            XCTAssertEqual(explosion.gain, 0.385, accuracy: 0.000001)
             XCTAssertEqual(explosion.delay, 0.2, accuracy: 0.000001)
             XCTAssertTrue(explosion.source.hasSuffix("/tnt3.wav"))
             let foundation = try XCTUnwrap(transport.cues.first { $0.voice == "regular-merge6-boom" })

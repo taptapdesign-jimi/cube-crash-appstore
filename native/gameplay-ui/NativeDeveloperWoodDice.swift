@@ -23,7 +23,10 @@ final class NativeDeveloperWoodDice: SKNode {
         let scale = outlineScale(for: value)
         return CGSize(width: 136 * scale.width, height: 136 * scale.height)
     }
-    static let bevelStartFraction = faceY[3] / 152
+    private static let visibleBottom: CGFloat = 148
+    private static let lowerBandScale: CGFloat = 0.90
+    private static let bevelStart = visibleBottom - (visibleBottom - faceY[3]) * lowerBandScale
+    static let bevelStartFraction = bevelStart / 152
     static let transparentFace = SKShader(source: "void main() { gl_FragColor = vec4(0.0); }")
     // Match the warm tint and normalized lower fade of home-shadow@3x.png.
     // The existing drag and contact owners supply the overall opacity.
@@ -135,10 +138,12 @@ final class NativeDeveloperWoodDice: SKNode {
             }
             let centers = pipCenters(for: value, imageScale: scale)
             let rim = softRoundRim(for: base, spriteSize: faceSpriteSize(for: value), renderer: renderer)
+            let lowerBand = thinnerLowerBand(from: base, renderer: renderer, scale: scale)
             return grainAngles.enumerated().map { variant, angle in
                 renderer.image { output in
                     let context = output.cgContext
                     base.draw(at: .zero)
+                    lowerBand.draw(at: .zero, blendMode: .sourceAtop, alpha: 1)
                     paintWoodGrain(angle: angle, variant: variant, in: context, scale: scale)
                     // Light oat takes a little yellow out of the wood while
                     // retaining the original grain, shading, and silhouette.
@@ -160,6 +165,36 @@ final class NativeDeveloperWoodDice: SKNode {
 
     static func referenceArtwork(for value: Int, grain: Int) -> UIImage? {
         faces?[value - 1][grain]
+    }
+
+    private static func thinnerLowerBand(from base: UIImage, renderer: UIGraphicsImageRenderer,
+                                        scale: CGFloat) -> UIImage {
+        let sourceCuts = [faceY[2], faceY[3], visibleBottom]
+        let targetCuts = [faceY[2], bevelStart, visibleBottom]
+        let width = base.size.width
+        return renderer.image { output in
+            let context = output.cgContext
+            for index in 0..<(sourceCuts.count - 1) {
+                let top = targetCuts[index] * scale
+                let height = (targetCuts[index + 1] - targetCuts[index]) * scale
+                let stretch = (targetCuts[index + 1] - targetCuts[index])
+                    / (sourceCuts[index + 1] - sourceCuts[index])
+                context.saveGState()
+                context.clip(to: CGRect(x: 0, y: top, width: width, height: height))
+                base.draw(in: CGRect(x: 0, y: top - sourceCuts[index] * scale * stretch,
+                                     width: width, height: base.size.height * stretch))
+                context.restoreGState()
+            }
+            // Fade into the existing rounded sides so the outside contour stays fixed.
+            let mask = [UIColor.clear.cgColor, UIColor.white.cgColor,
+                        UIColor.white.cgColor, UIColor.clear.cgColor]
+            if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                         colors: mask as CFArray, locations: [0.08, 0.26, 0.74, 0.92]) {
+                context.setBlendMode(.destinationIn)
+                context.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: width, y: 0),
+                                           options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+            }
+        }
     }
 
     private static func softRoundRim(for base: UIImage, spriteSize: CGSize,
@@ -272,7 +307,7 @@ final class NativeDeveloperWoodDice: SKNode {
 
     private static func shadeLowerSidewall(in context: CGContext, size: CGSize) {
         let scale = size.width / 152
-        let tint = UIColor(red: 151.0 / 255, green: 89.0 / 255, blue: 66.0 / 255, alpha: 0.032)
+        let tint = UIColor(red: 105.0 / 255, green: 66.0 / 255, blue: 43.0 / 255, alpha: 0.008)
         context.saveGState()
         context.setBlendMode(.sourceAtop)
         // Follow the curved face edge. Five translucent bands soften the
@@ -283,7 +318,7 @@ final class NativeDeveloperWoodDice: SKNode {
             wall.move(to: CGPoint(x: 0, y: size.height))
             for x in 0...152 {
                 let edgeDistance = abs(CGFloat(x) - 75.5) / 62
-                let y = 129 - 26 * pow(edgeDistance, 6) + CGFloat(offset)
+                let y = bevelStart + 1 - 26 * pow(edgeDistance, 6) + CGFloat(offset)
                 wall.addLine(to: CGPoint(x: CGFloat(x) * scale, y: y * scale))
             }
             wall.addLine(to: CGPoint(x: size.width, y: size.height))

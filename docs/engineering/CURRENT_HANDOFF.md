@@ -1,3 +1,181 @@
+## 2026-12-29 · Area 55 ending timber matches neighboring posts
+
+Locally toned down the ending's four post bodies and caps toward the
+honey-brown wood on stages 09 and 10. Sampled post mids moved from
+approximately 226–237 red, 161–175 green and 86–97 blue to 208–218 red,
+140–152 green and 74–83 blue. The island sandstone, sign lettering and
+lower props keep their existing color and layout.
+Comparison: `game design/output/2026-12-29-area55-fence-concepts/11-timber-color-comparison.png`.
+
+Fast and full QA, the gameplay lock and Native target audit passed.
+Installed normal Native Debug
+over the retained iPhone 13 Simulator as PID 23424. Both installed PNGs
+matched the packaged source, both saves matched after launch and Silent
+Mode was On. Visually compared the posts next to stages 09 and 10 and
+left the Area 55 route open near the final island.
+Evidence: `/tmp/sts-area55-post-tone/`.
+
+## 2026-12-29 · Final island sandstone matched to Area 55 stages 09 and 10
+
+Corrected the pale finish against pixel samples from both shipped
+neighbors. The new front rim samples near RGB 255/219/167 and its
+underside near 220/157/87. The previous underside sampled 226/179/126.
+The clean rounded island, larger readable sign and both canisters remain.
+The 220 and 440px exports use the existing final island asset keys.
+Comparison: `game design/output/2026-12-29-area55-fence-concepts/10-stage09-stage10-color-comparison.png`.
+
+Fast and full QA, the gameplay lock and Native target audit passed.
+Built normal Native Debug and
+installed over the retained iPhone 13 Simulator as PID 21947. Both
+packaged PNGs and canonical saves matched during delivery. Silent Mode
+was On. Visually compared the ending with stages 09 and 10 in the
+running app and left Area 55 open near the final island.
+Evidence: `/tmp/sts-area55-matched-ending/`.
+
+## 2026-12-29 · Cleaner Area 55 ending with larger sign plate
+
+The ending now uses a new rounded, uninterrupted sandstone silhouette.
+Matched the pale sand and gentle lighting of stages 09 and 10, removed
+the protruding tips, and enlarged the ivory warning plate with clearer
+red lettering. Both tipped canisters and their distinct turquoise pools
+remain. The transparent 220 and 440px exports use the existing final
+Area 55 island asset keys.
+Master: `game design/output/2026-12-29-area55-fence-concepts/09-clean-island-larger-plate.png`.
+
+Fast QA and Native target audit passed. Installed normal Native Debug
+over the retained iPhone 13 Simulator as PID 20915. Both packaged PNGs
+matched source, both saves matched after launch and Silent Mode was On.
+Checked the lighter island and the readable plate beside stages 09 and 10
+and left the Area 55 route open near the ending.
+Evidence: `/tmp/sts-area55-clean-ending/`.
+
+## 2026-12-29 · Original Area 55 ending with two spilled canisters
+
+The final Area 55 island now has a distinct asymmetric sandstone shape
+with a notched front lip and a deeper right lobe. The approved grounded
+three-quarter fence remains the visual reference. Two tipped canisters
+pour into separate turquoise pools. Exported transparent 220 and 440px
+assets under the existing ending keys, aligned to the prior island
+width and bottom so the route layout stays consistent.
+Master: `game design/output/2026-12-29-area55-fence-concepts/08-new-island-two-spilled-canisters.png`.
+
+Fast QA and Native target audit passed. Built normal Native Debug and
+installed over the retained iPhone 13 Simulator as PID 19834. Both PNGs
+in the installed bundle matched the source bytes. Both saves matched at
+launch and Silent Mode was On. Visually checked the final island next
+to stages 09 and 10 and left the map open near the ending.
+Evidence: `/tmp/sts-area55-two-canister-ending/`.
+
+## 2026-12-29 · Grounded three-quarter Area 55 fence
+
+The final island uses the Stage 09 sandstone base with a local blended
+fence and ground-contact patch. The fence turns into a three-quarter view,
+shows wire above and below the warning sign, and has sand collars and
+short shadows around its planted posts. Both transparent densities use
+the existing Area 55 ending asset keys.
+Master: `game design/output/2026-12-29-area55-fence-concepts/07-grounded-three-quarter-fence.png`.
+
+The user approved this version. Fast and full QA, the gameplay lock and
+the Native target audit passed.
+Built normal Native Debug and installed over the retained iPhone 13
+Simulator as PID 18473. Both installed PNGs matched the source bytes,
+both saves matched after launch and Silent Mode was On.
+Evidence: `/tmp/sts-area55-grounded-ending/`.
+
+## 2026-12-29 · Centered weathered Area 55 ending fence
+
+The final Area 55 island keeps the Stage 09 sandstone base. The worn
+ivory sign and short pale wood posts are larger, visibly tilted and
+planted in the middle of the sand instead of on the back edge. The red
+letters remain easy to read. The existing final-island asset keys carry
+the 220 and 440px exports.
+Master: `game design/output/2026-12-29-area55-fence-concepts/06-stage09-centered-worn-sign.png`.
+
+Fast QA and Native target audit passed. Built normal Native Debug and
+installed over the retained iPhone 13 Simulator as PID 17422. Verified
+both installed PNGs against source bytes and both saves at launch.
+Silent Mode was On. Visually inspected the sign between stages 09 and
+10 and left the map open near the new ending.
+Evidence: `/tmp/sts-area55-center-worn-sign/`.
+
+## 2026-12-29 · Area 55 ending matches the Stage 09 island
+
+The user rejected the darker, reshaped timber-fence island. Replaced the
+ending composite with the shipped Stage 09 sandstone island artwork as
+the base and a new pale timber fence cutout. The larger cream sign uses
+high-contrast red lettering. Stage 09 supplies the rock shape, sand
+palette, aqua pool and existing background posts. Transparent 220 and
+440px renders use the existing final-island asset keys.
+Master: `game design/output/2026-12-29-area55-fence-concepts/05-stage09-light-island-clear-sign.png`.
+
+Fast QA and Native target audit passed. Built normal Native Debug and
+installed over the retained iPhone 13 Simulator as PID 16262. Both PNGs
+in the installed bundle matched the source bytes. Both saves matched at
+launch and Silent Mode was On. Visually inspected the new ending next
+to stages 09 and 10 and left the Area 55 map open.
+Evidence: `/tmp/sts-area55-stage09-ending/`.
+
+## 2026-12-29 · Timber fence on the final Area 55 floating island
+
+Replaced the No Trespassing ending artwork with the approved centered
+timber fence. Exported transparent 220 × 220 and 440 × 440 PNGs from the
+generated master with Lanczos downsampling. The island body stays aligned
+to the prior asset; the shorter fence and removed drip leave more visible
+sand. The larger aqua puddle remains. The existing final Area 55 ending
+route consumes the new artwork through the same resource keys.
+
+## 2026-12-29 · TNT and Barrel explosion rumble +10%
+
+Only the two Native TNT and Barrel `tnt3.wav` explosion voices change
+from gain 0.35 to 0.385. Their existing 200ms onset and all other layers
+stay at their authored values. Verified the generated catalog changes
+only those two gains. Focused Native audio transport coverage and the
+audio runtime, fast, full, gameplay lock and Native target checks passed.
+
+Installed normal Debug over the retained iPhone 13 Simulator and
+launched as PID 13270. Both saves matched at launch and SpringBoard
+Silent Mode was Off for audio review. Physical mix acceptance remains
+for review. Evidence: `/tmp/sts-tnt-barrel-rumble/`.
+
+## 2026-12-29 · Approved 10% Wood finish on iPhone 13 blue
+
+Installed the approved Wood lower-band revision as a signed standalone
+Native Release on iPhone 13 blue. Source and compiled Native audits and
+strict signing verification passed. Launched the newly installed
+executable as PID 86780. Both canonical saves matched byte for byte
+before install, after install and after launch. The Release build keeps
+the Developer shortcut disabled. Simulator review left Forest Stage 3
+open with the approved dice.
+Evidence: `/tmp/sts-wood-ref-band-10-iphone/`.
+
+## 2026-12-29 · Ref 1 Wood lower band, 10% thinner
+
+The user selected a 10% reduction from the pre-adjustment band depth.
+The lighter Ref 1 tint and rounded side fade remain. The three-row
+Native renderer comparison is
+`game design/output/2026-12-29-og-vs-wood-dice/wood-ref1-10-percent-band-comparison.png`.
+
+Fast and full QA, the gameplay lock and Native target audit passed.
+Built normal Native Debug and
+installed over the retained iPhone 13 Simulator as PID 11346. Verified
+both canonical saves at launch and confirmed Silent Mode was On.
+Evidence: `/tmp/sts-wood-ref-band-10/`.
+
+## 2026-12-29 · Ref 1 Wood lower band, 40% thinner
+
+Restored the original lighter Wood lower-wall color. The lower band
+uses 60% of the prior center depth and fades into the existing rounded
+sides. The mask retains the original outer alpha, and face size and
+pip spacing keep their existing settings. Reviewed faces 1–6 in the
+Native renderer. The original, phone baseline and updated rows are in
+`game design/output/2026-12-29-og-vs-wood-dice/wood-ref1-thinner-band-comparison.png`.
+
+Fast and full QA, the gameplay lock and Native target audit passed.
+Built normal Native Debug and
+installed over the retained iPhone 13 Simulator as PID 10160. Verified
+both canonical saves at launch and confirmed Silent Mode was On.
+Evidence: `/tmp/sts-wood-thin-ref-band/`.
+
 ## 2026-12-29 · Final polish on iPhone 13 blue
 
 The published `final-polish-iphone` tag resolves to `95dd1eba`, including
