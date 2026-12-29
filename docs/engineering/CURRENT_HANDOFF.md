@@ -1,3 +1,18 @@
+## 2026-12-29 · Final polish Area 55 on iPhone 13 blue
+
+The approved Area 55 ending, 10% Wood finish and TNT/Barrel rumble
+gain are online in `15fc5330`, tagged `final-polish-area55`. The
+signed standalone Native Release passed the source and compiled
+audits and strict signature verification. Release disables the
+Settings Developer shortcut.
+
+Installed over the existing app on iPhone 13 blue and launched
+normally as PID 87007. Verified the executable belongs to the new
+installation. Both canonical saves matched byte for byte before
+install, after install and after launch. Physical gameplay and
+visual acceptance remain for device review.
+Evidence: `/tmp/sts-final-polish-area55-iphone/`.
+
 ## 2026-12-29 · Area 55 ending timber matches neighboring posts
 
 Locally toned down the ending's four post bodies and caps toward the
