@@ -19,7 +19,7 @@ final class NativeArcadeTutorialRewardTests:XCTestCase {
             }
         }}}
     }
-    func testActualInitialAndLaterMeterSpawnsUseBoxIdentities()throws {
+    func testOnlyGuidedMeterSpawnUsesSelectedBoxIdentity()throws {
         for staged in [false,true] {for initial in [false,true] {for index in 0..<4 {
             var tutorial=NativeTutorialState();tutorial.step = .freePlay;tutorial.waitingForWild=initial
             tutorial.active=initial;tutorial.guideCompleted = !initial;tutorial.completionAssist = !initial
@@ -29,7 +29,13 @@ final class NativeArcadeTutorialRewardTests:XCTestCase {
             })
             engine.stagedMeterDrops=staged;engine.stagedMeterOpen=staged
             if initial {engine.configureTutorialReward(NativeTutorialRules.arcadeRewards[index])}
-            XCTAssertTrue(engine.claimMeterReward().accepted)
+            let claim=engine.claimMeterReward()
+            XCTAssertEqual(claim.accepted,initial)
+            if !initial {
+                XCTAssertFalse(engine.meterRewardReady)
+                XCTAssertEqual(engine.state,state)
+                continue
+            }
             let tile=try XCTUnwrap(staged ? engine.pendingMeterOpen?.tile:engine.state.activeTiles.first{$0.isWild})
             XCTAssertEqual(tile.archetype,NativeTutorialRules.arcadeRewards[index].archetype)
             XCTAssertEqual(tile.variant,NativeTutorialRules.arcadeRewards[index].variant)
@@ -47,9 +53,9 @@ final class NativeArcadeTutorialRewardTests:XCTestCase {
     }
     func testOrdinaryArcadeAndJourneyRetainTheirRewardPolicies() {
         let ordinary=NativeBoardState(tiles:[],mode:.arcade)
-        XCTAssertEqual(NativeWildRewardPolicy.choose(state:ordinary,roll:0,plainStarUnlocked:false,allowEnduranceTrial:false,nextRoll:{0}),.init(.star,variant:"cubero"))
+        XCTAssertEqual(NativeWildRewardPolicy.choose(state:ordinary,roll:0,plainStarUnlocked:false,nextRoll:{0}),.init(.star,variant:"cubero"))
         var finished=ordinary;var tutorial=NativeTutorialState();tutorial.done=true;finished.tutorial=tutorial
-        XCTAssertEqual(NativeWildRewardPolicy.choose(state:finished,roll:0,plainStarUnlocked:false,allowEnduranceTrial:false,nextRoll:{0}),.init(.star,variant:"cubero"))
+        XCTAssertEqual(NativeWildRewardPolicy.choose(state:finished,roll:0,plainStarUnlocked:false,nextRoll:{0}),.init(.star,variant:"cubero"))
         let journey=NativeBoardState(tiles:[],mode:.journey,board:11,tutorial:NativeTutorialState())
         XCTAssertEqual(NativeWildRewardPolicy.choose(state:journey,roll:0,plainStarUnlocked:false,nextRoll:{0}),.init(.juice))
     }

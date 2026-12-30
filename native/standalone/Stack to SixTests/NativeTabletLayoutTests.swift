@@ -98,7 +98,7 @@ final class NativeTabletLayoutTests:XCTestCase {
             XCTAssertTrue(overlay.hitTest(CGPoint(x:10,y:100),with:nil) === overlay)
             XCTAssertFalse(overlay.sourcePointerVisible)
             XCTAssertTrue(all(overlay).compactMap{$0 as? UILabel}.contains{$0.text=="Clear the board!"})
-            let copy=try XCTUnwrap(all(overlay).compactMap{$0 as? UILabel}.first{$0.text=="Stack and merge anywhere.\nClear every die and have fun!"})
+            let copy=try XCTUnwrap(all(overlay).compactMap{$0 as? UILabel}.first{$0.text=="Stack and merge anywhere.\nClear all dice to finish."})
             XCTAssertGreaterThanOrEqual(copy.bounds.height,ceil(copy.sizeThatFits(CGSize(width:copy.bounds.width,height:.greatestFiniteMagnitude)).height)-1)
             XCTAssertEqual(all(overlay).compactMap{$0 as? UIButton}.first{$0.accessibilityIdentifier=="native.tutorial.got-it"}?.title(for:.normal),"Keep going")
             let image=UIGraphicsImageRenderer(size:size).image{overlay.layer.render(in:$0.cgContext)}

@@ -55,6 +55,38 @@ import UIKit
         XCTAssertEqual(die.tutorialSpecialBurnNodeCount,0);XCTAssertEqual(service.activeParticipantCount,0)
         die.dispose();die.dispose();XCTAssertEqual(service.activeParticipantCount,0)
     }
+    func testCuberoIdleMovesWithoutTutorialBurn() async throws {
+        try XCTSkipIf(UIAccessibility.isReduceMotionEnabled)
+        let service=NativeSourceAnimationClockService(wallOriginMilliseconds:0,sourceWallMillisecondsNow:{0})
+        let textures=NativeBoardTextures(root:NativeTestResources.root)
+        let scene=SKScene(size:CGSize(width:390,height:844))
+        let view=SKView(frame:CGRect(origin:.zero,size:scene.size))
+        view.presentScene(scene)
+        let die=NativeDiceNode(id:"tutorial-cubero",value:6,kind:"wild",variant:"cubero",depth:1,locked:false,textures:textures)
+        scene.addChild(die)
+        die.position=CGPoint(x:150,y:250)
+        defer {die.dispose();textures.dispose();service.dispose();view.presentScene(nil)}
+        func visibleArtwork() -> SKSpriteNode? {
+            die.visual.children.compactMap {$0 as? SKSpriteNode}.first {!$0.isHidden && $0.texture != nil && $0.size.height>180}
+        }
+        let deadline=Date().addingTimeInterval(6)
+        while visibleArtwork()==nil,Date()<deadline {try await Task.sleep(for:.milliseconds(10))}
+        let artwork=try XCTUnwrap(visibleArtwork())
+        die.reconcileTutorialSpecialBurn(service:service,enabled:true,canvasPaintable:true)
+        let first=artwork.texture
+        var advanced=false
+        for frame in 1...240 {
+            service.deliver(wallMilliseconds:Double(frame)*1000/60)
+            textures.advanceIdlePhases()
+            die.tick(1.0/60,suspended:false,viewportCenter:195)
+            XCTAssertNil(artwork.childNode(withName:"tutorial-special-burn"))
+            advanced = advanced || artwork.texture !== first
+        }
+        XCTAssertTrue(advanced,"Cubero should still paint its authored idle frames")
+        XCTAssertFalse(die.tutorialSpecialBurnActive)
+        XCTAssertEqual(die.tutorialSpecialBurnNodeCount,0)
+        XCTAssertEqual(service.activeParticipantCount,0)
+    }
     func testDenserBubbleCompanionsPreservePrimaryRecipeAndShareAnimationLifetime() throws {
         try XCTSkipIf(UIAccessibility.isReduceMotionEnabled,"The existing tutorial pulse respects Reduce Motion")
         var phoneRadius:CGFloat=0,phoneDraws=0,phonePosition=CGPoint.zero

@@ -21,13 +21,26 @@ struct NativeRewardPresentation {
             func clamp(_ value:CGFloat,_ lower:CGFloat,_ upper:CGFloat)->CGFloat {max(lower,min(upper,value))}
             titleFont=clamp(width*0.094,44,64);subtitleFont=clamp(width*0.051,23,32)
             let padding=clamp(height*0.135,84,132),titleHeight=titleFont*0.95,subtitleHeight=subtitleFont*1.2
-            let textWidth=min(width*0.88,520),heroWidth=min(width*0.68,380),heroHeight=heroWidth*458/310
+            let viewport=CGSize(width:width,height:height)
+            let tabletScale=NativeTabletLayout.referenceWidthScale(viewport)
+            let textWidth=min(width*0.88,520)
             title=CGRect(x:(width-textWidth)/2,y:padding-16,width:textWidth,height:titleHeight)
             subtitle=CGRect(x:(width-textWidth)/2,y:padding+titleHeight+26-16,width:textWidth,height:subtitleHeight)
-            let cardDrop:CGFloat=NativeTabletLayout.applies(CGSize(width:width,height:height)) ? 24:0
-            hero=CGRect(x:(width-heroWidth)/2,y:padding+titleHeight+26+subtitleHeight+clamp(height*0.125,70,116)-64+cardDrop,width:heroWidth,height:heroHeight)
-            let handWidth=min(width*0.36,168),handHeight=handWidth*handAspect
-            hand=CGRect(x:(width-handWidth)/2,y:height*0.56-handHeight*0.28+cardDrop,width:handWidth,height:handHeight)
+            let cardDrop:CGFloat=NativeTabletLayout.applies(viewport) ? 24:0
+            let heroTop=padding+titleHeight+26+subtitleHeight+clamp(height*0.125,70,116)-64+cardDrop
+            let cardAspect:CGFloat=458.0/310.0
+            let baseHeroWidth=min(width*0.68,380)
+            // Share the A16 width ratio across both faces. Leave extra room
+            // for the revealed art, tilt and collection prompt.
+            let cardBottom=height-max(40,bottomSafe)-48-24
+            let fittedWidth=(cardBottom-heroTop)/(cardAspect*1.15)
+            let heroWidth=max(baseHeroWidth,min(baseHeroWidth*tabletScale,fittedWidth))
+            let heroHeight=heroWidth*cardAspect
+            hero=CGRect(x:(width-heroWidth)/2,y:heroTop,width:heroWidth,height:heroHeight)
+            let handWidth=min(width*0.36,168)*heroWidth/max(1,baseHeroWidth)
+            let handHeight=handWidth*handAspect
+            let extraCardHeight=(heroWidth-baseHeroWidth)*cardAspect
+            hand=CGRect(x:(width-handWidth)/2,y:height*0.56-handHeight*0.28+cardDrop+extraCardHeight*0.45,width:handWidth,height:handHeight)
             let coachWidth=min(184,width-32)
             coach=CGRect(x:(width-coachWidth)/2,y:height-40-48,width:coachWidth,height:48)
         }

@@ -174,10 +174,31 @@ final class NativeAppCoordinatorTests:XCTestCase {
             try XCTUnwrap(exitGameplay)()
             try await waitFor{root.route == .world(1) && root.world?.isReadyForInput==true && !root.transitioning}
         }
-        let completedWorld=try XCTUnwrap(root.world)
-        XCTAssertNil(find(completedWorld,"native.world.tutorial.page-shade"))
-        XCTAssertNil(find(completedWorld,"native.tutorial.card-cue-title"))
-        XCTAssertFalse(completedWorld.subviews.contains{$0 is NativeTutorialOverlay})
+        func assertNoCardCoach(in world:JimiNativeWorldView) {
+            XCTAssertNil(find(world,"native.world.tutorial.page-shade"))
+            XCTAssertNil(find(world,"native.tutorial.card-cue-title"))
+            XCTAssertFalse(world.subviews.contains{$0 is NativeTutorialOverlay})
+        }
+        assertNoCardCoach(in:try XCTUnwrap(root.world))
+
+        // Arcade can complete the tutorial before any Journey card was seen.
+        progression=NativeProgressionState()
+        progression.firstPlayTutorialComplete=true
+        for id in [1,2,3] {
+            root.navigate(.hub,interrupt:true)
+            try await waitFor{root.route == .hub && !root.transitioning}
+            root.navigate(.world(id),interrupt:true)
+            try await waitFor{root.route == .world(id) && root.world?.isReadyForInput==true && !root.transitioning}
+            let world=try XCTUnwrap(root.world)
+            XCTAssertNotNil(world.firstInterimCardView())
+            assertNoCardCoach(in:world)
+            let (board, _)=try XCTUnwrap(world.firstInterimCardFrame())
+            world.onRequest?("continue",board)
+            try await waitFor{root.route == .gameplay}
+            try XCTUnwrap(exitGameplay)()
+            try await waitFor{root.route == .world(id) && root.world?.isReadyForInput==true && !root.transitioning}
+            assertNoCardCoach(in:try XCTUnwrap(root.world))
+        }
     }
     private func resources()->URL {
         Bundle.main.url(forResource:"NativeAssets",withExtension:"bundle")!

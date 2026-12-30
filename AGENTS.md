@@ -49,6 +49,14 @@ After a meaningful code, workflow, bundle, device-install, or product-decision c
 
 ## Shared Native Simulator preview (user decision 2026-10-16)
 
+User decision 2026-12-30 supersedes the destination below. Keep one active
+iPhone Simulator and one current review build at all times. Use the existing
+`Stack to Six Release · iPhone 13` (`D16ED543-DA05-42BD-909A-074357208A3D`),
+install updates over the same Native app, and keep all other Simulators shut
+down. Preserve the active saves on updates. Any checks that would require
+booting a separate Simulator need to use the active device or wait for explicit
+user direction.
+
 Keep one current Native app on the existing `Jimi 2026 QA iPhone 13` Simulator
 (`1018BE2D-491B-465F-8F75-3E5BEB38C22A`), bundle
 `com.taptapdesign.stacktosix.native`. After a Native implementation task and its

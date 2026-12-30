@@ -32,12 +32,12 @@ describe('release privacy contract', () => {
     expect(policy).toContain('rel="noopener noreferrer"');
     expect(publicPolicy).toContain(`<link rel="canonical" href="${expectedUrl}">`);
     expect(publicPolicy).toContain(`img-src 'self'`);
-    expect(publicPolicy).toContain('src="images/stack-to-six-logo.png"');
-    expect(publicPolicy).toContain('href="style.css"');
+    expect(publicPolicy).toContain('src="images/stack-to-six-home-wordmark.png"');
+    expect(publicPolicy).toMatch(/href="style\.css\?v=\d+"/);
     expect(publicPolicy).toContain('src="images/jimbo-and-nala.webp"');
     expect(publicPolicy).not.toContain('class="game-mark"');
     expect(publicPolicy).toContain('does not collect, transmit, sell, rent, or');
-    expect(publicPolicy).toContain('independently designed and developed by Igor Jimi Ivankovic');
+    expect(publicPolicy).toMatch(/class="creator-intro">[\s\S]*?Igor Jimi Ivankovic[\s\S]*?<section aria-labelledby="summary">/);
     expect(publicPolicy).not.toContain('Pojatno');
     expect(publicPolicy).not.toContain('3D Motion');
     expect(publicPolicy).toContain('The game does not access device motion sensors.');
@@ -48,7 +48,7 @@ describe('release privacy contract', () => {
     expect(publicPolicy).toMatch(/<div class="contact-links">\s*<a href="mailto:stacktosix@gmail\.com">[\s\S]*?<a href="support\.html">/);
     expect(publicPolicy).toContain("default-src 'none'; script-src 'self';");
     expect(publicPolicy.match(/<script\b[^>]*>/g)).toEqual(['<script src="motion.js" defer>']);
-    expect(fs.existsSync(path.join(root, 'release/stacktosix-privacy-policy/images/stack-to-six-logo.png'))).toBe(true);
+    expect(fs.existsSync(path.join(root, 'release/stacktosix-privacy-policy/images/stack-to-six-home-wordmark.png'))).toBe(true);
   });
 
   test('ships a dedicated App Store support page with direct contact information', () => {
@@ -59,10 +59,10 @@ describe('release privacy contract', () => {
     expect(support).toContain('mailto:stacktosix@gmail.com');
     expect(support).not.toContain('info@igorivankovic.com');
     expect(support).toContain('href="index.html"');
-    expect(support).toContain('src="images/stack-to-six-logo.png"');
+    expect(support).toContain('src="images/stack-to-six-home-wordmark.png"');
     expect(support).toContain(`img-src 'self'`);
     expect(support).toContain("default-src 'none'; script-src 'self';");
     expect(support.match(/<script\b[^>]*>/g)).toEqual(['<script src="motion.js" defer>']);
-    expect(fs.existsSync(path.join(root, 'release/stacktosix-privacy-policy/images/stack-to-six-logo.png'))).toBe(true);
+    expect(fs.existsSync(path.join(root, 'release/stacktosix-privacy-policy/images/stack-to-six-home-wordmark.png'))).toBe(true);
   });
 });

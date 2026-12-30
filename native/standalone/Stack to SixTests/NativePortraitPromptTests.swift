@@ -4,6 +4,39 @@ import XCTest
 
 @MainActor
 final class NativePortraitPromptTests: XCTestCase {
+    func testPortraitSceneStartsWithUnavailableDeviceOrientation() {
+        for device in [UIDeviceOrientation.unknown, .faceUp, .faceDown, .portrait] {
+            XCTAssertEqual(
+                NativeStandaloneViewController.portraitStartupDecision(device: device, interface: .portrait),
+                .start
+            )
+        }
+    }
+
+    func testSidewaysDeviceStillPromptsWithPortraitOnlyScene() {
+        for device in [UIDeviceOrientation.landscapeLeft, .landscapeRight, .portraitUpsideDown] {
+            XCTAssertEqual(
+                NativeStandaloneViewController.portraitStartupDecision(device: device, interface: .portrait),
+                .prompt
+            )
+        }
+    }
+
+    func testUprightDeviceWaitsForPortraitGeometry() {
+        XCTAssertEqual(
+            NativeStandaloneViewController.portraitStartupDecision(device: .unknown, interface: .landscapeLeft),
+            .prompt
+        )
+        XCTAssertEqual(
+            NativeStandaloneViewController.portraitStartupDecision(device: .portrait, interface: .landscapeLeft),
+            .waitForGeometry
+        )
+        XCTAssertEqual(
+            NativeStandaloneViewController.portraitStartupDecision(device: .portrait, interface: .portrait),
+            .start
+        )
+    }
+
     func testPromptCentersTwoHandedArtworkAndWhiteInstructionOnBlack() throws {
         let prompt = NativePortraitPromptView(resourceRoot: NativeTestResources.root)
         prompt.frame = CGRect(x: 0, y: 0, width: 820, height: 1180)

@@ -674,8 +674,18 @@ final class NativeJourneyRewardTests:XCTestCase {
         view.dispose();view.dispose();XCTAssertTrue((rotor.animationKeys() ?? []).isEmpty)
         XCTAssertNil(back.contents);XCTAssertEqual(clock.activeCount,0)
     }
+    func testProRewardCardMatchesA16WidthShareAndClearsCollectPrompt() {
+        let a16=NativeRewardPresentation.Layout(width:820,height:1180,bottomSafe:20)
+        let pro=NativeRewardPresentation.Layout(width:1032,height:1376,bottomSafe:20)
+        XCTAssertEqual(a16.hero.width,380)
+        XCTAssertEqual(pro.hero.width/1032,a16.hero.width/820,accuracy:0.001)
+        XCTAssertEqual(pro.hero.midX,516)
+        XCTAssertEqual(pro.hand.width/pro.hero.width,a16.hand.width/a16.hero.width,accuracy:0.001)
+        XCTAssertLessThan(pro.hero.midY+pro.hero.height*NativeRewardPresentation.unlockedArtworkScale/2,pro.coach.minY-24)
+    }
+
     func testRepeatedPhoneAndTabletCollectOverlapsFlipsWithSlowerExit()throws {
-        for size in [CGSize(width:390,height:844),CGSize(width:820,height:1180)] {
+        for size in [CGSize(width:390,height:844),CGSize(width:820,height:1180),CGSize(width:1032,height:1376)] {
             for reduced in [false,true] {
                 // Independent openings share a deterministic random source so
                 // both directions and the boundary draw are exercised in order.

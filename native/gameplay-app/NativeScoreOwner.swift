@@ -173,7 +173,7 @@ final class NativeGameplayBackpackController:UIViewController {
         closeButton.accessibilityLabel=includesArcade ? "Close Box":"Close Backpack";closeButton.addTarget(self,action:#selector(close),for:.touchUpInside);idle.addSubview(closeButton)
         modalDrag=JimiNativeModalDrag(target:card,idle:idle,viewport:view,canDrag:{[weak self] in
             guard let self else{return false}
-            return self.foreground && self.admitted && !self.closing && !self.disposed && !self.switchingDetail && self.detail==nil
+            return self.foreground && self.admitted && !self.closing && !self.disposed && !self.switchingDetail
         },onDismiss:{[weak self] in self?.close()})
         modalDrag?.pan.require(toFail:screen.grid.panGestureRecognizer)
         let tap=UILongPressGestureRecognizer(target:self,action:#selector(returnSelectionPressed(_:)))
@@ -293,19 +293,19 @@ final class NativeGameplayBackpackController:UIViewController {
         view.isUserInteractionEnabled=true;card.isUserInteractionEnabled=false;screen?.isUserInteractionEnabled=false;returnSelectionPress?.isEnabled=true
     }
     private func open(_ die:NativeBackpackCatalog.Die) {
-        guard foreground,(admitted || screen?.entrySelectionEnabled==true),!closing,!disposed,!switchingDetail,detail==nil,presentedViewController==nil else{return}
+        guard foreground,(admitted || screen?.entrySelectionEnabled==true),!closing,!disposed,!switchingDetail,presentedViewController==nil else{return}
+        if detail?.die.id == die.id {return}
+        retirePreparedDetail()
         tutorialHand?.retire()
-        let entryPose:([UIView],[CATransform3D])? = admitted ? nil:([card,flip],[card,flip].map{($0.layer.presentation() ?? $0.layer).transform})
-        collectionEntryEpoch += 1;screen?.setEntrySelectionEnabled(false)
-        screen?.setAlertsActive(false)
         pendingDie=nil;returningDetail=false;returnSelectionPress?.isEnabled=false
         onFeedback?("tab")
-        modalDrag?.cancel()
-        idle.layer.removeAnimation(forKey:"backpack.collection.idle")
-        idle.layer.removeAnimation(forKey:JimiNativeModalV10.settledBounceKey)
         let detail=NativeBackpackDetail(die:die,assets:assets,motion:motion)
         detail.usesParentBackdrop=true;detail.entersImmediately=true
-        self.detail=detail;switchingDetail=true;admitted=false;view.isUserInteractionEnabled=false
+        self.detail=detail
+        detail.onArtworkPrepared={[weak self,weak detail] in
+            guard let detail else{return}
+            self?.beginDetailExchange(detail)
+        }
         detail.onEntered={[weak self,weak detail] in
             guard let self,let detail,self.detail === detail,!self.disposed,!self.closing else{return}
             self.tutorialDetailVisited=true;self.updateTutorialHand()
@@ -335,21 +335,68 @@ final class NativeGameplayBackpackController:UIViewController {
             guard let self,let detail,self.detail === detail else{return}
             self.captureReturnSelection(atWindowPoint:point)
         }
-        // Prepare only the selected detail while the collection starts its exit.
+        // A cold selection keeps the outgoing collection on screen. Only
+        // the accepted detail prepares resources before the exchange starts.
         detail.loadViewIfNeeded()
-        if UIAccessibility.isReduceMotionEnabled {card.alpha=0}
-        else {
+        if die.id=="fish",!switchingDetail {
+            // Fish reports readiness only after its media has painted in a window.
+            // Attach the transparent, noninteractive detail behind the source.
+            detail.view.frame=view.bounds
+            detail.view.autoresizingMask=[.flexibleWidth,.flexibleHeight]
+            detail.view.isUserInteractionEnabled=false
+            detail.view.accessibilityElementsHidden=true
+            detail.view.accessibilityViewIsModal=false
+            view.insertSubview(detail.view,belowSubview:backdrop)
+        }
+    }
+
+    private func unstageDetailView(_ detail:NativeBackpackDetail) {
+        guard let staged=detail.viewIfLoaded,staged.superview === viewIfLoaded else{return}
+        staged.removeFromSuperview()
+        staged.isUserInteractionEnabled=true
+        staged.accessibilityElementsHidden=false
+        staged.accessibilityViewIsModal=true
+    }
+
+    private func retirePreparedDetail() {
+        guard let detail,!switchingDetail else{return}
+        self.detail=nil
+        unstageDetailView(detail)
+        detail.dispose()
+    }
+
+    private func beginDetailExchange(_ detail:NativeBackpackDetail) {
+        guard foreground,!disposed,!closing,!switchingDetail,self.detail === detail,
+              presentedViewController==nil else{return}
+        let entryPose=admitted ? nil:[card,flip].map{($0.layer.presentation() ?? $0.layer).transform}
+        collectionEntryEpoch += 1
+        screen?.setEntrySelectionEnabled(false)
+        screen?.setAlertsActive(false,artworkIdle:true)
+        modalDrag?.cancel()
+        idle.layer.removeAnimation(forKey:"backpack.collection.idle")
+        idle.layer.removeAnimation(forKey:JimiNativeModalV10.settledBounceKey)
+        switchingDetail=true;admitted=false;view.isUserInteractionEnabled=false
+        if UIAccessibility.isReduceMotionEnabled {
+            card.alpha=0
+            screen?.setAlertsActive(false)
+        } else {
+            CATransaction.begin();CATransaction.setCompletionBlock{[weak self,weak detail] in
+                guard let self,let detail,self.detail === detail,self.switchingDetail,!self.returningDetail else{return}
+                self.screen?.setAlertsActive(false)
+            }
             JimiNativeModalV10.exit(card,flip:false,key:"gameplay.backpack.detail.exit")
             JimiNativeModalV10.exit(flip,flip:true,key:"gameplay.backpack.detail.exit")
-        }
-        if let entryPose {
-            for (target,pose) in zip(entryPose.0,entryPose.1) {
-                target.layer.removeAnimation(forKey:"gameplay.backpack.enter")
-                retargetEntryExit(target,from:pose,key:"gameplay.backpack.detail.exit")
+            if let entryPose {
+                for (target,pose) in zip([card,flip],entryPose) {
+                    target.layer.removeAnimation(forKey:"gameplay.backpack.enter")
+                    retargetEntryExit(target,from:pose,key:"gameplay.backpack.detail.exit")
+                }
             }
+            CATransaction.commit()
         }
         scheduleExchange(after:0.65*0.3){[weak self,weak detail] in
             guard let self,let detail,!self.disposed,!self.closing,self.detail === detail else{return}
+            self.unstageDetailView(detail)
             self.present(detail,animated:false){[weak self,weak detail] in
                 guard let self,let detail,!self.disposed,self.detail === detail else{return}
                 detail.beginImmediatePresentation()
@@ -420,13 +467,15 @@ final class NativeGameplayBackpackController:UIViewController {
         let layer=view.layer
         if !value,layer.speed != 0 {layer.timeOffset=layer.convertTime(CACurrentMediaTime(),from:nil);layer.speed=0}
         else if value,layer.speed==0 {let t=layer.timeOffset;layer.speed=1;layer.timeOffset=0;layer.beginTime=0;layer.beginTime=layer.convertTime(CACurrentMediaTime(),from:nil)-t}
-        view.isUserInteractionEnabled=value && (admitted || screen?.entrySelectionEnabled==true) && !closing && !switchingDetail;screen?.isUserInteractionEnabled=value && (admitted || screen?.entrySelectionEnabled==true) && detail==nil
+        view.isUserInteractionEnabled=value && (admitted || screen?.entrySelectionEnabled==true) && !closing && !switchingDetail;screen?.isUserInteractionEnabled=value && (admitted || screen?.entrySelectionEnabled==true) && !switchingDetail
         if value,!admitted {admitReturnTap()}
         tutorialHand?.view.isHidden = !value
         if value {updateTutorialHand()}
     }
     @objc private func close(){
-        guard admitted,!closing,!disposed,foreground,detail==nil else{return};closeButton.playArtworkTapFeedback();modalDrag?.cancel(preservePose:true);closing=true;view.isUserInteractionEnabled=false
+        guard admitted,!closing,!disposed,foreground,!switchingDetail else{return}
+        retirePreparedDetail()
+        closeButton.playArtworkTapFeedback();modalDrag?.cancel(preservePose:true);closing=true;view.isUserInteractionEnabled=false
         tutorialHand?.retire()
         screen?.setAlertsActive(false);onCloseRequested?();onFeedback?("modal-close")
         if UIAccessibility.isReduceMotionEnabled {onHUDCloseRequested?();finishClose();return}
@@ -441,7 +490,7 @@ final class NativeGameplayBackpackController:UIViewController {
         }
     }
     private func finishClose(){guard !disposed else{return};seenUnreadDice=screen?.seenUnreadDice ?? [];let completed=onClosed;dispose();dismiss(animated:false,completion:completed)}
-    func dispose(){guard !disposed else{return};onInitialEntryContact=nil;if isViewLoaded {NativeTutorialHandMotion.removeExits(in:view)};if let detail,detail.isViewLoaded{NativeTutorialHandMotion.removeExits(in:detail.view)};tutorialHand?.retire(animated:false);tutorialHand=nil;screen?.setEntrySelectionEnabled(false);screen?.setAlertsActive(false);onReadDie=nil;onTutorialGuidanceAdmitted=nil;modalDrag?.dispose();modalDrag=nil;disposed=true;pendingDie=nil;returningDetail=false;returnSelectionPress.map{view.removeGestureRecognizer($0)};returnSelectionPress=nil;exchangeGeneration += 1;exchangeMarker.removeAllAnimations();exchangeMarker.removeFromSuperlayer();motion.cancel();detail?.dispose();detail?.dismiss(animated:false);detail=nil;screen?.onClose=nil;screen?.onDie=nil;[card,restTilt,flip,idle,backdrop,closeButton].forEach{$0.layer.removeAllAnimations()};onHUDCloseRequested=nil;onCloseRequested=nil;onClosed=nil;onFeedback=nil}
+    func dispose(){guard !disposed else{return};onInitialEntryContact=nil;if isViewLoaded {NativeTutorialHandMotion.removeExits(in:view)};if let detail,detail.isViewLoaded{NativeTutorialHandMotion.removeExits(in:detail.view)};tutorialHand?.retire(animated:false);tutorialHand=nil;screen?.setEntrySelectionEnabled(false);screen?.setAlertsActive(false);onReadDie=nil;onTutorialGuidanceAdmitted=nil;modalDrag?.dispose();modalDrag=nil;disposed=true;pendingDie=nil;returningDetail=false;returnSelectionPress.map{view.removeGestureRecognizer($0)};returnSelectionPress=nil;exchangeGeneration += 1;exchangeMarker.removeAllAnimations();exchangeMarker.removeFromSuperlayer();motion.cancel();if let detail {unstageDetailView(detail);detail.dispose();detail.dismiss(animated:false)};detail=nil;screen?.onClose=nil;screen?.onDie=nil;[card,restTilt,flip,idle,backdrop,closeButton].forEach{$0.layer.removeAllAnimations()};onHUDCloseRequested=nil;onCloseRequested=nil;onClosed=nil;onFeedback=nil}
 }
 
 /// One advisory hand follows the active modal's own transform/pause subtree.

@@ -2,7 +2,7 @@ import SceneKit
 import os
 import UIKit
 
-/// One transparent renderer above the DEV board, with at most two live meshes.
+/// Transparent overlay for the wooden donor during merge contact.
 @MainActor
 final class NativeDeveloperWoodMesh {
     /// SceneKit calls this on its render thread. A second draw gives the
@@ -80,14 +80,9 @@ final class NativeDeveloperWoodMesh {
 
     private var frame = CGRect.zero
     private var tileWidth: CGFloat = 1
-    private var bank: Float = 0
-    private var pitch: Float = 0
     private weak var holding: NativeDiceNode?
-    private var heldValue = 0
-    private var heldDepth = 0
     private var ready = false
     private var fusion: (origin: CGPoint, target: CGPoint, start: CFTimeInterval, duration: TimeInterval)?
-    var isFusing: Bool { fusion != nil }
 
     init(host: UIView) {
         let surface = SCNView(frame: .zero, options: [SCNView.Option.preferredRenderingAPI.rawValue: SCNRenderingAPI.metal.rawValue])
@@ -142,46 +137,6 @@ final class NativeDeveloperWoodMesh {
     }
 
     @discardableResult
-    func hold(_ tile: NativeDiceNode, center: CGPoint, width: CGFloat, pickupScale: CGPoint, velocity: CGPoint) -> Bool {
-        guard ready, fusion == nil, let mesh = Self.mesh(value: tile.value, tileID: tile.tileID) else { return false }
-        if holding !== tile {
-            restoreFaces()
-            holding = tile
-            heldValue = 0
-            heldDepth = 0
-            donorLayerAngles = tile.developerWoodRestingLayerAngles
-            bank = 0
-            pitch = 0
-        }
-        let depth = NativeDeveloperWoodDice.visualDepth(for: tile.tileID, value: tile.value, gameplayDepth: tile.depth)
-        if heldValue != tile.value || heldDepth != depth {
-            donorFace.geometry = mesh.face
-            heldValue = tile.value
-            fitStack(mesh.lower, layers: donorLayers, depth: depth)
-            heldDepth = depth
-            paintTopPose(donorFace, tileID: tile.tileID, depth: depth)
-        }
-        updateFrame(around: center, other: center, width: width)
-        let sway: CGFloat = 1.68
-        let targetBank = Float(max(-0.22, min(0.22, velocity.x * 11)) * sway)
-        let targetPitch = Float(max(-0.22, min(0.22, velocity.y * 11)) * sway)
-        bank += (targetBank - bank) * 0.27
-        pitch += (targetPitch - pitch) * 0.27
-        let tilt = -0.13 + pitch
-        let twist = -bank * 0.22
-        donor.position = point(center, depth: 0.12)
-        donor.eulerAngles = SCNVector3(tilt, bank, twist)
-        paintLayerGive(donorLayers, restingAngles: donorLayerAngles,
-                       amount: -bank * 0.16 + pitch * 0.09)
-        // The SpriteKit node still owns pickup scale across the rendering handoff.
-        donor.scale = SCNVector3(Float(pickupScale.x), Float(pickupScale.y), Float(pickupScale.y))
-        donor.opacity = 1
-        donor.isHidden = false
-        activate()
-        return true
-    }
-
-    @discardableResult
     func merge(source: NativeDiceNode, sourceValue: Int, sourceDepth: Int,
                from: CGPoint, to: CGPoint, width: CGFloat, duration: TimeInterval) -> Bool {
         guard ready, let mesh = Self.mesh(value: sourceValue, tileID: source.tileID) else { return false }
@@ -195,8 +150,6 @@ final class NativeDeveloperWoodMesh {
             for: source.tileID, value: sourceValue, gameplayDepth: sourceDepth)
         fitStack(mesh.lower, layers: donorLayers, depth: donorDepth)
         paintTopPose(donorFace, tileID: source.tileID, depth: donorDepth)
-        heldValue = 0
-        heldDepth = 0
         donor.isHidden = false
         let distance = hypot(from.x - to.x, from.y - to.y)
         let reach = min(1, width * 0.73 / max(0.01, distance))
@@ -235,8 +188,6 @@ final class NativeDeveloperWoodMesh {
         guard !surface.isHidden || holding != nil else { return }
         restoreFaces()
         fusion = nil
-        heldValue = 0
-        heldDepth = 0
         donor.isHidden = true
         surface.isPlaying = false
         surface.isHidden = true
@@ -313,8 +264,15 @@ final class NativeDeveloperWoodMesh {
         frame = CGRect(x: min(a.x,b.x) - margin, y: min(a.y,b.y) - margin,
                        width: abs(a.x-b.x) + 2 * margin, height: abs(a.y-b.y) + 2 * margin)
         let viewport = frame.offsetBy(dx: -clipper.frame.minX, dy: -clipper.frame.minY)
-        if surface.frame != viewport { surface.frame = viewport }
-        camera.camera?.orthographicScale = Double(frame.height / tileWidth / 2)
+        if surface.bounds.size != viewport.size {
+            surface.bounds.size = viewport.size
+        }
+        let center = CGPoint(x: viewport.midX, y: viewport.midY)
+        if surface.center != center { surface.center = center }
+        let projection = Double(frame.height / tileWidth / 2)
+        if let lens = camera.camera, lens.orthographicScale != projection {
+            lens.orthographicScale = projection
+        }
     }
 
     private func point(_ location: CGPoint, depth: Float) -> SCNVector3 {

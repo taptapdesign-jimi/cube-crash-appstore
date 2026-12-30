@@ -1796,9 +1796,12 @@ final class JimiNativeWorldTests: XCTestCase {
         let window=UIWindow(frame:CGRect(x:0,y:0,width:390,height:844)),host=UIViewController()
         window.rootViewController=host;window.makeKeyAndVisible()
         let resources=JimiNativeWorldResources(root:root)
-        let overlay=UIView(frame:window.bounds),impact=UIView();host.view.addSubview(overlay)
+        let overlay=UIView(frame:window.bounds),impact=UIView(frame:window.bounds);host.view.addSubview(overlay)
+        host.view.addSubview(impact)
+        let front=UIImageView(frame:impact.bounds),back=UIView(frame:impact.bounds)
+        impact.addSubview(front);impact.addSubview(back)
         let flip=CALayer();impact.layer.addSublayer(flip)
-        var owner:JimiNativeWorldCardEffects?=JimiNativeWorldCardEffects(impact:impact,overlay:overlay,assets:art,resources:resources,boardID:1,flip:flip)
+        var owner:JimiNativeWorldCardEffects?=JimiNativeWorldCardEffects(front:front,back:back,impact:impact,overlay:overlay,assets:art,resources:resources,boardID:1,flip:flip)
         weak var retired=owner
         defer{owner?.cleanup();resources.cleanup();window.isHidden=true;window.rootViewController=nil}
         owner!.layout();owner!.present()
@@ -1827,8 +1830,15 @@ final class JimiNativeWorldTests: XCTestCase {
         let turn=try XCTUnwrap(flip.animation(forKey:"modal.coach.flip") as? CAKeyframeAnimation)
         XCTAssertTrue(turn.isAdditive);XCTAssertEqual(turn.duration,2.1)
         XCTAssertEqual(turn.values?.compactMap{($0 as? NSNumber)?.doubleValue},[0,-.pi*0.3,.pi*0.3,0])
+        let hand=try XCTUnwrap(back.subviews.first{$0.accessibilityIdentifier=="native.world.card.coach-hand"})
+        let counter=try XCTUnwrap(hand.layer.animation(forKey:"modal.coach.hand.counterturn") as? CAKeyframeAnimation)
+        XCTAssertEqual(counter.keyTimes,turn.keyTimes)
+        XCTAssertEqual(counter.values?.compactMap{($0 as? NSNumber)?.doubleValue},[0,.pi*0.3,-.pi*0.3,0])
+        XCTAssertEqual(hand.layer.convertTime(counter.beginTime,to:nil),flip.convertTime(turn.beginTime,to:nil),accuracy:0.000001)
         let second=try pending();XCTAssertEqual(second.duration,10)
         owner!.cancel();owner!.present(frontFacing:true)
+        XCTAssertTrue(hand.superview === front)
+        XCTAssertNil(hand.layer.animation(forKey:"modal.coach.hand.counterturn"))
         XCTAssertNil(impact.layer.animation(forKey:"modal.coach.impact"),"Interaction ends the current hint")
         XCTAssertNil(copy.layer.animation(forKey:"modal.coach.copy"));XCTAssertEqual(copy.layer.opacity,0)
         second.delegate?.animationDidStop?(second,finished:true)
@@ -1843,7 +1853,7 @@ final class JimiNativeWorldTests: XCTestCase {
         owner!.setActive(true);XCTAssertEqual(try pending().duration,10)
         let late=try pending();owner!.cleanup();owner!.cleanup();owner=nil
         late.delegate?.animationDidStop?(late,finished:true)
-        XCTAssertTrue(overlay.subviews.isEmpty);XCTAssertNil(retired)
+        XCTAssertTrue(overlay.subviews.isEmpty);XCTAssertNil(hand.superview);XCTAssertNil(retired)
     }
 
     func testCoachLettersUseExactPresentsRecipeAtOnePointFiveRateAndFiniteClock() throws {

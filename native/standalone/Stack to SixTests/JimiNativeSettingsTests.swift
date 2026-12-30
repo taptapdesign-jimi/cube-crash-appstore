@@ -555,14 +555,28 @@ final class JimiNativeSettingsTests: XCTestCase {
             let donor = try XCTUnwrap(scene.sourceNativeTileNode("dev-wood-7-3"))
             let donorModel = try XCTUnwrap(donor.visual.children.compactMap { $0 as? NativeDeveloperWoodDice }.first)
             let donorContents = try XCTUnwrap(donorModel.children.first)
-            let from = scene.convert(donor.position, from: try XCTUnwrap(donor.parent))
+            let canvas = try XCTUnwrap(donor.parent)
+            let from = scene.convert(donor.position, from: canvas)
             let to = scene.convert(target.position, from: try XCTUnwrap(target.parent))
             input.inputTask {
                 XCTAssertTrue(scene.beginDrag(at: from))
                 scene.moveDrag(to: to, now: CACurrentMediaTime())
             }
             if !UIAccessibility.isReduceMotionEnabled {
-                try await wait("wood-stack-live-donor") { donorContents.alpha == 0 }
+                XCTAssertEqual(donorContents.alpha, 1)
+                let position = donor.position
+                let inner = donor.sourceInnerPosition
+                let restingVisual = donor.visual.position
+                donor.advanceWoodDragPresentation(velocity: CGPoint(x: 0.2, y: 0),
+                    elapsedMilliseconds: 12, in: canvas)
+                XCTAssertNotEqual(donor.visual.position, restingVisual)
+                XCTAssertEqual(donor.position, position)
+                XCTAssertEqual(donor.sourceInnerPosition.x, inner.x, accuracy: 1e-5)
+                XCTAssertEqual(donor.sourceInnerPosition.y, inner.y, accuracy: 1e-5)
+                donor.advanceWoodDragPresentation(velocity: CGPoint(x: 0.2, y: 0),
+                    elapsedMilliseconds: 42, in: canvas)
+                XCTAssertEqual(donor.visual.position.x, restingVisual.x, accuracy: 1e-5)
+                XCTAssertEqual(donor.visual.position.y, restingVisual.y, accuracy: 1e-5)
             }
             input.inputTask { XCTAssertTrue(scene.finishDrag(at: to, now: CACurrentMediaTime())?.accepted == true) }
             let end = CACurrentMediaTime() + 0.45

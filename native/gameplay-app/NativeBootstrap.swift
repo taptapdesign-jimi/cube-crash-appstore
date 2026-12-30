@@ -219,10 +219,8 @@ final class NativeBootstrap {
             return selected.resumedRun(mode:.arcade,board:board) != nil
         }
         services.tutorialFarewellPending = { [weak self] in
-            guard let self else{return false}
-            // Arcade earns its farewell only after the practice Clean Board.
-            if !self.envelope.progression.firstPlayTutorialComplete,self.envelope.firstPlayRun?.mode == .arcade {return false}
-            return self.envelope.progression.tutorialFarewellPending == true
+            guard let self,self.envelope.progression.firstPlayTutorialComplete else{return false}
+            return self.envelope.progression.tutorialFarewellPending
         }
         services.acknowledgeTutorialFarewell = { [weak self] in
             guard let self,!self.disposed else{throw CancellationError()}
@@ -353,7 +351,7 @@ final class NativeBootstrap {
         let tutorial = !envelope.progression.firstPlayTutorialComplete
         let number=board ?? (tutorial || freshEntry?.startsAtFirstBoard==true ? 1:(envelope.pendingArcadeRound?.round ?? envelope.arcadeRun?.board ?? 1))
         guard mode == .arcade || envelope.progression.isPlayable(board:number) else{completion(false);return}
-        let saved=tutorial ? envelope.firstPlayCheckpoint(mode:mode,board:number) : (freshEntry != nil || mode == .arcade && envelope.pendingArcadeRound != nil ? nil:envelope.resumedRun(mode:mode,board:number))
+        let saved=tutorial ? envelope.firstPlayEntryCheckpoint(mode:mode,board:number,columns:UIDevice.current.userInterfaceIdiom == .pad ? 7:5) : (freshEntry != nil || mode == .arcade && envelope.pendingArcadeRound != nil ? nil:envelope.resumedRun(mode:mode,board:number))
         let textures=NativeBoardTextures(root:root)
         let lease=InitialTexturePreparation(board:board,number:number,tutorial:tutorial,saved:saved,textures:textures,
             freshEntry:freshEntry,callerCurrent:callerCurrent,onCancellation:onCancellation)
@@ -389,10 +387,9 @@ final class NativeBootstrap {
         retireBoardTransition()
         endRun?.dispose();scoreOwner?.dispose();tutorialOwner?.dispose();resultOwner?.dispose();resultOwner = nil
         var state = freshEntry==nil ? envelope.resumedRun(mode: mode, board: number):nil
-        // First play has one coherent checkpoint independent of real run slots.
-        // Its selected Special survives same-mode route/process replacement.
-        // Entering the other mode starts a fresh guide at that destination.
-        let tutorialCheckpoint=envelope.firstPlayCheckpoint(mode:mode,board:number)
+        // First play retains an exact checkpoint on the selected board and
+        // rebuilds the next playable lesson when the world or mode changes.
+        let tutorialCheckpoint=envelope.firstPlayEntryCheckpoint(mode:mode,board:number,columns:UIDevice.current.userInterfaceIdiom == .pad ? 7:5)
         let previousTutorialGeneration = mode == .arcade ? envelope.arcadeRun?.generation : envelope.journeyRuns[number]?.generation
         let freshEntryGeneration = freshEntry?.generation ?? (needsTutorial ? (max(state?.generation ?? 0,previousTutorialGeneration ?? 0)+1):1)
         if needsTutorial {
@@ -440,6 +437,8 @@ final class NativeBootstrap {
             state?.score = pending.score
             state?.longestCombo = pending.longestCombo ?? 0
             state?.lastSpecialMergeWorld = pending.lastSpecialMergeWorld
+            state?.lastWildDropType = pending.lastWildDropType
+            state?.wildDropTypeStreak = pending.wildDropTypeStreak ?? 0
             state?.wildMeter = envelope.activeArcadeVariant == .pureDice ? 0 : (pending.meterProgress ?? 0.25)
             envelope.pendingArcadeRound = nil
         }
@@ -458,6 +457,13 @@ final class NativeBootstrap {
            initial.tutorial?.specialBarSuccessfulActions != nil,
            !initial.tiles.contains(where:{$0.isWild && !$0.pendingRemoval}) {
             initial.tutorial?.waitingForWild=false
+        }
+        if resumed,mode == .arcade,let tutorial=initial.tutorial,!tutorial.done {
+            if tutorial.guideCompleted || tutorial.step == .special {
+                initial.wildMeter=0
+            } else if tutorial.step == .freePlay,tutorial.specialBarAcknowledged == true {
+                initial.wildMeter=1
+            }
         }
         if sourceInitialWildResumeEnabled,resumed,!consumedPending,sourceConstruction==nil,initial.tiles.contains(where:{$0.isWild}) {
             guard sourceSpecialIdlePresentationEnabled,sourceContext.sourceMicrotaskTasks != nil,
@@ -481,7 +487,7 @@ final class NativeBootstrap {
         let mushroomUnlocked=envelope.progression.unlockedSpecialDice.contains("mushroom") || envelope.progression.announcedJourneyDice.contains("mushroom")
         let unlockedJourneyDice=envelope.progression.announcedJourneyDice
         #if DEBUG
-        let firstDropIsMagnet = developerWoodPreview && !developerMagnetTest
+        let firstDropIsMagnet = mode == .journey && developerWoodPreview && !developerMagnetTest
         #endif
         let engine = NativeGameplayEngine(state: initial, rewardPicker: { state, roll, nextRoll in
             #if DEBUG
@@ -513,7 +519,7 @@ final class NativeBootstrap {
                 reward = .init(authored.archetype,variant:authored.variant)
             } else {
                 reward=NativeWildRewardPolicy.choose(state:engine.state,roll:Double.random(in:0..<1),plainStarUnlocked:plainStarUnlocked,
-                    mushroomUnlocked:mushroomUnlocked,unlockedJourneyDice:unlockedJourneyDice,allowEnduranceTrial:false,nextRoll:{Double.random(in:0..<1)}) ?? .init(.star)
+                    mushroomUnlocked:mushroomUnlocked,unlockedJourneyDice:unlockedJourneyDice,nextRoll:{Double.random(in:0..<1)}) ?? .init(.star)
             }
             engine.configureTutorialReward(reward)
         }
@@ -803,10 +809,6 @@ final class NativeBootstrap {
         scoreOwner?.onTutorialCollectionAdmitted = {[weak self] in self?.recordTutorialCollectionAdmission()}
         scoreOwner?.onReadDie = {[weak self] id in self?.readJourneyDie(id) ?? false}
         scoreOwner?.onFeedback = { [weak self] kind in self?.routeFeedback(kind) }
-        // Commit the mode replacement only after construction succeeded. Until
-        // the new coherent checkpoint is published, relaunch starts fresh here
-        // instead of resurrecting the retired mode's guide/reward/lesson flags.
-        if needsTutorial,let saved=envelope.firstPlayRun,saved.mode != mode {envelope.firstPlayRun=nil}
         installTutorial(gameplay)
         record(engine.state); try flush()
         if sourceConstruction != nil {
@@ -1246,13 +1248,6 @@ final class NativeBootstrap {
     }
     private func saveCurrent() -> Bool {
         if let gameplay,gameplay.sourcePresentationFailureGeneration == gameplay.engine.state.generation {return false}
-        // Once the last in-board lesson is acknowledged, either Continue after
-        // completion or a deliberate Exit may reach the closing lesson. Its
-        // durable receipt prevents a second farewell after a later board clear.
-        if gameplay?.engine.state.mode != .arcade,let tutorial=gameplay?.engine.state.tutorial,tutorial.guideCompleted,
-           tutorial.completionLessonAcknowledged == true,!envelope.progression.firstPlayTutorialComplete {
-            envelope.progression.enqueueTutorialFarewell()
-        }
         if sourceCanonicalGameplaySaveEnabled,!attemptCommitted {
             guard let binding=sourceCanonicalSaveBinding else{return false}
             return binding.notify(.lifecycle) == .written
@@ -1617,20 +1612,12 @@ final class NativeBootstrap {
         var next = envelope
         if state.mode == .arcade,state.tutorial != nil,!envelope.progression.firstPlayTutorialComplete {
             // One global practice receipt, no real run score/round/reward writes.
-            if clean,state.tutorial?.requiresResultCompletion == true {
-                next.progression.firstPlayTutorialComplete=true;next.firstPlayRun=nil
-                next.progression.enqueueTutorialFarewell()
-            }
+            next.completeFirstPlayTutorial(on:state,clean:clean)
             next.savedAt=Date().timeIntervalSince1970
             try store.save(next);envelope=next;attemptCommitted=true
             return
         }
-        let completingFirstJourneyTutorial=clean && state.mode == .journey &&
-            state.tutorial?.guideCompleted == true && !envelope.progression.firstPlayTutorialComplete
-        if completingFirstJourneyTutorial {
-            next.progression.firstPlayTutorialComplete=true;next.firstPlayRun=nil
-            next.progression.enqueueTutorialFarewell()
-        }
+        let completingFirstJourneyTutorial=state.mode == .journey && next.completeFirstPlayTutorial(on:state,clean:clean)
         next.progression.finishAttempt(mode: state.mode, board: state.board, score: score,
             longestCombo: state.longestCombo, cubesCracked: state.cubesCracked, clean: clean,arcadeVariant:state.effectiveArcadeVariant)
         if clean,state.mode == .journey {next.progression.journeyIntroSeen=true}
@@ -1656,7 +1643,8 @@ final class NativeBootstrap {
                 next.pendingArcadeRound = .init(round:state.board+1,score:score,ownerID:"native-\(state.generation)-\(state.revision)",
                     meterProgress:carried ?? (state.effectiveArcadeVariant == .slowBurn ? state.wildMeter:nil),
                     lastSpecialMergeWorld:state.lastSpecialMergeWorld,meterBeforeFinalGain:carried.map{_ in state.wildMeter},
-                    longestCombo:state.longestCombo)
+                    longestCombo:state.longestCombo,lastWildDropType:state.tutorial == nil ? state.lastWildDropType:nil,
+                    wildDropTypeStreak:state.tutorial == nil ? state.wildDropTypeStreak:nil)
             }
         }
         next.savedAt = Date().timeIntervalSince1970
@@ -1670,6 +1658,8 @@ final class NativeBootstrap {
         }
         var state = fresh(mode: .arcade, board: pending.round, generation: gameplay.engine.state.generation + 1)
         state.lastSpecialMergeWorld = pending.lastSpecialMergeWorld
+        state.lastWildDropType = pending.lastWildDropType
+        state.wildDropTypeStreak = pending.wildDropTypeStreak ?? 0
         state.longestCombo = pending.longestCombo ?? 0
         state.score = pending.score; state.wildMeter = envelope.activeArcadeVariant == .pureDice ? 0 : (pending.meterProgress ?? 0.25)
         gameplay.engine.restart(state: state); attemptCommitted = false

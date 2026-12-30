@@ -12,6 +12,7 @@ import StackToSixGameplay
     private final class PreviewScene:SKScene {
         weak var owner:NativeBackpackDicePreview?
         override func update(_ currentTime:TimeInterval){owner?.advance(currentTime)}
+        override func didFinishUpdate(){owner?.finishPresentationFrame()}
     }
     private let textures:NativeBoardTextures
     private let canvas=PreviewScene(size:CGSize(width:320,height:320))
@@ -70,6 +71,8 @@ import StackToSixGameplay
     private var pollen:[SKShapeNode]=[]
     private(set) var ready=false
     var onReady:(()->Void)?
+    var onPresentationFrameReady:(()->Void)?
+    private var presentationFrameCount=0
     var isPlaying:Bool {ready && active && !isPaused && !disposed}
     var artworkFrame:CGRect?
     private let referenceBounds:CGRect
@@ -78,6 +81,7 @@ import StackToSixGameplay
         identity=die;bloobPlayback=die.id=="bloob" ? .init():nil;self.resourceRoot=root;self.referenceBounds=referenceBounds;self.fishOwnerFactory=fishOwnerFactory;textures=NativeBoardTextures(root:root)
         super.init(frame:.zero)
         backgroundColor = .clear;allowsTransparency=true;isOpaque=false;isUserInteractionEnabled=false
+        layer.isOpaque=false;layer.isDoubleSided=false
         preferredFramesPerSecond=["bee","honey","fish"].contains(die.id) ? 60:30;isPaused=true
         canvas.backgroundColor = .clear;canvas.scaleMode = .resizeFill;canvas.owner=self
         let shadow=NativeArcadeThumbShadow(frame:.zero,alphaGain:Self.selectedShadowAlphaGain);shadow.isHidden=true
@@ -176,11 +180,16 @@ import StackToSixGameplay
             paintFish(force:true)
         }else{markReady()}
     }
-    private func markReady(){guard !disposed,!ready else{return};ready=true;layoutArtwork();if !active {fishOwner?.setSuspended(true)};onReady?()}
+    private func markReady(){
+        guard !disposed,!ready else{return}
+        ready=true;layoutArtwork()
+        if !active {fishOwner?.setSuspended(true,preservingVisiblePose:preparationForeground)}
+        onReady?()
+    }
     private func paintFish(force:Bool=false){
         guard !disposed,let node=dieNode,let owner=fishOwner,
               let frame=node.fishFrame(in:canvas,visible:true) else{return}
-        owner.paint([node.tileID:frame],generation:1,force:force)
+        owner.paint([node.tileID:frame],generation:1,force:force,now:previewElapsed)
     }
     func layoutArtwork(){
         guard !disposed,let node=dieNode,bodyRect.height>0,bounds.width>0,bounds.height>0 else{return}
@@ -353,15 +362,30 @@ import StackToSixGameplay
             fishOwner?.setSuspended(false)
         }
     }
-    func setActive(_ value:Bool,retainMediaUntilDisposal:Bool=false){
-        guard !disposed else{return};active=value && preparationForeground;lastTime=nil
+    func setActive(_ value:Bool){
+        guard !disposed else{return}
+        let nextActive=value && preparationForeground
+        if nextActive != active {
+            active=nextActive;lastTime=nil;presentationFrameCount=0
+        }
         if active,ready {
             if scene == nil {presentScene(canvas)}
-            isPaused=UIAccessibility.isReduceMotionEnabled
+            isPaused=UIAccessibility.isReduceMotionEnabled && onPresentationFrameReady == nil
         }else{isPaused=true}
-        if active || !retainMediaUntilDisposal {fishOwner?.setSuspended(!preparationForeground || ready && !active)}
+        fishOwner?.setSuspended(!preparationForeground || ready && !active,
+                                preservingVisiblePose:preparationForeground)
 
         dieNode?.reconcileSourceIdleBubbleVisibility()
+    }
+    private func finishPresentationFrame(){
+        guard active,ready,!disposed,onPresentationFrameReady != nil else{return}
+        presentationFrameCount += 1
+        // Leave the first SpriteKit update a render pass before the modal
+        // increases its opacity. The same scene already owns the idle clock.
+        guard presentationFrameCount >= 2 else{return}
+        let ready=onPresentationFrameReady;onPresentationFrameReady=nil
+        if UIAccessibility.isReduceMotionEnabled {isPaused=true}
+        ready?()
     }
     private func advance(_ time:TimeInterval){
         guard active,ready,!disposed,!UIAccessibility.isReduceMotionEnabled else{return}
@@ -389,7 +413,7 @@ import StackToSixGameplay
         refreshGroundShadow()
     }
     func dispose(){
-        guard !disposed else{return};disposed=true;active=false;isPaused=true;onReady=nil;laserIdleSchedule.stop();laserIdleCycle=nil
+        guard !disposed else{return};disposed=true;active=false;isPaused=true;onReady=nil;onPresentationFrameReady=nil;laserIdleSchedule.stop();laserIdleCycle=nil
         fishOwner?.dispose();fishOwner=nil;bloobPlayback=nil;pollen.removeAll();dieNode?.dispose();dieNode=nil
         groundShadow?.removeFromSuperview();groundShadow=nil;shadowSample=nil;shadowSlot=nil
         rearCanShadow?.removeFromSuperview();rearCanShadow=nil

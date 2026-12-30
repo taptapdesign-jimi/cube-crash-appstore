@@ -1,5 +1,6 @@
 import XCTest
 import UIKit
+import SpriteKit
 @testable import Stack_to_Six
 
 @MainActor
@@ -61,7 +62,7 @@ final class NativeArcadeModalMotionTests: XCTestCase {
         try await Task.sleep(for:.milliseconds(700));XCTAssertEqual(lateCues,0)
     }
 
-    func testAllArcadePaperTracksMatchMountedCuberoDetail() throws {
+    func testAllArcadePaperTracksMatchMountedCuberoDetail() async throws {
         guard !UIAccessibility.isReduceMotionEnabled else{throw XCTSkip("Full motion parity")}
         let assets=JimiV9Artwork(resourceRoot:NativeTestResources.root)
         let host=UIViewController(),window=UIWindow(frame:CGRect(x:0,y:0,width:390,height:844))
@@ -75,6 +76,15 @@ final class NativeArcadeModalMotionTests: XCTestCase {
         func tracks(_ root:UIView,key:String)->[CAKeyframeAnimation] {
             (root.layer.animation(forKey:key).flatMap{$0 as? CAKeyframeAnimation}.map{[$0]} ?? []) + root.subviews.flatMap{tracks($0,key:key)}
         }
+        try await wait{tracks(detail.view,key:"backpack.detail.enter").count==2}
+        let preview=try XCTUnwrap(detail.preview)
+        XCTAssertNotNil(preview.scene)
+        XCTAssertTrue(preview.isPlaying)
+        XCTAssertFalse(preview.isHidden)
+        XCTAssertTrue(detail.hero.isHidden)
+        let paperContainer=try XCTUnwrap(preview.superview)
+        XCTAssertNil(paperContainer.layer.shadowPath)
+        XCTAssertEqual(paperContainer.layer.shadowOpacity,0.8,accuracy:0.0001)
         let reference=tracks(detail.view,key:"backpack.detail.enter")
         XCTAssertEqual(reference.count,2)
         for index in 0..<3 {

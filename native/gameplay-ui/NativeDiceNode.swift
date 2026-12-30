@@ -1123,6 +1123,7 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
     }
     private let face = SKSpriteNode()
     private var developerWoodDice: NativeDeveloperWoodDice?
+    private var woodDragPresentationOffset = CGPoint.zero
     private var developerWoodOriginalStackAlpha: CGFloat?
     var developerWoodMagnetLift: CGFloat = 0
     private var developerWoodStackAccent: (value: Int, generation: UInt64)?
@@ -1418,6 +1419,8 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
     /// The selected tutorial die borrows Journey stars' finite whole-silhouette
     /// gold burn. Existing artwork textures are live alpha masks, never read back.
     func reconcileTutorialSpecialBurn(service:NativeSourceAnimationClockService?,enabled:Bool,canvasPaintable:Bool) {
+        // Cubero's authored idle artwork provides all of its own lighting.
+        let enabled=enabled && variant != "cubero"
         if !enabled,!tutorialBurnEnabled,tutorialBurnLease==nil,tutorialBurnMasks.isEmpty {tutorialBurnHasPlayed=false;return}
         tutorialBurnEnabled=enabled;tutorialBurnCanvasPaintable=canvasPaintable
         if tutorialBurnService !== service {retireTutorialSpecialBurn();tutorialBurnService=service}
@@ -1449,9 +1452,14 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
                 overlay.zPosition=0.001;overlay.alpha=0;source.addChild(overlay)
                 tutorialBurnMasks[id]=TutorialBurnMask(source:source,overlay:overlay)
             }
-            if overlay.texture !== source.texture {overlay.texture=source.texture}
-            overlay.size=source.size;overlay.anchorPoint=source.anchorPoint;overlay.position = .zero
+            paintTutorialBurnMask(overlay, from:source)
         }
+    }
+    private func paintTutorialBurnMask(_ overlay:SKSpriteNode,from source:SKSpriteNode) {
+        if overlay.texture !== source.texture {overlay.texture=source.texture}
+        if overlay.size != source.size {overlay.size=source.size}
+        if overlay.anchorPoint != source.anchorPoint {overlay.anchorPoint=source.anchorPoint}
+        if overlay.position != .zero {overlay.position = .zero}
     }
     private func startTutorialBurnCycle(first:Bool) {
         guard tutorialBurnCanPaint,let service=tutorialBurnService,!tutorialBurnMasks.isEmpty else{return}
@@ -1980,8 +1988,16 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
         set {sourceShadowContainer.isHidden = !newValue}
     }
     var sourceInnerPosition:CGPoint {
-        get {let center=NativeDragShadowPose.center(tilt:dragInnerTilt);return CGPoint(x:visual.position.x-center.x,y:visual.position.y+center.y)}
-        set {let center=NativeDragShadowPose.center(tilt:dragInnerTilt);visual.position=CGPoint(x:newValue.x+center.x,y:newValue.y-center.y)}
+        get {
+            let center = NativeDragShadowPose.center(tilt: dragInnerTilt)
+            return CGPoint(x: visual.position.x - center.x - woodDragPresentationOffset.x,
+                           y: visual.position.y + center.y - woodDragPresentationOffset.y)
+        }
+        set {
+            let center = NativeDragShadowPose.center(tilt: dragInnerTilt)
+            visual.position = CGPoint(x: newValue.x + center.x + woodDragPresentationOffset.x,
+                                      y: newValue.y - center.y + woodDragPresentationOffset.y)
+        }
     }
     var dragInnerTilt:CGFloat {
         get {-visual.zRotation}
@@ -1990,9 +2006,31 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
             visual.zRotation = -newValue
             // Native center conversion composes the independently captured
             // rotG position channel with Source top-center pivot(-64).
-            let center=NativeDragShadowPose.center(tilt:newValue)
-            visual.position=CGPoint(x:baseline.x+center.x,y:baseline.y-center.y)
+            sourceInnerPosition = baseline
         }
+    }
+    func paintWoodDragOffset(_ offset: CGPoint) {
+        guard woodDragPresentationOffset != offset else { return }
+        let inner = sourceInnerPosition
+        woodDragPresentationOffset = offset
+        sourceInnerPosition = inner
+        sourceShadowContainer.position = offset
+    }
+
+    func advanceWoodDragPresentation(velocity: CGPoint, elapsedMilliseconds: Double, in canvas: SKNode) {
+        guard dragging, developerWoodDice != nil, sourceShadowOwner != nil,
+              !UIAccessibility.isReduceMotionEnabled else { paintWoodDragOffset(.zero); return }
+        // Fill short gaps between real samples. If the pointer stops, fade
+        // the lead back to the last actual position within 42 milliseconds.
+        let elapsed = max(0, elapsedMilliseconds)
+        let lead = min(elapsed, 16.67, max(0, (42 - elapsed) * (16.67 / 25.33)))
+        let speed = hypot(velocity.x, velocity.y)
+        let distance = min(6, speed * lead)
+        guard distance > 0.05 else { paintWoodDragOffset(.zero); return }
+        let origin = convert(position, from: canvas)
+        let point = convert(CGPoint(x: position.x + velocity.x / speed * distance,
+                                    y: position.y - velocity.y / speed * distance), from: canvas)
+        paintWoodDragOffset(CGPoint(x: point.x - origin.x, y: point.y - origin.y))
     }
     func paintDragShadow(_ pose:NativeDragShadowPose) {
         guard !disposed else{return}
@@ -2656,6 +2694,7 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
 
     func setDragging(_ active: Bool,sourceOuterTransform:Bool=false) {
         guard !disposed else { return }
+        if !active { paintWoodDragOffset(.zero) }
         if active,var motion=sourceBeeHostMotion {
             if let last=motion.lastPaint,last.matches(sourceBeeHostPose) {paintSourceBeeHostPose(motion.original)}
             motion.lastPaint=nil;sourceBeeHostMotion=motion

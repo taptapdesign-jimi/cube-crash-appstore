@@ -147,5 +147,33 @@
       ]
     }
   ],
-  "selected_banner_figma_node": "https://www.figma.com/design/kXRVChfRf9yl1gIRxBe5yB/3d-character-Jimi-design?node-id=4468-5"
+  "selected_banner_figma_node": "https://www.figma.com/design/kXRVChfRf9yl1gIRxBe5yB/3d-character-Jimi-design?node-id=4468-5",
+  "approved_iphone_app_preview": {
+    "status": "approved and locked locally",
+    "revision": 37,
+    "file": "app-preview/Stack to Six - App Store Promo - iPhone - FINAL.mp4",
+    "sha256": "bb037de4d4218207baa61d9a158d5185e755386c2691d2877e565e106ad7c653",
+    "audio_mix": "app-preview/Stack to Six - App Store Promo - iPhone - FINAL Mix.m4a",
+    "audio_mix_sha256": "7783fc84dd1c9f8e3866e7e018a78c0fc6c426bd5005b7660f7571f8acb4c600",
+    "duration_seconds": 26.0,
+    "dimensions": [
+      886,
+      1920
+    ],
+    "fps": 30,
+    "integrated_lufs": -17.3,
+    "true_peak_dbtp": -2.0
+  },
+  "approved_ipad_app_preview": {
+    "status": "approved and locked locally",
+    "revision": 7,
+    "file": "app-preview/Stack to Six - App Store Promo - iPad - FINAL.mp4",
+    "sha256": "f5fe68b0dcea94f4c047f30203a1e65aa44b7340bfe10572d74c9e8db1ea7490",
+    "duration_seconds": 27.03,
+    "dimensions": [
+      1200,
+      1600
+    ],
+    "fps": 30
+  }
 }

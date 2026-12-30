@@ -10,6 +10,7 @@ final class NativeArcadeHubView: UIView {
     private(set) var isEntering=false
     var onCrate: (() -> Void)?
     var onPlay: ((String) -> Void)?
+    var onFirstPlayPreparation: ((String, @escaping (@escaping () -> Void) -> Void) -> Bool)?
     var onPlayExit: ((@escaping ()->Void)->Void)?
     var onFeedback:((String)->Void)?
     var canContinue:((String)->Bool)?
@@ -131,14 +132,27 @@ final class NativeArcadeHubView: UIView {
         }
         let playExitID=UUID()
         var modalFinished=false,islandsFinished=false,delivered=false
+        var firstPlayPrepared=false
+        var finishPreparedExit: (() -> Void)?
         let complete:()->Void = {[weak self] in
             guard let self,self.pendingPlayExit==playExitID,modalFinished,islandsFinished,!delivered,self.active,self.foreground else{return}
-            delivered=true;self.pendingPlayExit=nil;self.onPlay?(self.identifiers[index])
+            delivered=true;self.pendingPlayExit=nil
+            if firstPlayPrepared {
+                let finish=finishPreparedExit
+                finishPreparedExit=nil
+                finish?()
+            } else {
+                self.onPlay?(self.identifiers[index])
+            }
         }
         sheet.onPlayExitStart = {[weak self,weak sheet] in
             guard let self,self.modal === sheet,self.active,self.foreground else{return}
             self.pendingPlayExit=playExitID
             self.hub.setContentInteractionEnabled(false)
+            firstPlayPrepared=self.onFirstPlayPreparation?(self.identifiers[index]) { finish in
+                finishPreparedExit=finish
+            } ?? false
+            guard self.pendingPlayExit==playExitID else{return}
             if let exit=self.onPlayExit {exit{islandsFinished=true;complete()}}
             else {islandsFinished=true;complete()}
         }

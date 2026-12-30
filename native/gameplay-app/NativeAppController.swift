@@ -215,6 +215,22 @@ final class NativeAppController: UIViewController {
             if entering {self.motion.cancel()}
             self.motion.animate(self.arcadeHub.tracks(enter:false,fromPaintedPose:entering),completion:done)
         }
+        arcadeHub.onFirstPlayPreparation = {[weak self] identifier, registerExit in
+            guard let self,!self.disposed,!self.suspended,!self.transitioning,self.route == .arcadeHub,
+                  self.services.requiresTutorial(),let variant=NativeArcadeVariant(rawValue:identifier) else{return false}
+            do {try self.services.selectArcadeVariant(variant)} catch {
+                self.reveal(.arcadeHub);self.showFault(error);return true
+            }
+            self.transitioning=true
+            self.prepareGameplayLaunch(boardID:nil,exit:{ finish in
+                registerExit {[weak self] in
+                    guard let self,!self.disposed,!self.suspended,self.route == .arcadeHub else{return}
+                    self.arcadeHub.suspend()
+                    finish()
+                }
+            })
+            return true
+        }
         arcadeHub.onPlay = {[weak self] identifier in
             guard let self,!self.disposed,!self.suspended,!self.transitioning,self.route == .arcadeHub,
                   let variant=NativeArcadeVariant(rawValue:identifier) else{return}
@@ -621,8 +637,7 @@ final class NativeAppController: UIViewController {
         finishNavigationBackgroundHandoff()
     }
     private func presentJourneyIntroIfNeeded(in world:JimiNativeWorldView) {
-        let progression=services.journeyProgression()
-        guard journeyIntro == nil,(!progression.journeyIntroSeen || !progression.firstPlayTutorialComplete),
+        guard journeyIntro == nil,!services.journeyProgression().firstPlayTutorialComplete,
               let (_,frame)=world.firstInterimCardFrame(),!frame.isEmpty,let card=world.firstInterimCardView(),
               world.beginFirstInterimSpotlight() else{return}
         let overlay=NativeTutorialOverlay(resourceRoot:resourceRoot)
@@ -1064,7 +1079,7 @@ final class NativeAppController: UIViewController {
         cancelGameplayLaunchPreparation()
         cancelWorldEntryPreparation()
         generation += 1;transitioning = true;suspended = true;deferredReveal = nil
-        arcadeHub?.hide();arcadeHub?.onClose=nil;arcadeHub?.onPlay=nil;arcadeHub?.onPlayExit=nil;arcadeHub?.onCrate=nil;arcadeHub?.canContinue=nil
+        arcadeHub?.hide();arcadeHub?.onClose=nil;arcadeHub?.onPlay=nil;arcadeHub?.onFirstPlayPreparation=nil;arcadeHub?.onPlayExit=nil;arcadeHub?.onCrate=nil;arcadeHub?.canContinue=nil
         motion?.cancel();home?.stopHeroIdle(preservePaintedPose:false);hub?.stopIdle()
         retireStatHistory();retireBackpackDetail();backpackView?.onClose=nil;backpackView?.onDie=nil;backpackView?.removeFromSuperview();backpackView=nil
         retireCreatorStory();settingsView?.onCreatorStory=nil;settingsView?.setCreatorShimmerActive(false)

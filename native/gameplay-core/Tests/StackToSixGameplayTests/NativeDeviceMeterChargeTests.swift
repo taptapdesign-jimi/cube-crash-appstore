@@ -33,7 +33,7 @@ final class NativeDeviceMeterChargeTests:XCTestCase {
         XCTAssertFalse(phone.accepted)
         XCTAssertEqual(phone.resolution.reason,"native_wild_meter_spawn_pending")
     }
-    func testPostSpecialTutorialEarnsHalfNormalChargeOnEachDevice() {
+    func testPostSpecialTutorialDisablesArcadeChargeAndPreservesJourneyRate() {
         for mode in [NativeRunMode.journey,.arcade] {
             for deviceScale in [1.0,0.7] {
                 let initial=state(mode:mode)
@@ -43,7 +43,7 @@ final class NativeDeviceMeterChargeTests:XCTestCase {
                 guided.tutorial=tutorial
                 let result=move(NativeGameplayEngine(state:guided,wildMeterChargeScale:deviceScale))
                 XCTAssertTrue(result.accepted)
-                XCTAssertEqual(result.state.wildMeter,normal.state.wildMeter*0.5,accuracy:0.0000001)
+                XCTAssertEqual(result.state.wildMeter,mode == .arcade ? 0 : normal.state.wildMeter*0.5,accuracy:0.0000001)
             }
         }
     }

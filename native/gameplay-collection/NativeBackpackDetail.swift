@@ -15,13 +15,14 @@ final class NativeBackpackDetail:UIViewController {
     private var artworkAspect:CGFloat=1,artworkVisibleBounds=CGRect(x:0,y:0,width:1,height:1)
     private var closing=false,disposed=false,entered=false,foreground=true,preparingArtwork=false
     private(set) var preview:NativeBackpackDicePreview?
-    private var artworkReady=false,presentationStarted=false
+    private var artworkReady=false,presentationStarted=false,primingLivePreview=false
     private var modalDrag:JimiNativeModalDrag?
     private let fishOwnerFactory:((URL)->NativeFishIdleOwner)?
     var usesParentBackdrop=false
     var usesForestWorldIllustration=false
     var entersImmediately=false
     var onSpeechRequested:(()->Void)?
+    var onArtworkPrepared:(()->Void)?
     var onPresentationStarted:(()->Void)?
     var onEntered:(()->Void)?
     var onLayout:(()->Void)?
@@ -125,26 +126,56 @@ final class NativeBackpackDetail:UIViewController {
         entered=true;beginPresentationIfReady()
     }
     private func beginPresentationIfReady(){
-        guard entered,(artworkReady || entersImmediately),foreground,!presentationStarted,!disposed,!closing else{return}
-        presentationStarted=true
+        guard entered,artworkReady,foreground,!presentationStarted,!primingLivePreview,!disposed,!closing,
+              let preview else{return}
+        primingLivePreview=true
         view.setNeedsLayout();view.layoutIfNeeded()
-        // Install selected animation before the first visible modal frame.
-        animateHero();onPresentationStarted?();card.alpha=1
-        if UIAccessibility.isReduceMotionEnabled {completeEnter();backdrop.alpha=1;if usesForestWorldIllustration {worldIllustration.alpha=1};return}
+        hero.isHidden=true
+        preview.isHidden=false
+        // Submit the real live scene at a near-transparent card opacity.
+        // A completely hidden ancestor can suppress SpriteKit's first draw.
+        card.alpha=0.01
+        preview.onPresentationFrameReady={[weak self,weak preview] in
+            guard let self,let preview,self.preview === preview,self.foreground,
+                  self.primingLivePreview,!self.disposed,!self.closing else{return}
+            self.primingLivePreview=false
+            self.startVisiblePresentation()
+        }
+        preview.setActive(true)
+    }
+    private func startVisiblePresentation(){
+        presentationStarted=true
+        onPresentationStarted?()
+        if UIAccessibility.isReduceMotionEnabled {
+            card.alpha=1;completeEnter();backdrop.alpha=1
+            if usesForestWorldIllustration {worldIllustration.alpha=1}
+            return
+        }
         let paperEpoch=CACurrentMediaTime()
         JimiNativeModalV10.enterClose(close,beginTime:paperEpoch)
         CATransaction.begin();CATransaction.setCompletionBlock{[weak self] in self?.completeEnter()}
         JimiNativeModalV10.enter(card:card,flip:flip,key:"backpack.detail.enter",beginTime:paperEpoch)
-        CATransaction.commit();UIView.animate(withDuration:0.5){self.backdrop.alpha=1;if self.usesForestWorldIllustration {self.worldIllustration.alpha=1}}
+        card.alpha=1
+        CATransaction.commit()
+        UIView.animate(withDuration:0.5){self.backdrop.alpha=1;if self.usesForestWorldIllustration {self.worldIllustration.alpha=1}}
     }
-    private func completeEnter(){guard !disposed,!closing else{return};card.isUserInteractionEnabled=true;JimiNativeModalV10.startIdle(on:idle,key:"backpack.detail.idle");onEntered?()}
-    private func animateHero(){
-        preview?.setActive(foreground && presentationStarted && !closing && !disposed)
+    private func completeEnter(){
+        guard !disposed,!closing else{return}
+        card.isUserInteractionEnabled=true
+        JimiNativeModalV10.startIdle(on:idle,key:"backpack.detail.idle");onEntered?()
+    }
+    private func updateHeroPresentation(){
+        preview?.setActive(foreground && (primingLivePreview || presentationStarted) && !disposed)
+    }
+    private func publishArtworkPrepared(){
+        guard artworkReady,foreground,!disposed,!closing else{return}
+        let callback=onArtworkPrepared;onArtworkPrepared=nil
+        callback?()
     }
     private func prepareArtwork(){
         guard !preparingArtwork else{return};preparingArtwork=true
         let selected=NativeBackpackDicePreview(die:die,root:assets.resourceRoot,referenceBounds:artworkVisibleBounds,fishOwnerFactory:fishOwnerFactory)
-        preview=selected;idle.insertSubview(selected,belowSubview:heading)
+        preview=selected;selected.isHidden=true;idle.insertSubview(selected,belowSubview:heading)
         // SKView owns its internal render surfaces. Keep the UIKit shadow on
         // the modal compositor plane, in the same coordinates as the preview.
         if let shadow=selected.groundShadow {
@@ -157,14 +188,15 @@ final class NativeBackpackDetail:UIViewController {
         selected.setPreparationForeground(foreground)
         selected.onReady={[weak self,weak selected] in
             guard let self,let selected,self.preview === selected,!self.disposed,!self.closing else{return}
-            self.hero.isHidden=true;self.artworkReady=true;self.view.setNeedsLayout();self.view.layoutIfNeeded();self.beginPresentationIfReady();self.animateHero()
+            self.artworkReady=true;self.view.setNeedsLayout();self.view.layoutIfNeeded()
+            self.publishArtworkPrepared();self.beginPresentationIfReady()
         }
         if selected.ready {selected.onReady?()}
     }
     @objc func closeTapped(){
         guard foreground,!closing,!disposed,card.isUserInteractionEnabled else{return}
         close.playArtworkTapFeedback()
-        modalDrag?.cancel(preservePose:true);closing=true;exitSelectionPress?.isEnabled=true;card.isUserInteractionEnabled=false;hero.layer.removeAllAnimations();preview?.setActive(false,retainMediaUntilDisposal:true);onCloseRequested?()
+        modalDrag?.cancel(preservePose:true);closing=true;exitSelectionPress?.isEnabled=true;card.isUserInteractionEnabled=false;hero.layer.removeAllAnimations();onCloseRequested?()
         if UIAccessibility.isReduceMotionEnabled {finishClose();return}
         CATransaction.begin();CATransaction.setCompletionBlock{[weak self] in self?.finishClose()}
         let painted=card.layer.presentation()?.transform ?? card.layer.transform
@@ -192,14 +224,14 @@ final class NativeBackpackDetail:UIViewController {
         let layer=view.layer
         if active {
             if layer.speed==0 {let paused=layer.timeOffset;layer.speed=1;layer.timeOffset=0;layer.beginTime=0;layer.beginTime=layer.convertTime(CACurrentMediaTime(),from:nil)-paused}
-            motion.resume();beginPresentationIfReady();animateHero()
+            motion.resume();publishArtworkPrepared();beginPresentationIfReady();updateHeroPresentation()
         }else{
             if layer.speed != 0 {layer.timeOffset=layer.convertTime(CACurrentMediaTime(),from:nil);layer.speed=0}
-            motion.suspend();hero.layer.removeAllAnimations();preview?.setActive(false)
+            motion.suspend();hero.layer.removeAllAnimations();updateHeroPresentation()
         }
     }
     @objc private func speechTapped(){guard entered,presentationStarted,foreground,card.isUserInteractionEnabled,!closing,!disposed else{return};onSpeechRequested?()}
-    func dispose(){guard !disposed else{return};speechButton.retire();modalDrag?.dispose();modalDrag=nil;disposed=true;exitSelectionPress.map{view.removeGestureRecognizer($0)};exitSelectionPress=nil;onExitSelection=nil;motion.cancel();[card,flip,tilt,idle,hero,worldIllustration,close].forEach{$0.layer.removeAllAnimations()};hero.image=nil;worldIllustration.image=nil;worldIllustration.removeFromSuperview();preview?.dispose();preview?.removeFromSuperview();preview=nil;assets.retireImagePreparation();onClose=nil;onCloseRequested=nil;onPresentationStarted=nil;onSpeechRequested=nil;onEntered=nil;onLayout=nil}
+    func dispose(){guard !disposed else{return};speechButton.retire();modalDrag?.dispose();modalDrag=nil;disposed=true;exitSelectionPress.map{view.removeGestureRecognizer($0)};exitSelectionPress=nil;onExitSelection=nil;motion.cancel();[card,flip,tilt,idle,hero,worldIllustration,close].forEach{$0.layer.removeAllAnimations()};hero.image=nil;worldIllustration.image=nil;worldIllustration.removeFromSuperview();preview?.dispose();preview?.removeFromSuperview();preview=nil;assets.retireImagePreparation();onClose=nil;onCloseRequested=nil;onArtworkPrepared=nil;onPresentationStarted=nil;onSpeechRequested=nil;onEntered=nil;onLayout=nil}
 }
 private enum NativeBackpackCellPalette {static let ink=UIColor(red:173/255,green:134/255,blue:117/255,alpha:1)}
 

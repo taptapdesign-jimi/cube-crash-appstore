@@ -19,7 +19,7 @@ final class NativeBaloonFinalePresentation: NativeFinitePresentation {
     private let resources: NativeBaloonResources
     private let origin: CGPoint, heroScale: CGFloat
     let heroDirection: CGAffineTransform
-    let heroArtworkDirection: CGAffineTransform
+    private let heroMirror: CGFloat
     private let hero = UIView(), heroImage = CALayer(), heroNextImage = CALayer(), jet = CAShapeLayer()
     private var glyphs:NativeSplashGlyphField!
     private var images: [UIImageView] = [], balloons: [Balloon] = [], initial: [Balloon] = []
@@ -32,17 +32,12 @@ final class NativeBaloonFinalePresentation: NativeFinitePresentation {
         // Reorient the original SVG about its birth pivot. Mirror its facing
         // on the left, then align its main outward leg toward the board centre.
         let inward=CGPoint(x:viewport.width/2-origin.x,y:viewport.height/2-origin.y)
-        if hypot(inward.x,inward.y)<1 {heroDirection = .identity;heroArtworkDirection = .identity}
+        heroMirror = origin.x<viewport.width/2 ? -1:1
+        if hypot(inward.x,inward.y)<1 {heroDirection = .identity}
         else {
-            let mirror:CGFloat=origin.x<viewport.width/2 ? -1:1
             let leg=resources.translation.sample(0.6)
-            let angle=atan2(inward.y,inward.x)-atan2(CGFloat(leg[1]-440),CGFloat(leg[0]-405)*mirror)
-            heroDirection=CGAffineTransform(scaleX:mirror,y:1).concatenating(CGAffineTransform(rotationAngle:angle))
-            // The right-hand jet pushes local -X. Capture a separate artwork
-            // orientation: mirroring the left births and rotating that visible
-            // thrust axis directly inward. Travel curvature must not choose it.
-            let facingAngle=atan2(inward.y,inward.x)-(mirror<0 ? 0:CGFloat.pi)
-            heroArtworkDirection=CGAffineTransform(scaleX:mirror,y:1).concatenating(CGAffineTransform(rotationAngle:facingAngle))
+            let angle=atan2(inward.y,inward.x)-atan2(CGFloat(leg[1]-440),CGFloat(leg[0]-405)*heroMirror)
+            heroDirection=CGAffineTransform(scaleX:heroMirror,y:1).concatenating(CGAffineTransform(rotationAngle:angle))
         }
         heroScale = min(0.52, viewport.width / 750)
         let art = Self.assets.map { artwork.image($0, densityAware: true) }
@@ -153,7 +148,7 @@ final class NativeBaloonFinalePresentation: NativeFinitePresentation {
         hero.isHidden = time >= heroDuration
         guard !hero.isHidden else { return }
         let rawUnit = min(1,time / heroDuration)
-        let unit = rawUnit * rawUnit * (3 - 2 * rawUnit)
+        let unit = Self.heroProgress(rawUnit)
         let t = resources.translation.sample(unit), s = resources.scale.sample(unit)
         let keys=resources.cells.times
         var cellIndex=0
@@ -175,13 +170,33 @@ final class NativeBaloonFinalePresentation: NativeFinitePresentation {
         hero.alpha=1-CGFloat(fade*fade*(3-2*fade))
         let displacement=CGPoint(x:CGFloat(t[0]-405)*heroScale,y:CGFloat(t[1]-440)*heroScale).applying(heroDirection)
         hero.layer.position = CGPoint(x:origin.x+displacement.x,y:origin.y+displacement.y)
-        // Keep the jet facing inward throughout the active SVG release. The
-        // authored global turns follow its original leftward flight and would
-        // turn the mirrored jet outward again; atlas deformation/scale stay exact.
-        hero.transform = CGAffineTransform(scaleX: CGFloat(s[0]) * heroScale, y: CGFloat(s[1]) * heroScale).concatenating(heroArtworkDirection)
+        // The atlas front is above its tied valve. Follow the local flight
+        // tangent with that axis, including the turns after the air release.
+        let tangent=heroFlightTangent(at:unit)
+        let wiggle=sin(CGFloat(rawUnit)*4.6 * .pi)*sin(CGFloat(rawUnit) * .pi)*(.pi/36)
+        let heading=atan2(tangent.y,tangent.x)+CGFloat.pi/2+wiggle
+        hero.transform = CGAffineTransform(scaleX:CGFloat(s[0])*heroScale*heroMirror,
+                                           y:CGFloat(s[1])*heroScale)
+            .concatenating(CGAffineTransform(rotationAngle:heading))
         jet.isHidden = unit < 0.20219769 || unit >= 0.64859013
         jet.setAffineTransform(CGAffineTransform(translationX: sin(CGFloat(time / 0.0625) * .pi) * 9, y: 0))
     }
+    static func heroProgress(_ fraction:Double) -> Double {
+        let t=min(1,max(0,fraction))
+        let tail=max(0,(t-0.72)/0.28)
+        // Keep the opening timing. The tail catches up with more speed as it
+        // leaves, without extending the original end time.
+        return t*t*(3-2*t)-0.085*tail*tail*(1-tail)
+    }
+
+    private func heroFlightTangent(at unit:Double) -> CGPoint {
+        // Sample across the authored keyframes to smooth small direction
+        // changes without a separate animation or history-dependent state.
+        let before=resources.translation.sample(unit-0.01)
+        let after=resources.translation.sample(unit+0.01)
+        return CGPoint(x:CGFloat(after[0]-before[0]),y:CGFloat(after[1]-before[1])).applying(heroDirection)
+    }
+
     private func step(_ dt: CGFloat) {
         for i in balloons.indices where simulated >= balloons[i].birth && balloons[i].point.y > -balloons[i].height - 30 {
             var b=balloons[i]

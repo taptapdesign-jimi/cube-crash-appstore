@@ -1,5 +1,17 @@
 # Stack to Six · App Preview video
 
+## Approved iPhone master
+
+Use [Stack to Six - App Store Promo - iPhone - FINAL.mp4](app-preview/Stack%20to%20Six%20-%20App%20Store%20Promo%20-%20iPhone%20-%20FINAL.mp4) for the iPhone App Preview. The user approved revision 37 and the packaged master is a byte-for-byte copy. The separate [final stereo mix](app-preview/Stack%20to%20Six%20-%20App%20Store%20Promo%20-%20iPhone%20-%20FINAL%20Mix.m4a) contains the same AAC audio. See [SHA-256 checksums](app-preview/SHA256SUMS).
+
+The master is 26 seconds, 886 × 1920 at 30 fps, with 48 kHz stereo AAC. Measured audio is −17.3 LUFS and −2.0 dBTP. The video bitrate is below Apple's 10–12 Mbps target. Confirm ingest in App Store Connect and select the poster frame at upload time. This package was saved locally and has not been uploaded.
+
+## Approved iPad master
+
+Use [Stack to Six - App Store Promo - iPad - FINAL.mp4](app-preview/Stack%20to%20Six%20-%20App%20Store%20Promo%20-%20iPad%20-%20FINAL.mp4) for the iPad App Preview. The master is a byte-for-byte copy of the approved revision 7, with the original Journey idle footage at the end. It runs 27.03 seconds at 1200 × 1600 and 30 fps with 48 kHz stereo AAC.
+
+## Earlier storyboard
+
 Capture session planned for Thursday, 31 December 2026. Working cut target **29.5 seconds**. The first shot shows a real move so the viewer understands what they can do before seeing the special effects.
 
 ## Primary edit

@@ -41,7 +41,7 @@ final class NativeBootstrapTests:XCTestCase {
             }
         }
     }
-    func testExitAfterLastTutorialLessonShowsFarewellWithoutCompletingUnfinishedBoard()async throws {
+    func testLegacyEarlyFarewellStaysHiddenUntilTutorialBoardIsCleared()async throws {
         // Restore the durable receipt written by an acknowledged Journey lesson
         // followed by Exit. Keep the unfinished canonical board byte-for-byte.
         let directory=FileManager.default.temporaryDirectory.appendingPathComponent("tutorial-farewell-exit-\(UUID().uuidString)")
@@ -59,25 +59,16 @@ final class NativeBootstrapTests:XCTestCase {
             window.rootViewController=host;window.makeKeyAndVisible();bootstrap.start(in:host)
             defer{bootstrap.dispose();window.isHidden=true;window.rootViewController=nil}
             let app=try XCTUnwrap(host.children.first as? NativeAppController)
-            if launch==0 {
-                try await waitUntil{app.tutorialFarewell != nil}
-                let overlay=try XCTUnwrap(app.tutorialFarewell)
-                let cta=try XCTUnwrap(button(in:overlay,id:"native.tutorial.got-it"))
-                try await waitUntil{cta.isEnabled}
-                cta.sendActions(for:.touchUpInside);cta.sendActions(for:.touchUpInside)
-                try await waitUntil{app.tutorialFarewell==nil}
-            }else{
-                try await waitUntil{!app.transitioning && app.home.isUserInteractionEnabled}
-                XCTAssertNil(app.tutorialFarewell,"Acknowledged farewell cannot replay on relaunch")
-            }
+            try await waitUntil{!app.transitioning && app.home.isUserInteractionEnabled}
+            XCTAssertNil(app.tutorialFarewell,"Unfinished tutorial launch \(launch) cannot show a completion message")
             let saved=try XCTUnwrap(store.load())
             XCTAssertFalse(saved.progression.firstPlayTutorialComplete)
-            XCTAssertFalse(saved.progression.tutorialFarewellPending)
+            XCTAssertTrue(saved.progression.tutorialFarewellPending)
             XCTAssertEqual(saved.firstPlayRun,state,"Final acknowledgement must preserve the unfinished board")
             XCTAssertEqual(app.route,.home)
         }
     }
-    func testIncompleteTutorialModeSwitchReplacesCheckpointAndRelaunchResumesNewMode()async throws {
+    func testIncompleteTutorialModeSwitchKeepsLessonAndRelaunchResumesNewBoard()async throws {
         for oldMode in [NativeRunMode.arcade,.journey] {
             let directory=FileManager.default.temporaryDirectory.appendingPathComponent("tutorial-mode-switch-\(UUID().uuidString)")
             defer{try? FileManager.default.removeItem(at:directory)}
@@ -96,16 +87,18 @@ final class NativeBootstrapTests:XCTestCase {
                 window.rootViewController=host;window.makeKeyAndVisible();bootstrap.start(in:host)
                 defer{bootstrap.dispose();window.isHidden=true;window.rootViewController=nil}
                 let app=try XCTUnwrap(host.children.first as? NativeAppController)
+                try await waitUntil(timeout:20) {!app.transitioning && app.home.isUserInteractionEnabled}
                 if selected == .journey {
-                    app.navigate(.world(1),interrupt:true);try await waitUntil{app.world?.isReadyForInput==true}
+                    app.navigate(.world(1),interrupt:true)
+                    try await waitUntil(timeout:20) {app.route == .world(1) && !app.transitioning && app.world?.isReadyForInput==true}
                     app.world?.onRequest?("continue",1)
                 }else{app.navigate(.gameplay,interrupt:true)}
-                try await waitUntil{app.route == .gameplay}
+                try await waitUntil(timeout:20){app.route == .gameplay}
                 let game=try XCTUnwrap(app.children.first as? NativeGameplayViewController)
                 XCTAssertEqual(game.engine.state.mode,selected)
                 XCTAssertEqual(game.engine.state.score,0)
-                XCTAssertEqual(game.engine.state.tutorial?.step,.stack)
-                XCTAssertFalse(game.engine.state.tutorial?.objectiveAcknowledged ?? true)
+                XCTAssertEqual(game.engine.state.tutorial?.step,.freePlay)
+                XCTAssertEqual(game.engine.state.tutorial?.objectiveAcknowledged,true)
                 if selected == .journey {XCTAssertEqual(game.engine.state.tutorial?.rewardVariant,"bee")}
                 let saved=try XCTUnwrap(store.load())
                 let current=try XCTUnwrap(saved.firstPlayRun)
@@ -116,6 +109,57 @@ final class NativeBootstrapTests:XCTestCase {
             }
         }
     }
+    func testForestCardOpensForestAndShowsClearLessonAfterArea55Checkpoint() async throws {
+        try await assertForestTutorialEntry(recoverSkippedOpening:false)
+    }
+
+    func testForestRecoversLegacySkippedOpeningAndShowsStack() async throws {
+        try await assertForestTutorialEntry(recoverSkippedOpening:true)
+    }
+
+    private func assertForestTutorialEntry(recoverSkippedOpening:Bool) async throws {
+        let directory=FileManager.default.temporaryDirectory.appendingPathComponent("tutorial-world-switch-"+UUID().uuidString)
+        let store=NativeSaveStore(directory:directory)
+        var prior=NativeBoardFactory.make(mode:.journey,board:recoverSkippedOpening ? 1:21,tutorial:true)
+        var guide=NativeTutorialState()
+        guide.active=false;guide.guideCompleted=true;guide.completionAssist=true
+        guide.encouragementAcknowledged=true;guide.collectionLessonAcknowledged=true
+        guide.comboLessonAcknowledged=true;guide.completionLessonAcknowledged=true
+        prior.tutorial=guide;prior.score=recoverSkippedOpening ? 0:423
+        var seed=NativeSaveEnvelope(settings:.init(gameSoundsEnabled:false,musicEnabled:false,hapticsEnabled:false))
+        seed.firstPlayRun=prior
+        try store.save(seed)
+        let bootstrap=try NativeBootstrap(root:NativeTestResources.root,store:store,showStudioIntro:false)
+        let host=UIViewController(),window=UIWindow(frame:CGRect(x:0,y:0,width:390,height:844))
+        window.rootViewController=host;window.makeKeyAndVisible();bootstrap.start(in:host)
+        defer {bootstrap.dispose();window.isHidden=true;window.rootViewController=nil;try? FileManager.default.removeItem(at:directory)}
+        let app=try XCTUnwrap(host.children.first as? NativeAppController)
+        try await waitUntil(timeout:20){!app.transitioning && app.home.isUserInteractionEnabled}
+        app.navigate(.world(1),interrupt:true)
+        try await waitUntil(timeout:20){app.route == .world(1) && !app.transitioning && app.world?.isReadyForInput==true}
+        app.world?.onRequest?("play",1)
+        try await waitUntil(timeout:20){app.route == .gameplay}
+        let game=try XCTUnwrap(app.children.first as? NativeGameplayViewController)
+        XCTAssertEqual(game.engine.state.board,1)
+        XCTAssertEqual(game.engine.state.score,0)
+        XCTAssertEqual(game.engine.state.tutorial?.completionLessonAcknowledged,false)
+        func labels(_ view:UIView)->[UILabel] {
+            (view as? UILabel).map{[$0]} ?? view.subviews.flatMap(labels)
+        }
+        try await waitUntil(timeout:20){
+            labels(game.view).contains{!$0.isHidden && $0.text==(recoverSkippedOpening ? "Clear the board":"Clear the board!")}
+        }
+        if recoverSkippedOpening {
+            XCTAssertEqual(game.engine.state.tutorial?.step,.stack)
+            let overlay=try XCTUnwrap(game.view.subviews.compactMap{$0 as? NativeTutorialOverlay}.first)
+            overlay.onObjectiveGotIt?()
+            try await waitUntil(timeout:20){
+                labels(game.view).contains{!$0.isHidden && $0.text=="Let’s stack!"}
+            }
+        }
+        XCTAssertFalse(try XCTUnwrap(store.load()).progression.firstPlayTutorialComplete)
+    }
+
     func testReplayForestOneUsesDiscoveredWholeWorldPoolThroughActualBootstrap() async throws {
         let directory=FileManager.default.temporaryDirectory.appendingPathComponent("journey-replay-pool-\(UUID().uuidString)")
         let store=NativeSaveStore(directory:directory)
@@ -533,6 +577,11 @@ final class NativeBootstrapTests:XCTestCase {
         XCTAssertEqual(saved.progression.arcadeStats.highScore,777)
         XCTAssertEqual(saved.progression.arcadeStats.longestCombo,8)
         XCTAssertFalse(containsWeb(app.view))
+        app.navigate(.gameplay,interrupt:true)
+        try await waitUntil(timeout:20) {app.children.first(where:{$0 is NativeGameplayViewController}) != nil}
+        let arcade=try XCTUnwrap(app.children.compactMap{$0 as? NativeGameplayViewController}.first)
+        XCTAssertEqual(arcade.engine.state.mode,.arcade)
+        XCTAssertNil(arcade.engine.state.tutorial,"Forest completion also unlocks ordinary Arcade")
     }
     func testFreshArcadeRoundCueFinishesBeforeNativeBoardEntryWithoutChangingSave() async throws {
         let directory=FileManager.default.temporaryDirectory.appendingPathComponent("native-bootstrap-round-one-\(UUID().uuidString)")

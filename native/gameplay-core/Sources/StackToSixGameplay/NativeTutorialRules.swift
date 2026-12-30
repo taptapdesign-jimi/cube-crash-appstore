@@ -6,6 +6,8 @@ public struct NativeTutorialState: Equatable, Codable, Sendable {
     public var encouragementAcknowledged: Bool?
     /// Nil keeps older in-progress tutorial saves on their existing entry path.
     public var objectiveAcknowledged: Bool?
+    /// Acknowledged lesson progress was intentionally restored on a new board.
+    public var lessonTransferred: Bool?
     /// Armed by new tutorials or a genuine guide completion after this update.
     /// Nil preserves already-completed older checkpoints without replaying copy.
     public var collectionLessonAcknowledged: Bool?
@@ -88,18 +90,22 @@ public enum NativeTutorialRules {
         }
         return cells.first { cell in guard let tile = state.tile(at:cell) else { return true }; return tile.locked || (!tile.isWild && tile.value <= 0) }
     }
-    public static func lowValue(excluding: Int? = nil, roll: Double) -> Int {
-        let weighted: [Int] = [1,1,1,1,1,2,2,2,2,2,3]
-        let pool: [Int] = weighted.filter { value in excluding == nil || value != excluding! }
+    public static func lowValue(excluding: Int? = nil, roll: Double, onesAndTwosOnly: Bool = false) -> Int {
+        let weighted = onesAndTwosOnly ? [1,2] : [1,1,1,1,1,2,2,2,2,2,3]
+        let pool = weighted.filter { $0 != excluding }
         let boundedRoll = roll.isFinite ? max(0,min(1-Double.ulpOfOne,roll)) : 0
         let index = min(pool.count-1,max(0,Int(boundedRoll*Double(pool.count))))
         return pool[index]
     }
     public static func finalChanceValue(state: NativeBoardState) -> Int? {
-        guard state.tutorial?.completionAssist == true, (state.tutorial?.finalChanceSpawnCount ?? 99) < 99 else { return nil }
+        guard state.tutorial?.completionAssist == true, state.tutorial?.done != true, (state.tutorial?.finalChanceSpawnCount ?? 99) < 99 else { return nil }
         guard !state.tiles.contains(where:{$0.isWild && !$0.pendingRemoval}) else{return nil}
         guard let highest = state.activeTiles.filter({ !$0.isWild && !$0.locked && (1...5).contains($0.value) }).max(by: { $0.value < $1.value }) else { return nil }
-        return max(1,min(5,6-highest.value))
+        return repairValue(target:highest.value,mode:state.mode)
+    }
+    static func repairValue(target:Int,mode:NativeRunMode)->Int {
+        // Arcade can build up to a matching final pair in successive rescues.
+        min(mode == .arcade ? 2 : 5,6-target)
     }
 }
 

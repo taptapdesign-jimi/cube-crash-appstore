@@ -404,15 +404,15 @@ Beach eligibility follows local Units1=Juice,2=Fishy,3=Beach Ball,4=Bottle (glob
 
 ### Arcade random from first drop — user decision 2026-10-19
 
-All active Native Arcade variants select identity using one uniform pool draw, independent of round, numbered drop, previous identity or streak. No forced opening sequence or anti-repeat reroll. Endurance/Slow Burn retain previously available identities (plain Star when unlocked, Juice, OG Magnet, OG TNT, Bottle, Cubero, Barrel), now randomly eligible from the first drop. Pure Dice/One Lucky Drop retains its original core-only pool and one-drop-per-round rule. Plain Star unlock eligibility and separate onboarding tutorial remain unchanged. This supersedes older Arcade authored-sequence decisions; preserved PWA oracle/assets stay immutable.
+All active Native Arcade variants start with one random pool draw. No forced opening sequence. The later streak cap below limits repeat eligibility. Endurance/Slow Burn retain previously available identities (plain Star when unlocked, Juice, OG Magnet, OG TNT, Bottle, Cubero, Barrel), now randomly eligible from the first drop. Pure Dice/One Lucky Drop retains its original core-only pool and one-drop-per-round rule. Plain Star unlock eligibility and separate onboarding tutorial remain unchanged. This supersedes older Arcade authored-sequence decisions; preserved PWA oracle/assets stay immutable.
 
 ### Progressive Arcade Box — user decision 2026-11-13
 
-This supersedes the older fixed Arcade eligibility list and One Lucky Drop core-only restriction. All three Arcade modes start with Cubero, Balloon, original TNT and original Magnet. Each actually discovered Journey Special joins the Box and future ordinary Arcade meter reward pool; merely opening or completing a card does not invent a discovery. The existing first-landed Journey discovery receipt is authoritative. Bottle and other Journey-only identities cannot drop before that receipt. Existing dice in saved runs are preserved. Tutorial practice retains its four Box identities; the existing first-drop Endurance Balloon trial remains within that same base pool. One Lucky Drop retains one Special per round and every variant keeps its existing charge, continuation and save-slot rules.
+This supersedes the older fixed Arcade eligibility list and One Lucky Drop core-only restriction. All three Arcade modes start with Cubero, Balloon, original TNT and original Magnet. Each actually discovered Journey Special joins the Box and future ordinary Arcade meter reward pool; merely opening or completing a card does not invent a discovery. The existing first-landed Journey discovery receipt is authoritative. Bottle and other Journey-only identities cannot drop before that receipt. Existing dice in saved runs are preserved. Tutorial practice selects randomly among its four Box identities. The Endurance Balloon trial was removed on 2026-12-30. Each Arcade mode starts with a random eligible reward. One Lucky Drop retains one Special per round and every variant keeps its existing charge, continuation and save-slot rules.
 
 Box shows only its four base dice plus discoveries, appending each new identity in durable first-discovery order without duplicates. An additive journeyDiceUnlockOrder field records that order on the same progression mutation as discovery. Old sets have no exact chronology: migration uses available introduction-board stat dates, then stable introduction order for undated entries, without granting additional dice. Future discoveries keep exact event order across save/relaunch. Fresh profiles have four Box entries. All Box grids use three columns on phone/tablet; overflowing gameplay modal content scrolls with normal cell sizes and existing visible-cell/media lifecycle ownership.
 
-Ordinary Arcade identity selection remains one random pool draw independent of round, previous die or numbered drop. Journey discoveries determine membership; display order does not bias probability. Mushroom retains its existing 5percent rarity once actually discovered. Journey world isolation, meter transactions, final reward veto, input, scoring and source assets remain unchanged.
+Ordinary Arcade identity selection uses one random pool draw. User decision 2026-12-30 caps consecutive rewards at two of the same archetype across all three Arcade modes and both device families. After two, exclude that archetype for the next draw, including its variants. Continue and round changes preserve the streak for the same run. Fresh runs start with a full eligible pool. Older pending-round saves without history resume with a fresh streak. Journey discoveries determine pool membership. Mushroom retains its existing 5percent rarity when discovered and eligible. Journey world isolation, meter transactions, final reward veto, input, scoring and source assets remain unchanged.
 
 ### Native combo grace extension — 2026-10-19
 
@@ -471,3 +471,28 @@ completion receipt suppresses all later onboarding. A single optional firstPlayR
 slot retains coherent guide checkpoints and selected Special; old saves default
 absent. The post-Special Great merge sheet is acknowledged once per guide before
 free board clearing. Original art, merge semantics and ordinary result motion stay.
+
+### First-play mode handoff — user decision 2026-12-30
+
+Switching between Arcade and Journey before the first Clean Board carries the
+current lesson and acknowledged teaching milestones. The destination constructs
+its own practice board and selects its own Special. Tile identities, practice
+score, and mode-specific transient animation owners never cross that boundary.
+Returning to the same World or Arcade resumes its exact durable checkpoint.
+Selecting a different World opens that World’s first Unit and restores the next
+lesson. A rebuilt board reoffers its Clear the Board instruction when needed. The farewell
+is shown only after a genuine tutorial board clear sets the shared completion
+flag. Either mode then enters ordinary gameplay without replaying onboarding.
+The same shared completion flag suppresses the Tap the card coach in every
+Journey World, including profiles that have only completed Arcade practice.
+
+
+### Arcade tutorial finish — user decision 2026-12-30
+
+Acknowledging the Special Bar lesson fills the meter. Only the guided carrier
+can claim that charge. It delivers the saved selection from the four tutorial
+Box identities once. The practice board earns no further Special drops after
+that delivery. The guided Special merge and completion-assist refills and
+rescues spawn only 1s and 2s. Rescues can build a final pair across multiple
+merges. Existing dice in resumed checkpoints retain their values and identities.
+Journey and regular Arcade keep their own meter and reward rules.

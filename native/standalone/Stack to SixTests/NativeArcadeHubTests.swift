@@ -60,6 +60,46 @@ final class NativeArcadeHubTests: XCTestCase {
             }
         }
     }
+    func testFirstPlayPreparationStartsOnTapAndWaitsForBothExits() async throws {
+        for size in [CGSize(width:390,height:844),CGSize(width:820,height:1180)] {
+            let assets=JimiV9Artwork(resourceRoot:NativeTestResources.root)
+            let host=UIViewController(),window=UIWindow(frame:CGRect(origin:.zero,size:size))
+            window.rootViewController=host;window.makeKeyAndVisible()
+            let view=NativeArcadeHubView(frame:host.view.bounds,assets:assets)
+            host.view.addSubview(view);view.present();view.finishEntering();view.layoutIfNeeded()
+            defer {view.onFirstPlayPreparation=nil;view.onPlayExit=nil;view.hide();window.isHidden=true}
+            var prepared=false, completed=false
+            var finishIslands:(()->Void)?
+            view.onFirstPlayPreparation={[weak view] mode,registerExit in
+                XCTAssertEqual(mode,"endurance")
+                XCTAssertNotNil(view?.subviews.first {$0.accessibilityIdentifier=="native.arcade-world-modal"})
+                prepared=true
+                registerExit {completed=true}
+                return true
+            }
+            view.onPlayExit={finishIslands=$0}
+            view.onPlay={_ in XCTFail("First play already owns the launch")}
+            view.hub.onWorld?(view.hub.worldIDs[0])
+            let modal=try XCTUnwrap(view.subviews.first {$0.accessibilityIdentifier=="native.arcade-world-modal"})
+            func playButton(_ root:UIView)->UIButton? {
+                if root.accessibilityIdentifier=="native.arcade-world-modal.play" {return root as? UIButton}
+                return root.subviews.lazy.compactMap {playButton($0)}.first
+            }
+            let play=try XCTUnwrap(playButton(modal))
+            let readyDeadline=Date().addingTimeInterval(4)
+            while !play.isEnabled,Date()<readyDeadline {try await Task.sleep(for:.milliseconds(10))}
+            XCTAssertTrue(play.isEnabled)
+            play.sendActions(for:.touchUpInside)
+            XCTAssertTrue(prepared);XCTAssertFalse(completed)
+            let exitDeadline=Date().addingTimeInterval(4)
+            while modal.superview != nil,Date()<exitDeadline {try await Task.sleep(for:.milliseconds(10))}
+            XCTAssertNil(modal.superview)
+            XCTAssertFalse(completed)
+            try XCTUnwrap(finishIslands)()
+            XCTAssertTrue(completed)
+        }
+    }
+
     func testWorldSelectionUsesMatchingModalAndCleanupRejectsStalePlay() {
         let view = make(); view.present();view.finishEntering(); view.layoutIfNeeded()
         var cues:[String]=[];view.onFeedback={cues.append($0)}

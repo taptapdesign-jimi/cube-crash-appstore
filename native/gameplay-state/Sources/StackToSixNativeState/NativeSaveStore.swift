@@ -10,9 +10,13 @@ public struct NativePendingArcadeRound: Codable, Equatable, Sendable {
     public var meterProgress: Double?
     public var lastSpecialMergeWorld: String?
     public var meterBeforeFinalGain: Double?
-    public init(round:Int,score:Int,ownerID:String?=nil,meterProgress:Double?=nil,lastSpecialMergeWorld:String?=nil,meterBeforeFinalGain:Double?=nil,longestCombo:Int?=nil) {
+    public var lastWildDropType: NativeWildArchetype?
+    public var wildDropTypeStreak: Int?
+    public init(round:Int,score:Int,ownerID:String?=nil,meterProgress:Double?=nil,lastSpecialMergeWorld:String?=nil,meterBeforeFinalGain:Double?=nil,longestCombo:Int?=nil,
+                lastWildDropType:NativeWildArchetype?=nil,wildDropTypeStreak:Int?=nil) {
         self.round=round;self.score=score;self.ownerID=ownerID;self.longestCombo=longestCombo;self.meterProgress=meterProgress
         self.lastSpecialMergeWorld=lastSpecialMergeWorld;self.meterBeforeFinalGain=meterBeforeFinalGain
+        self.lastWildDropType=lastWildDropType;self.wildDropTypeStreak=wildDropTypeStreak
     }
 }
 public struct NativeSaveEnvelope: Codable, Equatable, Sendable {
@@ -46,19 +50,100 @@ public struct NativeSaveEnvelope: Codable, Equatable, Sendable {
         set { if activeArcadeVariant == .endurance { enduranceRunSavedAt = newValue } else { arcadeVariantRunSavedAt[activeArcadeVariant.rawValue] = newValue } }
     }
     public var firstPlayRun: NativeBoardState?
-    /// An unfinished guide resumes only within the mode the player selected.
-    /// Merely browsing/preparing the other mode does not discard its checkpoint.
+    /// Resume the existing board only in the world the player selected.
     public func firstPlayDestination(requestedBoard:Int?)->Int? {
-        guard !progression.firstPlayTutorialComplete else{return requestedBoard}
-        let mode:NativeRunMode=requestedBoard == nil ? .arcade:.journey
-        if let saved=firstPlayRun,saved.mode==mode {return mode == .journey ? saved.board:nil}
-        return requestedBoard.map{(($0-1)/10)*10+1}
+        guard !progression.firstPlayTutorialComplete,let requestedBoard else{return requestedBoard}
+        let world=(requestedBoard-1)/10
+        if let saved=firstPlayRun,saved.mode == .journey,(saved.board-1)/10 == world {
+            return saved.board
+        }
+        return world*10+1
     }
     public func firstPlayCheckpoint(mode:NativeRunMode,board:Int)->NativeBoardState? {
         guard !progression.firstPlayTutorialComplete,let saved=firstPlayRun,
               saved.mode==mode,saved.board==board else{return nil}
         return saved
     }
+    /// Rebuild the next playable lesson on a destination board. The durable
+    /// checkpoint remains untouched until the destination actually mounts.
+    public func firstPlayEntryCheckpoint(mode:NativeRunMode,board:Int,columns:Int) -> NativeBoardState? {
+        guard !progression.firstPlayTutorialComplete,let saved=firstPlayRun else{return nil}
+        if hasLegacySkippedOpening(saved) {return nil}
+        if let checkpoint=firstPlayCheckpoint(mode:mode,board:board) {return checkpoint}
+        guard var tutorial=saved.tutorial,!tutorial.done,
+              tutorial.guideCompleted || tutorial.step != .stack || tutorial.objectiveAcknowledged == true else{return nil}
+        tutorial.lessonTransferred=true
+        var destination=NativeBoardFactory.make(mode:mode,board:board,columns:columns,
+            generation:saved.generation,tutorial:true)
+        let cells=NativeTutorialRules.guidedCells(columns:columns,rows:destination.rows)
+        guard let three=destination.tiles.firstIndex(where:{$0.cell==cells.three}),
+              let two=destination.tiles.firstIndex(where:{$0.cell==cells.two}),
+              let one=destination.tile(at:cells.one) else{return nil}
+        tutorial.rewardArchetype=nil;tutorial.rewardVariant=nil
+        tutorial.wildTileID=nil;tutorial.waitingForWild=false;tutorial.guidedPair=[]
+        tutorial.oneTileID=one.id;tutorial.comboLessonFastBaseline=nil;tutorial.finalChanceSpawnCount=0
+        if tutorial.guideCompleted {
+            tutorial.step = .freePlay
+            tutorial.active=false;tutorial.completionAssist=true
+            // The new board still has to be cleared. Present its existing
+            // closing instruction without replaying earlier lessons.
+            if tutorial.comboLessonAcknowledged == true {
+                tutorial.completionLessonAcknowledged=false
+            }
+        } else {
+            switch tutorial.step {
+            case .stack:
+                tutorial.guidedPair=[destination.tiles[three].id,destination.tiles[two].id]
+            case .mergeSix:
+                destination.tiles[two].value=5
+                destination.tiles[two].stackDepth=2
+                destination.tiles[three].value=0
+                destination.tiles[three].locked=true
+                destination.tiles[three].alpha=0.25
+                tutorial.guidedPair=[destination.tiles[two].id,one.id]
+            case .freePlay,.special:
+                // A delivered Special belongs to its original board. On the
+                // new board, reoffer that lesson through its own carrier.
+                if tutorial.step == .special || saved.tutorial?.waitingForWild == true {
+                    tutorial.step = .freePlay
+                    tutorial.specialBarSuccessfulActions=max(2,tutorial.specialBarSuccessfulActions ?? 0)
+                    tutorial.specialBarAcknowledged=true
+                    destination.wildMeter=1
+                } else {
+                    destination.wildMeter=saved.wildMeter
+                }
+            }
+        }
+        destination.tutorial=tutorial
+        return destination
+    }
+
+    // Older builds could save the last lesson on an untouched opening layout.
+    // New transfers carry provenance so a valid handoff can also resume at zero.
+    private func hasLegacySkippedOpening(_ checkpoint:NativeBoardState) -> Bool {
+        guard checkpoint.mode == .journey, checkpoint.score == 0,
+              checkpoint.tutorial?.lessonTransferred != true,
+              checkpoint.tutorial?.guideCompleted == true,
+              checkpoint.tutorial?.comboLessonAcknowledged == true else{return false}
+        let opening=NativeBoardFactory.make(mode:checkpoint.mode,board:checkpoint.board,
+            columns:checkpoint.columns,rows:checkpoint.rows,tutorial:true)
+        return checkpoint.moves == opening.moves && checkpoint.tiles.count == opening.tiles.count &&
+            opening.tiles.allSatisfy { tile in
+                guard let saved=checkpoint.tile(at:tile.cell) else{return false}
+                return saved.value == tile.value && saved.locked == tile.locked && !saved.isWild
+            }
+    }
+
+    /// The same durable completion receipt gates both first-play destinations.
+    @discardableResult public mutating func completeFirstPlayTutorial(on state:NativeBoardState,clean:Bool) -> Bool {
+        guard clean,!progression.firstPlayTutorialComplete,let tutorial=state.tutorial,
+              tutorial.guideCompleted,state.mode != .arcade || tutorial.requiresResultCompletion else{return false}
+        progression.firstPlayTutorialComplete=true
+        firstPlayRun=nil
+        progression.enqueueTutorialFarewell()
+        return true
+    }
+
     public var importedHybrid: Bool
     public init(settings: NativeSettingsPreferences = .init(), progression: NativeProgressionState = .init(), journeyRuns: [Int: NativeBoardState] = [:], arcadeRun: NativeBoardState? = nil, importedHybrid: Bool = false) {
         self.settings = settings; self.progression = progression; self.journeyRuns = journeyRuns; self.enduranceRun = arcadeRun; self.importedHybrid = importedHybrid

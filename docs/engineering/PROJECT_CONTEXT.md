@@ -74,12 +74,12 @@ resume pending Combo on launch;missing legacy HUD-reveal receipts can recover
 only while the Combo lesson is explicitly pending. Legacy skipped/completed
 lessons remain quiet;legacy missing collection receipt keeps its six-move fallback.
 
-Native Arcade tutorial Box policy (user2026-11-13): every Special deal throughout
-practice uses only Cubero (`star/cubero`), Balloon (`juice/baloon`), original TNT
-or original Magnet, uniformly. This includes the selected guided reward and later
-completion-assist meter drops, in every selected Arcade variant. Older invalid
-selected tutorial rewards are reselected on resume; valid selections stay fixed.
-Ordinary Arcade and Journey pools, already spawned dice and asset bytes stay intact.
+Native Arcade tutorial Box policy (updated 2026-12-30): when the Special Bar
+lesson is acknowledged, the bar reaches full charge. The existing guided
+carrier delivers one selected Special from Cubero, Balloon, original TNT or
+original Magnet. The practice bar earns no further rewards after that die.
+The guided Special merge and the rest of the practice clear generate only
+ones and twos. Older saved dice stay on the board.
 
 ## Native-first main decision (2026-10-07)
 
@@ -326,7 +326,7 @@ See GAMEPLAY_KING_CONTRACT.md for the current contract.
 - Journey hub/world screens: `collectibles-manager.ts` and `journey-boards-manager.ts`.
 - Journey motion contract: [`JOURNEY_ANIMATION_CONTRACT.md`](JOURNEY_ANIMATION_CONTRACT.md).
 - Physical iOS performance workflow: [`IOS_LIVE_PERFORMANCE_INVESTIGATION.md`](IOS_LIVE_PERFORMANCE_INVESTIGATION.md).
-- Native debugging workflow (user decision 2026-10-19): [`LIVE_DEBUG_WORKFLOW.md`](LIVE_DEBUG_WORKFLOW.md). All Native fixes and reviews use the dedicated `Jimi 2026 QA iPhone 13` Simulator (`1018BE2D-491B-465F-8F75-3E5BEB38C22A`); no web checks or web approval. For live phone captures, say **KRENI** only after the exact app console is connected and retain all problem markers until **GOTOVO**. Physical installation remains separately authorized and preserves saves.
+- Native debugging workflow (user decision 2026-10-19): [`LIVE_DEBUG_WORKFLOW.md`](LIVE_DEBUG_WORKFLOW.md). Native review uses the single active iPhone Simulator specified in `AGENTS.md`. The current preview is `Stack to Six Release · iPhone 13`; all other Simulators stay shut down (user decision 2026-12-30). For live phone captures, say **KRENI** only after the exact app console is connected and retain all problem markers until **GOTOVO**. Physical installation remains separately authorized and preserves saves.
 
 Journey Worlds hub and an individual Journey world are different surfaces. Every Journey Worlds hub entry starts at the absolute top, including returns from Forest/Beach/Area 55; the user scrolls the hub manually from there. Auto-scroll to an active interim card belongs only to individual Forest/Beach/Area 55 screens.
 

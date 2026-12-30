@@ -659,10 +659,23 @@ public final class NativeGameplayEngine {
     public let sourceMathRandom:NativeSourceMathRandomStream?
     private var randomChoices: [Double]
     private let rewardPicker: ((NativeBoardState, Double, () -> Double) -> NativeWildRewardChoice?)?
+    private var arcadeTutorial: NativeTutorialState? {
+        guard state.mode == .arcade,let tutorial=state.tutorial,!tutorial.done else{return nil}
+        return tutorial
+    }
+    private var easyArcadeTutorialFinish: Bool {
+        guard let tutorial=arcadeTutorial else{return false}
+        return tutorial.step == .special || tutorial.completionAssist
+    }
     private var meterDropAllowed: Bool {
-        state.effectiveArcadeVariant != .pureDice || !state.luckyDropUsed
+        if let tutorial=arcadeTutorial {return tutorial.active && tutorial.waitingForWild && tutorial.step == .freePlay}
+        return state.effectiveArcadeVariant != .pureDice || !state.luckyDropUsed
+    }
+    public var meterRewardReady: Bool {
+        meterDropAllowed && NativeWildMeterRules.isReady(state.wildMeter)
     }
     private var arcadeChargeMultiplier: Double {
+        if let tutorial=arcadeTutorial {return tutorial.active && tutorial.step != .special ? 1:0}
         guard meterDropAllowed else { return 0 }
         let variant = state.effectiveArcadeVariant
         // The first-play tutorial retains its authored guide and assist milestones.
@@ -676,7 +689,9 @@ public final class NativeGameplayEngine {
         return variant.meterMultiplier * chargeScale
     }
     private func consumeMeterCharge() {
-        if state.effectiveArcadeVariant == .pureDice {
+        if arcadeTutorial != nil {
+            state.wildMeter = 0
+        } else if state.effectiveArcadeVariant == .pureDice {
             state.luckyDropUsed = true
             state.wildMeter = 0
         } else {
@@ -847,7 +862,7 @@ public final class NativeGameplayEngine {
         if state.terminal == nil && directWildSpawnPhase != nil {return NativeResolution(.wait,reason:"direct_wild_spawn_continuation_pending")}
         if state.terminal == nil && (pendingOrdinaryStack != nil || pendingOrdinarySix != nil || !pendingOrdinaryPostchecks.isEmpty) { return NativeResolution(.wait,reason:"ordinary_mutation_pending") }
         if state.terminal == nil && !pendingMeterRewards.isEmpty { return NativeResolution(.wait,reason:"captured_meter_reward_pending") }
-        if meterDropAllowed && state.terminal == nil && state.wildMeter >= 1-0.000001 && !flags.isWaiting { return NativeResolution(.wait,reason:"wild_continuation_pending") }
+        if meterRewardReady && state.terminal == nil && !flags.isWaiting { return NativeResolution(.wait,reason:"wild_continuation_pending") }
         let resolution = NativeGameplayResolver.resolve(state: state, flags: resolutionRuntimeFlags)
         if resolution.kind == .fail && state.tutorial?.completionAssist == true { return NativeResolution(.wait,reason:"tutorial_final_chance_pending") }
         return resolution
@@ -963,7 +978,7 @@ public final class NativeGameplayEngine {
         let arcadeStage = max(1, state.stage)
         let arcadeMeterMultiplier: Double = state.mode != .arcade ? 1 : arcadeStage == 1 ? 1.15 : arcadeStage == 2 ? 1 : arcadeStage == 3 ? 0.9 : arcadeStage == 4 ? 0.8 : arcadeStage < 8 ? 0.7 : 0.6
         let meterIncrement = (effectiveSum == 6 ? 0.22 : 0.10) * (state.wildSpawnCount >= 2 ? 0.6 : 1) * arcadeMeterMultiplier * (state.tutorial?.meterMultiplier ?? 1) * arcadeChargeMultiplier
-        if pendingSpecial == nil && !final.isFinalMerge && state.wildMeter + meterIncrement >= 1 - 0.000001 && rewardPicker == nil && state.tutorial?.waitingForWild != true && state.tutorial?.specialBarDefersReward != true { return rejected("native_wild_meter_spawn_pending") }
+        if meterDropAllowed && pendingSpecial == nil && !final.isFinalMerge && state.wildMeter + meterIncrement >= 1 - 0.000001 && rewardPicker == nil && state.tutorial?.waitingForWild != true && state.tutorial?.specialBarDefersReward != true { return rejected("native_wild_meter_spawn_pending") }
         if stagedDirectWildMoves && !committingDirectWild,let gameplayArchetype,
            final.isFinalMerge || gameplayArchetype == .star || gameplayArchetype == .juice || sourceMagnetWithoutPull {
             return stageDirectWild(source:source,destination:destination,archetype:gameplayArchetype,pointerID:pointerID,now:now,isFinal:final.isFinalMerge,sourceEntryFinalSnapshot:sourceDirectEntrySnapshot)
@@ -1356,7 +1371,7 @@ public final class NativeGameplayEngine {
             }
             targets=selected
         }
-        let replacementValues = archetype == .tnt ? NativeTntRules.replacementValues(targets:targets,random:{ self.nextRandom() }) : []
+        let replacementValues = archetype == .tnt ? NativeTntRules.replacementValues(targets:targets,maximumValue:easyArcadeTutorialFinish ? 2:5,random:{ self.nextRandom() }) : []
         specialSequence &+= 1
         state.revision &+= 1
         var plan = NativeSpecialMovePlan(id:"native-special:\(state.generation):\(specialSequence)",generation:state.generation,revision:state.revision,archetype:archetype,variant:variant,source:source,destination:destination,targets:targets,replacementValues:replacementValues)
@@ -1456,7 +1471,7 @@ public final class NativeGameplayEngine {
             targets = pendingLaserShots.compactMap{byID[$0.tileID]}
         }
         let values = sourceTntBonusValuesAtImpact && initial.variant==nil ? []:
-            NativeTntRules.replacementValues(targets:targets,random:{ self.nextRandom() })
+            NativeTntRules.replacementValues(targets:targets,maximumValue:easyArcadeTutorialFinish ? 2:5,random:{ self.nextRandom() })
         var plan = NativeSpecialMovePlan(id:initial.id,generation:initial.generation,revision:initial.revision,archetype:initial.archetype,variant:initial.variant,source:initial.source,destination:initial.destination,targets:targets,replacementValues:values)
         plan.sourceStarOrbitCapture=initial.sourceStarOrbitCapture
         pendingSpecial = plan; tntTargetsReserved = true
@@ -1493,7 +1508,7 @@ public final class NativeGameplayEngine {
             guard sourceTntMain80Enabled,let math=sourceMathRandom,plan.replacementValues.count==specialImpactIndex else{return rejected("source_tnt_bonus_value_not_ready")}
             let captured=state,capturedFlags=flags,capturedLocks=locks,impact=specialImpactIndex,original=plan
             var validDraw=false
-            let value=NativeTntRules.replacementValue(oldValue:target.value,used:plan.replacementValues,random:{
+            let value=NativeTntRules.replacementValue(oldValue:target.value,used:plan.replacementValues,maximumValue:easyArcadeTutorialFinish ? 2:5,random:{
                 let roll=self.nextRandom();validDraw=roll.isFinite && roll>=0 && roll<1;return roll
             })
             guard validDraw,state==captured,flags==capturedFlags,locks==capturedLocks,pendingSpecial==original,
@@ -1577,7 +1592,7 @@ public final class NativeGameplayEngine {
             }
         }
         guard !refused,validBefore() else{return rejected("source_magnet_lazy_draw_retired")}
-        let values=NativeMagnetRules.forcedReplacementValues(count:count,random:draw)
+        let values=magnetReplacementValues(count:count,random:draw)
         guard !refused,validBefore(),values.count==count else{return rejected("source_magnet_lazy_values_retired")}
         let slots=zip(cells,values).enumerated().map{NativeSourceMagnetLazySlot(index:$0.offset,cell:$0.element.0,forcedValue:$0.element.1)}
         state=proposed
@@ -1724,7 +1739,7 @@ public final class NativeGameplayEngine {
         guard filtered.count >= plan.targets.count else { state = before; randomChoices = choices; return rejected("magnet_replacement_cells_unavailable") }
         let spawnCells = Array(filtered.prefix(plan.targets.count))
         let reserved = Array(filtered.dropFirst(plan.targets.count).prefix(6))
-        let values = NativeMagnetRules.forcedReplacementValues(count:plan.targets.count,random:{ self.nextRandom() })
+        let values = magnetReplacementValues(count:plan.targets.count,random:{ self.nextRandom() })
         let replacements = zip(spawnCells,values).map { freshTile(cell:$0.0,value:$0.1) }
         let avoiding = plan.source.isWild ? plan.destination.value : plan.source.value
         let survivor = freshTile(cell:plan.destination.cell,value:randomValue(excluding:avoiding))
@@ -1876,7 +1891,7 @@ public final class NativeGameplayEngine {
         func valid()->Bool {let accepted=sourceCurrent();return accepted && state==captured && pendingSourceMagnetFallback==plan && pendingSourceMagnetFallbackOpen==nil && sourceMagnetFallbackIndex==index}
         guard valid() else{return nil};let roll=sourceRandom()
         guard valid(),roll.isFinite,roll>=0,roll<1 else{return nil}
-        let value=1+Int(floor(roll*3)),cell=plan.cells[index],old=state.tile(at:cell)
+        let value=1+Int(floor(roll * (easyArcadeTutorialFinish ? 2:3))),cell=plan.cells[index],old=state.tile(at:cell)
         let skipped=old.map{!$0.locked && ($0.value>0 || $0.isWild)} ?? false
         var holder:NativeTile?,removed:String?,created=false
         if !skipped {
@@ -2016,7 +2031,7 @@ public final class NativeGameplayEngine {
         let reserved = Set([three.id,two.id,one.id])
         let ordered = state.tiles.filter { !reserved.contains($0.id) }.sorted { $0.cell.row != $1.cell.row ? $0.cell.row < $1.cell.row : $0.cell.column < $1.cell.column }
         for (offset,tile) in ordered.enumerated() where !tile.isWild && tile.value > 0 {
-            if let index = state.tiles.firstIndex(where: { $0.id == tile.id }) { state.tiles[index].value = offset % 11 == 10 ? 3 : offset % 2 + 1; state.tiles[index].stackDepth = 1 }
+            if let index = state.tiles.firstIndex(where: { $0.id == tile.id }) { state.tiles[index].value = state.mode != .arcade && offset % 11 == 10 ? 3 : offset % 2 + 1; state.tiles[index].stackDepth = 1 }
         }
         for (tile,value) in [(three,3),(two,2),(one,1)] {
             if let index = state.tiles.firstIndex(where: { $0.id == tile.id }) { state.tiles[index].value = value; state.tiles[index].locked = false; state.tiles[index].visible = true; state.tiles[index].alpha = 1; state.tiles[index].stackDepth = 1; state.tiles[index].archetype = nil; state.tiles[index].variant = nil }
@@ -2062,6 +2077,7 @@ public final class NativeGameplayEngine {
         guard state.tutorial?.active==true,state.tutorial?.step == .freePlay,
             state.tutorial?.waitingForWild==false else{return rejected("tutorial_special_bar_not_ready")}
         state.tutorial?.specialBarAcknowledged = true
+        if arcadeTutorial != nil {state.wildMeter=1}
         return NativeMoveResult(accepted:true,state:state,events:[],resolution:resolve())
     }
     /// Source calls after actual CTA exit/restore, before sheet340; default
@@ -2075,6 +2091,7 @@ public final class NativeGameplayEngine {
             sourceTutorialWildReservation = .init(ownerID:ownerID,generation:state.generation,cell:cell)
         }
         state.tutorial?.waitingForWild = true
+        if arcadeTutorial != nil {state.wildMeter=1}
         return NativeMoveResult(accepted:true,state:state,events:[],resolution:resolve())
     }
     private var sourceTutorialDestroyedIDs:Set<String>{Set(noMovesTileRuntime.compactMap{$0.value.destroyed ? $0.key:nil})}
@@ -2148,6 +2165,7 @@ public final class NativeGameplayEngine {
             tutorial.active = false; tutorial.guideCompleted = true; tutorial.completionAssist = true; tutorial.guidedPair = []
         }
         state.tutorial = tutorial
+        if arcadeTutorial?.guideCompleted == true {state.wildMeter=0}
     }
     /// Called after the captured Source fourth pointer/sheet exit and board
     /// restore. Requires the canonical preparation owner and a genuine fourth
@@ -2164,6 +2182,7 @@ public final class NativeGameplayEngine {
         if state.tutorial?.collectionLessonAcknowledged == nil {state.tutorial?.collectionLessonAcknowledged=false}
         state.tutorial?.active=false;state.tutorial?.guideCompleted=true;state.tutorial?.completionAssist=true;state.tutorial?.guidedPair=[]
         sourceTutorialFourthPreparation=nil
+        if arcadeTutorial != nil {state.wildMeter=0}
         return NativeMoveResult(accepted:true,state:state,events:[],resolution:resolve())
     }
     /// Result acknowledgement is scoped to a tutorial run that actually completed its guide.
@@ -2319,7 +2338,7 @@ public final class NativeGameplayEngine {
     }
     public func claimMeterReward() -> NativeMoveResult {claimMeterReward(sourceQueueOwned:false)}
     private func claimMeterReward(sourceQueueOwned:Bool)->NativeMoveResult {
-        guard meterDropAllowed else { return rejected("one_lucky_drop_already_used") }
+        guard meterDropAllowed else { return rejected(arcadeTutorial == nil ? "one_lucky_drop_already_used":"tutorial_reward_not_pending") }
         guard state.tutorial?.specialBarDefersReward != true else { return rejected("tutorial_special_bar_reward_deferred") }
         // Only the captured queue's own progress writer is excluded. Every
         // independent mutation/end-game owner remains a claim veto.
@@ -2376,8 +2395,15 @@ public final class NativeGameplayEngine {
         z ^= z >> 31
         return Double(z >> 11) / 9007199254740992
     }
+    private func magnetReplacementValues(count:Int,random:()->Double)->[Int] {
+        let easyFinish=easyArcadeTutorialFinish
+        let values=NativeMagnetRules.forcedReplacementValues(count:count,random:random)
+        return easyFinish ? values.map{min(2,$0)} : values
+    }
     private func randomValue(excluding: Int? = nil) -> Int {
-        if state.tutorial?.usesLowValues == true { return NativeTutorialRules.lowValue(excluding:excluding,roll:nextRandom()) }
+        if state.tutorial?.usesLowValues == true {
+            return NativeTutorialRules.lowValue(excluding:excluding,roll:nextRandom(),onesAndTwosOnly:arcadeTutorial != nil)
+        }
         let pool = (1...5).filter { $0 != excluding }
         let stageInWorld = ((max(1, state.board) - 1) % 10) + 1
         let bias = state.mode == .arcade ? max(0, 0.5 - Double(max(1, state.stage) - 1) * 0.05) : stageInWorld <= 3 ? 0.75 : stageInWorld <= 6 ? 0.4 : 0
@@ -4193,7 +4219,7 @@ extension NativeGameplayEngine {
         var result=NativeNoMovesCandidateOwner.Guard(initialSignature:initial,currentSignature:sourceGameplaySignature.key)
         result.freshEndgameType = fresh.kind == .fail ? "stuck" : fresh.kind == .complete ? "clean":"continue"
         result.freshCheckFailed = !state.validationIssues(allowSourceDetachedGridReferences:sourceTutorialSubsequentPresentationEnabled).isEmpty
-        result.wildContinuation=sourceMeterSpawnInProgress || (meterDropAllowed && state.wildMeter>=1-0.000001) || flags.wildSpawnInProgress || sourceSaveRuntime.wildSpawnInProgress || sourceWildRetryPending || sourceSaveRuntime.wildDropInProgress
+        result.wildContinuation=sourceMeterSpawnInProgress || meterRewardReady || flags.wildSpawnInProgress || sourceSaveRuntime.wildSpawnInProgress || sourceWildRetryPending || sourceSaveRuntime.wildDropInProgress
         result.gameplayTransaction=hasPendingSourceOrdinaryStackFace || sourceMeterSpawnInProgress || flags.wildSpawnInProgress || flags.merge6SpawnInProgress || flags.wildMagnetPullInProgress || sourceSaveRuntime.wildSpawnInProgress || sourceSaveRuntime.merge6SpawnInProgress || sourceSaveRuntime.wildMagnetPullInProgress || sourceSaveRuntime.specialTransactionActive || sourceSaveRuntime.regularHandoffActive || pendingOrdinaryStack != nil || pendingOrdinarySix != nil || directWildSpawnPhase != nil || pendingSpecial != nil || (pendingDirectWild != nil && !directWildGameplayCommitted)
         result.activeDrag=drag != nil || sourceSaveRuntime.activeDrag
         result.endgameGuard=flags.endgameGuardActive
@@ -4765,7 +4791,7 @@ extension NativeGameplayEngine {
         return nil
     }
     public func meterSourceQueuePermission(environment e:NativeSourceMeterQueueEnvironment)->NativeWildMeterRules.Permission {
-        guard meterDropAllowed else{return .init(.block,"one-lucky-drop-already-used")}
+        guard meterDropAllowed else{return .init(.block,arcadeTutorial == nil ? "one-lucky-drop-already-used":"tutorial-reward-not-pending")}
         guard e.generation==state.generation else{return .init(.block,"obsolete-generation")}
         guard state.tutorial?.specialBarDefersReward != true else{return .init(.block,"tutorial-special-bar")}
         guard state.tiles.allSatisfy({tile in e.tiles.filter{$0.tileID==tile.id}.count==1}) else{return .init(.block,"source-meter-markers-unavailable")}
@@ -4835,7 +4861,7 @@ extension NativeGameplayEngine {
         let cell=cells[min(cells.count-1,Int(roll*Double(cells.count)))]
         let replaced=state.tiles.filter{$0.cell==cell};state.tiles.removeAll{$0.cell==cell}
         state.removeSourceGridOwner(at:cell)
-        let tile=freshTile(cell:cell,value:max(1,min(5,6-target.value)))
+        let tile=freshTile(cell:cell,value:NativeTutorialRules.repairValue(target:target.value,mode:state.mode))
         state.tiles.append(tile);state.tutorial?.finalChanceSpawnCount+=1;state.revision &+= 1
         noMovesSignature=nil
         return NativeMoveResult(accepted:true,state:state,

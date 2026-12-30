@@ -1,3 +1,512 @@
+## 2026-12-30 · Final version checkpoint
+
+The `final-version` checkpoint captures the Native source delivered to the
+wired iPad, the current App Store materials with both approved preview
+masters, and the privacy site updates. The preview masters and stereo mix
+match their recorded SHA-256 checksums. Three raw screen captures exceed
+GitHub's per-file limit and remain local.
+
+## 2026-12-30 · Wired iPad Release delivery
+
+Built the complete current working tree with the standalone Stack to Six
+Release scheme, which disables the in-game DEV tools. The signed app includes
+the Settings story spelling update. The Native target audit, compiled app
+audit, and deep strict signature verification passed. Installed over the
+existing Native app on the wired physical iPad (A16) and launched normally.
+Both canonical saves were backed up and matched byte for byte immediately
+after install. A later primary-save comparison showed only a timestamp update
+and reordering of the same earned Journey dice in two checkpoints. CoreDevice
+confirmed launch from the updated app bundle. Evidence: `/tmp/sts-ipad-current-build.log` and
+`/tmp/sts-ipad-current/deploy.log`.
+
+## 2026-12-30 · Settings story spelling
+
+The Native Settings story now displays Igor “Jimi” Ivankovic. Native target
+audit, fast QA and full QA passed (4,011 tests and KING 330). The web QA
+build skipped Native bundle sync. The full working-tree Debug build installed over
+the existing app on Stack to Six Release · iPhone 13 and launched as PID 2619.
+Both save hashes matched at install, and SpringBoard reported the ringer
+muted. Opened The story in Settings and verified the spelling visually.
+Evidence: `/tmp/sts-settings-story.png` and `/tmp/sts-settings-build.log`.
+
+## 2026-12-30 · iPad portrait cold startup
+
+The retained iPad A16 Release Simulator reproduced the rotation prompt with
+device orientation unknown and the window scene already in portrait. The startup
+gate now uses the scene for unknown or flat device readings and only mounts
+the prompt when it has a sideways or upside-down reading. Window layout and
+rotation completion retry pending admission. Upright startup locks portrait and
+starts the Native preloader without the former fixed 500 ms wait.
+
+Verified on the retained iPad A16 Release Simulator. Portrait cold launch
+reached Home. Landscape cold launch displayed the prompt and turning upright
+reached Home in the same process (PID 82813). Both save hashes matched through
+the tests. The Release Simulator build passed strict signing and the
+2,869-file asset audit. The later shared Release preview also logged portrait
+admission (PID 83499). Physical iPad behavior awaits verification.
+Five focused Native tests, the Native target audit and full QA passed
+(4,011 tests and KING 330). The web QA build skipped Native bundle sync.
+The complete working-tree Debug build installed over both retained saves
+on Jimi QA iPhone 13 and launched normally as PID 85648. The Debug
+executable and dylib matched the built app. SpringBoard reported Silent Mode
+On after the iPhone boot. The iPad reported Silent Mode Off, and its
+Control Center exposed no mute control. The iPad Release preview is
+foregrounded at Home.
+Evidence: `/tmp/sts-portrait-fix-review.log` and the matching PNG captures.
+
+## 2026-12-30 · Forest first-play routing correction
+
+The iPhone Release save had an unfinished Area 55 Unit 21 checkpoint at score
+423 with every lesson sheet acknowledged. Selecting Forest resumed that board.
+First-play now resumes the exact checkpoint only within the selected world.
+Switching worlds opens that world's first Unit, retains shared lesson progress,
+and reoffers the Clear the board instruction when the lessons were already
+acknowledged. A fresh profile still enters the normal ordered tutorial.
+
+Eight Native contextual save tests, the Native target audit, and the mounted
+Forest card regression passed. The mounted test reproduced the Area 55
+checkpoint, reached Forest 1 at score zero, and found the Clear the board sheet.
+Both reduced Release Simulator apps match the verified signed candidate
+(2,869 audited assets). Existing save hashes matched before and after install.
+The iPhone 13 and iPad A16 launched successfully. Full deterministic QA
+passed (4,011 tests and 330 KING tests). The original-tree Debug build also
+installed over both retained saves and launched on the dedicated Jimi QA
+iPhone. The iPad Release app remains installed, with the iPhone Release review
+given priority in the Simulator window.
+
+## 2026-12-30 · Shared first-play lesson progress
+
+Arcade and Journey now reconstruct the next playable tutorial lesson on the
+other mode’s board and keep acknowledged lessons. Board, score, tile IDs and
+the selected Special are local to the destination. A pending Special lesson
+reoffers the destination’s own reward. Same-mode Continue retains its exact
+checkpoint. Only a genuine Clean Board completes onboarding globally. The
+final sheet now tells players to clear all dice to finish, and an older early
+farewell is hidden while first play is incomplete.
+
+Seven Native save-state tests and the Native target audit passed. Both reduced
+Release Simulator reviews were updated over their existing saves. The iPad
+retained the exact signed candidate (PID 71735). A simultaneous iPhone preview
+refresh installed a different binary that contains the same first-play policy.
+Mounted Arcade Clean Board completion, mode switching in both directions,
+relaunch, and suppression of a legacy early farewell passed. The mounted
+Journey fixture timed out opening the reward or result before it could exercise
+the completion commit. Save-state coverage for the shared commit passed for
+both Arcade and Journey. Full deterministic QA passed (4,011 tests and KING
+330). The complete original-tree Debug build was installed over the retained
+iPhone 13 Simulator and launched normally as PID 75617. Both save hashes
+matched at install and SpringBoard reported Silent Mode On.
+Evidence: `/tmp/sts-shared-firstplay-*.log`. Device archive and physical
+installs were not changed.
+
+## 2026-12-30 · Wooden dice drag on one renderer
+
+During ordinary drag the existing SpriteKit wooden face, stack depth,
+pickup tilt and shadow paint together. SceneKit presents the donor only
+during committed merge contact. Between real samples the existing render
+callback can move the face and shadow ahead together by up to six points.
+The lead expires within 42 ms and clears before hit testing or release.
+Reduce Motion disables the lead. Updated the mounted four-on-one fixture
+for visibility and presentation offset cleanup; syntax checked, not run.
+
+Reduced Release Simulator build (Swift -Onone), Native audit, strict
+signature and all 2,869 packaged assets passed. Installed on the current
+Release iPhone 13 Simulator with matching pre/post canonical save hashes.
+Arcade review advanced the normal save through its guidance and test moves.
+Three scripted drags showed ~60 steady scene callbacks/s. A five-second
+display capture showed all 60 frames/s changing in the held-die region for
+four full seconds. The paired trace showed 60–61 visual position changes
+against 38 touch move paints per second in clean steady windows. Pickup
+and release still show intermittent long gaps. Normal launch PID 73785,
+diagnostics off, actual Silent Mode On.
+
+KING 330 passed. Full QA passed all gates except four disk-space test
+failures in the Special archetype audit suite; all four passed on focused
+retry after build cleanup. Web dist rebuilt with native sync disabled.
+Physical device and App Store archive untouched. Sustained Simulator motion
+improved; full pickup/release and physical pacing still need verification.
+Evidence: `/tmp/sts-wood-drag-v2-{trace,deploy,full,storage-retry}.log` and
+`/tmp/sts-wood-drag-v2-display.mp4`.
+
+## 2026-12-30 · 3D drag overlay translation and Release retest
+
+The held ordinary die now moves the existing SceneKit overlay by its center.
+Drawable bounds, camera projection and donor visibility are only written
+when their values change. The same mesh, tilt and SpriteKit shadow remain
+visible. Mirrored the precise source change into the reduced Release project.
+
+Native target audit, KING 330, reduced Release Simulator build, strict
+signature and all 2,869 packaged asset checks passed. Installed on the
+existing Release iPhone 13 Simulator with matching pre/post save hashes.
+Two Arcade test drags still show about 60 steady scene callbacks/s but only
+33–38 move paints/s and around 50 ms worst gaps in the pickup windows.
+This experiment did not demonstrate improved drag pacing. Test play advanced
+the Arcade save. Relaunched normally with diagnostics off as PID 69284;
+actual Silent Mode On. No physical install or App Store archive change.
+Evidence: `/tmp/sts-wood-drag-{build,deploy,after,full}.log`.
+
+## 2026-12-30 · Release iPhone 13 Simulator drag measurement
+
+Measured two scripted five-second drags of ordinary dice in Arcade Endurance
+on the installed reduced Release Simulator preview (build 1, Swift -Onone).
+The steady SpriteKit callback rate was approximately 60/s across eight full
+drag windows, with worst gaps of 18–20 ms. Drag starts had a 33–42 ms gap while
+targeting 60. The app received and painted roughly 31–38 move events/s during
+the steady drag, even when synthetic mouse input was sent at 60 and 120 Hz.
+The first drop advanced the Arcade checkpoint during normal gameplay.
+Raw evidence: `/tmp/sts-drag-cadence.log`. Instruments Animation Hitches was
+unavailable on Simulator, so these are scene callbacks and touch updates.
+Relaunched the installed preview with diagnostics off. No rebuild or physical
+install. Physical drag pacing on the optimized App Store candidate remains
+NEEDS PHYSICAL TEST.
+
+## 2026-12-30 · Special detail paper through modal flips
+
+All Box and Backpack Special details keep the original static artwork and
+paper visible during their perspective enter and exit. The selected live
+SpriteKit preview and its shadows are shown only after the card settles and
+artwork is ready. This removes the drawable backing from the flip while
+retaining settled animation and the established transition timing. Audited
+the shared paper paths, including Exit Game, score, Arcade selection,
+Privacy, and creator modals. Those do not embed this live dice surface.
+
+Full QA passed (4,011 tests and KING 330), as did the reduced Release
+Simulator build and 2,869-file inventory. Installed over both review profiles with matching save hashes and launched
+iPhone 13 as PID 67647 and iPad A16 as PID 67773. Updated the Cubero lifecycle
+regression and syntax-checked it. A mounted visual pass of every modal is
+still open. No device archive or physical install was changed.
+Evidence: `/tmp/sts-modal-paper-*.log`.
+
+## 2026-12-30 · Both Release review simulators reset to first play
+
+At user request, backed up and removed the two review simulator profiles.
+Relaunched iPhone 13 as PID 66321 and iPad A16 as PID 66334. Verified both
+new profiles report the first-play tutorial as incomplete with no checkpoint.
+The iPad window is foregrounded. Backup:
+`~/Library/Application Support/StackToSixSimulatorBackups/release-first-play-both-20261230.VUhdBC`.
+
+## 2026-12-30 · Cubero tutorial idle highlight follows painted frame
+
+When Cubero updates its idle pose, its existing tutorial gold mask now
+copies the exact same texture, size and anchor before rendering. The pulse
+still owns opacity. The change adds no sprite, timer or asset and preserves
+the existing idle motion. Added a mounted Cubero texture-swap regression
+and syntax-checked it. Copied the fix to the reduced Xcode release project.
+
+Native source audit, full QA (4,011 tests and KING 330), reduced Release
+Simulator build, strict signature and the 2,869-file inventory passed. Both review apps installed over their prior
+copies with matching saves. iPhone 13 launched as PID 65811 and iPad A16 as
+PID 65850. No profile reset or physical install. Cubero's visual playback
+awaits a fresh pass through the tutorial. Evidence: `/tmp/sts-cubero-mask-*.log`.
+
+## 2026-12-30 · Fresh iPad A16 tutorial review
+
+At the user’s request, moved both existing save files from the isolated iPad
+A16 Release review simulator to
+`~/Library/Application Support/StackToSixSimulatorBackups/arcade-first-play-ipad-20261230.c7jF1T`.
+Launched the updated app as PID 64779 and confirmed a new profile with the
+tutorial incomplete and no checkpoint. Left the iPad Simulator foregrounded.
+iPhone and physical-device profiles were not reset.
+
+## 2026-12-30 · First-play Arcade entry preparation overlaps exit
+
+Start first-play Arcade board texture and graphics-pipeline preparation at
+accepted Play. The existing modal and hub exits still both finish before
+gameplay mounts, and readiness remains mandatory. Ordinary Arcade, Journey,
+tutorial dice motion and device-specific geometry keep their existing paths.
+Copied the scoped change and regression test to the reduced release project.
+
+Native source and full QA passed (4,011 tests and KING 330). The reduced Release Simulator build
+passed signing and the 2,869-file inventory. Installed over the two review
+apps with matching save hashes and launched iPhone 13 as PID 64487 and iPad A16
+as PID 64525. Existing archive and physical devices were not updated. The
+new mounted test was syntax-checked only. Exact first-play timing and
+physical fluidity remain unmeasured. Evidence: `/tmp/sts-arcade-flow-*.log`.
+
+## 2026-12-30 · Arcade Special streak capped at two
+
+The shared Native Arcade reward policy keeps the first draw fully random and
+excludes the last archetype only after two consecutive drops. Variants share
+their archetype's streak (including TNT and Barrel). Both round-continuation
+routes carry streak history, and pending saves use optional fields for legacy
+compatibility. The authored onboarding path and Journey policy are unchanged.
+
+Copied the changed Swift source and oracle test to the separate reduced release
+project. Eleven focused Native tests, the Native source audit and full QA
+(4,011 tests and gameplay KING 330) passed. The reduced Release Simulator build passed strict signing and the
+2,869-file asset audit and launched over both review installations (iPhone 13
+PID 62552 and iPad A16 PID 62581). Pre/post-install save hashes matched on both.
+The retained original-tree Debug build hit host storage limits before install.
+The existing device archive predates this rule. No physical install or upload.
+Evidence: `/tmp/sts-arcade-cap-*.log`.
+
+## 2026-12-30 · Reduced Release preview open on both Simulators
+
+Built the separate Stack to Six Release project for arm64 Simulator with
+optimization disabled for the preview. Verified the bundle signature and all
+2,869 packaged asset hashes. Installed and normally launched the exact Native
+bundle on two new review Simulators, iPhone 13 (PID 60432) and iPad A16
+(PID 60867). Rotated the iPad back to portrait to clear the initial orientation
+prompt. Visually verified both Home screens and left both windows open.
+Screenshots are in the release project under audit/evidence. Retained Simulator
+saves and physical installs were not touched. Launch PASS. Full gameplay and
+physical device acceptance remain open.
+
+## 2026-12-30 · Approved iPad App Store promo locked
+
+User approved iPad revision 7. The final master is `app store materials/app-preview/Stack to Six - App Store Promo - iPad - FINAL.mp4`. The read-only copy matches the approved export byte for byte and is registered in the App Store manifest and SHA-256 checksums. App Store Connect upload remains pending.
+
+## 2026-12-30 · iPad App Store preview, revision 7
+
+Review MP4: `/Users/user/Movies/Stack to Six/iPad/Revision 7/Stack to Six - App Store Promo - iPad - Revision 7.mp4`.
+Replaced the frozen Journey ending with the original iPad motion from
+116.28–117.20 s, slowed to 44.5% to retain the 27.03 s cut. Checked the
+closing frames for native idle motion and absence of the Arcade swipe.
+Full decode passed and the AAC payload matches revision 6 byte for byte.
+
+## 2026-12-30 · Separate Native release project and asset audit
+
+Created `/Users/user/Projects/Stack to Six` from the current Native project and
+its local dependencies. The legacy PWA project and original Cube Crash
+assets are preserved. The clean project omits 196 working/legacy assets
+(266,486,189 bytes), the preserved web shell and stray source notes. Included
+2,869 assets match the original bytes. Audit inventory records every
+inclusion/exclusion and SHA-256. The static check found 883 exact references
+with no excluded targets. Dynamic and fallback coverage is still open.
+
+Ten focused Native tests and original audio architecture audit passed.
+The clean universal Release archive built and passed strict signing,
+bundle ID, device family, dependencies and asset inventory checks.
+Its app payload is 1,247,657,286 bytes. Apple export still fails because
+the configured team cannot create an iOS App Store provisioning profile.
+Simulator Release build and resource checks passed, but the launch
+smoke test was blocked by host storage at install. No physical install or
+upload of the clean candidate. Physical and complete runtime asset
+acceptance remain NEEDS PHYSICAL TEST. See the new project's Release Checklist.
+
+## 2026-12-30 · iPad App Store preview, revision 6
+
+Review MP4: `/Users/user/Movies/Stack to Six/iPad/Revision 6/Stack to Six - App Store Promo - iPad - Revision 6.mp4`.
+Moved only the Make a Six characters up 24 px from revision 5, with the
+lower artwork edge outside the frame. Visual inspection and full decode
+passed. AAC payload matches revision 5 byte for byte.
+
+## 2026-12-30 · iPad App Store preview, revision 5
+
+Review MP4: `/Users/user/Movies/Stack to Six/iPad/Revision 5/Stack to Six - App Store Promo - iPad - Revision 5.mp4`.
+Make a Six characters are now 104% of revision 3 size at the same lower-center
+anchor as revision 4. Collect Cards characters moved another 12 px left.
+Both overlays visually checked, full decode passed, and the AAC payload
+matches revision 4 byte for byte.
+
+## 2026-12-30 · iPad App Store preview, revision 4
+
+Review MP4: `/Users/user/Movies/Stack to Six/iPad/Revision 4/Stack to Six - App Store Promo - iPad - Revision 4.mp4`.
+Moved Stack Anywhere text 10 px left and 16 px down, Wee Bee Buzzes In
+text 16 px down, Collect Cards characters 24 px left, and Make a Six text
+16 px right. Scaled the Make a Six characters to 125% using their lower
+center and moved that anchor 24 px right and 32 px up. Verified the text
+offsets and Collect Cards shift against revision 3, inspected all four
+revised overlays, and passed full decode and the unchanged AAC hash.
+User approval remains pending.
+
+## 2026-12-30 · iPad App Store preview, revision 3
+
+Review MP4: `/Users/user/Movies/Stack to Six/iPad/Revision 3/Stack to Six - App Store Promo - iPad - Revision 3.mp4`.
+Collect Cards now uses the approved iPhone artwork of Jimbo holding cards
+with Nala. Lowered only the lettering by 16 px for Make a Six and Collect
+Cards, and by 8 px for Clear the Board. Visual review, exact text offsets,
+full decode and byte-identical AAC payload against revision 2 verified.
+User approval remains pending.
+
+## 2026-12-30 · iPad App Store preview, revision 2
+
+Review MP4: `/Users/user/Movies/Stack to Six/iPad/Revision 2/Stack to Six - App Store Promo - iPad - Revision 2.mp4`.
+Doubled the title character widths, enlarged the olive and blue waves and
+lettering, and gave the title art room above the wave. Held the Forest
+board one additional second after Wee Bee lands. The blue title wipes out
+during the eight-frame balloon-to-Journey dissolve. Restored the original
+iPhone revision 37 Jimbo stacking, merging, Wee Bee and closing voice clips,
+plus Nala's closing reactions. Kept the iPad Endurance gameplay audio.
+Full 811-frame decode and picture checks passed. Export: 27.03 s,
+1200×1600 H.264 at 30 fps with 48 kHz stereo AAC, −18.3 LUFS and
+−2.0 dBTP. User approval remains pending.
+
+## 2026-12-30 · Random Arcade opening drops and universal Release archive
+
+Removed the Endurance first-drop Balloon trial. All three Arcade variants
+use their eligible pool from the first draw. The Debug Wood preview's
+forced Magnet is limited to Journey. Arcade tutorial selections remain
+random within their practice pool, with saved selections carried through
+resume. Previously committed rewards retain their saved identities.
+
+PASS for 16 focused Native tests, full QA (4011 tests and KING 330), and
+Native source and compiled audits. The normal Debug app was installed
+over and launched on the retained iPhone 13 Simulator (PID 51322). Home
+was visible, both canonical save hashes matched, and SpringBoard reported
+Silent Mode On. Physical gameplay remains NEEDS PHYSICAL TEST.
+
+The universal standalone Release 1.0 (1) archive is at
+`/Users/user/Movies/Stack to Six/Release 2026-12-30/Stack to Six.xcarchive`.
+Archive, strict signature and compiled resources/dependency audit passed.
+Its device families include iPhone and iPad and Release disables DEV
+tools. App Store export failed because the configured team lacks permission
+to create an iOS App Store provisioning profile for the Native bundle.
+No App Store upload or physical installation was attempted for this change.
+Evidence: `/tmp/sts-random-{archive,export,compiled-audit,qa-full,native-tests}.log`.
+
+## 2026-12-30 · iPad App Store preview, revision 1
+
+Review MP4: `/Users/user/Movies/Stack to Six/iPad/Revision 1/Stack to Six - App Store Promo - iPad - Revision 1.mp4`.
+Reviewed the entire 2:42 capture in Downloads and selected the Forest 01
+board transition, cross-board stacking, merges, Wee Bee clear, Legendary
+reveal, Arcade balloons and Journey Home close. The iPad cut uses the
+approved iPhone wave design and theme with shallower titles for tablet
+gameplay. Source cuts and timings live in the adjacent `edit.py`.
+Full 781-frame decode and picture review passed. Export: 26.03 s,
+1200×1600 H.264 High at 30 fps with 48 kHz stereo AAC, −19.3 LUFS and
+−2.0 dBTP. User approval and App Store Connect ingest are pending.
+
+## 2026-12-30 · DEV controls installed on physical iPad A16
+
+At the user's request, installed the current standalone Native Debug build over
+Stack to Six on jimi’s iPad (A16) for App Store preview capture. Native target
+audit, Debug build, bundle identity, iPad support and strict signature checks
+passed. Install and launch PASS (PID 6801). Both canonical save files matched
+byte for byte before install, after install and after launch. Open
+Settings → DEV gear for Show Card and Hide Card. DEV card controls on the iPad
+remain NEEDS PHYSICAL TEST. Receipts: `/tmp/sts-ipad-dev-delivery.LMXgB0`.
+
+## 2026-12-30 · iPad App Store preview opening
+
+Open the iPad promo with the Forest transition instead of the iPhone revision 37 flower opening. The user canceled the Debug install and card cleanup. Use the existing iPad Release app for capture.
+
+## 2026-12-30 · Approved iPhone App Store promo locked
+
+Use `app store materials/app-preview/Stack to Six - App Store Promo - iPhone - FINAL.mp4` at upload time. This is the user-approved revision 37, saved beside the banner and screenshots. The separate final stereo mix and SHA-256 checksums are in the same folder. Byte comparison against the approved original, full decode, and the AAC payload comparison passed. The master and mix are read-only. App Store Connect upload remains pending.
+
+## 2026-12-30 · Final App Preview approved by user, revision 32
+
+Final MP4: `/Users/user/Movies/Stack to Six/Forest/Revision 32/Stack to Six - Forest - Revision 32.mp4`.
+Forest opens directly; all title waves are olive except the blue Clear the
+Board finale. Journey closes without a banner. The continuous theme mix
+from revision 31 is byte-identical in the final export. Full decode and
+key frame review passed: 23.87 s, 886×1920, 30 fps, H.264 and stereo AAC,
+−17.3 LUFS and −1.8 dBTP. Physical iPhone speaker playback was not verified.
+
+## 2026-12-30 · App Preview Forest + balloon revision 26
+
+Current export is `/Users/user/Movies/Stack to Six/Forest/Revision 26/Stack to Six - Forest - Revision 26.mp4`.
+The card extension uses live source motion during the Collect Cards exit.
+The ending mix gives Jimbo more space, with a shorter bark and quieter
+Nala tail. Full decode and transition-frame review passed. Duration is
+25.90 seconds, measured loudness -17.6 LUFS, true peak -1.6 dBTP.
+MP4 opened for review. Resolve and physical iPhone playback remain unverified.
+
+## 2026-12-30 · Native Release installed on physical iPad A16
+
+Built the current standalone Native Release for recording and verified iPad
+device-family support, bundle `com.taptapdesign.stacktosix.native`, strict
+signature, and the development profile’s inclusion of jimi’s wired iPad (A16).
+Source and compiled target audits passed. Install-over succeeded at 18:52
+Zagreb. Both canonical save files matched byte for byte before and after install.
+iPadOS rejected both remote launch attempts with CoreDevice 10002 (Security).
+Opening the app directly and confirming developer trust if prompted remain
+pending. Install PASS, remote launch FAIL, gameplay NEEDS PHYSICAL TEST.
+Build, audits, install and launch receipts are in
+`/tmp/sts-physical-a16-20261230.XXc8Fe/`.
+
+## 2026-12-30 · App Preview Forest + balloon revision 21
+
+Current export is `/Users/user/Movies/Stack to Six/Forest/Revision 21/Stack to Six - Forest - Revision 21.mp4`.
+All four titles use a stationary wave with a left-to-right reveal, bottom-cropped
+character entrances, and staggered word fades. The final Journey frame has
+no overlay. The revision 20 audio track is carried over. Full decode and
+title-frame review passed. Resolve was not updated.
+
+## 2026-12-30 · App Preview Forest + Arcade revision 13
+
+Current review export is
+`/Users/user/Movies/Stack to Six/Forest/Revision 13/Stack to Six - Forest - Revision 13.mp4`.
+The 28.63-second cut mutes captured Arcade and Slow Burn audio, adds the
+original Jimbo and Continue cues as separate source files, retains the
+CLEARED audio tail, and closes on the idle Journey pose at source 0.8s.
+Full decode passed. The MP4 was opened for review. Resolve was not updated.
+
+## 2026-12-30 · App Preview Forest + Arcade revision 9
+
+Current review export is
+`/Users/user/Movies/Stack to Six/Forest/Revision 9/Stack to Six - Forest - Revision 9.mp4`.
+It runs 27.13 seconds. Journey and Forest open the cut, followed by
+dice entry, making sixes, Wee Bee arrival, shorter stacking gameplay,
+the final merge, CLEARED!, card reveal, Arcade modes and balloon burst.
+Home ends on the held raised Journey-button pose from source 1.82s.
+Replaced Collect Cards with a centered Wee Bee Buzzes In title and the
+original bee artwork at its arrival. Arcade uses the high-five duo and
+Beat Your Best Score on orange. The continuous original theme has 0.65s
+fade-in and 1.1s fade-out with constant gain between. Jimbo's three
+existing voice clips and soft crossfades retained.
+Full decode and caption/contact-sheet checks passed. User creative and
+listening acceptance remains pending. Resolve now has this rendered
+preview active as Forest + Arcade - revision 9. Render sources, layered
+media and separate sound stems are in the revision folder.
+No app build or installation was performed.
+
+## 2026-12-30 · App Preview title revision 6
+
+Latest review render is
+`/Users/user/Movies/Stack to Six/Forest/Revision 6/Stack to Six - Forest - Final titles.mp4`.
+Make a Six uses larger original Jimbo/Nala art with the bottom cropped by
+the viewport and centered text farther right. Stack Anywhere's blue band
+moves down 24px. Added centered Collect Cards on an olive band over the
+reward. Prior cut, voices, continuous theme and Journey-button ending
+retained. Full decode and three title crops inspected. User creative
+acceptance remains pending. Updated render scripts and media are beside
+the export; the Resolve project has not been refreshed to this revision.
+
+## 2026-12-30 · App Preview video revision 4
+
+Review video and regeneration sources are in
+`/Users/user/Movies/Stack to Six/Forest/Revision 4/`.
+The 28.83-second cut uses the user's iPhone recording in Downloads.
+It leads with Make a Six, shows Forest followed by the actual empty-to-dice
+entry from source 13.99s, then Stack Anywhere, Wee Bee arrival/gameplay,
+CLEARED!, the earned Common Wee Bee card and Home as the closing logo.
+Three existing Jimbo voices accompany the action. The original theme runs
+continuously at constant gain until its final fade. Soft crossfades retained.
+Full output decode passed and contact sheets plus the entry and closing
+frames were inspected. Creative and listening approval remains with the user.
+The prior Resolve project remains revision 1. Later revisions have render
+scripts and media outside app resources. No app build/install in this task.
+
+## 2026-12-30 · DEV card controls on iPhone 13 blue
+
+Installed the current standalone Native Debug build over the existing
+`com.taptapdesign.stacktosix.native` app for the user's card cleanup.
+Native target audit, Debug build and deep/strict signature verification
+passed. Verified normal foreground launch from the new installed bundle
+(PID 92190). Both canonical save files matched byte for byte immediately
+before install, after install and after launch. No card state was changed
+by delivery. Use Settings → DEV gear → Hide Card to select stages.
+Install and launch PASS. DEV card controls were not exercised on the phone.
+Receipts and save snapshots are under `/tmp/sts-card-dev-*`.
+
+## 2026-12-30 · Reward card proportions on iPad Pro
+
+The shared Journey reward layout scales both card faces from the A16 width
+ratio above 820pt. On the 13-inch M5 the card frame grows from 380pt to about
+478pt wide. The layout fits the revealed art and tilt above the collect
+prompt and scales the pointing hand with the card. The A16 and phone
+layout calculations keep their original result.
+
+Two focused Native tests passed, including repeated phone, A16 and M5
+reveal and collection. Full QA, Native target audit and normal Debug build
+passed. Installed over and normally launched the M5 (PID 3377) and dedicated
+iPhone 13 (PID 3410); both save files matched on each. The iPhone reported
+Silent Mode On. Visually inspected the face-down M5 DEV preview at
+`/tmp/sts-pro-reward-m5-face-down.png` and left it ready to reveal.
+Physical acceptance remains NEEDS PHYSICAL TEST.
+
 ## Final Design checkpoint
 
 The `final-design` checkpoint captures the Native iPhone and iPad design,
@@ -6,6 +515,19 @@ App Store submission must use the standalone Native Release configuration.
 Verify that the Settings DEV gear is absent and the developer panel cannot
 open on both iPhone and iPad before capturing final listing media or submitting.
 See [App Store publishing handoff](../../app%20store%20materials/APP_STORE_PUBLISHING.md).
+
+## 2026-12-30 · Public Privacy and Game Support styling
+
+Both public pages use the Native Home wordmark, Baloo 2, and warm game
+colors. Each hero has one short line. The creator introduction sits directly
+above the Privacy summary and Support contact section. The iPad layout
+gives Jimbo and Nala more width on both pages.
+
+Published via cPanel into the existing policy directory. Public HTTPS
+readback matched both HTML files, the versioned stylesheet and the wordmark
+byte for byte. Four privacy contract tests passed. Chromium verified fonts,
+images, and horizontal fit at widths 390, 820, 1024, and 1280 CSS pixels.
+Physical iPad Safari was not tested.
 
 ## 2026-12-30 · Journey scenery in front of the gameplay board
 
@@ -30152,3 +30674,246 @@ User selected the current local forest-header presentation as the preferred vers
 2026-12-29 — Approved Store preview banner: game design/output/2026-12-29-app-store-header/19-approved-open-smile.png. Synced both local previews and the App Store materials package.
 
 2026-12-29 — The approved illustration finish is archived at game design/style-masters/soft-interim-forest-approved-20261229.png. Render guidance now points to it. Version 15 is a separate arm/prop proportion revision for review.
+
+## 2026-12-30 · Ordered tutorial recovery and mode switching
+
+The iPhone review profile had Forest Unit 1 at score zero and 50 moves,
+with the untouched opening tiles and post-guide receipts copied onto it.
+It went directly to the final Clear the board sheet. Native entry now
+recognizes that legacy checkpoint and rebuilds the original opening guide
+when the player enters. A normal in-progress checkpoint continues where it
+left off. New cross-mode checkpoints record that the lesson was deliberately
+carried across, including when its new practice board starts at zero.
+
+The handoff after Stack recreates the 5 on the original 2's cell, so Arcade
+and Forest can both continue with the authored 5-on-1 Merge lesson. The
+focused save and engine regression exercised Stack, Forest → Arcade →
+Forest, and Merge. All nine contextual tests and the mounted Forest recovery
+test passed. The mounted test observed the opening objective and then “Let’s
+stack!”. Full deterministic QA passed (4,011 tests and KING 330), including
+the Native target audit and a web build with native sync disabled.
+
+The reduced Release Simulator build passed strict signing and the 2,869-file
+audit. Both canonical save hashes matched at install for each review device.
+The iPhone 13 launched as PID 84502 and iPad A16 as PID 83499. SpringBoard
+reported Silent Mode On for the iPhone. No physical install or App Store
+archive change. Evidence is in `/tmp/sts-ordered-tutorial-*.log`.
+
+The complete working-tree Debug build also installed over the dedicated Jimi
+iPhone 13 Simulator with matching pre/post save hashes and launched normally
+as PID 85648. SpringBoard confirmed Silent Mode On. The initial Debug build
+encountered a shared Xcode build database lock and passed after the other
+build finished.
+
+## 2026-12-30 · Single clean iPhone tutorial preview
+
+At the user's request, shut down all other Simulators and booted only
+Stack to Six Release · iPhone 13 (D16ED543-DA05-42BD-909A-074357208A3D).
+Its installed executable matched the freshly verified Release tutorial
+candidate. Moved both active save files to
+`~/Library/Application Support/StackToSixSimulatorBackups/tutorial-clean-iphone-20261230.bULq6A`.
+Launched normally as PID 86111, verified the fresh profile had no tutorial
+checkpoint or gameplay progress, and left it on Home. SpringBoard
+confirmed Silent Mode On.
+
+## 2026-12-30 · Cubero tutorial idle without gold
+
+Cubero no longer admits the tutorial's separate gold pulse, so its original
+idle frames have no extra silhouette mask or pulse participant. Removed the
+Cubero-only mask refresh and updated the regression to require moving idle
+frames with no burn nodes. Other Special dice continue through the existing
+highlight owner. The Native target audit, Release Simulator build, strict
+signature and 2,869-file asset audit passed.
+
+Installed over the existing Release iPhone 13 tutorial profile with matching
+save hashes and launched normally as PID 87023. The separate mounted QA run
+was stopped before execution when the user requested one active iPhone
+Simulator and one review build at all times. Only the Release iPhone 13 is
+booted, with the current app installed once and existing profiles retained.
+The user's latest Silent Mode setting was preserved.
+Full deterministic QA passed with native sync disabled. The Cubero-specific
+mounted regression compiled, but the Simulator run was interrupted before the
+assertions executed. Visual acceptance of the idle movement remains open.
+Evidence: `/tmp/sts-cubero-no-gold-{ios,release,mounted,full}.log`.
+
+## 2026-12-30 · Journey card coach honors shared tutorial completion
+
+The active profile confirmed Arcade practice was complete with
+`journeyIntroSeen=false`. The shared Journey World entry now uses
+`firstPlayTutorialComplete` to admit the Tap the card coach. This covers
+Forest, Beach and Area 55 on entry and on return from gameplay. Unfinished
+tutorials still get the coach. The coordinator regression covers initial
+entry and gameplay return in all three worlds and was syntax-checked.
+
+The Native target audit and reduced Release Simulator build passed. Strict
+signature, all 2,869 assets and the installed gameplay executable matched
+the candidate. Installed over the only active iPhone 13 Simulator with
+matching save hashes and launched normally as PID 87939. On the user's
+actual Arcade-completed profile, visually verified Forest, Area 55 and
+Beach entry plus gameplay exits and returns in Forest and Beach. The coach,
+hand and dimming were absent in all verified views. The saved Beach board
+resumed at its existing 41 points. No dice were moved. Beach was left open
+for review. Evidence: `/tmp/sts-journey-no-card-coach-*.log` and
+`/tmp/sts-journey-{forest-entry,forest-return,area55-entry,beach-entry,beach-return}.png`.
+Full deterministic QA passed with native sync disabled.
+
+## 2026-12-30 · Simulator build 1.0 (2) and first-play card timing
+
+Built the current reduced Release Simulator target with a local
+`CURRENT_PROJECT_VERSION=2` override. The Native target audit, strict
+signature, and all 2,869 assets passed. Installed on the sole active Release
+iPhone 13 Simulator and verified the installed gameplay executable and build
+number. The save hashes matched at install. No App Store version change.
+
+At the user's request backed up the prior profile to
+`~/Library/Application Support/StackToSixSimulatorBackups/build-2-first-play-20261230.8qO22R`.
+Recorded two clean Forest first-play card entries. The first dice appeared
+about 2.25 seconds after tap release, including a static paper-background
+hold of at least 0.848 and 0.860 seconds after the World exit. The board
+filled in around 2.6 seconds. The visible delay was repeatable. Source
+inspection confirms initial board presentation waits on required meter and
+HUD preparation; the recording alone does not isolate the cost of each
+gate. No animation timings changed. Evidence:
+`/tmp/sts-timing-fresh-forest{,-repeat}.mov` and corresponding click/delta logs.
+
+Removed the measurement profiles from the active save slots and relaunched
+as PID 88899. Verified tutorial incomplete with no gameplay checkpoint or
+runs, and visually confirmed Home. All other Simulators remain shut down.
+
+## 2026-12-30 · Arcade tutorial easy finish and single Special
+
+Compared the final pre-copy Cube Crash checkpoint `final-design` (24b99acb)
+with the reduced release project. The meter gain animation source matched.
+Both inherited the half-rate completion assist, 1/2/3 ordinary refill pool,
+exact-complement rescue (which can deal 4 or 5), and random follow-up Specials.
+TNT and Magnet had independent replacement faces as well.
+
+Arcade practice now reaches full meter when the Special Bar lesson is
+acknowledged. The existing carrier owns the sole guided selection and consumes
+that charge. Completion assist earns no more Special drops. Random practice
+refills, guided Special replacements and endgame rescues admit only 1s and 2s.
+The prescribed opening merge and previously saved dice retain their identities.
+Journey and regular Arcade keep their own rules. Mirrored the fix into
+`/Users/user/Projects/Stack to Six`. The existing device archive predates it.
+
+PASS Native gameplay package (581 tests), Native state package (131 tests),
+final focused Arcade reward package (4 tests), qa:gameplay-lock, qa:fast,
+qa:full with sync disabled, and qa:ios. The reduced Release Simulator build
+1.0 (3) passed strict signing and the 2,869-file asset audit. Installed over
+the existing Native app on the sole booted iPhone 13 Simulator with matching
+save hashes and gameplay binary. Normal launch PID 92925 reached Home and
+SpringBoard reported Silent Mode On. The retained profile has already
+completed first play. The repaired tutorial was exercised in deterministic
+fixtures. A fresh-profile Simulator playthrough and physical acceptance remain
+open. Logs: `/tmp/sts-arcade-finish-*.log`.
+
+## 2026-12-30 · Arcade first-play Simulator reset
+
+At the user's request backed up both active Native saves to
+`~/Library/Application Support/StackToSixSimulatorBackups/arcade-first-play-20261230.s48jMA`.
+Relaunched the existing Release iPhone 13 Simulator build normally as PID 93891.
+Verified the newly created profile has tutorial incomplete, no tutorial
+checkpoint and no Journey or Arcade runs.
+
+## 2026-12-30 · Continuous Special detail motion in Box and Backpack
+
+Reviewed the user's 13.48-second recording at
+`~/Movies/Record It Pro/Video/20261230220227733.mp4`. TNT and Magnet lost
+a frame of artwork at about 3.80s and 6.83s. Cubero switched from oversized
+static artwork to its smaller authored animation at about 9.57s and
+switched back on close. The first candidate kept the exact pose as a still
+during the flip. User review rejected the visible pause and squeeze.
+
+Simulator Release 1.0 (4) keeps one live selected die from the first
+visible card frame through enter, idle and exit. It primes the mounted
+drawable before starting the visible card and retains the playhead on
+background and resume. Paper uses a fixed shadow silhouette. There are no
+flip snapshots or readbacks. Box holds its outgoing paper and live grid
+while selected artwork prepares. Grid relayout preserves the existing
+visible icon cells. Fish's window-dependent preparation stages below the
+outgoing collection outside touch and accessibility focus.
+
+Mounted QA on the single iPhone passed all 22 catalog details. The
+regression checks that the same live scene advances during both flips,
+preserves its playhead in the background, and retires on dismissal. The
+initial all-catalog run had one Flower assertion that sampled after
+settlement because the test's sleep woke late. Replacing that wall-clock
+assertion with the actual enter completion receipt passed all 22.
+The separate Fish preparation, Box grid continuity and Cubero paper-track
+tests passed. The captured iPhone sequence shows Cubero, Balloon, TNT and
+Magnet carrying visible artwork through the flips without the original
+fallback jump. Full deterministic QA, the feature audit, strict signing
+and the 2,869-file inventory passed.
+
+Restored the original two save files byte for byte from the pre-test
+backup and reinstalled the verified Release gameplay executable as
+1.0 (4), normal launch PID 94805. The Release iPhone 13 is the only
+booted Simulator. Evidence: `/tmp/sts-modal-live-*.log`,
+`/tmp/sts-modal-live-all-specials.mov` and
+`/tmp/sts-modal-live-box-sheet.png`. Physical-device motion acceptance
+remains open.
+
+## 2026-12-30 · Developer Settings on the single iPhone Simulator
+
+Built the current modal fix as local Native Debug 1.0 (5), which exposes the
+existing Developer tools through the Settings gear. No product configuration
+or source behavior was changed. The Native target audit, strict signing and
+2,869-file inventory passed. Installed on the sole active iPhone 13 Simulator
+with matching canonical save hashes at install, verified the installed gameplay
+executable, and launched as PID 95285. Opened Settings and its Developer panel
+without running a developer action. Evidence: `/tmp/sts-dev-settings-verified.png`
+and `/tmp/sts-dev-settings-{ios,build,install}.log`.
+
+After the Simulator reported the disk-full save error, removed obsolete
+generated staging apps, build and test caches, and redundant QA captures or
+extracted frames. Kept the original user recording, save files and backups,
+and the visual comparison sheet. Both existing active save files parsed
+successfully before the new install. Available disk space rose from 118 MiB
+to about 2.3 GiB after delivery and cleanup.
+
+## 2026-12-30 · Original detail shadow and Journey coach contact
+
+Removed the new explicit rounded shadow path from the shared Special detail.
+Box and Backpack details again use the original paper shadow composition
+and retain the live Special renderer through both flips. Compared the
+separate Beach Stage shadow against the preserved Stack to Six Web.bundle
+and older Native World card source. The warm color, opacity and offset
+match that reference; the Stage shadow recipe was left as it was.
+
+The Journey Drag to flip hand now anchors at the fingertip on whichever
+card face is showing. It inherits the actual card translation and uses the
+same clock to counter-rotate around the contact so the wrist retains its
+shape. The 2.1-second card motion, caption, trigger and manual flip behavior
+keep their existing owners. Added focused regression assertions for both
+faces, the shared clock, cancellation and original detail shadow.
+
+Local Debug 1.0 (6), including Developer Settings, built and installed on
+the sole active iPhone 13 Simulator with matching pre/post save hashes.
+The final app signature and all 2,869 assets passed audit, the installed
+gameplay executable matched the candidate, and launch PID was 96555.
+Fast, feature-runtime and Native identity gates passed. The added Swift
+regressions were syntax-checked. The live Simulator was in the user's
+Arcade run, so no mounted visual acceptance of the new coach was claimed.
+An initial copy hit the disk limit; removed only reproducible web QA output
+and rebuilt with asset staging, then signed the complete app.
+
+## 2026-12-30 · Balloon front leads throughout deflation
+
+The user identified the upper crumpled body as the front and the tied
+valve as the rear. The shared Balloon finale now follows the sampled
+flight tangent with that body axis, preserving left-side mirroring.
+The terminal phase catches up faster within the same duration, with a
+bounded five-degree wiggle on the same presentation clock. No source
+art or crowd flight changes. Balloon remains in the existing Arcade
+reward pool. Checked 2,160 direction samples over nine start positions
+and inspected a pose montage at `/tmp/sts-balloon-front-visual-check.png`.
+The physical iPhone 13 blue save was backed up before delivery.
+
+Fast and full deterministic QA passed with Native sync disabled. Built,
+signed and audited the complete 2,869-asset payload for physical
+Release 1.0 (7) and Simulator Debug 1.0 (7). The sole active Release
+iPhone 13 Simulator name is retained; the installed Debug app keeps
+Developer Settings, matched both canonical saves at install, and
+launched as PID 99392. The first physical Wi-Fi transfer timed out
+at 180s and the phone still reported build 1. Retried the same signed
+build with the phone unlocked and a longer transfer window.

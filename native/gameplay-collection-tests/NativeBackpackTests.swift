@@ -84,7 +84,13 @@ final class NativeBackpackTests:XCTestCase {
             controller.setForeground(true)
             screen.selectRevealedEntryDie(atWindowPoint:point)
             let detail=try XCTUnwrap(controller.detail)
-            XCTAssertEqual(detail.die.id,die.id);XCTAssertTrue(controller.switchingDetail)
+            XCTAssertEqual(detail.die.id,die.id)
+            if detail.preview?.ready != true {
+                XCTAssertFalse(controller.switchingDetail)
+                XCTAssertTrue(controller.view.isUserInteractionEnabled)
+                XCTAssertNil(controller.card.layer.animation(forKey:"gameplay.backpack.detail.exit"))
+            }
+            try await waitForRetap{controller.switchingDetail}
             XCTAssertFalse(controller.view.isUserInteractionEnabled)
             try await Task.sleep(for:.milliseconds(750))
             XCTAssertTrue(controller.detail === detail)
@@ -364,6 +370,38 @@ final class NativeBackpackTests:XCTestCase {
             screen.collectionView(screen.grid,willDisplay:beeCell,forItemAt:IndexPath(item:0,section:0));XCTAssertNotNil(bee.layer.animation(forKey:key))
             beeCell.prepareForReuse();XCTAssertNil(bee.layer.animationKeys());XCTAssertTrue(CATransform3DIsIdentity(bee.layer.transform))
             screen.removeFromSuperview();XCTAssertNil(star.layer.animationKeys());XCTAssertNil(locked.layer.animationKeys())
+        }
+    }
+
+    func testBoxGeometryKeepsVisibleIconInstancesAndIdlePhase() throws {
+        guard !UIAccessibility.isReduceMotionEnabled else {throw XCTSkip("Authored idle motion")}
+        let assets=JimiV9Artwork(resourceRoot:NativeTestResources.root)
+        let host=UIViewController(),window=UIWindow(frame:CGRect(x:0,y:0,width:390,height:844))
+        window.rootViewController=host;window.makeKeyAndVisible()
+        let screen=NativeBackpackView(frame:CGRect(x:24,y:120,width:342,height:350),assets:assets,title:"Box",arcadeCrate:true)
+        defer {screen.setAlertsActive(false);window.isHidden=true}
+        host.view.addSubview(screen)
+        screen.useModalLayout(itemSide:120)
+        screen.apply([])
+        screen.grid.layoutIfNeeded()
+        screen.setAlertsActive(true)
+
+        let paths=NativeBackpackCatalog.arcade.indices.map{IndexPath(item:$0,section:0)}
+        let cells=try paths.map{try XCTUnwrap(screen.grid.cellForItem(at:$0))}
+        func idleAnimation(_ cell:UICollectionViewCell) -> CAAnimation? {
+            cell.contentView.subviews.first{$0.accessibilityIdentifier=="native.backpack.idle-group"}?
+                .layer.animation(forKey:"backpack.artwork.idle")
+        }
+        let phases=try cells.map{try XCTUnwrap(idleAnimation($0)).beginTime}
+
+        screen.useModalLayout(itemSide:116)
+        screen.layoutIfNeeded()
+        screen.grid.layoutIfNeeded()
+        for (index,path) in paths.enumerated() {
+            let cell=try XCTUnwrap(screen.grid.cellForItem(at:path))
+            XCTAssertTrue(cell === cells[index])
+            XCTAssertEqual(cell.bounds.width,116,accuracy:0.01)
+            XCTAssertEqual(idleAnimation(cell)?.beginTime,phases[index])
         }
     }
 
@@ -909,6 +947,33 @@ final class NativeBackpackTests:XCTestCase {
         drag.begin();drag.finish(CGPoint(x:0,y:120),cancelled:false);XCTAssertEqual(closed,1)
     }
 
+    func testGameplayFishPreparesBehindCollectionBeforePaperExchange() async throws {
+        let assets=JimiV9Artwork(resourceRoot:NativeTestResources.root)
+        let fish=try XCTUnwrap(NativeBackpackCatalog.beach.first{$0.id=="fish"})
+        let sections=[NativeBackpackCatalog.Section(title:"Beach",dice:[fish],unlocked:[fish.id])]
+        let controller=NativeGameplayBackpackController(root:NativeTestResources.root,sections:sections,includesArcade:false,motion:NativeRouteMotion(home:JimiV9HomeView(frame:.zero,assets:assets),hub:JimiV9HubView(frame:.zero,assets:assets)))
+        let host=UIViewController(),window=UIWindow(frame:CGRect(x:0,y:0,width:390,height:844))
+        window.rootViewController=host;window.makeKeyAndVisible()
+        defer{controller.dispose();host.dismiss(animated:false);window.isHidden=true}
+        host.present(controller,animated:false)
+        try await waitForRetap{controller.view.isUserInteractionEnabled && controller.screen?.entrySelectionEnabled==false}
+        controller.screen?.onDie?(fish)
+        let detail=try XCTUnwrap(controller.detail)
+        if detail.preview?.ready != true {
+            XCTAssertTrue(detail.view.superview === controller.view)
+            XCTAssertFalse(detail.view.isUserInteractionEnabled)
+            XCTAssertTrue(detail.view.accessibilityElementsHidden)
+            XCTAssertFalse(detail.view.accessibilityViewIsModal)
+            XCTAssertTrue(controller.view.isUserInteractionEnabled)
+            XCTAssertNil(controller.presentedViewController)
+        }
+        try await waitForRetap{controller.presentedViewController === detail && detail.card.isUserInteractionEnabled}
+        XCTAssertFalse(detail.view.superview === controller.view)
+        XCTAssertFalse(detail.view.accessibilityElementsHidden)
+        XCTAssertTrue(detail.view.accessibilityViewIsModal)
+        XCTAssertTrue(detail.preview?.ready == true)
+    }
+
     func testGameplayBackpackDetailExitsAndReturnsWithoutStackingBackdrop() async throws {
         let assets=JimiV9Artwork(resourceRoot:NativeTestResources.root)
         let controller=NativeGameplayBackpackController(root:NativeTestResources.root,sections:[NativeBackpackCatalog.sections(NativeProgressionState())[0]],includesArcade:false,motion:NativeRouteMotion(home:JimiV9HomeView(frame:.zero,assets:assets),hub:JimiV9HubView(frame:.zero,assets:assets)))
@@ -927,10 +992,14 @@ final class NativeBackpackTests:XCTestCase {
         }
         XCTAssertEqual(JimiNativeModalV10.backdropColor.cgColor.alpha,0.5,accuracy:0.00001)
         controller.screen?.onDie?(NativeBackpackCatalog.forest.first{$0.id=="bee"}!)
-        XCTAssertTrue(controller.switchingDetail)
+        let detail=try XCTUnwrap(controller.detail)
+        if detail.preview?.ready != true {
+            XCTAssertTrue(controller.view.isUserInteractionEnabled)
+            XCTAssertNil(controller.card.layer.animation(forKey:"gameplay.backpack.detail.exit"))
+        }
+        try await waitForRetap{controller.switchingDetail}
         XCTAssertNil(collectionIdle.layer.animation(forKey:"backpack.collection.idle"),"Hidden collection must retire idle during detail exchange")
         XCTAssertFalse(controller.view.isUserInteractionEnabled)
-        let detail=try XCTUnwrap(controller.detail)
         XCTAssertTrue(detail.usesParentBackdrop)
         XCTAssertNil(detail.worldIllustration.image,"Gameplay detail must not add an island behind the modal")
         XCTAssertNil(detail.worldIllustrationPath)
@@ -1385,27 +1454,62 @@ final class NativeBackpackTests:XCTestCase {
         XCTAssertEqual(closed,1);XCTAssertNil(detail.hero.image);XCTAssertNil(host.presentedViewController)
         XCTAssertNil(paperIdle.layer.animation(forKey:"backpack.detail.idle"))
     }
-    func testCuberoBoardPreviewRunsFromFirstVisibleFrameAndResumes() async throws {
+    func testEverySpecialDetailRendersContinuouslyThroughBothFlipsAndResumes() async throws {
         let assets=JimiV9Artwork(resourceRoot:NativeTestResources.root)
-        let detail=NativeBackpackDetail(die:try XCTUnwrap(NativeBackpackCatalog.arcade.first{$0.id=="cubero"}),assets:assets,motion:NativeRouteMotion(home:JimiV9HomeView(frame:.zero,assets:assets),hub:JimiV9HubView(frame:.zero,assets:assets)))
-        let host=UIViewController(),window=UIWindow(frame:CGRect(x:0,y:0,width:390,height:844));window.rootViewController=host;window.makeKeyAndVisible()
-        defer{detail.dispose();host.dismiss(animated:false);window.isHidden=true}
-        host.present(detail,animated:false)
-        let deadline=Date().addingTimeInterval(10)
-        while detail.preview?.ready != true,Date()<deadline {
-            XCTAssertEqual(detail.card.alpha,0,"No static PNG may appear before selected animation is ready")
-            try await Task.sleep(for:.milliseconds(20))
+        let host=UIViewController(),window=UIWindow(frame:CGRect(x:0,y:0,width:390,height:844))
+        window.rootViewController=host;window.makeKeyAndVisible()
+        defer{host.dismiss(animated:false);window.isHidden=true}
+        var seen=Set<String>()
+        let dice=(NativeBackpackCatalog.arcade+NativeBackpackCatalog.forest+NativeBackpackCatalog.beach+NativeBackpackCatalog.area)
+            .filter{seen.insert($0.id).inserted}
+
+        for die in dice {
+            let detail=NativeBackpackDetail(die:die,assets:assets,motion:NativeRouteMotion(home:JimiV9HomeView(frame:.zero,assets:assets),hub:JimiV9HubView(frame:.zero,assets:assets)))
+            var enterPlayhead:TimeInterval?,settledPlayhead:TimeInterval?,closed=false
+            detail.onPresentationStarted={[weak detail] in
+                enterPlayhead=detail?.preview?.playbackElapsed
+                XCTAssertTrue(detail?.hero.isHidden ?? false,die.id)
+                XCTAssertFalse(detail?.preview?.isHidden ?? true,die.id)
+                XCTAssertNotNil(detail?.preview?.scene,die.id)
+                if !UIAccessibility.isReduceMotionEnabled {XCTAssertTrue(detail?.preview?.isPlaying==true,die.id)}
+            }
+            detail.onEntered={[weak detail] in settledPlayhead=detail?.preview?.playbackElapsed}
+            detail.onClose={closed=true}
+            host.present(detail,animated:false)
+            let deadline=Date().addingTimeInterval(10)
+            while enterPlayhead == nil,Date()<deadline {try await Task.sleep(for:.milliseconds(8))}
+            let opening=try XCTUnwrap(enterPlayhead,die.id)
+            let preview=try XCTUnwrap(detail.preview),scene=try XCTUnwrap(preview.scene)
+            XCTAssertTrue(preview.ready,die.id)
+            if die.id=="cubero" {
+                XCTAssertTrue(preview.dieNode?.resourcePaths.contains(NativeCuberoIdleMotion.collectionSourcePath)==true)
+                XCTAssertFalse(preview.dieNode?.resourcePaths.contains(NativeCuberoIdleMotion.sourcePath)==true)
+            }
+            while settledPlayhead == nil,Date()<deadline {try await Task.sleep(for:.milliseconds(8))}
+            XCTAssertTrue(detail.card.isUserInteractionEnabled,die.id)
+            XCTAssertTrue(preview.scene === scene,die.id)
+            XCTAssertFalse(preview.isHidden,die.id)
+            if !UIAccessibility.isReduceMotionEnabled {
+                XCTAssertGreaterThan(try XCTUnwrap(settledPlayhead,die.id),opening,die.id)
+            }
+            let playhead=preview.playbackElapsed
+            detail.setForeground(false);XCTAssertFalse(preview.isPlaying,die.id)
+            try await Task.sleep(for:.milliseconds(60))
+            XCTAssertEqual(preview.playbackElapsed,playhead,accuracy:0.000001,die.id)
+            detail.setForeground(true)
+            detail.closeTapped()
+            if !UIAccessibility.isReduceMotionEnabled {
+                XCTAssertTrue(detail.hero.isHidden,die.id);XCTAssertFalse(preview.isHidden,die.id)
+                XCTAssertTrue(preview.isPlaying,die.id);XCTAssertTrue(preview.scene === scene,die.id)
+                XCTAssertEqual(preview.playbackElapsed,playhead,accuracy:0.000001,die.id)
+            }
+            let closedDeadline=Date().addingTimeInterval(4)
+            while !closed,Date()<closedDeadline {try await Task.sleep(for:.milliseconds(10))}
+            XCTAssertTrue(closed,die.id);XCTAssertNil(preview.dieNode,die.id)
+            if !UIAccessibility.isReduceMotionEnabled {
+                XCTAssertGreaterThan(preview.playbackElapsed,playhead,die.id)
+            }
         }
-        let preview=try XCTUnwrap(detail.preview);XCTAssertTrue(preview.ready);XCTAssertTrue(detail.hero.isHidden)
-        XCTAssertTrue(preview.dieNode?.resourcePaths.contains(NativeCuberoIdleMotion.collectionSourcePath)==true)
-        XCTAssertFalse(preview.dieNode?.resourcePaths.contains(NativeCuberoIdleMotion.sourcePath)==true)
-        XCTAssertNotNil(preview.dieNode);XCTAssertTrue(preview.isPlaying || UIAccessibility.isReduceMotionEnabled)
-        try await Task.sleep(for:.milliseconds(200))
-        let elapsed=preview.dieNode?.authoredArtworkReceipt.elapsed ?? 0
-        if !UIAccessibility.isReduceMotionEnabled {XCTAssertGreaterThan(elapsed,0)}
-        detail.setForeground(false);XCTAssertFalse(preview.isPlaying)
-        detail.setForeground(true);XCTAssertTrue(preview.isPlaying || UIAccessibility.isReduceMotionEnabled)
-        detail.dispose();XCTAssertNil(preview.dieNode);XCTAssertFalse(preview.isPlaying)
     }
     func testCuberoAndBarrelRenderedBodiesShareSubtitleAndBottomSpacing() async throws {
         let assets=JimiV9Artwork(resourceRoot:NativeTestResources.root)

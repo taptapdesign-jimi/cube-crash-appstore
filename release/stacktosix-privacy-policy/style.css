@@ -8,13 +8,15 @@
 
 :root {
   color-scheme: light;
-  font-family: system-ui, -apple-system, sans-serif;
-  color: #60483a;
+  font-family: var(--display);
+  font-weight: 500;
+  color: var(--body-ink);
   background: #f3eee8;
   --display: "Baloo 2", ui-rounded, system-ui, sans-serif;
-  --ink: #593927;
-  --orange: #d45f37;
-  --link: #9c3e24;
+  --ink: #cf9373;
+  --orange: #e77449;
+  --body-ink: #875b45;
+  --link: #995438;
   --rule: #e8cdb5;
   --paper: #fffcf6;
   --content-gutter: max(clamp(27px, 5vw, 70px), calc((100% - 1040px) / 2));
@@ -27,7 +29,8 @@ body {
   isolation: isolate;
   overflow-x: clip;
   margin: 0;
-  line-height: 1.65;
+  font-size: 1.125rem;
+  line-height: 1.43;
 }
 
 body::before {
@@ -174,11 +177,11 @@ body::before {
   isolation: isolate;
   position: relative;
   display: grid;
-  grid-template-columns: minmax(min(31vw, 22rem), .62fr) minmax(0, 1.65fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
   align-items: center;
   gap: clamp(12px, 3vw, 42px);
-  padding-block: clamp(24px, 4vw, 55px);
-  padding-inline: var(--content-gutter) clamp(20px, 3vw, 55px);
+  padding-block: clamp(14px, 2.7vw, 44px);
+  padding-inline: var(--content-gutter);
   background: radial-gradient(ellipse at 75% 55%, #f9e3bd5c, transparent 62%);
 }
 
@@ -199,9 +202,8 @@ body::before {
 
 .hero-art {
   display: block;
-  width: 70%;
+  width: min(94%, 490px);
   height: auto;
-  max-width: 679px;
   justify-self: center;
   filter: drop-shadow(0 15px 19px #8f583324);
 }
@@ -221,9 +223,9 @@ h1, h2 { color: var(--ink); font-family: var(--display); }
 
 h1 {
   margin: 0;
-  font-size: clamp(3.2rem, 7.5vw, 7rem);
+  font-size: clamp(3rem, 6vw, 5.2rem);
   font-weight: 800;
-  line-height: .83;
+  line-height: .96;
   letter-spacing: -.042em;
 }
 
@@ -238,8 +240,15 @@ p + p { margin-top: 12px; }
 
 .intro {
   max-width: 40ch;
-  margin-top: 24px;
-  font-size: clamp(.98rem, 1.57vw, 1.1rem);
+  margin-top: 14px;
+  font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+  color: var(--body-ink);
+}
+
+.creator-intro {
+  max-width: 62ch;
+  margin-block: 4px 8px;
+  color: var(--body-ink);
 }
 
 .effective-date {
@@ -249,7 +258,7 @@ p + p { margin-top: 12px; }
   border: 1px solid #e7c7aa;
   border-radius: 9px;
   background: #fff7ea;
-  color: #73513b;
+  color: var(--body-ink);
   font: 700 .94rem/1.35 var(--display);
 }
 
@@ -260,15 +269,17 @@ a {
   overflow-wrap: anywhere;
 }
 
-a:hover { color: #772f20; }
+a:hover { color: #7f422b; }
 
 a:focus-visible {
-  outline: 2px solid #9c3e24;
+  outline: 2px solid var(--link);
   outline-offset: 3px;
   border-radius: 5px;
 }
 
 .page-body {
+  position: relative;
+  z-index: 1;
   padding-block: 12px clamp(38px, 7vw, 76px);
   padding-inline: var(--content-gutter);
 }
@@ -294,7 +305,7 @@ ul {
 
 li + li { margin-top: 6px; }
 
-strong { color: var(--ink); }
+strong { color: var(--body-ink); font-weight: 700; }
 
 .contact-links {
   display: flex;
@@ -339,6 +350,15 @@ footer {
   text-align: center;
 }
 
+@media (621px <= width <= 1180px), (621px <= width <= 1400px) and (pointer: coarse) {
+  .page-hero {
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.5fr);
+    gap: clamp(12px, 2vw, 30px);
+  }
+
+  .hero-art { width: min(100%, 630px); }
+}
+
 @media (max-width: 620px) {
   .masthead { gap: 8px; min-height: 68px; padding: 8px 20px; }
   .brand-logo { width: clamp(73px, 21vw, 100px); }
@@ -354,7 +374,7 @@ footer {
     background: none;
   }
 
-  h1 { font-size: clamp(2.65rem, 10.2vw, 4.1rem); line-height: .95; }
+  h1 { font-size: clamp(2.25rem, 9.2vw, 3.65rem); line-height: .95; }
   h1 span { display: inline; }
   .intro { margin: 12px auto 0; }
   .page-hero::after {
@@ -365,13 +385,13 @@ footer {
     mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent),
       linear-gradient(transparent, #000 9%, #000 60%, transparent 84%);
   }
-  .hero-art { grid-row: 1; width: min(100%, 440px); }
+  .hero-art { width: min(94%, 355px); }
   .page-clouds {
     mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
   }
   .cloud-layer--far span { --opacity: .24; }
   .cloud-layer--near span { --opacity: .34; }
-  .page-body { position: relative; z-index: 1; padding-top: 4px; padding-inline: 20px; }
+  .page-body { padding-top: 4px; padding-inline: 20px; }
   .contact-links a { flex: 1 1 125px; min-width: 0; padding-inline: 8px; font-size: 1.16rem; }
   .contact-links--support a { flex: 0 1 184px; }
 }

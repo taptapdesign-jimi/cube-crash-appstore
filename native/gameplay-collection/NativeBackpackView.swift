@@ -91,7 +91,12 @@ final class NativeBackpackView:UIView,UICollectionViewDataSource,UICollectionVie
             grid.setContentOffset(CGPoint(x:0,y:-grid.contentInset.top),animated:false)
         }
         embedded=true;modalColumns=columns;modalScrolling=scrolling;modalSide=itemSide;header.isHidden=true;grid.isScrollEnabled=scrolling;grid.bounces=scrolling;grid.clipsToBounds=scrolling
-        if changed {grid.collectionViewLayout.invalidateLayout();grid.reloadData();setNeedsLayout()}
+        if changed {
+            // Modal geometry can be reconciled during a flip. Reloading here
+            // discards visible artwork and restarts its idle on cell reuse.
+            grid.collectionViewLayout.invalidateLayout()
+            setNeedsLayout()
+        }
     }
     private(set) var sections:[NativeBackpackCatalog.Section]=[]
     func unlockedVisibleDieView(id:String)->UIView? {
@@ -195,8 +200,11 @@ final class NativeBackpackView:UIView,UICollectionViewDataSource,UICollectionVie
         header.updateBackgroundForScroll(grid)
         if embedded,let layout=grid.collectionViewLayout as? UICollectionViewFlowLayout {
             let inset=max(24,(bounds.width-CGFloat(modalColumns)*modalItemSide-CGFloat(modalColumns-1)*16)/2)
-            layout.sectionInset=UIEdgeInsets(top:0,left:inset,bottom:0,right:inset);layout.minimumLineSpacing=16
-            layout.invalidateLayout()
+            let insets=UIEdgeInsets(top:0,left:inset,bottom:0,right:inset)
+            if layout.sectionInset != insets {
+                layout.sectionInset=insets
+                layout.invalidateLayout()
+            }
         }
         if let layout=grid.collectionViewLayout as? UICollectionViewFlowLayout {
             let metrics=tabletGridMetrics

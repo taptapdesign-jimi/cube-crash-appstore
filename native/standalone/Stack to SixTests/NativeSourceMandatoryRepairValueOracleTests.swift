@@ -5,7 +5,7 @@ import JavaScriptCore
 
 final class NativeSourceMandatoryRepairValueOracleTests:XCTestCase {
     struct Reference:Decodable {let gitTag:String,commit:String,sourcePath:String,script:String}
-    func testMandatoryRepairValueAndDrawCountMatchImmutableV9AcrossAllBalanceModes()throws {
+    func testMandatoryRepairKeepsV9DrawCountAndUsesArcadeTutorialFinishValues()throws {
         let url=try XCTUnwrap(Bundle(for:Self.self).url(forResource:"NativeSourceRegularValueV9Reference",withExtension:"json"))
         let reference=try JSONDecoder().decode(Reference.self,from:Data(contentsOf:url));XCTAssertEqual(reference.gitTag,"production-benchmark-v9")
         for mode in [NativeRunMode.arcade,.journey] {
@@ -26,7 +26,8 @@ final class NativeSourceMandatoryRepairValueOracleTests:XCTestCase {
                         let begun=try XCTUnwrap(engine.beginSourceMandatoryCellRepair(cell:.init(column:0,row:0),generation:state.generation))
                         let holder=try XCTUnwrap(begun.state.tiles.first)
                         let opened=try XCTUnwrap(engine.openSourceLingeringSixRepair(tileID:holder.id,generation:state.generation))
-                        XCTAssertEqual(opened.state.tiles.first?.value,expected.map(Int.init),"\(mode)/\(stage)/tutorial:\(tutorialMode)/\(rolls)")
+                        let expectedValue = mode == .arcade && tutorialMode ? (rolls[0] < 0.5 ? 1 : 2) : expected.map(Int.init)
+                        XCTAssertEqual(opened.state.tiles.first?.value,expectedValue,"\(mode)/\(stage)/tutorial:\(tutorialMode)/\(rolls)")
                         XCTAssertEqual(draws,expectedDraws.map(Int.init))
                     }
                 }

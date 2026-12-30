@@ -499,6 +499,9 @@ final class NativeBoardScene: SKScene {
     private var diagnosticMoveWorstMs=0.0,diagnosticUpdateWorstMs=0.0,diagnosticCadenceWorstMs=0.0,diagnosticIdleWorstMs=0.0,diagnosticHandoffWorstMs=0.0
     private var diagnosticDragRender=NativeSourceDragRenderDiagnostics()
     private var diagnosticLatestTouchMilliseconds:Double?
+    private var diagnosticLastWoodDragCenter: CGPoint?
+    private var diagnosticWoodDragFrames = 0
+    private var diagnosticWoodDragPositionChanges = 0
     // Scalars only: no retained UITouch/UIEvent, timer, or per-frame output.
     private struct DragInputProbe {
         var osTimestampMs:Double?,coalescedTimestampMs:Double?,paintedOSTimestampMs:Double?,paintedCoalescedTimestampMs:Double?,sceneTime:Double?
@@ -542,6 +545,8 @@ final class NativeBoardScene: SKScene {
         diagnosticDrags=0;diagnosticMoves=0;diagnosticTouchSamples=0;diagnosticAnyDragging=false
         diagnosticMoveWorstMs=0;diagnosticUpdateWorstMs=0;diagnosticCadenceWorstMs=0;diagnosticIdleWorstMs=0;diagnosticHandoffWorstMs=0
         diagnosticDragRender.resetInterval()
+        diagnosticWoodDragFrames = 0
+        diagnosticWoodDragPositionChanges = 0
         if frameDiagnosticsEnabled {diagnosticDragInput.resetInterval()}
     }
     private func recordDiagnosticFrame(nowMs:Double,configuredFPS:Double) {
@@ -575,6 +580,9 @@ final class NativeBoardScene: SKScene {
         let input=diagnosticDragInput
         NSLog("[CC_NATIVE_DRAG_PHASE] board=%d generation=%llu arrivalGaps=%d arrivalOver20Ms=%d arrivalOver30Ms=%d arrivalGapWorstMs=%.2f phaseMinMs=%.2f phaseMaxMs=%.2f",engine.state.board,engine.state.generation,input.arrivalGaps,input.arrivalOver20,input.arrivalOver30,input.arrivalGapWorst,input.phaseMinimum ?? 0,input.phaseMaximum ?? 0)
         NSLog("[CC_NATIVE_DRAG_INPUT] board=%d generation=%llu osSamples=%d coalescedEvents=%d coalescedSamples=%d lastOSTimestampMs=%.2f lastCoalescedTimestampMs=%.2f osCallbackAgeWorstMs=%.2f osPaintAgeWorstMs=%.2f osRenderAgeWorstMs=%.2f coalescedCallbackAgeWorstMs=%.2f coalescedPaintAgeWorstMs=%.2f coalescedRenderAgeWorstMs=%.2f sceneGaps=%d sceneOver20Ms=%d sceneOver30Ms=%d sceneGapWorstMs=%.2f heldPositionChecks=%d heldPositionMismatches=%d heldPositionErrorWorstPoints=%.4f",engine.state.board,engine.state.generation,input.osSamples,input.coalescedEvents,input.coalescedSamples,input.osTimestampMs ?? -1,input.coalescedTimestampMs ?? -1,input.callbackAgeWorst,input.paintAgeWorst,input.renderAgeWorst,input.coalescedCallbackAgeWorst,input.coalescedPaintAgeWorst,input.coalescedRenderAgeWorst,input.sceneGaps,input.sceneOver20,input.sceneOver30,input.sceneGapWorst,input.positionChecks,input.positionMismatches,input.positionErrorWorst)
+        if diagnosticWoodDragFrames > 0 {
+            NSLog("[CC_NATIVE_DRAG_VISUAL] frames=%d positionChanges=%d", diagnosticWoodDragFrames, diagnosticWoodDragPositionChanges)
+        }
         diagnosticWindowStart=nowMs;resetDiagnosticFrameInterval()
     }
 
@@ -2712,21 +2720,8 @@ final class NativeBoardScene: SKScene {
         if developerWoodMesh == nil, isBoardEntryComplete, !host.renderView.isHidden {
             _ = developerWoodSurface(host: host, geometry: geometry)
         }
-        // Touch-down also claims draggedID. Keep the resting face visible
-        // until the normal input path recognizes actual drag movement.
-        guard dragMoved, let id = draggedID, let node = nodesByID[id], node.parent === canvasRoot,
-              let tile = engine.state.tiles.first(where: { $0.id == id }), !tile.isWild, !tile.locked,
-              (1...6).contains(tile.value) else {
-            developerWoodMesh?.idle()
-            return
-        }
-        let renderer = developerWoodSurface(host: host, geometry: geometry)
-        let pickupScale = CGPoint(x: node.xScale * node.visual.xScale / geometry.scale,
-                                  y: node.yScale * node.visual.yScale / geometry.scale)
-        _ = renderer.hold(node,
-            center: developerWoodViewPoint(node.position, host: host),
-            width: developerWoodViewWidth(host: host, geometry: geometry),
-            pickupScale: pickupScale, velocity: pointerVelocity)
+        // A held die, its stack layers and its shadow stay in SpriteKit.
+        // SceneKit only takes the donor during a committed merge.
     }
 
     private func startDeveloperWoodFusion(_ plan: NativeOrdinaryMovePlan,
@@ -7042,7 +7037,7 @@ final class NativeBoardScene: SKScene {
                     guard current(),let self,let queue=self.captureSourceMeterQueueSignals(),
                           let drops=self.captureSourceWildDropActiveCount(),current() else{return nil}
                     return queue.inProgress || queue.retryPending || drops>0 ||
-                        (self.engine.state.wildMeter.isFinite && self.engine.state.wildMeter>=1-0.000001)
+                        self.engine.meterRewardReady
                 },spawningOrPulling:{[weak self,weak scope] in
                     guard current(),let self,let scope,let queue=self.captureSourceMeterQueueSignals(),
                           let six=self.captureSourceMergeSixSpawnInProgress(),
@@ -8143,6 +8138,8 @@ final class NativeBoardScene: SKScene {
         if let sourceDragMoves {sourceDragMoves.enqueue(point)}else{moveDrag(to:point)}
     }
     private func retireSourceDragMoves() {
+        if let draggedID { nodesByID[draggedID]?.paintWoodDragOffset(.zero) }
+        diagnosticLastWoodDragCenter = nil
         retireSourceRendererDragTransport()
         let transport=sourceDragTransport;sourceDragTransport=nil;transport?.cancel()
         let captured=sourceDragMoves;sourceDragMoves=nil;captured?.dispose()
@@ -8194,6 +8191,7 @@ final class NativeBoardScene: SKScene {
         guard !sourceDisposalInProgress else {return }
         let point=canvasRoot.convert(point,from:self)
         guard let id = draggedID, let node = nodesByID[id] else { return }
+        node.paintWoodDragOffset(.zero)
         let diagnosticStart=frameDiagnosticsEnabled ? CACurrentMediaTime():nil
         if frameDiagnosticsEnabled {diagnosticMoves+=1;diagnosticAnyDragging=true}
         defer {if let diagnosticStart {diagnosticMoveWorstMs=max(diagnosticMoveWorstMs,(CACurrentMediaTime()-diagnosticStart)*1000)}}
@@ -11505,6 +11503,19 @@ final class NativeBoardScene: SKScene {
             for node in nodesByID.values { node.reconcileDeveloperWoodDice() }
             followDeveloperWoodHover()
             paintDeveloperWoodMesh()
+            if dragMoved, let draggedID, let node = nodesByID[draggedID] {
+                node.advanceWoodDragPresentation(velocity: pointerVelocity,
+                    elapsedMilliseconds: (CACurrentMediaTime() - lastPointerTime) * 1000, in: canvasRoot)
+                if frameDiagnosticsEnabled, !node.isSpecial {
+                    let center = node.convert(node.visual.position, to: self)
+                    diagnosticWoodDragFrames += 1
+                    if let previous = diagnosticLastWoodDragCenter,
+                       hypot(center.x - previous.x, center.y - previous.y) >= 0.15 {
+                        diagnosticWoodDragPositionChanges += 1
+                    }
+                    diagnosticLastWoodDragCenter = center
+                }
+            }
         }
         // Apply after SKActions and rendered-handoff FIFO writers, before pixels.
         applyTutorialSpecialBarFocus();sourceTutorialFourthExitAlpha?.paint();paintTutorialBoardOpacity()
