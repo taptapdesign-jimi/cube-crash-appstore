@@ -13,12 +13,11 @@ final class JimiNativeWorldCardCoachPolicy {
 @MainActor
 final class JimiNativeWorldCardEffects {
     private weak var front: UIImageView?
-    private weak var back: UIView?
     private weak var impact: UIView?
     private weak var flip:CALayer?
     private weak var overlay: UIView?
     private let foil = CALayer(), gold = CAGradientLayer(), rainbow = CAGradientLayer()
-    private let handCarrier = UIView(), hand = UIImageView(), copy = UIView()
+    private let hand = UIImageView(), copy = UIView()
     private var idleShine:NativeCardIdleShine?
     private lazy var copyPaper=NativeSettingsPaperSurface(image:assets.image("assets/modals/paper.png",densityAware:true))
     private let copyCaption=UILabel()
@@ -36,11 +35,11 @@ final class JimiNativeWorldCardEffects {
     private let coachSession:JimiNativeWorldCardCoachPolicy
     private var originalGold: [CGColor] = [], originalRainbow: [CGColor] = []
 
-    init(front: UIImageView? = nil, back: UIView? = nil, impact: UIView, overlay: UIView, assets: JimiV9Artwork,
+    init(front: UIImageView? = nil, impact: UIView, overlay: UIView, assets: JimiV9Artwork,
          resources: JimiNativeWorldResources, boardID: Int, rarity: String = "common",flip:CALayer?=nil,
          coachSession:JimiNativeWorldCardCoachPolicy? = nil) {
         self.coachSession=coachSession ?? .shared
-        self.front = front; self.back = back; self.impact = impact; self.overlay = overlay;self.flip=flip
+        self.front = front; self.impact = impact; self.overlay = overlay;self.flip=flip
         self.assets = assets; self.rarity = rarity
         if let front {idleShine=NativeCardIdleShine(front:front)}
         foil.name = "modal.legendary.foil";rainbow.name = "modal.legendary.rainbow";gold.name = "modal.legendary.gold"
@@ -63,11 +62,8 @@ final class JimiNativeWorldCardEffects {
                 self.present(frontFacing:self.frontFacing)
             }
         }
-        handCarrier.accessibilityIdentifier="native.world.card.coach-hand"
-        handCarrier.isUserInteractionEnabled=false;handCarrier.layer.zPosition=2
+        hand.accessibilityIdentifier="native.world.card.coach-hand"
         hand.contentMode = .scaleAspectFit; hand.isUserInteractionEnabled = false; hand.layer.opacity = 0
-        // The finger pad in the original pointer art is its contact pivot.
-        hand.layer.anchorPoint=CGPoint(x:0.105,y:0.225)
         hand.layer.shadowColor = color(132,82,63,1);hand.layer.shadowOpacity = 0.24;hand.layer.shadowOffset = CGSize(width:0,height:12);hand.layer.shadowRadius = 16
         copy.accessibilityIdentifier="native.world.card.coach-copy";copy.isUserInteractionEnabled=false
         copy.isAccessibilityElement=true;copy.accessibilityLabel="DRAG TO FLIP";copy.layer.opacity=0
@@ -78,7 +74,7 @@ final class JimiNativeWorldCardEffects {
         let caption=NSMutableAttributedString(string:"DRAG TO FLIP",attributes:[.font:assets.font(size:17,weight:"ExtraBold"),.foregroundColor:NativeTextPalette.modalTitle])
         caption.addAttribute(.foregroundColor,value:UIColor(red:231/255,green:116/255,blue:73/255,alpha:1),range:NSRange(location:0,length:4))
         copyCaption.attributedText=caption;copyCaption.textAlignment = .center;copyCaption.isAccessibilityElement=false
-        copy.addSubview(copyPaper);copy.addSubview(copyCaption);handCarrier.addSubview(hand);overlay.addSubview(handCarrier);overlay.addSubview(copy)
+        copy.addSubview(copyPaper);copy.addSubview(copyCaption);overlay.addSubview(hand);overlay.addSubview(copy)
     }
     private func color(_ r:CGFloat,_ g:CGFloat,_ b:CGFloat,_ a:CGFloat) -> CGColor { UIColor(red:r/255,green:g/255,blue:b/255,alpha:a).cgColor }
     func layout() {
@@ -93,12 +89,7 @@ final class JimiNativeWorldCardEffects {
         idleShine?.layout()
         let width = min(overlay.bounds.width*0.36,168), aspect = (hand.image?.size.height ?? 1)/max(1,hand.image?.size.width ?? 1)
         hand.bounds = CGRect(x:0,y:0,width:width,height:width*aspect)
-        let face=(frontFacing ? front as UIView? : back) ?? overlay
-        if handCarrier.superview !== face {face.addSubview(handCarrier)}
-        handCarrier.bounds = hand.bounds
-        handCarrier.layer.anchorPoint=CGPoint(x:0.105,y:0.225)
-        handCarrier.layer.position=CGPoint(x:face.bounds.width*0.44,y:face.bounds.height*0.55)
-        hand.layer.position=CGPoint(x:hand.bounds.width*0.105,y:hand.bounds.height*0.225)
+        hand.center = CGPoint(x:overlay.bounds.midX,y:overlay.bounds.height*0.56)
         copy.bounds=CGRect(x:0,y:0,width:min(184,max(0,overlay.bounds.width-32)),height:48)
         copy.center=CGPoint(x:overlay.bounds.midX,y:overlay.bounds.height-overlay.safeAreaInsets.bottom-58)
         copyPaper.frame=copy.bounds;copyCaption.frame=copy.bounds
@@ -189,21 +180,20 @@ final class JimiNativeWorldCardEffects {
         if let flip {
             animate(flip,key:"modal.coach.flip",values:angles,times:times,duration:duration,
                     beginTime:beginTime,path:"transform.rotation.y",additive:true)
-            // The fingertip inherits the actual card pose. Counter-rotate the
-            // wrist about that pivot so the card's yaw cannot squeeze the hand.
-            animate(handCarrier.layer,key:"modal.coach.hand.counterturn",values:angles.map { -$0 },
-                    times:times,duration:duration,beginTime:beginTime,path:"transform.rotation.y")
         }
         animate(impact.layer,key:"modal.coach.impact",values:translations,times:times,duration:duration,beginTime:beginTime,path:"transform")
-        let handTimes=[0.0,0.16,0.68,1]
-        let poses:[[Double]]=[[0.18,-10,0.78],[0,-10,0.96],[0,-5,0.96],[0.18,-7,0.84]]
+        let poses: [(x: CGFloat, lift: CGFloat, degrees: CGFloat, scale: CGFloat)] = [
+            (0, 0.18, -10, 0.78), (-26, 0, -10, 0.96),
+            (76, 0, -5, 0.96), (0, 0.18, -7, 0.84),
+        ]
         let transforms = poses.map { pose -> NSValue in
-            var transform=CATransform3DMakeTranslation(0,pose[0]*hand.bounds.height,0)
-            transform=CATransform3DRotate(transform,pose[1] * .pi / 180,0,0,1)
-            return NSValue(caTransform3D:CATransform3DScale(transform,pose[2],pose[2],1))
+            let transform = CGAffineTransform(translationX: pose.x, y: pose.lift * hand.bounds.height)
+                .rotated(by: pose.degrees * .pi / 180)
+                .scaledBy(x: pose.scale, y: pose.scale)
+            return NSValue(caTransform3D: CATransform3DMakeAffineTransform(transform))
         }
-        animate(hand.layer,key:"modal.coach.hand",values:transforms,times:handTimes,duration:duration,beginTime:beginTime,path:"transform")
-        animate(hand.layer,key:"modal.coach.hand.alpha",values:[0,1,1,0],times:handTimes,duration:duration,beginTime:beginTime,path:"opacity")
+        animate(hand.layer,key:"modal.coach.hand",values:transforms,times:times,duration:duration,beginTime:beginTime,path:"transform")
+        animate(hand.layer,key:"modal.coach.hand.alpha",values:[0,1,1,0],times:[0,0.16,0.68,1],duration:duration,beginTime:beginTime,path:"opacity")
         NativeCoachCopyMotion.installCollect(on:copy.layer,index:0,key:"modal.coach.copy",beginTime:beginTime)
     }
     func cancel(handoff:Bool = true) {
@@ -225,7 +215,7 @@ final class JimiNativeWorldCardEffects {
                 flip.add(settle,forKey:"modal.coach.flip-handoff")
             }
         }
-        for layer in [foil,gold,rainbow,handCarrier.layer,hand.layer] {layer.removeAllAnimations()}
+        for layer in [foil,gold,rainbow,hand.layer] {layer.removeAllAnimations()}
         copy.layer.removeAnimation(forKey:"modal.coach.copy");copy.layer.opacity=0
         CATransaction.begin();CATransaction.setDisableActions(true);foil.opacity = 0;gold.colors = originalGold;rainbow.colors = originalRainbow;gold.transform = CATransform3DIdentity;rainbow.transform = CATransform3DIdentity;CATransaction.commit()
     }
@@ -234,5 +224,5 @@ final class JimiNativeWorldCardEffects {
         if !value {cancel(handoff:false);permitted = wasPermitted}
         else if wasPermitted {present(frontFacing:frontFacing)}
     }
-    func cleanup(){guard !ended else{return};ended = true;cancel(handoff:false);idleShine?.dispose();idleShine=nil;foil.mask?.contents=nil;foil.mask=nil;foil.removeFromSuperlayer();handCarrier.removeFromSuperview();copy.removeFromSuperview()}
+    func cleanup(){guard !ended else{return};ended = true;cancel(handoff:false);idleShine?.dispose();idleShine=nil;foil.mask?.contents=nil;foil.mask=nil;foil.removeFromSuperlayer();hand.removeFromSuperview();copy.removeFromSuperview()}
 }

@@ -1,3 +1,49 @@
+## 2026-12-30 · Stack To Six v1
+
+The `stack-to-six-v1` tag marks the iPhone and iPad source checkpoint for
+the planned App Store submission. It includes the final Journey card coach
+adjustment and the approved App Store preview masters from `final-version`.
+Full deterministic QA passed (4,011 tests and KING 330). The latest coach
+motion was visually verified on both Forest Stage 01 faces on the iPhone 13
+Simulator. App Store submission is pending.
+
+## 2026-12-30 · Journey coach sweep timing
+
+Shifted the flat Drag to flip hand endpoints from 44pt left and 48pt right
+to 26pt left and 76pt right. The hand uses the card translation's key times
+and easing, so both change direction together. Verified on both Forest
+Stage 01 faces on the retained iPhone 13 Simulator. Normal Debug build and
+install passed, both save hashes matched at install, and launch PID was
+6884 with Silent Mode On. Captures: `/tmp/sts-coach-sync-stats.mp4` and
+`/tmp/sts-coach-sync-art.mp4`. Native target audit and fast QA passed.
+
+## 2026-12-30 · Flat Journey Drag to flip hand
+
+The coach pointer is back on the modal overlay, outside the card rotor.
+It uses the original artwork, center, lift, easing and fades with an eased
+92pt horizontal sweep (44pt left to 48pt right). The card still turns on its
+own track. Recorded and inspected the motion on both faces of Forest Stage 01
+on the retained iPhone 13 Simulator. Normal Debug build installed and
+launched as PID 5986 with Silent Mode On. The existing Forest progression
+was visible after launch. Save hashes changed during the QA and preview cycle.
+
+Native target audit, fast QA and full QA passed (4,011 tests and KING 330).
+The focused XCTest compiled, then skipped itself because it requires an
+isolated Simulator. Visual evidence is in `/tmp/sts-flat-coach-artwork.mp4`
+and `/tmp/sts-flat-coach-front.mp4`.
+
+## 2026-12-30 · Fresh final-version install on iPhone 13 blue
+
+The user explicitly requested a clean first-install profile. Backed up both
+canonical saves to the Mac under Library/Application Support/StackToSixBackups.
+Removed only the standalone Native app from the wired iPhone 13 blue and
+installed the same signed Release artifact previously delivered to the iPad.
+The Native source and compiled audits and signature verification passed.
+CoreDevice confirmed installation, and the fresh container listing showed
+no game saves. The first launch was denied by iOS with a signing/profile
+trust error. Developer profile trust on the iPhone is pending.
+Evidence: `/tmp/sts-iphone-final-fresh/`.
+
 ## 2026-12-30 · Final version checkpoint
 
 The `final-version` checkpoint captures the Native source delivered to the
