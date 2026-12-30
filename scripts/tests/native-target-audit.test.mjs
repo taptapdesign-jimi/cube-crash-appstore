@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
-import { auditNativeSource, auditNativeDependencies, runNativeAudit } from '../stack-to-six-native-target-audit.mjs';
+import { auditAssets, auditNativeSource, auditNativeDependencies, runNativeAudit } from '../stack-to-six-native-target-audit.mjs';
 
 const root=process.cwd(), standalone=path.join(root,'native/standalone');
 function plist(file) {
@@ -71,4 +72,25 @@ test('refuses an incomplete or unknown CLI option instead of silently skipping i
   assert.throws(()=>runNativeAudit(root,['--built-app']),/requires an app path/);
   assert.throws(()=>runNativeAudit(root,['--built-app','--source-only']),/requires an app path/);
   assert.throws(()=>runNativeAudit(root,['--sync']),/Unknown argument/);
+});
+
+test('requires every runtime asset and rejects files left over in the generated bundle', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'native-asset-audit-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const bundle = path.join(root, 'NativeAssets.bundle');
+  const write = (base, name, bytes) => {
+    const file = path.join(base, 'assets', name);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, bytes);
+  };
+  write(root, 'tile.png', 'runtime');
+  write(root, 'sound/wip/demo.wav', 'archive');
+  write(root, 'README.md', 'documentation');
+  write(bundle, 'tile.png', 'runtime');
+  assert.deepEqual(auditAssets(root, bundle), []);
+  write(bundle, 'sound/wip/demo.wav', 'archive');
+  write(bundle, 'stale.png', 'old runtime');
+  assert.match(auditAssets(root, bundle)[0], /2 unexpected assets/);
+  fs.rmSync(path.join(bundle, 'assets/tile.png'));
+  assert.match(auditAssets(root, bundle)[0], /missing 1 originals/);
 });

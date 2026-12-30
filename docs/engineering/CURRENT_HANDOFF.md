@@ -1,3 +1,85 @@
+## 2026-12-31 · Stack To Six v1 final source and listing checkpoint
+
+The updated `stack-to-six-v1` tag includes the cleaned Native packaging,
+the nine iPhone and nine 13-inch iPad upload-size PNGs with final copy,
+both approved App Preview video masters, the 1024px App Store app icon,
+and the TAPTAPDESIGN eye on black in PNG and SVG. The
+[store materials index](../../app%20store%20materials/README.md) links to the
+exact files. The locally signed Release passed the compiled asset audit and
+signature verification. App Store Connect build number, distribution export
+and device acceptance of that distribution build remain pending.
+
+## 2026-12-31 · Journey Begins screenshot copy
+
+Updated the editable iPhone and iPad export frames (4474:4 and 4474:101)
+to read “Merge dice to make six. / Clear the board.” Visually checked the
+re-exported PNGs and refreshed their checksums and carousel previews.
+
+## 2026-12-31 · One current HUD across the iPad store carousel
+
+Beam Up, Fresh Juice and Wee Bee were recaptured from the current Native
+gameplay route on the 13-inch iPad Pro Simulator with the complete compiled
+asset catalog. The mounted capture fixture needed the application asset
+catalog to supply the Wood dice artwork used by WOOMBUU. The fresh ship
+move and effect succeeded. Verified matching close, meter and Backpack
+alignment in all three Native screenshots, with no reconstructed HUD or
+older wide-HUD image in the final row.
+
+Updated the three editable Figma frames and their PNGs. All nine sources in
+the 2064 × 2752 row are now fresh Native captures. The release-build and
+App Store submission checks remain pending.
+
+## Fresh 13-inch iPad App Store captures
+
+Replaced the reconstructed navigation and cropped screenshots in the nine
+13-inch iPad Figma frames (4474:99) with full 2064 × 2752 Native captures.
+Eight captures came from the current Standalone Debug renderer on the
+13-inch iPad Pro Simulator and use isolated staged progression. The Home
+capture keeps its original top margin, and Play Again shows the real Stage
+replay card. Beam Up retains the existing genuine 13-inch WOOMBUU capture.
+The new isolated Spaceship attempts showed a Replay Board prompt, so
+those frames were rejected. No physical or submission-build acceptance
+is claimed from the capture fixture.
+
+Verified all nine editable frames and their RGB PNG exports, including
+the refreshed overview, source captures and file hashes in
+`game design/output/2026-12-30-app-store-export/`. The iPad Simulator was
+shut down after capture and the retained iPhone 13 Simulator was restored.
+Both iPhone save hashes matched and the normal app launched as PID 12024.
+
+## 2026-12-30 · iPad App Store screenshot header alignment
+
+On the iPad 13-inch Figma export row (4474:99), Journey, Area 55 and Arcade
+use the same 215px paper header, shared divider, 94px control center and
+168px painted side inset. The opaque paper layer covers the original
+capture navigation. The four gameplay slides use the same outer control
+alignment and retain their score and meter content. Re-exported and
+visually checked seven 2064 × 2752 PNGs. The release-build capture and
+App Store submission checks remain pending.
+
+## 2026-12-30 · Clean Native package and App Store screenshot exports
+
+Native asset preparation now stages and replaces the generated package with
+2,862 verified runtime files. It excludes WIP audio, Markdown notes and Finder
+metadata. The compiled audit rejects extra assets and internal documents.
+The Release app is 171 MB smaller. All 61 old bundle-only files were backed
+up under Library/Application Support/StackToSixBackups before replacement.
+Original source assets and intentional runtime aliases were preserved.
+All 1,110 archival reference hashes and guide links passed; the optional
+current-source check still reports historical path and byte differences.
+
+Release build, compiled app audit, strict signing, fast QA and full QA
+passed. The normal Debug app was installed and launched on the retained
+iPhone 13 Simulator as PID 9161 with matching save hashes and Silent Mode On.
+
+The App Store Designs page has nine editable [1206 × 2622 iPhone export frames](https://www.figma.com/design/kXRVChfRf9yl1gIRxBe5yB/3d-character-Jimi-design?node-id=4474-2)
+and nine editable [2064 × 2752 iPad export frames](https://www.figma.com/design/kXRVChfRf9yl1gIRxBe5yB/3d-character-Jimi-design?node-id=4474-99).
+All 18 exported PNGs were decoded and verified for dimensions, opacity and
+caption bounds. Exports and provenance are under
+`game design/output/2026-12-30-app-store-export/`. The sets use existing
+Native captures. Release-build sign-off and a 13-inch Stage replay capture
+for Play Again remain pending.
+
 ## 2026-12-30 · Stack To Six v1
 
 The `stack-to-six-v1` tag marks the iPhone and iPad source checkpoint for

@@ -1,0 +1,554 @@
+{
+  "status": "Editable export frames and verified PNGs using existing Native captures. Release-build capture sign-off remains pending.",
+  "figmaFile": "kXRVChfRf9yl1gIRxBe5yB",
+  "rows": [
+    {
+      "type": "report",
+      "text": "Export frames created",
+      "section": "4474:2",
+      "sectionName": "iPhone Dynamic Island Medium · 1206 × 2622 · Export",
+      "slides": [
+        {
+          "id": "4474:4",
+          "name": "01 · Journey Begins",
+          "source": "4467:8392",
+          "width": 1206,
+          "height": 2622,
+          "copy": [
+            "JOURNEY \nBEGINS ",
+            "Merge dice to make six. Clear the board."
+          ],
+          "bounds": [
+            {
+              "x": 79.57346580922604,
+              "y": 2248.05859375,
+              "w": 622.3502477051188,
+              "h": 196.37639766274515
+            },
+            {
+              "x": 74.00583135140187,
+              "y": 2427.71484375,
+              "w": 618.996007162943,
+              "h": 112.15224446029606
+            }
+          ],
+          "file": "iphone-01.png",
+          "export": "iPhone-1206x2622/01-journey-begins.png",
+          "sha256": "66ca63fa7ac08a662c8811e4fee5617e0c8b9f3310656e1554dfecda469f37eb"
+        },
+        {
+          "id": "4474:15",
+          "name": "02 · Beam Up!",
+          "source": "4467:8321",
+          "width": 1206,
+          "height": 2622,
+          "copy": [
+            "BEAM UP!",
+            "Use the saucer to \npull dice off the board."
+          ],
+          "bounds": [
+            {
+              "x": 69.6220789924264,
+              "y": 2332.98046875,
+              "w": 377.1957627758384,
+              "h": 101.17909266799688
+            },
+            {
+              "x": 74.44091549515724,
+              "y": 2444.37890625,
+              "w": 449.21743282675743,
+              "h": 106.11337762326002
+            }
+          ],
+          "file": "iphone-02.png",
+          "export": "iPhone-1206x2622/02-beam-up.png",
+          "sha256": "a87e00af3b7714adcda3d00d4be8772420335ff4516b715470bea9308c2d0182"
+        },
+        {
+          "id": "4474:25",
+          "name": "03 · Fresh Juice. Fresh Dice.",
+          "source": "4467:8341",
+          "width": 1206,
+          "height": 2622,
+          "copy": [
+            "FRESH JUICE. FRESH DICE.",
+            "Activate Juice to add \n4 to 6 dice to the board."
+          ],
+          "bounds": [
+            {
+              "x": 70.7905163615942,
+              "y": 2243.5546875,
+              "w": 518.9701846342068,
+              "h": 197.7177867013961
+            },
+            {
+              "x": 59.826915711164474,
+              "y": 2437.51953125,
+              "w": 489.51581573178555,
+              "h": 112.54553790831415
+            }
+          ],
+          "file": "iphone-03.png",
+          "export": "iPhone-1206x2622/03-fresh-juice-fresh-dice.png",
+          "sha256": "7dbbc338098d6c628ff2d411ba6c9ad9785f8a5809a0a04e2914c76ebf2a54a0"
+        },
+        {
+          "id": "4474:35",
+          "name": "04 · Three Islands",
+          "source": "4467:8331",
+          "width": 1206,
+          "height": 2622,
+          "copy": [
+            "3 ISLANDS",
+            "Discover a new set of\nstages on each island."
+          ],
+          "bounds": [
+            {
+              "x": 703.849609375,
+              "y": 2289.341574832797,
+              "w": 402.5148413479328,
+              "h": 116.82019181549549
+            },
+            {
+              "x": 711.064453125,
+              "y": 2394.6989826112986,
+              "w": 436.56705898046494,
+              "h": 121.47617541253567
+            }
+          ],
+          "file": "iphone-04.png",
+          "export": "iPhone-1206x2622/04-three-islands.png",
+          "sha256": "bd4eecb0124eaeb8dd858f1f1fd816154d1f7eaf1978623d53735c4a71a62f91"
+        },
+        {
+          "id": "4474:45",
+          "name": "05 · Collect Cards",
+          "source": "4467:8372",
+          "width": 1206,
+          "height": 2622,
+          "copy": [
+            "COLLECT CARDS",
+            "Clear more stages. Reveal hidden cards."
+          ],
+          "bounds": [
+            {
+              "x": 740.875,
+              "y": 2224.359636262059,
+              "w": 353.11193093657494,
+              "h": 195.3194408863783
+            },
+            {
+              "x": 756.0625,
+              "y": 2414.6915697263685,
+              "w": 440.21537790447474,
+              "h": 117.98689707050653
+            }
+          ],
+          "file": "iphone-05.png",
+          "export": "iPhone-1206x2622/05-collect-cards.png",
+          "sha256": "b7a92994437cbf4c200db87fc60fa6d75f4b9d4494329c1a237d0d39628f017f"
+        },
+        {
+          "id": "4474:55",
+          "name": "06 · Three Stars. One Legend.",
+          "source": "4467:8361",
+          "width": 1206,
+          "height": 2622,
+          "copy": [
+            "THREE STARS. ONE LEGEND.",
+            "Ace a stage to unlock \na Legendary card."
+          ],
+          "bounds": [
+            {
+              "x": 560.05859375,
+              "y": 2231.0980589325263,
+              "w": 576.528497637235,
+              "h": 224.38316417385795
+            },
+            {
+              "x": 578.029296875,
+              "y": 2420.5199339325263,
+              "w": 568.5953719327081,
+              "h": 140.75861335446098
+            }
+          ],
+          "file": "iphone-06.png",
+          "export": "iPhone-1206x2622/06-three-stars-one-legend.png",
+          "sha256": "781183731d07184d0941a150ee853fa36c488818634f9c4d10aace8623fd82fc"
+        },
+        {
+          "id": "4474:66",
+          "name": "07 · Play Again",
+          "source": "4467:8382",
+          "width": 1206,
+          "height": 2622,
+          "copy": [
+            "PLAY \nAGAIN",
+            "Replay any stage. Go for three stars."
+          ],
+          "bounds": [
+            {
+              "x": 76.8087757974863,
+              "y": 2245.7734375,
+              "w": 256.06254218518734,
+              "h": 180.93725086003542
+            },
+            {
+              "x": 75.0956600010395,
+              "y": 2441.171875,
+              "w": 555.7396163869926,
+              "h": 107.95783911442413
+            }
+          ],
+          "file": "iphone-07.png",
+          "export": "iPhone-1206x2622/07-play-again.png",
+          "sha256": "97ffc67dc91ee5cbe0152705bbed775792547f33fdbc6133681d0d341def0fd9"
+        },
+        {
+          "id": "4474:76",
+          "name": "08 · Wee Bee Buzzes In",
+          "source": "4467:8351",
+          "width": 1206,
+          "height": 2622,
+          "copy": [
+            "WEE BEE BUZZES IN",
+            "2 new dice on board."
+          ],
+          "bounds": [
+            {
+              "x": 687.0546875,
+              "y": 2275.853200405836,
+              "w": 414.7842898070812,
+              "h": 199.13741210103035
+            },
+            {
+              "x": 700.9375,
+              "y": 2471.231316924095,
+              "w": 402.06886383891106,
+              "h": 71.16244804859161
+            }
+          ],
+          "file": "iphone-08.png",
+          "export": "iPhone-1206x2622/08-wee-bee-buzzes-in.png",
+          "sha256": "fe3a9482cc8cae46f6d10a8251922e22598093810b52b58dc6f4a22fdc942716"
+        },
+        {
+          "id": "4474:86",
+          "name": "09 · Beat Your Best Score",
+          "source": "4467:8403",
+          "width": 1206,
+          "height": 2622,
+          "copy": [
+            "BEAT YOUR BEST SCORE",
+            "Play 3 Arcade modes."
+          ],
+          "bounds": [
+            {
+              "x": 644.11328125,
+              "y": 2286.8334283522418,
+              "w": 531.8320596832345,
+              "h": 205.8011188813398
+            },
+            {
+              "x": 656.57421875,
+              "y": 2483.815669603646,
+              "w": 414.9951107800007,
+              "h": 70.95703070610762
+            }
+          ],
+          "file": "iphone-09.png",
+          "export": "iPhone-1206x2622/09-beat-your-best-score.png",
+          "sha256": "59f02866baf3c9ea3ce64c3cc85fef245e3c6f140888274bde180db7e9a21e45"
+        }
+      ]
+    },
+    {
+      "type": "report",
+      "text": "Export frames created",
+      "section": "4474:99",
+      "sectionName": "iPad 13-inch · 2064 × 2752 · Export",
+      "slides": [
+        {
+          "id": "4474:101",
+          "name": "01 · Journey Begins",
+          "source": "4467:8567",
+          "width": 2064,
+          "height": 2752,
+          "copy": [
+            "JOURNEY \nBEGINS ",
+            "Merge dice to make six. Clear the board."
+          ],
+          "bounds": [
+            {
+              "x": 155.02372872829437,
+              "y": 2313.23828125,
+              "w": 810.2140897518766,
+              "h": 255.73451437256153
+            },
+            {
+              "x": 147.77649064903017,
+              "y": 2547.20703125,
+              "w": 805.8441403311408,
+              "h": 146.00616159907804
+            }
+          ],
+          "file": "ipad-01.png",
+          "export": "iPad-2064x2752/01-journey-begins.png",
+          "sha256": "3e5f58eae54bfaa820f931c6df6362cd0fa7335747a8efa44ca3fb07ebe85a90",
+          "nativeSource": "game design/output/2026-12-30-app-store-export/source-captures/iPad-13-fresh/01-journey-begins.png",
+          "sourceSHA256": "2ed7a8173d7434a7b9922d2cf2e5ca07f7497ce723672cfa133be573a8915617",
+          "captureContext": "Fresh 13-inch iPad Pro Simulator screenshot using the current Native build and isolated capture fixture."
+        },
+        {
+          "id": "4474:111",
+          "name": "02 · Beam Up!",
+          "source": "4467:8579",
+          "width": 2064,
+          "height": 2752,
+          "copy": [
+            "BEAM UP!",
+            "Use the saucer to \npull dice off the board."
+          ],
+          "bounds": [
+            {
+              "x": 140.228515625,
+              "y": 2389.133183121681,
+              "w": 492.12368297576904,
+              "h": 142.59066331386566
+            },
+            {
+              "x": 161.66796875,
+              "y": 2526.747098684311,
+              "w": 586.1247536540031,
+              "h": 151.5449297428131
+            }
+          ],
+          "file": "ipad-02.png",
+          "export": "iPad-2064x2752/02-beam-up.png",
+          "sha256": "d2961f4f17d64497203f13a5a9784a9e918c9c0a7f1b028abe7a84ee76ea1b86",
+          "nativeSource": "game design/output/2026-12-30-app-store-export/source-captures/iPad-13-fresh/02-beam-up.png",
+          "sourceSHA256": "8cdb1035b867ad55df95b5af62491bbcb3959990ea7ba115d0d0708176a74647",
+          "captureContext": "Fresh 13-inch iPad Pro Simulator screenshot from current Native gameplay with the compiled Wood artwork catalog. The staged move triggered the actual Special Dice animation."
+        },
+        {
+          "id": "4474:120",
+          "name": "03 · Fresh Juice. Fresh Dice.",
+          "source": "4467:8590",
+          "width": 2064,
+          "height": 2752,
+          "copy": [
+            "FRESH JUICE. FRESH DICE.",
+            "Activate Juice to add \n4 to 6 dice to the board."
+          ],
+          "bounds": [
+            {
+              "x": 189.59564340114594,
+              "y": 2270.56640625,
+              "w": 675.6289614714296,
+              "h": 257.4807716943178
+            },
+            {
+              "x": 175.30175330862403,
+              "y": 2523.1640625,
+              "w": 637.301628012061,
+              "h": 146.9542106413428
+            }
+          ],
+          "file": "ipad-03.png",
+          "export": "iPad-2064x2752/03-fresh-juice-fresh-dice.png",
+          "sha256": "5adc6bc723b4b74c947b469ff16270a022b5824863809e99a169be75e93a9f56",
+          "nativeSource": "game design/output/2026-12-30-app-store-export/source-captures/iPad-13-fresh/03-fresh-juice-fresh-dice.png",
+          "sourceSHA256": "20f5170c2ce7f63df5cba6e76a407be8d94bed926bbf5add68696727420462ff",
+          "captureContext": "Fresh 13-inch iPad Pro Simulator screenshot from current Native gameplay with the compiled Wood artwork catalog. The staged move triggered the actual Special Dice animation."
+        },
+        {
+          "id": "4474:129",
+          "name": "04 · Three Islands",
+          "source": "4467:8601",
+          "width": 2064,
+          "height": 2752,
+          "copy": [
+            "3 ISLANDS",
+            "Discover a new set of\nstages on each island."
+          ],
+          "bounds": [
+            {
+              "x": 1293.12109375,
+              "y": 2355.3364699333906,
+              "w": 524.1821903586388,
+              "h": 152.13610334694386
+            },
+            {
+              "x": 1302.515625,
+              "y": 2492.516368970275,
+              "w": 568.282006368041,
+              "h": 158.57199449837208
+            }
+          ],
+          "file": "ipad-04.png",
+          "export": "iPad-2064x2752/04-three-islands.png",
+          "sha256": "6f3c4c1f6f410e274b4761c93f762fff7e6ea69f819170d89a3187b2b031660a",
+          "nativeSource": "game design/output/2026-12-30-app-store-export/source-captures/iPad-13-fresh/04-three-islands.png",
+          "sourceSHA256": "3dc79c1b0bfce5e157f77dd2d7b6f9003b3594d45967572571adc4792e97f6f4",
+          "captureContext": "Fresh 13-inch iPad Pro Simulator screenshot using the current Native build and isolated capture fixture."
+        },
+        {
+          "id": "4474:138",
+          "name": "05 · Collect Cards",
+          "source": "4467:8612",
+          "width": 2064,
+          "height": 2752,
+          "copy": [
+            "COLLECT CARDS",
+            "Clear more stages. Reveal hidden cards."
+          ],
+          "bounds": [
+            {
+              "x": 1366.15234375,
+              "y": 2262.1960179433227,
+              "w": 459.472305059433,
+              "h": 254.34206799417734
+            },
+            {
+              "x": 1385.46875,
+              "y": 2504.9312452320155,
+              "w": 573.1277264002711,
+              "h": 154.03759632071888
+            }
+          ],
+          "file": "ipad-05.png",
+          "export": "iPad-2064x2752/05-collect-cards.png",
+          "sha256": "9a77d2a0167328b20585a8f215e610c4b198c6f99d1c410eab965c7a13a16fca",
+          "nativeSource": "game design/output/2026-12-30-app-store-export/source-captures/iPad-13-fresh/05-collect-cards.png",
+          "sourceSHA256": "a8c8b45bb14a2198efb010625268227b5276f6bdf7ad5d7a488ac33b762ec24d",
+          "captureContext": "Fresh 13-inch iPad Pro Simulator screenshot using the current Native build and isolated capture fixture."
+        },
+        {
+          "id": "4474:147",
+          "name": "06 · Three Stars. One Legend.",
+          "source": "4467:8623",
+          "width": 2064,
+          "height": 2752,
+          "copy": [
+            "THREE STARS. ONE LEGEND.",
+            "Ace a stage to unlock \na Legendary card."
+          ],
+          "bounds": [
+            {
+              "x": 1149.9765625,
+              "y": 2252.907911587019,
+              "w": 745.6689833400378,
+              "h": 271.042470645647
+            },
+            {
+              "x": 1166.046875,
+              "y": 2500.173536587019,
+              "w": 738.6004313302765,
+              "h": 162.27190239403717
+            }
+          ],
+          "file": "ipad-06.png",
+          "export": "iPad-2064x2752/06-three-stars-one-legend.png",
+          "sha256": "799be62353e2b90bbfa2d900825e28222f462d8e20f29f2107950ab15ae16913",
+          "nativeSource": "game design/output/2026-12-30-app-store-export/source-captures/iPad-13-fresh/06-three-stars-one-legend.png",
+          "sourceSHA256": "85f9d23e4722e801fcfe1bdda53b6be732c7bfd47853dd35f48d89b47f5a5863",
+          "captureContext": "Fresh 13-inch iPad Pro Simulator screenshot using the current Native build and isolated capture fixture."
+        },
+        {
+          "id": "4474:157",
+          "name": "07 · Play Again",
+          "source": "4467:8635",
+          "width": 2064,
+          "height": 2752,
+          "copy": [
+            "PLAY \nAGAIN",
+            "Replay any stage. Go for three stars."
+          ],
+          "bounds": [
+            {
+              "x": 188.75450670719147,
+              "y": 2252.98046875,
+              "w": 332.89578479528427,
+              "h": 235.61816397681832
+            },
+            {
+              "x": 186.52060681954026,
+              "y": 2507.43359375,
+              "w": 723.5091841682006,
+              "h": 140.98196173409815
+            }
+          ],
+          "file": "ipad-07.png",
+          "export": "iPad-2064x2752/07-play-again.png",
+          "sha256": "0db3b5488065a0bc8238f4caeee8d18cf5be22898dbdf501ca35985e9ede18fd",
+          "nativeSource": "game design/output/2026-12-30-app-store-export/source-captures/iPad-13-fresh/07-play-again.png",
+          "sourceSHA256": "4061d3f722e25bf2efa820751f70c4a35690a7c59680a5b92d4e19c77b4ea4bf",
+          "captureContext": "Fresh 13-inch iPad Pro Simulator screenshot using the current Native build and isolated capture fixture."
+        },
+        {
+          "id": "4474:166",
+          "name": "08 · Wee Bee Buzzes In",
+          "source": "4467:8646",
+          "width": 2064,
+          "height": 2752,
+          "copy": [
+            "WEE BEE BUZZES IN",
+            "2 new dice on board."
+          ],
+          "bounds": [
+            {
+              "x": 1279.1150047183037,
+              "y": 2328.7109375,
+              "w": 531.7383981347084,
+              "h": 240.2838405650109
+            },
+            {
+              "x": 1274.204582694918,
+              "y": 2568.921875,
+              "w": 521.5575079880655,
+              "h": 74.2086521834135
+            }
+          ],
+          "file": "ipad-08.png",
+          "export": "iPad-2064x2752/08-wee-bee-buzzes-in.png",
+          "sha256": "61d232e20d5f15edf7bd20fe95ae61d69f298e2a41579dd7fe1a5a780a9f1a8b",
+          "nativeSource": "game design/output/2026-12-30-app-store-export/source-captures/iPad-13-fresh/08-wee-bee-buzzes-in.png",
+          "sourceSHA256": "d759354b8530ee0d93536eb43551b520b43ef45d182ae5aba3aa7b74eb45cd3c",
+          "captureContext": "Fresh 13-inch iPad Pro Simulator screenshot from current Native gameplay with the compiled Wood artwork catalog. The staged move triggered the actual Special Dice animation."
+        },
+        {
+          "id": "4474:175",
+          "name": "09 · Beat Your Best Score",
+          "source": "4467:8657",
+          "width": 2064,
+          "height": 2752,
+          "copy": [
+            "BEAT YOUR BEST SCORE",
+            "Play 3 Arcade modes."
+          ],
+          "bounds": [
+            {
+              "x": 1286.83984375,
+              "y": 2314.4227700616757,
+              "w": 687.9172816013743,
+              "h": 252.147710285004
+            },
+            {
+              "x": 1297.1796875,
+              "y": 2567.887940466404,
+              "w": 539.9517697691917,
+              "h": 80.40137475728989
+            }
+          ],
+          "file": "ipad-09.png",
+          "export": "iPad-2064x2752/09-beat-your-best-score.png",
+          "sha256": "546ebcbc9c42575523b579d707298e1988ddff921d18cac48f0c3818b757c297",
+          "nativeSource": "game design/output/2026-12-30-app-store-export/source-captures/iPad-13-fresh/09-beat-your-best-score.png",
+          "sourceSHA256": "a700caf5853a0b7eb633e8628ea8519ad3aa0bc060b6bd853bf657a59a1f05be",
+          "captureContext": "Fresh 13-inch iPad Pro Simulator screenshot using the current Native build and isolated capture fixture."
+        }
+      ],
+      "captureStatus": "Nine fresh full-screen 13-inch Native captures on the current layout. All three gameplay slides show the current HUD. Only editorial footer, captions and character art are layered over the screenshots."
+    }
+  ]
+}

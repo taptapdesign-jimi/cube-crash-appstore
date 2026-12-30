@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { includeNativeAsset } from './native-asset-package.mjs';
 
 export const NATIVE_BUNDLE_ID = 'com.taptapdesign.stacktosix.native';
 const projectRelative = 'native/standalone/Stack to Six.xcodeproj';
@@ -60,23 +61,24 @@ function readPlist(file) {
 }
 function filesIn(directory, base = directory) {
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
-    if (entry.name === '.DS_Store') return [];
     const full = path.join(directory, entry.name);
     return entry.isDirectory() ? filesIn(full, base) : [path.relative(base, full)];
   });
 }
-function auditAssets(root, bundle) {
-  const originals = filesIn(path.join(root, 'assets'));
-  if (!originals.length) return ['Original assets directory is empty'];
+export function auditAssets(root, bundle) {
+  const originals = new Set(filesIn(path.join(root, 'assets')).filter(includeNativeAsset));
+  if (!originals.size) return ['Original assets directory is empty'];
   const hash = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
   const missing = [], changed = [];
+  const extras = filesIn(path.join(bundle, 'assets')).filter(relative => !originals.has(relative));
   for (const relative of originals) {
     const destination = path.join(bundle, 'assets', relative);
     if (!fs.existsSync(destination)) missing.push(relative);
     else if (hash(path.join(root, 'assets', relative)) !== hash(destination)) changed.push(relative);
   }
   return [missing.length && `NativeAssets.bundle is missing ${missing.length} originals; first: ${missing[0]}`,
-    changed.length && `NativeAssets.bundle differs from ${changed.length} originals; first: ${changed[0]}`].filter(Boolean);
+    changed.length && `NativeAssets.bundle differs from ${changed.length} originals; first: ${changed[0]}`,
+    extras.length && `NativeAssets.bundle has ${extras.length} unexpected assets; first: ${extras[0]}`].filter(Boolean);
 }
 
 export function runNativeAudit(root, args) {
@@ -122,6 +124,8 @@ export function runNativeAudit(root, args) {
       if (result.status !== 0) failures.push(`Cannot inspect Native binary: ${binary}`);
       else failures.push(...auditNativeDependencies(result.stdout));
     }
+    const developmentFiles = filesIn(app).filter(file => file.endsWith('.md') || path.basename(file) === 'combo-action-provenance.json');
+    if (developmentFiles.length) failures.push(`Built app contains development files: ${developmentFiles.join(', ')}`);
     if (!fs.existsSync(path.join(app, 'PrivacyInfo.xcprivacy'))) failures.push('Built Native privacy manifest is missing');
     failures.push(...auditAssets(root, path.join(app, 'NativeAssets.bundle')));
   } else if (!args.includes('--source-only')) {

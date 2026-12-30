@@ -25,7 +25,7 @@ Run `npm run qa:ios` before a Native build. This checks the active standalone
 project, Native identity/root/membership and original Native asset bytes.
 `npm run qa:ios:source` is the fast source guard. Native preparation needs no
 `dist` or `Web.bundle`. If asset preparation is required, the explicit
-`node scripts/prepare-native-artwork.mjs` copies original bytes only.
+`node scripts/prepare-native-artwork.mjs` stages byte-exact runtime assets, excludes WIP audio and documentation, and replaces the previous generated package. Run it from a clean checkout before building the standalone app.
 
 `npm run release:native-audit -- --built-app <Release-app-path>` verifies actual
 compiled host/framework dependencies and packaged original assets. It rejects

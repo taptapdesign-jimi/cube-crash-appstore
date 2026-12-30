@@ -36,6 +36,10 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+        AA2026123000000000000004 = {isa = PBXFileSystemSynchronizedBuildFileExceptionSet; membershipExceptions = ("NATIVE_MUSIC.md", "README.md",); target = CE7BB27F2EAD5DE400E8B9F9; };
+        AA2026123000000000000003 = {isa = PBXFileSystemSynchronizedBuildFileExceptionSet; membershipExceptions = ("PARITY_STATUS.md",); target = CE7BB27F2EAD5DE400E8B9F9; };
+        AA2026123000000000000002 = {isa = PBXFileSystemSynchronizedBuildFileExceptionSet; membershipExceptions = ("AREA55_COMBAT_PARITY.md",); target = CE7BB27F2EAD5DE400E8B9F9; };
+        AA2026123000000000000001 = {isa = PBXFileSystemSynchronizedBuildFileExceptionSet; membershipExceptions = ("AREA55_FLYBYS_PARITY.md",); target = CE7BB27F2EAD5DE400E8B9F9; };
         AA2026100817000000000001 = {isa = PBXFileSystemSynchronizedBuildFileExceptionSet; membershipExceptions = ("GameViewController.swift", "Web.bundle",); target = CE7BB27F2EAD5DE400E8B9F9; };
         AA2026100800000000000005 = {isa = PBXFileSystemSynchronizedBuildFileExceptionSet; membershipExceptions = ("export-frame-cadence-oracle.mjs",); target = CE7BB2982EAD5DE600E8B9F9; };
         AA2026100800000000000002 = {
@@ -45,7 +49,7 @@
         };
         AA2026100800000000000003 = {
             isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-            membershipExceptions = ("export-fish-idle-oracle.cjs",);
+            membershipExceptions = ("export-fish-idle-oracle.cjs", "combo-action-provenance.json",);
             target = CE7BB27F2EAD5DE400E8B9F9;
         };
         AA2026100700000000000023 = {
@@ -80,13 +84,13 @@
         AA2026100700000000000022 = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (AA2026100700000000000023,); path = "../gameplay-bottom-decor-tests"; sourceTree = "<group>"; };
         AA202610070000000000001E = {isa = PBXFileSystemSynchronizedRootGroup; path = "../gameplay-ordinary-six"; sourceTree = "<group>"; };
         AA202610070000000000001F = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (AA2026100700000000000020,); path = "../gameplay-ordinary-six-tests"; sourceTree = "<group>"; };
-        AA202610070000000000001C = {isa = PBXFileSystemSynchronizedRootGroup; path = "../gameplay-results"; sourceTree = "<group>"; };
+        AA202610070000000000001C = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (AA2026123000000000000001,); path = "../gameplay-results"; sourceTree = "<group>"; };
         AA202610070000000000001D = {isa = PBXFileSystemSynchronizedRootGroup; path = "../gameplay-result-tests"; sourceTree = "<group>"; };
-        AA202610070000000000001A = {isa = PBXFileSystemSynchronizedRootGroup; path = "../gameplay-transitions"; sourceTree = "<group>"; };
+        AA202610070000000000001A = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (AA2026123000000000000002,); path = "../gameplay-transitions"; sourceTree = "<group>"; };
         AA202610070000000000001B = {isa = PBXFileSystemSynchronizedRootGroup; path = "../gameplay-transition-tests"; sourceTree = "<group>"; };
         AA2026100700000000000018 = {isa = PBXFileSystemSynchronizedRootGroup; path = "../gameplay-tnt-variants"; sourceTree = "<group>"; };
         AA2026100700000000000019 = {isa = PBXFileSystemSynchronizedRootGroup; path = "../gameplay-tnt-variant-tests"; sourceTree = "<group>"; };
-        AA2026100700000000000016 = {isa = PBXFileSystemSynchronizedRootGroup; path = "../gameplay-area55"; sourceTree = "<group>"; };
+        AA2026100700000000000016 = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (AA2026123000000000000003,); path = "../gameplay-area55"; sourceTree = "<group>"; };
         AA2026100700000000000017 = {isa = PBXFileSystemSynchronizedRootGroup; path = "../gameplay-area55-tests"; sourceTree = "<group>"; };
         AA2026100700000000000014 = {isa = PBXFileSystemSynchronizedRootGroup; path = "../gameplay-tutorial-complete"; sourceTree = "<group>"; };
         AA2026100700000000000015 = {isa = PBXFileSystemSynchronizedRootGroup; path = "../gameplay-tutorial-complete-tests"; sourceTree = "<group>"; };
@@ -98,7 +102,7 @@
         AA202610070000000000000D = {isa = PBXFileSystemSynchronizedRootGroup; path = "../gameplay-ambient-tests"; sourceTree = "<group>"; };
         AA2026100700000000000001 = {isa = PBXFileSystemSynchronizedRootGroup; path = "../gameplay-app"; sourceTree = "<group>"; };
         AA2026100700000000000002 = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (AA2026100800000000000003,); path = "../gameplay-ui"; sourceTree = "<group>"; };
-		AA2026000000000000000001 = {isa = PBXFileSystemSynchronizedRootGroup; path = "../jimi-2026"; sourceTree = "<group>"; };
+		AA2026000000000000000001 = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (AA2026123000000000000004,); path = "../jimi-2026"; sourceTree = "<group>"; };
 		CE7BB2822EAD5DE400E8B9F9 /* Stack to Six */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
             exceptions = (AA2026100817000000000001,);
