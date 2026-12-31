@@ -409,8 +409,8 @@ final class JimiNativeWorldCardView: UIView, UIGestureRecognizerDelegate {
         backSettle.accessibilityIdentifier="native.world.card.info-settle"
         front.image = resources.image(unit.cardArt,owner:boardID); front.contentMode = .scaleAspectFit
         front.layer.isDoubleSided = false; back.layer.isDoubleSided = false
-        front.layer.transform = CATransform3DMakeTranslation(0,0,0.6)
-        back.layer.transform = CATransform3DTranslate(CATransform3DMakeRotation(-.pi,0,1,0),0,0,0.6)
+        front.layer.transform = CATransform3DMakeTranslation(0,0,NativeManualCardFlip.faceDepth)
+        back.layer.transform = CATransform3DTranslate(CATransform3DMakeRotation(-.pi,0,1,0),0,0,NativeManualCardFlip.faceDepth)
         back.addSubview(panel)
         panel.image = resources.image(infoPanelAssetPath,owner:boardID)
         title.accessibilityIdentifier = "native.world.card.stage-title"
@@ -463,7 +463,7 @@ final class JimiNativeWorldCardView: UIView, UIGestureRecognizerDelegate {
         let pinch = UIPinchGestureRecognizer(target:self,action:#selector(pinched(_:)));pinch.delegate = self;carrier.addGestureRecognizer(pinch)
         cta.addTarget(self,action:#selector(pressCTA),for:[.touchDown,.touchDragEnter])
         cta.addTarget(self,action:#selector(releaseCTA),for:[.touchUpInside,.touchUpOutside,.touchCancel,.touchDragExit])
-        var perspective = CATransform3DIdentity; perspective.m34 = -1/1050; cameraStage.layer.sublayerTransform = perspective
+        var perspective = CATransform3DIdentity; perspective.m34 = -1/NativeManualCardFlip.perspectiveDistance; cameraStage.layer.sublayerTransform = perspective
         for face in [front as UIView,back] {face.layer.shadowColor = UIColor(red:165/255,green:124/255,blue:98/255,alpha:1).cgColor;face.layer.shadowOpacity = 0.86;face.layer.shadowRadius = 18;face.layer.shadowOffset = CGSize(width:0,height:14)}
         effects = JimiNativeWorldCardEffects(front:front,impact:effectShell,overlay:self,assets:assets,resources:resources,boardID:boardID,rarity:unit.cardRarity,flip:rotor,coachSession:coachSession)
 
@@ -1015,19 +1015,12 @@ final class JimiNativeWorldCardView: UIView, UIGestureRecognizerDelegate {
         effects?.cancel();onFeedback?("card-manual-flip");animating = true;manualFlipInFlight = true;cta.isEnabled = false
         flipGeneration += 1;let token = flipGeneration
         let sampled = incoming ?? angle
-        let from = sampled+((angle-sampled)/(2 * .pi)).rounded()*2 * .pi
-        let canonical = isBackFacing ? 0.0 : -Double.pi
-        let candidates = [-2*Double.pi,0,2*Double.pi].map {canonical+$0}
-        let directed = direction.map{d in candidates.filter{($0-from)*d > 0}} ?? candidates
-        let choices = directed.isEmpty ? candidates : directed
-        let to = choices.dropFirst().reduce(choices.first ?? canonical) {nearest,candidate in abs(candidate-from)<abs(nearest-from) ? candidate : nearest}
+        let from=NativeManualCardFlip.equivalent(sampled,near:angle)
+        let canonical=isBackFacing ? 0.0 : -Double.pi
+        let to=NativeManualCardFlip.landing(from:from,canonical:canonical,direction:direction)
         angle = to
         animateFaceTilt(canonical < 0 ? backTilt : tilt)
-        let animation = CAKeyframeAnimation(keyPath:"transform.rotation.y")
-        animation.values = [from,to,to+(to>=from ? 1 : -1)*12 * .pi/180,to]
-        animation.keyTimes = [0.0,0.20/0.46,(0.20+0.26*0.38)/0.46,1].map {NSNumber(value:$0)}
-        animation.timingFunctions = [.init(name:.linear),.init(controlPoints:0.45,0,0.55,1),.init(controlPoints:0.22,1,0.36,1)]
-        animation.duration = UIAccessibility.isReduceMotionEnabled ? 0.001 : 0.46
+        let animation=NativeManualCardFlip.animation(from:from,to:to)
         CATransaction.begin();CATransaction.setCompletionBlock{[weak self] in guard let self,self.flipGeneration == token,!self.disposed,!self.closing else{return};self.rotor.removeAnimation(forKey:"card.flip");self.angle = canonical;CATransaction.begin();CATransaction.setDisableActions(true);self.rotor.transform = CATransform3DMakeRotation(canonical,0,1,0);CATransaction.commit();self.animating = false;self.manualFlipInFlight = false;self.refreshCTAAdmission();self.effects?.present(frontFacing:!self.isBackFacing);if self.active && !self.isBackFacing && !self.didSpeakRarity {self.didSpeakRarity=true;self.onFeedback?("scene-speech:journey-card-"+self.cardRarity)};if !self.isBackFacing {self.settleInfoRevealForReturn()};self.playInfoMotion();self.playSettledInfoBounce()}
         CATransaction.setDisableActions(true);rotor.transform = CATransform3DMakeRotation(to,0,1,0);rotor.add(animation,forKey:"card.flip");CATransaction.commit()
     }
@@ -1058,18 +1051,18 @@ final class JimiNativeWorldCardView: UIView, UIGestureRecognizerDelegate {
             effects?.cancel();frontDrag = !isBackFacing;dragAxis = nil;dragStartAngle = angle;rotor.removeAnimation(forKey:"card.flip")
         case .changed:
             let delta = pan.translation(in:self)
-            if dragAxis == nil, max(abs(delta.x),abs(delta.y)) > 7 {dragAxis = abs(delta.x)>abs(delta.y)*1.15 ? "horizontal" : "vertical"}
+            if dragAxis == nil, NativeManualCardFlip.hasDirection(delta) {dragAxis = NativeManualCardFlip.isHorizontal(delta) ? "horizontal" : "vertical"}
             if dragAxis == "vertical" {
                 let available = delta.y < 0 ? max(0,base.minY) : max(0,bounds.height-base.maxY),limit = available*0.7,resisted = abs(delta.y)*0.72
                 setDrag(limit > 0 ? (delta.y < 0 ? -1 : 1)*limit*resisted/(limit+resisted) : 0)
             } else if dragAxis == "horizontal" {
-                let scrub = dragStartAngle+min(180,max(-180,Double(delta.x/bounds.width)*180)) * .pi/180
+                let scrub = NativeManualCardFlip.scrub(from:dragStartAngle,translation:delta.x,width:bounds.width)
                 CATransaction.begin();CATransaction.setDisableActions(true);rotor.transform = CATransform3DMakeRotation(scrub,0,1,0);CATransaction.commit();effects?.dragReflection(angle:scrub*180 / .pi)
             }
         case .ended,.cancelled:
             let delta = pan.translation(in:self)
             if dragAxis == "vertical",pan.state == .ended,abs(delta.y)>max(88,min(140,base.height*0.22)) {onFeedback?("back");onRequest?("close")}
-            else if dragAxis == "horizontal",pan.state == .ended,abs(delta.x)>abs(delta.y)*1.15,abs(delta.x)>=bounds.width*0.1 {let current = (rotor.value(forKeyPath:"transform.rotation.y") as? NSNumber)?.doubleValue ?? dragStartAngle;frontDrag = false;interactiveFlip(from:current)}
+            else if dragAxis == "horizontal",pan.state == .ended,NativeManualCardFlip.commits(delta,width:bounds.width) {let current = (rotor.value(forKeyPath:"transform.rotation.y") as? NSNumber)?.doubleValue ?? dragStartAngle;frontDrag = false;interactiveFlip(from:current)}
             else {
                 frontDrag = false
                 let sampled=(rotor.value(forKeyPath:"transform.rotation.y") as? NSNumber)?.doubleValue ?? angle

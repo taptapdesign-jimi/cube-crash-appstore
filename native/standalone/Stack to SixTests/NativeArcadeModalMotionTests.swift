@@ -1,10 +1,95 @@
 import XCTest
 import UIKit
 import SpriteKit
+import StackToSixNativeState
 @testable import Stack_to_Six
 
 @MainActor
 final class NativeArcadeModalMotionTests: XCTestCase {
+    func testArcadeRecordsTurnKeepsBothFacesAtTheSameSizeAndBlocksFrontPlay() async throws {
+        for mode in 0..<3 {
+            var stats=NativeArcadeStats()
+            stats.longestCombo=mode==2 ? 0:29
+            if mode == 0 {
+                stats.scoreHistory=[.init(value:28_595,date:nil,roundsWon:1),.init(value:82_584,date:nil,roundsWon:3),
+                                    .init(value:24_316,date:nil,roundsWon:1)]
+            } else if mode == 1 {
+                stats.highScore=12_345
+            }
+            let window=UIWindow(frame:CGRect(x:0,y:0,width:390,height:844))
+            let host=UIViewController()
+            window.rootViewController=host;window.makeKeyAndVisible()
+            let modal=NativeArcadeWorldModal(frame:window.bounds,assets:JimiV9Artwork(resourceRoot:NativeTestResources.root),index:mode,records:stats)
+            host.view.addSubview(modal);modal.reveal()
+            defer {modal.dispose();window.isHidden=true}
+            try await wait {modal.accessibilityValue == "ready"}
+            let card=try XCTUnwrap(modal.modalDrag?.pan.view)
+            let face=try XCTUnwrap(descendant(modal,id:"native.arcade-world-modal.records"))
+            let play=try XCTUnwrap(descendant(modal,id:"native.arcade-world-modal.play") as? UIButton)
+            let combo=try XCTUnwrap(descendant(modal,id:"native.arcade-world-modal.best-combo"))
+            let originalBounds=card.bounds
+            XCTAssertEqual(face.bounds,originalBounds)
+            let rotor=try XCTUnwrap(face.superview)
+            XCTAssertTrue(rotor.layer is CATransformLayer)
+            XCTAssertTrue(rotor.superview?.layer is CATransformLayer)
+            XCTAssertEqual(try XCTUnwrap(rotor.superview?.superview).layer.sublayerTransform.m34,
+                           -1/NativeManualCardFlip.perspectiveDistance,accuracy:0.0001)
+            XCTAssertFalse(face.layer.isDoubleSided)
+            let coach=try XCTUnwrap(descendant(modal,id:"native.world.card.coach-copy"))
+            let hand=try XCTUnwrap(descendant(modal,id:"native.world.card.coach-hand") as? UIImageView)
+            XCTAssertNotNil(hand.image)
+            if !UIAccessibility.isReduceMotionEnabled {
+                XCTAssertEqual(coach.layer.animation(forKey:"modal.coach.idle")?.duration,10)
+            }
+            XCTAssertTrue(face.accessibilityElementsHidden)
+            XCTAssertEqual(combo.accessibilityLabel,mode==2 ? "Best Combo, 0":"Best Combo, 29")
+            let rows=face.subviews.compactMap {$0 as? NativeScoreHistoryRow}
+            XCTAssertEqual(rows.count,mode==0 ? 3:2)
+            if mode == 0 {
+                XCTAssertTrue(rows[0].accessibilityLabel?.contains("82.584") == true)
+                XCTAssertTrue(rows[1].accessibilityLabel?.contains("28.595") == true)
+            } else if mode == 1 {
+                XCTAssertTrue(rows[0].accessibilityLabel?.contains("12.345") == true)
+            } else {
+                XCTAssertEqual(rows[0].accessibilityLabel,"0, No runs yet, 0 rounds won")
+                let row=rows[0]
+                row.layoutIfNeeded()
+                let caption=try XCTUnwrap(descendant(row,id:"native.score-history.date.0") as? UILabel)
+                let divider=try XCTUnwrap(descendant(row,id:"native.score-history.divider.0"))
+                XCTAssertEqual(caption.text,"- -")
+                XCTAssertEqual(caption.textAlignment,.center)
+                XCTAssertEqual(caption.textColor,NativeTextPalette.modalTitle)
+                XCTAssertEqual(caption.frame.midX,(divider.frame.maxX+row.bounds.maxX)/2,accuracy:0.01)
+            }
+            modal.beginRecordsDrag();modal.moveRecordsDrag(24);modal.finishRecordsDrag(24,cancelled:true)
+            XCTAssertFalse(modal.showsRecords)
+            try await wait {play.isEnabled}
+            let delta:CGFloat=mode==0 ? -110:110
+            modal.beginRecordsDrag();modal.moveRecordsDrag(delta)
+            if !UIAccessibility.isReduceMotionEnabled {
+                XCTAssertEqual(atan2(-rotor.layer.transform.m13,rotor.layer.transform.m11),
+                               NativeManualCardFlip.scrub(from:0,translation:delta,width:modal.bounds.width),accuracy:0.0001)
+            }
+            XCTAssertNil(coach.layer.animation(forKey:"modal.coach.idle"))
+            modal.finishRecordsDrag(delta,cancelled:false)
+            try await wait {!face.accessibilityElementsHidden}
+            XCTAssertTrue(modal.showsRecords)
+            XCTAssertFalse(play.isEnabled)
+            XCTAssertEqual(card.bounds,originalBounds)
+            modal.beginRecordsDrag();modal.moveRecordsDrag(-delta)
+            modal.setForeground(false)
+            XCTAssertNil(coach.layer.animation(forKey:"modal.coach.idle"))
+            modal.setForeground(true)
+            if !UIAccessibility.isReduceMotionEnabled {
+                XCTAssertNotNil(coach.layer.animation(forKey:"modal.coach.idle"))
+            }
+            XCTAssertTrue(modal.showsRecords)
+            modal.beginRecordsDrag();modal.moveRecordsDrag(-delta);modal.finishRecordsDrag(-delta,cancelled:false)
+            try await wait {play.isEnabled}
+            XCTAssertFalse(modal.showsRecords)
+        }
+    }
+
     func testArcadeCTAReusesStageEntryCueAndIndependentArtCloudBounce() async throws {
         guard !UIAccessibility.isReduceMotionEnabled else{throw XCTSkip("Full entry choreography")}
         let assets=JimiV9Artwork(resourceRoot:NativeTestResources.root)

@@ -200,7 +200,7 @@ final class NativeScoreModalTests:XCTestCase {
         let now=Date().timeIntervalSince1970
         for (index,variant) in NativeArcadeVariant.allCases.enumerated() {
             progression.finishAttempt(mode:.arcade,board:index+4,score:21399,longestCombo:8,cubesCracked:0,clean:false,arcadeVariant:variant,now:now-1260)
-            progression.finishAttempt(mode:.arcade,board:1,score:16516,longestCombo:4,cubesCracked:0,clean:false,arcadeVariant:variant,now:now-2640)
+            progression.finishAttempt(mode:.arcade,board:2,score:16516,longestCombo:4,cubesCracked:0,clean:false,arcadeVariant:variant,now:now-2640)
         }
         let original=progression
         for size in [CGSize(width:320,height:568),CGSize(width:390,height:844),CGSize(width:820,height:1180)] {
@@ -221,7 +221,7 @@ final class NativeScoreModalTests:XCTestCase {
                         let value=try XCTUnwrap(labels.first)
                         let date=try XCTUnwrap(labels.first{$0.text=="Current" || $0.text?.contains("ago")==true})
                         let rounds=try XCTUnwrap(labels.first{$0.accessibilityIdentifier=="native.score-history.rounds.\(rowIndex)"})
-                        let expected=rowIndex==0 ? "01":(rowIndex==1 ? NativeScoreDisplay.padded(index+3):"00")
+                        let expected=rowIndex==0 ? "01":(rowIndex==1 ? NativeScoreDisplay.padded(index+3):"01")
                         XCTAssertEqual(rounds.attributedText?.string,"\(expected) rounds won")
                         XCTAssertEqual(rounds.attributedText?.attribute(.foregroundColor,at:0,effectiveRange:nil) as? UIColor,value.textColor)
                         XCTAssertEqual(date.frame.midY,row.bounds.midY,accuracy:0.001)
@@ -270,25 +270,31 @@ final class NativeScoreModalTests:XCTestCase {
         let board=NativeBoardFactory.make(mode:.journey,board:22)
         let model=NativeScoreModalModel(state:board,progression:progression,combo:false)
         XCTAssertEqual(model.currentScore,0)
-        XCTAssertEqual(model.subtitle,"Stage 02 · Recent scores")
+        XCTAssertEqual(model.subtitle,"Recent scores")
         XCTAssertEqual(model.history.map(\.value),[400,600,900])
-        XCTAssertEqual(model.historyStages,["Stage 01","Stage 02","Stage 01"])
         func all(_ view:UIView)->[UIView] {[view]+view.subviews.flatMap(all)}
-        let modal=NativeScoreModal(model:model,root:NativeTestResources.root,deferredEntry:true)
-        defer {modal.dispose()}
-        modal.loadViewIfNeeded()
-        modal.view.frame=CGRect(x:0,y:0,width:390,height:844)
-        modal.view.setNeedsLayout();modal.view.layoutIfNeeded()
-        let rows=all(modal.view).filter{$0.accessibilityIdentifier?.hasPrefix("native.score-history.row.")==true}
-        XCTAssertEqual(rows.count,4)
-        for (row,stage) in zip(rows.dropFirst(),model.historyStages) {
-            let caption=try XCTUnwrap(row.subviews.compactMap{$0 as? UILabel}.first{$0.text?.hasPrefix(stage)==true})
-            XCTAssertTrue(row.bounds.contains(caption.frame))
-            XCTAssertGreaterThanOrEqual(caption.bounds.height,caption.font.lineHeight*2)
+        let detail=NativeScoreModalModel(boardStats:try XCTUnwrap(progression.boardStats[1]),combo:false)
+        XCTAssertEqual(detail.subtitle,"Your best scores so far")
+        for size in [CGSize(width:390,height:844),CGSize(width:820,height:1180)] {
+            for scoreModel in [model,detail] {
+                let modal=NativeScoreModal(model:scoreModel,root:NativeTestResources.root,deferredEntry:true)
+                defer {modal.dispose()}
+                modal.loadViewIfNeeded()
+                modal.view.frame=CGRect(origin:.zero,size:size)
+                modal.view.setNeedsLayout();modal.view.layoutIfNeeded()
+                let rows=all(modal.view).filter{$0.accessibilityIdentifier?.hasPrefix("native.score-history.row.")==true}
+                XCTAssertEqual(rows.count,scoreModel.isGameplayHistory ? 4:1)
+                let savedRows=rows.dropFirst(scoreModel.isGameplayHistory ? 1:0)
+                for (row,point) in zip(savedRows,scoreModel.history) {
+                    let timestamp=NativeScoreHistoryDate.text(point.date)
+                    let labels=row.subviews.compactMap{$0 as? UILabel}
+                    let caption=try XCTUnwrap(labels.first{$0.text == timestamp})
+                    XCTAssertEqual(labels.compactMap(\.text),[NativeScoreDisplay.text(point.value),timestamp])
+                    XCTAssertEqual(caption.numberOfLines,1)
+                    XCTAssertTrue(row.bounds.contains(caption.frame))
+                }
+            }
         }
-        let paper=try XCTUnwrap(all(modal.view).compactMap{$0 as? NativeModalPaperView}.first?.superview)
-        try UIGraphicsImageRenderer(bounds:paper.bounds).pngData{paper.layer.render(in:$0.cgContext)}
-            .write(to:URL(fileURLWithPath:"/tmp/stack-stage-layout-score.png"))
     }
 
     func testCommittedStatisticsStayScopedToModeAndBoard() {
@@ -301,7 +307,7 @@ final class NativeScoreModalTests:XCTestCase {
         let arcade=NativeScoreModalModel(state:NativeBoardFactory.make(mode:.arcade,board:1),progression:progression,combo:false)
         XCTAssertEqual(arcade.title,"High Score")
         XCTAssertEqual(arcade.currentRounds,0)
-        XCTAssertEqual(arcade.history.first?.value,9999)
+        XCTAssertTrue(arcade.history.isEmpty,"An imported best without rounds evidence cannot rank.")
     }
     func testArcadeComboShowsCurrentAndOnlyFinishedRunHistory() {
         var progression = NativeProgressionState()
@@ -316,7 +322,7 @@ final class NativeScoreModalTests:XCTestCase {
         XCTAssertTrue(live.history.isEmpty)
         progression.finishAttempt(mode:.arcade,board:6,score:29394,longestCombo:45,cubesCracked:0,clean:false,arcadeVariant:.slowBurn,now:3)
         let finished = NativeScoreModalModel(state:state,progression:progression,combo:true)
-        XCTAssertEqual(finished.history,[.init(value:45,date:3)])
+        XCTAssertEqual(finished.history,[.init(value:45,date:3,roundsWon:5)])
         XCTAssertEqual(progression.arcadeStats(for:.slowBurn).comboHistory,legacy.comboHistory)
     }
     func testArcadeModalReadsItsExactVariantRecord() {

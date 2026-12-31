@@ -480,7 +480,7 @@ final class NativeBootstrap {
                 let recipe=construction.recipe else{throw NativeSaveError.invalidState(["source-regular-resume-constructor-not-admitted"])}
             sourceConstruction=construction;initial=recipe.state
         }
-        initial.bestScore = mode == .arcade ? envelope.progression.arcadeStats(for:envelope.activeArcadeVariant).highScore : envelope.progression.boardStats[number]?.highScore ?? 0
+        initial.bestScore = mode == .arcade ? envelope.progression.arcadeRecords(for:envelope.activeArcadeVariant).highScore : envelope.progression.boardStats[number]?.highScore ?? 0
         // Progression cannot change Worlds while this engine owns its run.
         // Forest entry records the existing unlock evidence for later Arcade entry.
         let plainStarUnlocked=envelope.progression.hasUnlockedWildStar
@@ -886,7 +886,7 @@ final class NativeBootstrap {
             columns: UIDevice.current.userInterfaceIdiom == .pad ? 7 : 5,
             rows: 9,
             generation: generation, seed: UInt64.random(in: 1...UInt64.max),tutorial:tutorial,arcadeVariant:tutorial && mode == .arcade ? .endurance:envelope.activeArcadeVariant)
-        state.bestScore = mode == .arcade ? envelope.progression.arcadeStats(for:envelope.activeArcadeVariant).highScore : envelope.progression.boardStats[board]?.highScore ?? 0
+        state.bestScore = mode == .arcade ? envelope.progression.arcadeRecords(for:envelope.activeArcadeVariant).highScore : envelope.progression.boardStats[board]?.highScore ?? 0
         return state
     }
     /// Caller supplies genuine Source marker/terminal/prepare observers. This

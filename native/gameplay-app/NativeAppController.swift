@@ -158,6 +158,10 @@ final class NativeAppController: UIViewController {
             guard let self,let variant=NativeArcadeVariant(rawValue:identifier) else{return false}
             return self.services.canContinueArcade(variant)
         }
+        arcadeHub.records = {[weak self] identifier in
+            guard let self,let variant=NativeArcadeVariant(rawValue:identifier) else{return .init()}
+            return self.services.journeyProgression().arcadeRecords(for:variant)
+        }
         for surface in [home as UIView,hub as UIView,arcadeHub as UIView,settingsView as UIView] {
             surface.autoresizingMask = [.flexibleWidth,.flexibleHeight];surface.isHidden = true;view.addSubview(surface)
         }

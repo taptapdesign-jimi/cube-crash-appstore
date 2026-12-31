@@ -92,9 +92,19 @@ import StackToSixNativeState
                 XCTAssertNil(saved.pendingArcadeRound)
                 XCTAssertNil(saved.arcadeRun)
                 let stats=saved.progression.arcadeStats(for:variant)
-                XCTAssertEqual(stats.highScore,expected)
-                XCTAssertEqual(stats.scoreHistory?.map(\.value),[expected])
-                XCTAssertEqual(stats.scoreHistory?.map(\.roundsWon),[board-1])
+                if board == 1 {
+                    XCTAssertEqual(stats.highScore,0)
+                    XCTAssertEqual(stats.longestCombo,0)
+                    XCTAssertNil(stats.scoreHistory)
+                    XCTAssertNil(stats.completedComboHistory)
+                    XCTAssertTrue(NativeScoreModalModel(state:terminal,progression:saved.progression,combo:false).history.isEmpty)
+                    XCTAssertTrue(NativeScoreModalModel(state:terminal,progression:saved.progression,combo:true).history.isEmpty)
+                } else {
+                    XCTAssertEqual(stats.highScore,expected)
+                    XCTAssertEqual(stats.scoreHistory?.map(\.value),[expected])
+                    XCTAssertEqual(stats.scoreHistory?.map(\.roundsWon),[board-1])
+                    XCTAssertEqual(stats.completedComboHistory?.map(\.roundsWon),[board-1])
+                }
                 XCTAssertLessThanOrEqual(saved.progression.arcadeStats(for:variant).highestStageOpened,board)
                 XCTAssertTrue(saved.progression.completedJourneyBoards.isEmpty)
                 XCTAssertTrue(saved.progression.boardStats.isEmpty)

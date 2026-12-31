@@ -1,3 +1,149 @@
+## 2026-12-31 · Stack to Six Native v1 release checkpoint
+
+The annotated v1 release includes the Native Arcade records flip and Journey
+drag/hand coaching, empty-state dashes, cleared-round record qualification,
+and Journey score date captions. Release and Archive configurations disable
+DEV Mode in Settings and its action admissions at compile time. The shipping
+bundle targets iPhone and iPad. Android work is outside this checkpoint.
+
+## 2026-12-31 · iOS Arcade records require a cleared round
+
+Arcade writes High Score and Best Combo only on a terminal run after at least
+one cleared round. A Round 1 loss still finishes the run and retires its
+checkpoint, with no ranking entry or new-record treatment. The existing Clean
+Board summary and its final score, combo and efficiency arithmetic stay in the
+current result owner. Journey retains its existing clean-Stage admission.
+
+The selection flip, gameplay score and combo sheets, and new-board best score
+all read a mode-scoped projection. Existing zero-round scores and their combos
+do not qualify. Legacy combo rows without round evidence qualify only when their
+exact saved date links to a qualifying score and no unqualified score shares
+that date. History reads do not write the profile. A later qualifying record
+commit populates canonical history with qualified entries and includes the
+round count with the combo, so future qualification does not depend on dates.
+
+All 132 Native state tests passed, including legacy history projection and
+Journey failure preservation. Fast and full QA, Gameplay KING and the Native target audit passed.
+Mounted Native QA passed 18 tests, including actual Round 1, 2 and 5 terminal
+flows across the three variants, Source no-moves checkpoint cleanup, and the
+Arcade and Journey record sheets.
+Normal Debug built and installed in place on the retained iPhone 13 Simulator.
+Normal launch PID 78118, exact Native bundle and matching installed dylib
+verified. SpringBoard Silent Mode is On. Left open on Slow Burn with the
+qualifying 16.016 score, 01 rounds won, and Best Combo 14. The old 4.710
+zero-round score and its Combo 27 are excluded. The profile remained
+byte-identical through install and review. Screenshot: /tmp/sts-arcade-rank-slow-burn.png.
+
+## 2026-12-31 · iOS Arcade empty records date marker
+
+The fresh Arcade score row displays two short dashes centered between the
+divider and the paper row’s right edge. They use the 14pt Medium Baloo
+typography and the same brown as rounds won. Accessibility still announces
+No runs yet. Actual result dates, legacy score captions, score and combo values,
+and flip geometry retain their existing behavior.
+
+Fast QA, Native target audit and the mounted records test passed. Normal Debug
+built and was installed in place on the retained iPhone 13 Simulator, launched
+as PID 73536, and matched the built Native dylib. Canonical save was byte-identical.
+Actual Silent Mode is On. Left open on One Lucky Drop’s empty records face.
+Capture: /tmp/sts-arcade-empty-dashes-one-lucky-drop.png.
+
+An unsigned device Release build succeeded at /tmp/sts-journey-dates-volume/
+Release/Build/Products/Release-iphoneos/Stack to Six.app with the Native
+bundle identifier and passed the compiled Native audit. No physical deployment.
+Full QA’s 4,011 tests and 330
+Gameplay KING tests passed. Web asset staging hit ENOSPC, and the Native
+audit contract test interrupted during that run passed all 9 cases on retry.
+
+## 2026-12-31 · iOS Arcade empty records state
+
+An Arcade mode with no completed score history and no legacy best shows one
+standard paper score row with 0, 0 rounds won and No runs yet. Best Combo stays
+below it and reads 0 for a fresh mode. The placeholder is presentation-only.
+A saved zero result retains its date, and legacy best scores retain their
+existing date fallback. The flip, stats layout and modal bounds retain their
+existing owners.
+
+Fast and full repository QA, Native target audit and the mounted records test passed. The normal
+Debug app was installed in place on the retained iPhone 13 Simulator, launched
+as PID 70116 and matched the built Native dylib. The canonical save remained
+byte-identical and actual Silent Mode is On. Visually confirmed and left open
+on the real One Lucky Drop empty state. Capture: /tmp/sts-arcade-empty-one-lucky-drop.png.
+
+## 2026-12-31 · Arcade flip uses the Journey drag and coach
+
+The existing Arcade sheet pan now locks horizontal or vertical using Journey’s
+seven-point directional threshold. Horizontal drag scrubs the same signed
+Journey turn, returns after a short drag and uses the painted angle when a
+second drag interrupts a turn. A 1050pt camera projects separate non-double-sided
+faces with Journey’s 0.6pt depth, so the trophy, rows, artwork and Close tab all
+turn with their own face. The original paper bounds and records layout stay in
+place. The existing Journey hand and DRAG TO FLIP paper coach run from the
+shared ten-second inactivity owner and stop on interaction, suspension and close.
+
+Fast, full repository and Native target QA passed. The focused mounted Arcade
+flip and vertical-dismissal tests passed. Three
+Journey regression cases skipped because their test class admits isolated QA
+Simulators only. The normal Debug app was installed in place on the retained
+iPhone 13 Simulator and launched as PID 68717. Installed dylib matched, the
+canonical save was byte-identical and actual Silent Mode is On. Live captures
+show the hand, caption and both sides of the projected turn. Evidence:
+/tmp/sts-arcade-journey-flip-coach-proof.jpg and /tmp/sts-arcade-journey-flip-*.log.
+Physical motion and touch acceptance remain NEEDS PHYSICAL TEST.
+
+## 2026-12-31 · iOS Arcade pre-play records flip
+
+Endurance, One Lucky Drop and Slow Burn use a horizontal drag on the existing
+selection paper to turn either way. The turn shares Journey’s finite manual
+rotation track and existing feedback cue. The reverse keeps the selection
+paper’s bounds, with the Native High Score trophy, mode subtitle and up to two
+saved result rows. Best Combo occupies the last slot. The rows use canonical
+mode statistics, saved dates and per-run rounds won; sparse history never
+creates placeholder scores. Only the settled face receives controls. The
+existing vertical dismissal and original Play/Continue route remain available
+on the front. Suspension settles the committed face; closing and disposal
+retire the gesture and finite turn.
+
+Native target audit, fast QA and feature-runtime admission passed. The mounted
+records test passed across all three modes with two, one and zero saved scores,
+both directions, cancellation, foreground return, stable bounds and Play
+admission. All 15 Native score modal tests passed. The Close capture test
+passed on retry after creating its missing scratch output directory. The wider
+Arcade modal suite still reports six front-paper height assertions on the
+texture contents rectangle. Full repository QA passed 4,011 tests and the
+330 Gameplay KING tests, and the built web startup audit failed on a missing
+generated animations-CNQSp3s9.js chunk. No PWA or legacy target sync was performed.
+
+Normal Debug build succeeded and was installed in place on the retained iPhone
+13 Simulator. Normal launch PID 66612, exact Native bundle and matching installed
+dylib verified. Canonical save was byte-identical across update and review.
+Actual SpringBoard Silent Mode is On. Live Endurance drag revealed the saved
+82.584 and 28.595 results and Best Combo 48, and reverse drag returned to
+Continue. Captures and logs are under /tmp/sts-arcade-flip-*. Physical
+touch, motion, and performance acceptance remain NEEDS PHYSICAL TEST.
+
+## 2026-12-31 · iOS Journey High Score dates
+
+Journey gameplay High Score uses “Recent scores” and a single date or time
+caption for each completed result. The Journey map's High Score uses the same
+date-only row presentation and retains its existing subtitle. The gameplay
+Current row, result order and score storage retain their existing behavior.
+
+Fast, full, Native source and compiled Release audits passed. All 15
+NativeScoreModalTests passed on the retained iPhone 13 Simulator, including
+the gameplay and map History layouts at phone and tablet sizes. The universal
+unsigned iOS Release build declares device families 1 and 2. Its app is under
+`/tmp/sts-journey-dates-volume/Release/Build/Products/Release-iphoneos/`
+on the mounted build image. No physical deployment or TestFlight upload was
+performed.
+
+The normal Native Debug app was installed in place and launched as PID 47700
+on the retained iPhone 13 Simulator. The installed dylib matched the build, the
+canonical save hash matched across the update and SpringBoard reported Silent
+Mode On. Build and QA receipts are under `/tmp/sts-journey-dates-*.log`. The
+stale local Native Xcode index, temporary Simulator staging copy and scratch
+build products were cleared. The Release app and test result were retained.
+
 ## 2026-12-31 · Stack To Six v1 final source and listing checkpoint
 
 The updated `stack-to-six-v1` tag includes the cleaned Native packaging,

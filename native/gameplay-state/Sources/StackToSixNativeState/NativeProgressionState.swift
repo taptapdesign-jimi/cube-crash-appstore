@@ -79,6 +79,30 @@ public struct NativeProgressionState: Codable, Equatable, Sendable {
     public func arcadeStats(for variant: NativeArcadeVariant) -> NativeArcadeStats {
         variant == .endurance ? arcadeStats : (arcadeVariantStats[variant.rawValue] ?? NativeArcadeStats())
     }
+    /// One records projection for the Arcade hub, in-game history, and best-score baseline.
+    /// Old rows without proof of a cleared round remain stored until a qualifying
+    /// result replaces the history, but cannot set a displayed record.
+    public func arcadeRecords(for variant: NativeArcadeVariant) -> NativeArcadeStats {
+        var records = arcadeStats(for: variant)
+        let savedScores = records.scoreHistory ?? []
+        let eligibleScores = savedScores.filter { ($0.roundsWon ?? 0) > 0 }
+        let ineligibleDates = Set(savedScores.filter { ($0.roundsWon ?? 0) == 0 }.compactMap(\.date))
+        var verifiedRoundsByDate: [TimeInterval: Int] = [:]
+        for score in eligibleScores {
+            if let date = score.date, let rounds = score.roundsWon, !ineligibleDates.contains(date) {
+                verifiedRoundsByDate[date] = min(verifiedRoundsByDate[date] ?? rounds, rounds)
+            }
+        }
+        records.scoreHistory = records.scoreHistory.map { _ in eligibleScores }
+        records.completedComboHistory = records.completedComboHistory?.compactMap { combo in
+            if let rounds = combo.roundsWon { return rounds > 0 ? combo : nil }
+            guard let date = combo.date, let rounds = verifiedRoundsByDate[date] else { return nil }
+            return NativeJourneyStatPoint(value: combo.value, date: date, roundsWon: rounds)
+        }
+        records.highScore = eligibleScores.map(\.value).max() ?? 0
+        records.longestCombo = records.completedComboHistory?.map(\.value).max() ?? 0
+        return records
+    }
     public mutating func resetArcadeStats(for variant: NativeArcadeVariant) {
         if variant == .endurance { arcadeStats = .init() } else { arcadeVariantStats.removeValue(forKey: variant.rawValue) }
     }
@@ -231,15 +255,17 @@ public struct NativeProgressionState: Codable, Equatable, Sendable {
         if mode == .arcade {
             wildStarUnlocked = hasUnlockedWildStar
             var stats = arcadeStats(for: arcadeVariant)
-            // Clearing a stage continues the current Arcade run. Only game over
-            // ranks its cumulative score and stamps the finished run.
-            if !clean {
-                stats.scoreHistory=NativeJourneyStatPoint.recording(.init(value:score,date:now,roundsWon:board-1),
-                    in:stats.scoreHistory,legacyBest:stats.highScore)
-                stats.highScore=max(stats.highScore,score)
-                stats.completedComboHistory=NativeJourneyStatPoint.recording(
-                    .init(value:longestCombo,date:now),in:stats.completedComboHistory,legacyBest:0)
-                stats.longestCombo = stats.completedComboHistory?.first?.value ?? 0
+            // A real clear queues the next round. Its numbered board is the
+            // run-local receipt used by the terminal Clean Board summary.
+            let roundsWon = board - 1
+            if !clean, roundsWon > 0 {
+                let ranked = arcadeRecords(for: arcadeVariant)
+                stats.scoreHistory = NativeJourneyStatPoint.recording(.init(value:score,date:now,roundsWon:roundsWon),
+                    in:ranked.scoreHistory,legacyBest:0)
+                stats.highScore = max(ranked.highScore, score)
+                stats.completedComboHistory = NativeJourneyStatPoint.recording(
+                    .init(value:longestCombo,date:now,roundsWon:roundsWon),in:ranked.completedComboHistory,legacyBest:0)
+                stats.longestCombo = max(ranked.longestCombo, longestCombo)
             }
             stats.cubesCracked += cubesCracked; stats.lastPlayed = now
             if clean { stats.highestStageOpened = max(stats.highestStageOpened, board + 1) }

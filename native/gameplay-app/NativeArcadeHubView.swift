@@ -1,4 +1,6 @@
 import UIKit
+import StackToSixGameplay
+import StackToSixNativeState
 
 /// Read-only Arcade destination selection. Gameplay, saves, and scores belong
 /// to the selected gameplay profile; Journey's Hub owns all island/cloud idle.
@@ -14,6 +16,7 @@ final class NativeArcadeHubView: UIView {
     var onPlayExit: ((@escaping ()->Void)->Void)?
     var onFeedback:((String)->Void)?
     var canContinue:((String)->Bool)?
+    var records:((String)->NativeArcadeStats)?
     private let assets: JimiV9Artwork
     private var modal: NativeArcadeWorldModal?
     private var active = false
@@ -122,7 +125,8 @@ final class NativeArcadeHubView: UIView {
     private func open(_ index: Int,contactEpoch:CFTimeInterval) {
         recordInputDiagnostic("modal.construct-start index=\(index)")
         hub.accessibilityElementsHidden = true
-        let sheet = NativeArcadeWorldModal(frame: bounds, assets: assets, index: index,continuing:canContinue?(identifiers[index]) ?? false)
+        let sheet = NativeArcadeWorldModal(frame: bounds, assets: assets, index: index,continuing:canContinue?(identifiers[index]) ?? false,
+                                          records:records?(identifiers[index]) ?? .init())
         recordInputDiagnostic("modal.construct-finished index=\(index)")
         sheet.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         modal = sheet;sheet.prepareReveal();addSubview(sheet);sheet.layoutIfNeeded()
@@ -194,6 +198,82 @@ final class NativeArcadeHubView: UIView {
 
 /// Covered Hub stops while the shared modal and artwork idle own this visible
 /// sheet. One paused layer subtree suspends finite motion and recurring idle.
+/// The records face borrows the gameplay history row and paper assets.
+@MainActor
+private final class NativeArcadeRecordsFace:UIView {
+    private let paper=NativeModalPaperView()
+    private let trophy=UIImageView(),heading=UILabel(),subtitle=UILabel()
+    let close=JimiV9PlainButton(type:.custom)
+    private let rows:[NativeScoreHistoryRow]
+    private let assets:JimiV9Artwork
+
+    init(mode:String,records:NativeArcadeStats,assets:JimiV9Artwork) {
+        self.assets=assets
+        let now=Date()
+        let saved=records.scoreHistory ?? []
+        let points=saved.isEmpty && records.highScore>0 ? [.init(value:records.highScore,date:nil)] : saved
+        let best=points.sorted { a,b in
+            a.value == b.value ? (a.date ?? 0) > (b.date ?? 0) : a.value>b.value
+        }.prefix(2)
+        let scores: [NativeScoreHistoryRow]
+        if best.isEmpty {
+            scores=[NativeScoreHistoryRow(index:0,point:.init(value:0,date:nil,roundsWon:0),dateText:"No runs yet",
+                                          combo:false,assets:assets,tiltDegrees:-0.5,roundsText:"0",showsEmptyDate:true)]
+        } else {
+            scores=best.enumerated().map { index,point in
+                NativeScoreHistoryRow(index:index,point:point,dateText:NativeScoreHistoryDate.text(point.date,now:now),
+                                      combo:false,assets:assets,tiltDegrees:index==0 ? -0.5:0.5,
+                                      roundsText:point.roundsWon.map { $0 == 0 ? "0":NativeScoreDisplay.padded($0) } ?? "—")
+            }
+        }
+        rows=scores+[NativeScoreHistoryRow(bestCombo:records.longestCombo,assets:assets)]
+        super.init(frame:.zero)
+        accessibilityIdentifier="native.arcade-world-modal.records"
+        paper.prepare(assets:assets)
+        addSubview(paper)
+        trophy.image=assets.image("assets/highscore-icon.png",densityAware:true)
+        trophy.contentMode = .scaleAspectFit
+        addSubview(trophy)
+        heading.text="High Score"
+        heading.textColor=NativeTextPalette.modalTitle
+        heading.textAlignment = .center
+        addSubview(heading)
+        subtitle.attributedText=NativeModalTypography.attributedSubtitle(mode,font:assets.font(size:18,weight:"Medium"))
+        subtitle.textAlignment = .center
+        addSubview(subtitle)
+        rows.forEach { addSubview($0) }
+        close.setBackgroundImage(paper.closeMaterial,for:.normal)
+        close.layer.cornerRadius=16;close.clipsToBounds=true
+        close.setImage(assets.image("assets/close-icon.png",densityAware:true),for:.normal)
+        close.imageView?.contentMode = .scaleAspectFit
+        close.artworkOpacity=0.8
+        close.imageEdgeInsets=UIEdgeInsets(top:14,left:14,bottom:14,right:14)
+        close.accessibilityLabel="Close"
+        close.accessibilityIdentifier="native.arcade-world-modal.records.close"
+        close.enableArtworkTapFeedback(wholeControl:true)
+        addSubview(close)
+    }
+    required init?(coder:NSCoder) {fatalError("Use records initializer")}
+
+    func layout(in bounds:CGRect,tilt:CGFloat) {
+        JimiNativeModalV10.paperLayout(paper,bounds:bounds)
+        JimiNativeModalV10.layoutClose(close,frame:CGRect(x:bounds.width-42,y:-10,width:52,height:52),modalTilt:tilt)
+        let gap:CGFloat=8
+        // Reserve all three slots to retain the header and paper geometry for sparse saves.
+        let rowHeight=max(0,min(76,(bounds.height-156-28-2*gap)/3))
+        let top=max(104,(bounds.height-(3*rowHeight+2*gap)-156)/2+156)
+        let headerTop=top-156
+        trophy.frame=CGRect(x:bounds.midX-36,y:headerTop+5,width:72,height:72)
+        heading.font=assets.font(size:32,weight:"ExtraBold")
+        heading.frame=CGRect(x:20,y:headerTop+78,width:max(0,bounds.width-40),height:42)
+        subtitle.frame=CGRect(x:20,y:headerTop+119,width:max(0,bounds.width-40),height:26)
+        for (index,row) in rows.enumerated() {
+            row.bounds=CGRect(x:0,y:0,width:max(0,bounds.width-40),height:rowHeight)
+            row.center=CGPoint(x:bounds.midX,y:top+CGFloat(index)*(rowHeight+gap)+rowHeight/2)
+        }
+    }
+}
+
 @MainActor
 final class NativeArcadeWorldModal: UIView {
     static let paperPaths = NativeModalPaperView.paths
@@ -206,7 +286,17 @@ final class NativeArcadeWorldModal: UIView {
     private let heading = UILabel(), subtitle = UILabel(), art = UIImageView(), close = JimiV9PlainButton(type:.custom)
     private let play = JimiV9PlainButton(type:.custom), assets: JimiV9Artwork
     private let modeIndex: Int
-    private let idle = UIView(), tilt = UIView()
+    private let idle = UIView(), tilt = UIView(), recordsCamera=UIView()
+    private let recordsImpact=JimiNativeModalTransformView(), recordsRotor=JimiNativeModalTransformView()
+    private let frontDepth=JimiNativeModalTransformView()
+    private var recordsCoach:JimiNativeWorldCardEffects?
+    private let recordsFace:NativeArcadeRecordsFace
+    private(set) var showsRecords=false
+    private var recordsTurnInFlight=false
+    private var recordsTurnGeneration=0
+    private var recordsAngle:Double=0
+    private var recordsDragging=false
+    private var recordsDragStartAngle:Double=0
     private let restTiltDegrees=JimiNativeModalV10.restTiltDegrees()
     private let cloudStage=UIView()
     private var clouds:[UIImageView]=[]
@@ -218,18 +308,31 @@ final class NativeArcadeWorldModal: UIView {
     private var ctaRevealStarted=false,ctaEntryCompleted=false
     static var ctaEntryDelay:TimeInterval {max(0,JimiNativeModalV10.paperEnterDuration*0.98-0.100)}
     private var ready = false {
-        didSet { play.isEnabled = ready && foreground && !closing; accessibilityValue = ready ? "ready" : "entering" }
+        didSet { updateRecordsAdmission(); accessibilityValue = ready ? "ready" : "entering" }
     }
-    init(frame: CGRect, assets: JimiV9Artwork, index: Int,continuing:Bool=false,paperVariant:Int = Int.random(in:NativeModalPaperView.paths.indices)) {
+    init(frame: CGRect, assets: JimiV9Artwork, index: Int,continuing:Bool=false,paperVariant:Int = Int.random(in:NativeModalPaperView.paths.indices),records:NativeArcadeStats = .init()) {
         self.assets = assets
         self.paper = NativeModalPaperView(variant:paperVariant)
         self.modeIndex = index
+        self.recordsFace=NativeArcadeRecordsFace(mode:["Endurance","One Lucky Drop","Slow Burn"][index],records:records,assets:assets)
         self.paperAssetPath = Self.paperPaths[min(Self.paperPaths.count-1,max(0,paperVariant))]
         super.init(frame:frame)
         accessibilityViewIsModal = true; accessibilityIdentifier = "native.arcade-world-modal"
         backdrop.backgroundColor = JimiNativeModalV10.backdropColor
         backdrop.addTarget(self,action:#selector(dismissSheet),for:.touchUpInside); addSubview(backdrop)
-        addSubview(card); card.addSubview(flip); flip.addSubview(tilt); tilt.addSubview(idle); idle.addSubview(paper)
+        addSubview(card); card.addSubview(flip); flip.addSubview(tilt)
+        tilt.addSubview(recordsCamera);recordsCamera.addSubview(recordsImpact);recordsImpact.addSubview(recordsRotor)
+        recordsRotor.addSubview(frontDepth);frontDepth.addSubview(idle);recordsRotor.addSubview(recordsFace);idle.addSubview(paper)
+        var perspective=CATransform3DIdentity
+        perspective.m34 = -1/NativeManualCardFlip.perspectiveDistance
+        recordsCamera.layer.sublayerTransform=perspective
+        idle.layer.isDoubleSided=false
+        recordsFace.layer.isDoubleSided=false
+        frontDepth.layer.transform=CATransform3DMakeTranslation(0,0,NativeManualCardFlip.faceDepth)
+        recordsFace.layer.transform=CATransform3DTranslate(CATransform3DMakeRotation(-.pi,0,1,0),0,0,NativeManualCardFlip.faceDepth)
+        recordsFace.close.addTarget(self,action:#selector(dismissSheet),for:.touchUpInside)
+        accessibilityCustomActions=[UIAccessibilityCustomAction(name:"Flip card",target:self,selector:#selector(flipRecordsAccessibility))]
+        updateRecordsAdmission()
         // Stable artwork tilt stays independent of enter, drag and idle motion.
         let tiltDegrees = restTiltDegrees
         tilt.transform = CGAffineTransform(rotationAngle: tiltDegrees * .pi / 180)
@@ -288,8 +391,16 @@ final class NativeArcadeWorldModal: UIView {
         [heading,subtitle,art,play,close].forEach { idle.addSubview($0) };play.enableCartoonBounce()
         modalDrag=JimiNativeModalDrag(target:card,idle:idle,viewport:self,canDrag:{[weak self] in
             guard let self else{return false}
-            return self.ready && self.foreground && !self.closing && !self.disposed
+            return self.ready && self.foreground && !self.closing && !self.disposed && !self.recordsDragging && !self.recordsTurnInFlight
         },onDismiss:{[weak self] in self?.finish(false)})
+        modalDrag?.canStartHorizontalDrag={[weak self] in self?.canTurnRecords ?? false}
+        modalDrag?.horizontalDrag={[weak self] state,delta in self?.dragRecords(state,delta:delta)}
+        modalDrag?.onVerticalDragChanged={[weak self] dragging in
+            guard let self,!self.closing,!self.disposed else{return}
+            if dragging {self.recordsCoach?.cancel()}
+            else if self.foreground {self.recordsCoach?.present()}
+        }
+
     }
     required init?(coder:NSCoder) { fatalError("Use Arcade initializer") }
     override func layoutSubviews() {
@@ -425,7 +536,13 @@ final class NativeArcadeWorldModal: UIView {
         card.center = CGPoint(x:modalBounds.midX,y:safeTop+availableHeight/2-contentLift/2)
         flip.bounds = card.bounds; flip.center = CGPoint(x:w/2,y:h)
         tilt.bounds=flip.bounds;tilt.center=CGPoint(x:w/2,y:h/2)
+        for plane in [recordsCamera,recordsImpact,recordsRotor,frontDepth] {
+            plane.bounds=tilt.bounds;plane.center=CGPoint(x:w/2,y:h/2)
+        }
         idle.bounds=tilt.bounds;idle.center=CGPoint(x:w/2,y:h/2)
+        recordsFace.bounds=idle.bounds;recordsFace.center=idle.center
+        recordsFace.layout(in:idle.bounds,tilt:restTiltDegrees)
+        recordsCoach?.layout()
         // Unlike the shared cover-cropped texture, this PNG owns its alpha edge.
         JimiNativeModalV10.paperLayout(paper,bounds:card.bounds)
         JimiNativeModalV10.layoutClose(close,frame:CGRect(x:w-42,y:-10,width:52,height:52),modalTilt:restTiltDegrees)
@@ -471,6 +588,12 @@ final class NativeArcadeWorldModal: UIView {
         entered=true;entryBeginTime=nil
         guard foreground else{return}
         ready=ctaEntryCompleted
+        if ready,recordsCoach==nil {
+            let coach=JimiNativeWorldCardEffects(impact:recordsImpact,overlay:self,assets:assets,flip:recordsRotor.layer)
+            recordsCoach=coach
+            coach.present()
+        }
+        guard !showsRecords else{return}
         JimiNativeModalV10.startIdle(on:idle,key:"arcade.modal.idle")
         JimiNativeModalV10.startIdle(on:art,key:"arcade.modal.art.idle")
         if ctaEntryCompleted,!didBounceCTA {
@@ -518,7 +641,7 @@ final class NativeArcadeWorldModal: UIView {
     }
     /// Same visible modal owner handles preference changes and foreground reentry.
     func refreshCloudIdle(reducedMotion:Bool) {
-        guard entered,foreground,!closing,!disposed else{return}
+        guard entered,foreground,!closing,!disposed,!showsRecords else{return}
         if reducedMotion {freezeClouds();return}
         let periods:[Double]=[7.3,6.8,7.1,6.7,6.4,7.0],amplitudes:[CGFloat]=[1.25,-1,1.25,-1.25,1.25,-1]
         let drifts:[CGFloat]=[-8,-7,-7,7,-8,7]
@@ -530,14 +653,16 @@ final class NativeArcadeWorldModal: UIView {
     func settle() {setForeground(false)}
     func setForeground(_ active:Bool) {
         guard !disposed else{return}
-        if !active,!closing {modalDrag?.cancel()}
-        foreground=active;isUserInteractionEnabled=active && !closing
+        foreground=active
+        if !active,!closing {modalDrag?.cancel();settleRecordsTurn();if showsRecords {refreshRecordsFaceMotion()}}
+        isUserInteractionEnabled=active && !closing
+        recordsCoach?.setActive(active && !closing)
         play.setSculptedFacePreparationSuspended(!active)
-        play.isEnabled=ready && active && !closing
+        updateRecordsAdmission()
         if active {
             if layer.speed==0 {let paused=layer.timeOffset;layer.speed=1;layer.timeOffset=0;layer.beginTime=0;layer.beginTime=layer.convertTime(CACurrentMediaTime(),from:nil)-paused}
             revealCTAIfReady()
-            if entered {completeEnter()}
+            if entered {completeEnter();if ready {recordsCoach?.present()}}
         }else if layer.speed != 0 {
             layer.timeOffset=layer.convertTime(CACurrentMediaTime(),from:nil);layer.speed=0
         }
@@ -546,16 +671,134 @@ final class NativeArcadeWorldModal: UIView {
         guard !disposed else { return }
         play.cancelModalCTAEntryCue();play.onSculptedFacePrepared=nil;play.retireSculptedFacePreparation();ctaRevealTime=nil
         art.gestureRecognizers?.forEach{art.removeGestureRecognizer($0)}; modalDrag?.dispose();modalDrag=nil;disposed = true;onFinish = nil;onFeedback=nil;onPlayExitStart=nil
-        for target in [self,card,flip,tilt,idle,art,backdrop,close,play]+clouds { target.layer.removeAllAnimations() }
+        settleRecordsTurn()
+        recordsCoach?.cleanup();recordsCoach=nil
+        for target in [self,card,flip,tilt,idle,recordsCamera,recordsImpact,recordsRotor,frontDepth,recordsFace,art,backdrop,close,play]+clouds { target.layer.removeAllAnimations() }
         clouds.forEach{$0.image=nil}
         removeFromSuperview()
     }
+    private var canTurnRecords:Bool {
+        ready && foreground && !closing && !disposed
+    }
+    private func updateRecordsAdmission() {
+        let settled = !recordsDragging && !recordsTurnInFlight
+        idle.isUserInteractionEnabled=settled && !showsRecords
+        idle.accessibilityElementsHidden = !settled || showsRecords
+        recordsFace.isUserInteractionEnabled=settled && showsRecords
+        recordsFace.accessibilityElementsHidden = !settled || !showsRecords
+        play.isEnabled=ready && foreground && !closing && settled && !showsRecords
+    }
+    private func dragRecords(_ state:UIGestureRecognizer.State,delta:CGPoint) {
+        switch state {
+        case .began: beginRecordsDrag()
+        case .changed: moveRecordsDrag(delta.x)
+        case .ended,.cancelled,.failed:
+            moveRecordsDrag(delta.x)
+            finishRecordsDrag(delta.x,cancelled:state != .ended || !NativeManualCardFlip.commits(delta,width:bounds.width))
+        default:break
+        }
+    }
+    func beginRecordsDrag() {
+        guard canTurnRecords,!recordsDragging else{return}
+        let layer=recordsRotor.layer
+        let presentation=layer.presentation()?.transform ?? layer.transform
+        let painted=atan2(-presentation.m13,presentation.m11)
+        let interrupted=recordsTurnInFlight
+        recordsTurnGeneration+=1
+        recordsTurnInFlight=false
+        // Carry the painted turn into the finger's new scrub, including a hand demo.
+        recordsCoach?.cancel()
+        layer.removeAnimation(forKey:"modal.coach.flip-handoff")
+        layer.removeAnimation(forKey:"arcade.records.turn")
+        recordsDragStartAngle=NativeManualCardFlip.equivalent(Double(painted),near:recordsAngle)
+        if interrupted {showsRecords=cos(recordsDragStartAngle)<0}
+        setRecordsAngle(recordsDragStartAngle)
+        recordsDragging=true
+        updateRecordsAdmission()
+    }
+    func moveRecordsDrag(_ delta:CGFloat) {
+        guard recordsDragging,canTurnRecords,!UIAccessibility.isReduceMotionEnabled else{return}
+        setRecordsAngle(NativeManualCardFlip.scrub(from:recordsDragStartAngle,translation:delta,width:bounds.width))
+    }
+    func finishRecordsDrag(_ delta:CGFloat,cancelled:Bool) {
+        guard recordsDragging,canTurnRecords else{return}
+        recordsDragging=false
+        let commits = !cancelled && NativeManualCardFlip.commits(CGPoint(x:delta,y:0),width:bounds.width)
+        turnRecords(commits:commits,direction:commits ? (delta<0 ? -1:1):nil)
+    }
+    @objc private func flipRecordsAccessibility()->Bool {
+        guard canTurnRecords,!recordsDragging,!recordsTurnInFlight else{return false}
+        recordsCoach?.cancel(handoff:false)
+        turnRecords(commits:true,direction:showsRecords ? -1:1)
+        return true
+    }
+    private func turnRecords(commits:Bool,direction:Double?) {
+        let from=recordsAngle
+        if commits {
+            showsRecords.toggle()
+            onFeedback?("card-manual-flip")
+        }
+        let canonical=showsRecords ? -Double.pi:0
+        let destination=commits ? NativeManualCardFlip.landing(from:from,canonical:canonical,direction:direction)
+            : NativeManualCardFlip.equivalent(canonical,near:from)
+        guard !UIAccessibility.isReduceMotionEnabled,from != destination else {settleRecordsTurn();refreshRecordsFaceMotion();return}
+        recordsTurnInFlight=true
+        recordsTurnGeneration+=1
+        let generation=recordsTurnGeneration
+        updateRecordsAdmission()
+        let animation:CAAnimation
+        if commits {
+            animation=NativeManualCardFlip.animation(from:from,to:destination)
+        }else{
+            let spring=CABasicAnimation(keyPath:"transform.rotation.y")
+            spring.fromValue=from;spring.toValue=destination;spring.duration=0.18
+            spring.timingFunction=CAMediaTimingFunction(controlPoints:0.33,1,0.68,1)
+            animation=spring
+        }
+        CATransaction.begin()
+        CATransaction.setCompletionBlock { [weak self] in
+            guard let self,self.recordsTurnGeneration==generation,!self.disposed,!self.closing else{return}
+            self.settleRecordsTurn()
+            self.refreshRecordsFaceMotion()
+        }
+        setRecordsAngle(destination)
+        recordsRotor.layer.add(animation,forKey:"arcade.records.turn")
+        CATransaction.commit()
+    }
+    private func setRecordsAngle(_ angle:Double) {
+        recordsAngle=angle
+        CATransaction.begin();CATransaction.setDisableActions(true)
+        recordsRotor.layer.transform=CATransform3DMakeRotation(angle,0,1,0)
+        CATransaction.commit()
+    }
+    private func refreshRecordsFaceMotion() {
+        if foreground,!closing,!disposed {recordsCoach?.present()}
+        if showsRecords {
+            idle.layer.removeAnimation(forKey:"arcade.modal.idle")
+            art.layer.removeAnimation(forKey:"arcade.modal.art.idle")
+            clouds.forEach { $0.layer.removeAnimation(forKey:"arcade.modal.cloud.idle") }
+        } else {
+            completeEnter()
+        }
+    }
+    private func settleRecordsTurn() {
+        recordsTurnGeneration+=1
+        recordsDragging=false
+        recordsTurnInFlight=false
+        recordsRotor.layer.removeAnimation(forKey:"arcade.records.turn")
+        setRecordsAngle(showsRecords ? -.pi:0)
+        updateRecordsAdmission()
+    }
+
     @objc private func speechTapped(){
         guard ready,foreground,!closing,!disposed else{return}
+        recordsCoach?.resetInactivity()
         onFeedback?("scene-speech:"+["arena-modal-endurance","arena-modal-grill","arena-modal-slow"][modeIndex])
     }
     private func finish(_ play: Bool) {
-        guard ready,foreground,!closing,!disposed else { return }
+        guard ready,foreground,!closing,!disposed,!play || (!showsRecords && !recordsDragging && !recordsTurnInFlight) else { return }
+        recordsCoach?.cleanup();recordsCoach=nil
+        settleRecordsTurn()
         // Retire the idle at its painted pose. Resetting its animated transform
         // to identity here caused a visible paper jump before authored exit.
         let idlePose=idle.layer.presentation()?.transform ?? idle.layer.transform
@@ -570,7 +813,7 @@ final class NativeArcadeWorldModal: UIView {
         idle.layer.transform=idlePose;art.layer.transform=artPose
         idle.layer.removeAllAnimations();art.layer.removeAllAnimations()
         freezeClouds()
-        if !play {close.playArtworkTapFeedback();onFeedback?("modal-close")}
+        if !play {(showsRecords ? recordsFace.close:close).playArtworkTapFeedback();onFeedback?("modal-close")}
         if UIAccessibility.isReduceMotionEnabled {
             if play {exitAcceptedPlay()}
             CATransaction.commit();onFinish?(play);return

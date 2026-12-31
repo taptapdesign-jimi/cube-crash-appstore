@@ -8,6 +8,39 @@ final class JimiNativeModalTransformView: UIView {
     override class var layerClass: AnyClass { CATransformLayer.self }
 }
 
+/// The finite, reversible manual turn used by Journey cards and Arcade sheets.
+@MainActor
+enum NativeManualCardFlip {
+    static let faceDepth:CGFloat=0.6
+    static let perspectiveDistance:CGFloat=1050
+
+    static func isHorizontal(_ delta:CGPoint)->Bool {abs(delta.x)>abs(delta.y)*1.15}
+    static func hasDirection(_ delta:CGPoint)->Bool {max(abs(delta.x),abs(delta.y))>7}
+    static func commits(_ delta:CGPoint,width:CGFloat)->Bool {
+        isHorizontal(delta) && abs(delta.x)>=width*0.1
+    }
+    static func scrub(from:Double,translation:CGFloat,width:CGFloat)->Double {
+        from+min(1,max(-1,Double(translation/max(1,width)))) * .pi
+    }
+    static func equivalent(_ angle:Double,near reference:Double)->Double {
+        angle+((reference-angle)/(2 * .pi)).rounded()*2 * .pi
+    }
+    static func landing(from:Double,canonical:Double,direction:Double?)->Double {
+        let nearest=equivalent(canonical,near:from)
+        guard let direction,abs(nearest-from)>0.001,(nearest-from)*direction<0 else{return nearest}
+        return nearest+(direction>0 ? 2:-2) * .pi
+    }
+
+    static func animation(from:Double,to:Double) -> CAKeyframeAnimation {
+        let animation=CAKeyframeAnimation(keyPath:"transform.rotation.y")
+        animation.values=[from,to,to+(to>=from ? 1 : -1)*12 * .pi/180,to]
+        animation.keyTimes=[0.0,0.20/0.46,(0.20+0.26*0.38)/0.46,1].map { NSNumber(value:$0) }
+        animation.timingFunctions=[.init(name:.linear),.init(controlPoints:0.45,0,0.55,1),.init(controlPoints:0.22,1,0.36,1)]
+        animation.duration=UIAccessibility.isReduceMotionEnabled ? 0.001:0.46
+        return animation
+    }
+}
+
 /// Selected static material shared only by ordinary paper modals. The existing
 /// presenting sheet owns its image/view lifetime; no new clock, task or cache.
 @MainActor
@@ -334,6 +367,10 @@ final class JimiNativeModalDrag: NSObject, UIGestureRecognizerDelegate {
     private var owner = 0
     private var disposed = false
     private var dragging = false
+    var horizontalDrag:((UIGestureRecognizer.State,CGPoint)->Void)?
+    var canStartHorizontalDrag:(()->Bool)?
+    var onVerticalDragChanged:((Bool)->Void)?
+    private var horizontalAxis:Bool?
     let pan: UIPanGestureRecognizer
     init(target:UIView,idle:UIView,viewport:UIView,mediaSafeIdleAnimationKeys:[String]?=nil,canDrag:@escaping ()->Bool,onDismiss:@escaping ()->Void) {
         self.target = target;self.idle = idle;self.viewport = viewport;self.canDrag = canDrag;self.onDismiss = onDismiss
@@ -431,7 +468,7 @@ final class JimiNativeModalDrag: NSObject, UIGestureRecognizerDelegate {
         CATransaction.commit()
     }
     func cancel(preservePose:Bool = false) {
-        owner += 1;dragging = false
+        owner += 1;dragging = false;horizontalAxis=nil
         CATransaction.begin();CATransaction.setDisableActions(true)
         if preservePose,let target {target.layer.transform = target.layer.presentation()?.transform ?? target.layer.transform}
         target?.layer.removeAnimation(forKey:"modal.drag.return");idle?.layer.removeAnimation(forKey:"modal.touch.return")
@@ -441,15 +478,43 @@ final class JimiNativeModalDrag: NSObject, UIGestureRecognizerDelegate {
     func dispose() {guard !disposed else{return};cancel();disposed = true;pan.view?.removeGestureRecognizer(pan)}
     func gestureRecognizerShouldBegin(_ gestureRecognizer:UIGestureRecognizer)->Bool {
         let velocity = pan.velocity(in:viewport)
+        if let canStartHorizontalDrag {
+            return !disposed && (canDrag() || canStartHorizontalDrag())
+        }
         return !disposed && canDrag() && abs(velocity.y)>abs(velocity.x)*1.15
     }
     func gestureRecognizer(_ gestureRecognizer:UIGestureRecognizer,shouldReceive touch:UITouch)->Bool {
+        if let canStartHorizontalDrag {return !disposed && (canDrag() || canStartHorizontalDrag())}
         var current = touch.view
         while let view = current {if view is UIControl {return false};current = view.superview}
         return !disposed && canDrag()
     }
     @objc private func handle(_ pan:UIPanGestureRecognizer) {
         let delta = pan.translation(in:viewport)
+        if let horizontalDrag {
+            switch pan.state {
+            case .began:
+                horizontalAxis=nil
+            case .changed:
+                if horizontalAxis == nil,NativeManualCardFlip.hasDirection(delta) {
+                    let isHorizontal=NativeManualCardFlip.isHorizontal(delta)
+                    horizontalAxis=isHorizontal
+                    if isHorizontal {horizontalDrag(.began,delta)}
+                    else if canDrag() {onVerticalDragChanged?(true);begin()}
+                }
+                if horizontalAxis == true {horizontalDrag(.changed,delta)}
+                else if horizontalAxis == false {move(delta)}
+            case .ended,.cancelled,.failed:
+                if horizontalAxis == true {horizontalDrag(pan.state,delta)}
+                else if horizontalAxis == false {
+                    move(delta);finish(delta,cancelled:pan.state != .ended)
+                    onVerticalDragChanged?(false)
+                }
+                horizontalAxis=nil
+            default:break
+            }
+            return
+        }
         switch pan.state {
         case .began:begin()
         case .changed:move(delta)

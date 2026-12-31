@@ -83,6 +83,16 @@ total once. The resolution remains a fail and grants no uncleared next round.
 Real round-clear automatic transitions/raw-score carry and first-round fail
 remain unchanged. Bonuses use the terminal board snapshot, with no new save schema.
 
+Native Arcade record eligibility (user decision 2026-12-31): only a terminal
+run with at least one cleared round earns High Score or Best Combo. Round 1
+failure still finishes the run and retires its checkpoint, without recording a
+score, combo, or new record. The existing Clean Board run summary retains its
+score math and one-time save. All record surfaces use the same mode-scoped
+qualification. Legacy scores need a positive rounds-won receipt; a legacy
+combo without that field needs an unambiguous date match to a qualifying score.
+Ambiguous history is excluded from records, and reading records does not write
+or reset saves. Journey already requires a clean Stage for both records.
+
 Native Journey level-star ranking override (user decision2026-10-21): all30
 Journey boards share the v1 ten-row score table by local Unit01–10 in
 `NativeJourneyContent`. Clean completion earns at least1 star, threshold2/3

@@ -291,7 +291,9 @@ import StackToSixNativeState
         XCTAssertTrue(game.engine.completedSourceNoMovesReceipt?.boardExitCompleted==true)
         XCTAssertTrue(game.view.subviews.filter{$0.accessibilityIdentifier=="native.no-moves.source-graph"}.isEmpty)
         let persisted=try XCTUnwrap(fixture.store.load());XCTAssertNil(persisted.arcadeRun)
-        XCTAssertGreaterThanOrEqual(persisted.progression.arcadeStats.highScore,game.engine.state.score)
+        XCTAssertEqual(persisted.progression.arcadeStats.highScore,0)
+        XCTAssertNil(persisted.progression.arcadeStats.scoreHistory)
+        XCTAssertNil(persisted.progression.arcadeStats.completedComboHistory)
         let result=try XCTUnwrap(game.presentedViewController as? NativeResultController)
         func exitButton(_ view:UIView)->UIButton? {
             if let button=view as? UIButton,button.accessibilityIdentifier=="native.result.exit" {return button}

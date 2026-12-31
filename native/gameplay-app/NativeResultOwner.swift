@@ -353,7 +353,7 @@ final class NativeResultController:UIViewController {
         paragraph.minimumLineHeight=clean ? 40:56;paragraph.maximumLineHeight=paragraph.minimumLineHeight
         heading.attributedText=NSAttributedString(string:headline,attributes:[.font:heading.font!,.foregroundColor:heading.textColor!,.paragraphStyle:paragraph])
         heading.numberOfLines=0;heading.lineBreakMode = .byWordWrapping
-        if !tutorialArcade,finalScore > state.bestScore {
+        if !tutorialArcade,(state.mode != .arcade || arcadeReached),finalScore > state.bestScore {
             let label=NSMutableAttributedString(string:"NEW ",attributes:[.font:assets.font(size:18,weight:"ExtraBold"),.foregroundColor:orange,.kern:0.4])
             label.append(NSAttributedString(string:"High score",attributes:[.font:scoreLabel.font!,.foregroundColor:brown,.kern:0.4]))
             scoreLabel.attributedText=label

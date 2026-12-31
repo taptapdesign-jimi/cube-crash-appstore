@@ -36,7 +36,7 @@ final class JimiNativeWorldCardEffects {
     private var originalGold: [CGColor] = [], originalRainbow: [CGColor] = []
 
     init(front: UIImageView? = nil, impact: UIView, overlay: UIView, assets: JimiV9Artwork,
-         resources: JimiNativeWorldResources, boardID: Int, rarity: String = "common",flip:CALayer?=nil,
+         resources: JimiNativeWorldResources? = nil, boardID: Int = 0, rarity: String = "common",flip:CALayer?=nil,
          coachSession:JimiNativeWorldCardCoachPolicy? = nil) {
         self.coachSession=coachSession ?? .shared
         self.front = front; self.impact = impact; self.overlay = overlay;self.flip=flip
@@ -54,13 +54,15 @@ final class JimiNativeWorldCardEffects {
         rainbow.locations = [0.08,0.24,0.37,0.49,0.61,0.73,0.91]
         rainbow.startPoint = CGPoint(x:0,y:0.62); rainbow.endPoint = CGPoint(x:1,y:0.38)
         foil.addSublayer(rainbow); foil.addSublayer(gold); if rarity == "legendary" {front?.layer.addSublayer(foil)}
-        resources.prepare(["assets/hand-pointer.png"],owner:boardID) { [weak self,weak resources] accepted in
-            guard let self,!self.ended else{return}
-            if accepted {self.hand.image = resources?.image("assets/hand-pointer.png",owner:boardID)}
-            self.layout()
-            if self.active,self.permitted {
-                self.present(frontFacing:self.frontFacing)
+        if let resources {
+            resources.prepare(["assets/hand-pointer.png"],owner:boardID) { [weak self,weak resources] accepted in
+                guard let self,!self.ended else{return}
+                if accepted {self.hand.image = resources?.image("assets/hand-pointer.png",owner:boardID)}
+                self.layout()
+                if self.active,self.permitted {self.present(frontFacing:self.frontFacing)}
             }
+        } else {
+            hand.image=assets.image("assets/hand-pointer.png",densityAware:true)
         }
         hand.accessibilityIdentifier="native.world.card.coach-hand"
         hand.contentMode = .scaleAspectFit; hand.isUserInteractionEnabled = false; hand.layer.opacity = 0
