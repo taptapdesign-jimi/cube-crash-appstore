@@ -70,7 +70,8 @@ final class ReleasePrivacyView extends FrameLayout {
         close.setOnClickListener(v -> requestClose());
 
         paper = new BackpackModalPaper(context,
-                BitmapFactory.decodeResource(getResources(), R.drawable.settings_story_paper), close);
+                BitmapFactory.decodeResource(getResources(), R.drawable.settings_story_paper),
+                close, false, false);
         card.addView(paper, new LayoutParams(-1, -1));
         scroll = new ScrollView(context);
         scroll.setVerticalScrollBarEnabled(false);

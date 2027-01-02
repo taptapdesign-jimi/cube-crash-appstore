@@ -24,6 +24,7 @@ final class BackpackModalPaper extends View {
     private final View close;
     private final float density;
     private final boolean story;
+    private final boolean archedBottom;
     private int paperTop;
 
     BackpackModalPaper(Context context, Bitmap texture, View close) {
@@ -31,10 +32,15 @@ final class BackpackModalPaper extends View {
     }
 
     BackpackModalPaper(Context context, Bitmap texture, View close, boolean story) {
+        this(context, texture, close, story, !story);
+    }
+
+    BackpackModalPaper(Context context, Bitmap texture, View close, boolean story, boolean archedBottom) {
         super(context);
         this.texture = texture;
         this.close = close;
         this.story = story;
+        this.archedBottom = archedBottom;
         density = getResources().getDisplayMetrics().density;
         ink.setShader(new BitmapShader(texture, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
         shadow.setColor(0x20b89076);
@@ -57,7 +63,7 @@ final class BackpackModalPaper extends View {
         if (width <= 0 || height <= paperTop) return;
         float corner = 39 * density;
         body.reset();
-        if (story) {
+        if (!archedBottom) {
             body.addRoundRect(0, paperTop, width, height, corner, corner, Path.Direction.CW);
         } else {
             float sag = 14.112f * width / 390;

@@ -1,3 +1,20 @@
+## 2027-01-02 · Android Privacy straight bottom edge
+
+Privacy uses a straight bottom edge between rounded corners, matching
+the iOS Privacy paper silhouette. The Android paper owner exposes the
+bottom arch independently of its material and shadow settings. Privacy
+opts out of the arch with the existing texture, close tab and motion.
+
+Android Release build, lint and full QA passed. The emulator capture
+confirmed the straight center edge, and the Privacy X, system Back,
+backdrop and reopen checks passed. The signed
+`Stack-to-Six-Android-Privacy-Flat-Edge-Release.apk` updated the Samsung
+Work profile in place. The installed SHA-256 matched
+`57f2df8c70ec6098c2ad6ffe595e79357ffeb511d5f12998e7ccedeeb861a47f`.
+Android accepted the launch request, with the Samsung screensaver
+in front at the initial focus check. Evidence is under
+`review-archives/privacy-flat-edge` on Transformer.
+
 ## 2027-01-02 · Android Settings Privacy and Story Star
 
 Privacy Policy now mounts on Settings as a full-viewport warm paper
@@ -24,10 +41,10 @@ window focus. Physical presentation review remains open.
 The release checkpoint is tagged `stack-to-six-android-v1-final`. It
 captures the Android source for the verified Samsung Work profile build,
 including haptics, detail artwork drag, first-tap collection admission,
-the Back chevron during collection return and the two Settings fixes.
-The signed phone APK is `Stack-to-Six-Android-V1-Final-Release.apk` on
-Transformer with SHA-256
-`18c8b6d69aa31d4b733b1ecc03cae2b2592ef153e59a5a816ac47ea5652a957d`.
+the Back chevron during collection return, the two Settings fixes and the
+straight Privacy paper edge. The current signed phone APK is
+`Stack-to-Six-Android-Privacy-Flat-Edge-Release.apk` on Transformer with
+SHA-256 `57f2df8c70ec6098c2ad6ffe595e79357ffeb511d5f12998e7ccedeeb861a47f`.
 The original `v1` tag continues to identify the iOS checkpoint at
 `0bedfe73`.
 
