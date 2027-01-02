@@ -11,7 +11,6 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
-import android.view.ViewConfiguration;
 import android.view.animation.LinearInterpolator;
 import android.view.animation.PathInterpolator;
 import android.widget.FrameLayout;
@@ -53,10 +52,11 @@ final class JourneyHistoryView extends FrameLayout {
     private final java.util.function.BiConsumer<Boolean, Float> handoff;
     private final Runnable finished;
     private ValueAnimator clock;
-    private boolean ready, closing, retired, closeQueued, draggingPaper;
+    private boolean ready, closing, retired, closeQueued;
+    private final ModalVerticalDrag drag;
     private boolean entryRequested, entryStarted, entrySoundPlayed;
     private JourneyPaperMotion.Pose paperPose;
-    private float downX, downY;
+    private float closeY, closeLean, closeScale;
     private float layoutScale = 1;
 
     JourneyHistoryView(Context context, boolean combo, List<JourneyStageCardView.HistoryPoint> points,
@@ -140,6 +140,11 @@ final class JourneyHistoryView extends FrameLayout {
                 R.font.baloo_medium, PAPER_TITLE) : null;
         if (empty != null) plane.addView(empty, new LayoutParams(1, 1));
         plane.addView(close, new LayoutParams(1, 1));
+        drag = new ModalVerticalDrag(this, carrier,
+                () -> ready && !closing && !retired && hasWindowFocus(),
+                event -> ModalVerticalDrag.hits(close, event),
+                active -> idle.setForeground(!active && hasWindowFocus()), this::requestClose);
+
         carrier.setAlpha(0);
     }
 
@@ -320,14 +325,15 @@ final class JourneyHistoryView extends FrameLayout {
             return;
         }
         closing = true;
+        drag.cancel(true);
+        closeY = carrier.getTranslationY();
+        closeLean = carrier.getRotation() - tilt;
+        closeScale = carrier.getScaleX();
         idle.stop();
         close.accepted();
         close.setEnabled(false);
         AndroidGameAudio.modalClose(this);
-        if (getContext().getSharedPreferences("settings", Context.MODE_PRIVATE)
-                .getBoolean(ReleaseSettingsView.HAPTICS, true)) {
-            performHapticFeedback(android.view.HapticFeedbackConstants.CONTEXT_CLICK);
-        }
+        AndroidHaptics.contact(this);
         if (ValueAnimator.areAnimatorsEnabled()) {
             long tail = gameplay ? 0 : RETURN_HANDOFF;
             play(JourneyPaperMotion.COMPLETE_MS + tail, elapsed -> {
@@ -340,34 +346,8 @@ final class JourneyHistoryView extends FrameLayout {
         }
     }
 
-    @Override public boolean onInterceptTouchEvent(MotionEvent event) {
-        if (!gameplay || !ready || closing) return super.onInterceptTouchEvent(event);
-        if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
-            downX = event.getX();
-            downY = event.getY();
-            draggingPaper = false;
-        } else if (event.getActionMasked() == MotionEvent.ACTION_MOVE
-                && downX >= carrier.getLeft() && downX <= carrier.getRight()
-                && downY >= carrier.getTop() && downY <= carrier.getBottom()
-                && Math.abs(event.getY() - downY) > ViewConfiguration.get(getContext()).getScaledTouchSlop()
-                && Math.abs(event.getY() - downY) > Math.abs(event.getX() - downX)) {
-            draggingPaper = true;
-            idle.setForeground(false);
-            return true;
-        }
-        return super.onInterceptTouchEvent(event);
-    }
-
-    @Override public boolean onTouchEvent(MotionEvent event) {
-        if (!draggingPaper) return super.onTouchEvent(event);
-        if (event.getActionMasked() == MotionEvent.ACTION_UP) {
-            draggingPaper = false;
-            if (Math.abs(event.getY() - downY) >= dp(56)) requestClose();
-        } else if (event.getActionMasked() == MotionEvent.ACTION_CANCEL) {
-            draggingPaper = false;
-        }
-        if (!draggingPaper && !closing) idle.setForeground(hasWindowFocus());
-        return true;
+    @Override public boolean dispatchTouchEvent(MotionEvent event) {
+        return drag.dispatch(event, super::dispatchTouchEvent);
     }
 
     private void paintEntrance(float ms) {
@@ -382,6 +362,11 @@ final class JourneyHistoryView extends FrameLayout {
         float t = clamp(ms / FLIGHT);
         if (gameplay) tint.setAlpha(GameplayModalMotion.backdropExit(ms));
         paintPaper(JourneyPaperMotion.exit(t));
+        float remaining = 1 - t;
+        carrier.setTranslationY(carrier.getTranslationY() + closeY * remaining);
+        carrier.setRotation(carrier.getRotation() + closeLean * remaining);
+        carrier.setScaleX(carrier.getScaleX() * (1 + (closeScale - 1) * remaining));
+        carrier.setScaleY(carrier.getScaleY() * (1 + (closeScale - 1) * remaining));
         carrier.setAlpha(1 - clamp((t - .18f) / .82f));
         paintRows(ms, false);
     }
@@ -431,19 +416,21 @@ final class JourneyHistoryView extends FrameLayout {
     }
 
     void pauseMotion() {
+        drag.cancel(false);
         idle.setForeground(false);
         if (clock != null) clock.pause();
         close.suspendFeedback();
     }
 
     void resumeMotion() {
-        idle.setForeground(!draggingPaper);
+        idle.setForeground(!drag.isHoldingPose());
         if (clock != null && clock.isPaused()) clock.resume();
         close.resumeFeedback();
     }
 
     @Override protected void onDetachedFromWindow() {
         retired = true;
+        drag.cancel(true);
         idle.stop();
         ValueAnimator previous = clock;
         clock = null;

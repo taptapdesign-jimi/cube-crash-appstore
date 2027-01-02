@@ -275,6 +275,7 @@ final class ReleaseCollectionView extends FrameLayout {
 
     private void openStory(Die die, ImageView source) {
         if (!ready || motion != null || story != null || !foreground || closing || !die.unlocked()) return;
+        AndroidHaptics.contact(this);
         AndroidGameAudio.cue(this, "tab");
         updateArtworkClock(false);
         story = new FrameLayout(getContext());
@@ -327,6 +328,12 @@ final class ReleaseCollectionView extends FrameLayout {
 
         storyPaper.addView(storyArtwork, centerTop(detailPaper.contentWidth(), hero.height(), hero.top()));
         storyPaper.addView(storyClose, closeParams);
+        storyPaper.configureDrag(() -> foreground && storyEntered && !storyExiting && motion == null,
+                this::requestClose, held -> {
+                    if (storyArtwork == null) return;
+                    if (held) storyPaper.dragStartedAt = storyArtwork.seconds;
+                    else storyPaperIdleStart += storyArtwork.seconds - storyPaper.dragStartedAt;
+                }, storyClose);
 
         if (!ValueAnimator.areAnimatorsEnabled()) {
             readStoryBadge(die.id());
@@ -436,7 +443,7 @@ final class ReleaseCollectionView extends FrameLayout {
             if (storyArtwork != null) {
                 storyArtwork.seconds = elapsed;
                 storyArtwork.invalidate();
-                if (storyEntered) {
+                if (storyEntered && !storyPaper.dragHoldsIdle()) {
                     long age = Math.max(0, Math.round((elapsed - storyPaperIdleStart) * 1000));
                     float phase = (age % JourneyPaperMotion.IDLE_MS) / (float) JourneyPaperMotion.IDLE_MS;
                     storyPaper.setTranslationY(getResources().getDisplayMetrics().density * JourneyPaperMotion.idleY(phase));
@@ -474,7 +481,8 @@ final class ReleaseCollectionView extends FrameLayout {
     }
 
 
-    private final class StoryPaper extends FrameLayout {
+    private final class StoryPaper extends CollectionPaperDrag {
+        private double dragStartedAt;
         private final JourneyPaperMotion.Plane plane = new JourneyPaperMotion.Plane();
         private JourneyPaperMotion.Pose pose;
         StoryPaper() {
@@ -620,8 +628,10 @@ final class ReleaseCollectionView extends FrameLayout {
             if (motion != null) return;
             AndroidGameAudio audio = AndroidGameAudio.from(this);
             if (audio != null) audio.stopOwner(story);
+            AndroidHaptics.contact(this);
             AndroidGameAudio.modalClose(this);
-            float idleY = storyPaper.getTranslationY();
+            CollectionPaperDrag.Release drag = storyPaper.releaseForClose();
+            float idleY = storyPaper.getTranslationY() - drag.y();
             storyExiting = true;
             updateArtworkClock(false);
             storyClose.setEnabled(false);
@@ -643,12 +653,15 @@ final class ReleaseCollectionView extends FrameLayout {
                     setStoryBackdrop(GameplayModalMotion.backdropExit(phase * JourneyPaperMotion.DURATION_MS));
                     storyPaper.paint(JourneyPaperMotion.exit(phase), 1 - Math.max(0, (phase - .18f) / .82f));
                     storyPaper.setTranslationY(storyPaper.getTranslationY() + idleY * (1 - phase));
+                    drag.paint(storyPaper, phase);
                 }, remove);
             } else remove.run();
             return;
         }
         closing = true;
+        header.playBackContact();
         pendingSelection = null;
+        AndroidHaptics.contact(this);
         AndroidGameAudio.modalClose(this);
         updateArtworkClock(false);
         cancelMotion();
@@ -665,7 +678,10 @@ final class ReleaseCollectionView extends FrameLayout {
 
     void setForeground(boolean focused) {
         foreground = focused;
-        if (!focused) pendingSelection = null;
+        if (!focused) {
+            pendingSelection = null;
+            if (storyPaper != null && !storyExiting) storyPaper.cancelDrag();
+        }
         if (motion != null) {
             if (focused && motion.isPaused()) motion.resume();
             else if (!focused) motion.pause();

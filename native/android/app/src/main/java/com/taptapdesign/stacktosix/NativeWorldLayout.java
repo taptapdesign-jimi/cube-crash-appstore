@@ -82,5 +82,7 @@ final class NativeWorldLayout {
 
     static native String developerCommand(String directory, String request);
 
+    static native boolean tutorialFarewell(String saveDirectory, boolean acknowledge);
+
     static native String completedCounts(String saveDirectory);
 }

@@ -168,19 +168,16 @@ final class JourneyStageTransitionView extends View {
         ValueAnimator track = ValueAnimator.ofFloat(0, (float) scene.duration());
         track.setInterpolator(new LinearInterpolator());
         track.setDuration((long)Math.ceil(scene.duration() * 1000));
-        boolean haptics = getContext().getSharedPreferences("settings", Context.MODE_PRIVATE)
-                .getBoolean(ReleaseSettingsView.HAPTICS, true);
         track.addUpdateListener(value -> {
             elapsed = (float) value.getAnimatedValue();
             while (audioIndex < audio.length && elapsed >= audio[audioIndex].seconds()) {
                 Moment cue = audio[audioIndex++];
                 if (!suspended && elapsed - cue.seconds() < .18f) AndroidGameAudio.cue(this, cue.group());
             }
-            while (hapticIndex < contacts.length && elapsed >= contacts[hapticIndex]) {
-                if (haptics && !suspended && elapsed - contacts[hapticIndex] < .1f) {
-                    performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);
-                }
-                hapticIndex++;
+            int previousHaptic = hapticIndex;
+            while (hapticIndex < contacts.length && elapsed >= contacts[hapticIndex]) hapticIndex++;
+            if (!suspended && hapticIndex > previousHaptic && elapsed - contacts[hapticIndex - 1] < .1f) {
+                AndroidHaptics.impact(this, AndroidHaptics.Style.LIGHT, true);
             }
             invalidate();
         });

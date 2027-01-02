@@ -53,6 +53,7 @@ def homeArtwork = [
     tutorial_objective: 'tutorial/clean board@2x.png',
     tutorial_drag_hand: 'hand-pointer.png',
     tutorial_delivery_art: 'tutorial/ekipa backpack@2x.png',
+    tutorial_box_delivery_art: 'tutorial/zajedno likovi box@3x.png',
     tutorial_bag_closed: 'animations/backpack/backpack-1@2x.png',
     tutorial_combo_art: 'tutorial/jimiinala@2x.png',
     tutorial_completion_art: 'tutorial/clear board@2x.png',

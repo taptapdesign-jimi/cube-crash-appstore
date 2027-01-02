@@ -67,7 +67,7 @@ final class ReleaseNavigationHeader extends FrameLayout {
         addView(leading);
         backTarget = new View(context);
         backTarget.setContentDescription(getResources().getString(backLabel));
-        leading.contact.bind(backTarget, true, back);
+        backTarget.setOnClickListener(view -> back.run());
         backTarget.setFocusable(true);
         backTarget.setSoundEffectsEnabled(false);
         addView(backTarget);
@@ -78,7 +78,7 @@ final class ReleaseNavigationHeader extends FrameLayout {
             ReleaseMotion.filter(trailing.getDrawable());
             trailing.setContentDescription(getResources().getString(trailingLabel));
             if (trailingAction != null) {
-                trailing.contact.bind(trailing, true, trailingAction);
+                trailing.setOnClickListener(view -> trailingAction.run());
                 trailing.setFocusable(true);
                 trailing.setSoundEffectsEnabled(false);
             }
@@ -101,6 +101,19 @@ final class ReleaseNavigationHeader extends FrameLayout {
         });
     }
 
+
+    void playTrailingContact() {
+        trailing.contact.play();
+    }
+
+    void playBackContact() {
+        leading.contact.play();
+    }
+
+    boolean hitsVisibleBack(android.view.MotionEvent event) {
+        return isShown() && getAlpha() > .1f && leading.getAlpha() > .1f
+                && ModalVerticalDrag.hits(backTarget, event);
+    }
 
     void setTrailingIcon(int resource) {
         if (trailing.getParent() != this) return;

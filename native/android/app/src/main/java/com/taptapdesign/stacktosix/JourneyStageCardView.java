@@ -213,6 +213,7 @@ final class JourneyStageCardView extends FrameLayout {
         primary.setOnClickListener(v -> {
             if (!isSettledInfo()) return;
             primary.accepted();
+            AndroidHaptics.emit(this, AndroidHaptics.Style.MEDIUM);
             AndroidGameAudio.cue(this, "cta");
             finish(true, false);
         });
@@ -715,6 +716,7 @@ final class JourneyStageCardView extends FrameLayout {
     }
 
     private void animateFlip(float direction) {
+        AndroidHaptics.contact(this);
         paperIdle.stop();
         stopCoach();
         entryDecorating = false;
@@ -774,10 +776,7 @@ final class JourneyStageCardView extends FrameLayout {
             primary.resetContact();
             if (!frontDrag) close.accepted();
             AndroidGameAudio.cue(this, "back");
-            if (getContext().getSharedPreferences("settings", Context.MODE_PRIVATE)
-                    .getBoolean(ReleaseSettingsView.HAPTICS, true)) {
-                performHapticFeedback(android.view.HapticFeedbackConstants.CONTEXT_CLICK);
-            }
+            AndroidHaptics.contact(this);
         }
         cancelCtaPreparation();
         stopCoach();
@@ -991,6 +990,7 @@ final class JourneyStageCardView extends FrameLayout {
 
     private void openHistory(boolean combo) {
         if (!isSettledInfo() || history != null) return;
+        AndroidHaptics.contact(this);
         paperIdle.stop();
         stopMapImpact.run();
         stopFaceBounce();

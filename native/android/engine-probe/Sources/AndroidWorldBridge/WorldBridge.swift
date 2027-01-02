@@ -84,6 +84,25 @@ private func loadJourneyProfile(_ directory: UnsafePointer<CChar>?) throws -> Na
     return try NativeSaveStore(directory: URL(fileURLWithPath: path, isDirectory: true)).load()
 }
 
+/// The selection UI reads and acknowledges the same durable receipt as iOS.
+@_cdecl("sts_android_tutorial_farewell")
+public func tutorialFarewell(_ directory: UnsafePointer<CChar>?, _ acknowledge: Int32) -> Int32 {
+    guard let directory else { return 0 }
+    let store = NativeSaveStore(directory: URL(fileURLWithPath: String(cString: directory), isDirectory: true))
+    do {
+        guard var envelope = try store.load(), envelope.progression.firstPlayTutorialComplete,
+              envelope.progression.tutorialFarewellPending else {
+            return acknowledge == 0 ? 0 : 1
+        }
+        if acknowledge != 0 {
+            envelope.progression.tutorialFarewellPending = false
+            envelope.savedAt = Date().timeIntervalSince1970
+            try store.save(envelope)
+        }
+        return 1
+    } catch { return 0 }
+}
+
 private func projectWorld(
     _ bytes: UnsafeRawPointer?,
     count: Int32,
@@ -108,6 +127,7 @@ private func projectWorld(
             world: Int(world), width: width, height: height, generation: 1,
             progression: progression, resumableBoards: resumable, returnBoard: returnBoard
         )
+        snapshot["firstPlayTutorialComplete"] = progression.firstPlayTutorialComplete
         snapshot["resumableBoardIDs"] = resumable.sorted()
         var cardHistory: [String: [String: [[String: Any]]]] = [:]
         for board in (Int(world) * 10 - 9)...(Int(world) * 10) {

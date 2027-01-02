@@ -33,6 +33,8 @@ final class JourneyHubView extends FrameLayout {
     private final FrameLayout[] banners = new FrameLayout[WORLDS.length];
     private final float[] bannerOffset = new float[WORLDS.length];
     private final ImageView[] art = new ImageView[WORLDS.length];
+    private final FrameLayout[] arcadeFloat = new FrameLayout[WORLDS.length];
+    private final FrameLayout[] arcadeTilt = new FrameLayout[WORLDS.length];
     private final FrameLayout[] flags = new FrameLayout[WORLDS.length];
     private final TextView[] counters = new TextView[WORLDS.length];
     private record Cloud(int artwork, int x, int y, int width, float alpha,
@@ -55,6 +57,14 @@ final class JourneyHubView extends FrameLayout {
     private final ImageView[] clouds = new ImageView[CLOUD_PLAN.length];
     private static final int[] WORLD_IDS = {1, 3, 2};
     private static final long ARCADE_CONTACT_MS = 480;
+    private static final float[] ARCADE_TILT_TIMES = {0, .28f, .58f, .78f, 1};
+    private static final float[] ARCADE_TILT_X = {0, -2.1f, 1.55f, -.35f, 0};
+    private static final float[] ARCADE_TILT_Y = {0, 7.2f, -6.4f, 2, 0};
+    private static final float[] ARCADE_TILT_Z = {-.35f, .9f, -.8f, .2f, -.35f};
+    private static final float[] ARCADE_TILT_DEPTH = {0, 10, 7, 3, 0};
+    private static final float[] ARCADE_TILT_SCALE = {1, 1.012f, 1.008f, 1.004f, 1};
+    private static final float ARCADE_CAMERA_DISTANCE = 720;
+
     private static final float[] FLAG_ANGLE = {-15, 2, 0};
     private static final float[] FLAG_TIMES = {0,.14f,.29f,.46f,.61f,.76f,.9f,1};
     private static final float[] FLAG_SWING = {0,1,-1.7f,2.5f,-.65f,-2.1f,1.25f,0};
@@ -129,19 +139,31 @@ final class JourneyHubView extends FrameLayout {
                     openArcadeMode(choice);
                 } else {
                     selectedIsland = choice;
+                    AndroidHaptics.contact(this);
                     AndroidGameAudio.cue(this, "cta");
                     AndroidGameAudio.worldVoice(this, world);
                     openWorld.accept(world);
                 }
             });
-            unit.addView(art[index]);
+            if (arcade) {
+                FrameLayout floating = new FrameLayout(context);
+                FrameLayout tilt = new FrameLayout(context);
+                floating.setClipChildren(false);
+                tilt.setClipChildren(false);
+                tilt.setCameraDistance(ARCADE_CAMERA_DISTANCE * getResources().getDisplayMetrics().density);
+                arcadeFloat[index] = floating;
+                arcadeTilt[index] = tilt;
+                unit.addView(floating, new LayoutParams(-1, -1));
+                floating.addView(tilt, new LayoutParams(-1, -1));
+                tilt.addView(art[index]);
+            } else {
+                unit.addView(art[index]);
+            }
         }
 
         header = new ReleaseNavigationHeader(context, arcade ? R.string.arcade : R.string.journey,
                 R.string.back_to_home, back, arcade ? R.drawable.arcade_box : R.drawable.nav_journey,
-                arcade ? R.string.arcade_box : R.string.backpack, () -> {
-                    if (modeCard == null) openCollection.run();
-                });
+                arcade ? R.string.arcade_box : R.string.backpack, openCollection);
         addView(header, new LayoutParams(LayoutParams.MATCH_PARENT, header.paintedHeight()));
     }
 
@@ -158,11 +180,16 @@ final class JourneyHubView extends FrameLayout {
         for (Animator animation : idle) animation.cancel();
         idle.clear();
         header.resetBackpackIdle();
+        if (arcade && !active) return;
         for (ImageView cloud : clouds) resetIdle(cloud, 0);
         for (int index = 0; index < art.length; index++) {
             resetIdle(art[index], 0);
             art[index].setScaleX(artDirection(index));
             resetIdle(flags[index], flagAngle(index));
+            if (arcade) {
+                resetIdle(arcadeFloat[index], 0);
+                resetIdle(arcadeTilt[index], 0);
+            }
         }
         if (!active || !android.animation.ValueAnimator.areAnimatorsEnabled()) return;
         float density = getResources().getDisplayMetrics().density;
@@ -173,6 +200,10 @@ final class JourneyHubView extends FrameLayout {
         }
         for (int index = 0; index < art.length; index++) {
             int id = WORLD_IDS[index];
+            if (arcade) {
+                idle.add(arcadeIslandIdle(index, id, density));
+                continue;
+            }
             ImageView island = art[index];
             FrameLayout flag = flags[index];
             float rest = flagAngle(index);
@@ -182,13 +213,37 @@ final class JourneyHubView extends FrameLayout {
                 island.setTranslationY(lift);
                 flag.setTranslationY(lift);
             }));
-            if (!arcade) idle.add(ReleaseMotion.idleClock(id == 1 ? 7600 : id == 2 ? 8350 : 7900, clock -> {
+            idle.add(ReleaseMotion.idleClock(id == 1 ? 7600 : id == 2 ? 8350 : 7900, clock -> {
                 float phase = (float) clock.getAnimatedValue();
                 flag.setRotation(rest + .30f * ReleaseMotion.idleSample(phase, FLAG_TIMES, FLAG_SWING));
             }));
         }
         idle.add(header.backpackIdle());
         for (Animator animation : idle) animation.start();
+    }
+
+    private Animator arcadeIslandIdle(int index, int id, float density) {
+        FrameLayout floating = arcadeFloat[index];
+        FrameLayout tilt = arcadeTilt[index];
+        long floatPeriod = id == 1 ? 4400 : id == 2 ? 4850 : 5200;
+        long tiltPeriod = 4550 + (id - 1) * 720;
+        return ReleaseMotion.idleClock(floatPeriod, clock -> {
+            float lift = ReleaseMotion.idlePeak((float) clock.getAnimatedValue(), .5f);
+            floating.setTranslationY(-8 * density * lift);
+            floating.setRotation(.7f * lift);
+            floating.setScaleX(1 + .018f * lift);
+            floating.setScaleY(1 + .018f * lift);
+
+            float phase = (clock.getCurrentPlayTime() % tiltPeriod) / (float) tiltPeriod;
+            tilt.setRotationX(ReleaseMotion.idleSample(phase, ARCADE_TILT_TIMES, ARCADE_TILT_X));
+            tilt.setRotationY(ReleaseMotion.idleSample(phase, ARCADE_TILT_TIMES, ARCADE_TILT_Y));
+            tilt.setRotation(ReleaseMotion.idleSample(phase, ARCADE_TILT_TIMES, ARCADE_TILT_Z));
+            float depth = ReleaseMotion.idleSample(phase, ARCADE_TILT_TIMES, ARCADE_TILT_DEPTH);
+            float scale = ReleaseMotion.idleSample(phase, ARCADE_TILT_TIMES, ARCADE_TILT_SCALE)
+                    * ARCADE_CAMERA_DISTANCE / (ARCADE_CAMERA_DISTANCE - depth);
+            tilt.setScaleX(scale);
+            tilt.setScaleY(scale);
+        });
     }
 
     void pauseIdle() {
@@ -407,6 +462,22 @@ final class JourneyHubView extends FrameLayout {
         header.setTrailingUnread(visible);
     }
 
+    boolean hitsVisibleBack(android.view.MotionEvent event) {
+        return header.hitsVisibleBack(event);
+    }
+
+    void playBackContact() {
+        header.playBackContact();
+    }
+
+    boolean canOpenCollection() {
+        return modeCard == null;
+    }
+
+    void playCollectionContact() {
+        header.playTrailingContact();
+    }
+
     void setCollectionIcon(boolean open) {
         header.setTrailingIcon(arcade ? (open ? R.drawable.arcade_box_open : R.drawable.arcade_box)
                 : (open ? R.drawable.nav_backpack_open : R.drawable.nav_journey));
@@ -465,7 +536,7 @@ final class JourneyHubView extends FrameLayout {
 
     private void openArcadeMode(int index) {
         if (modeCard != null || !hasWindowFocus()) return;
-        setIdle(false);
+        pauseIdle();
         selectedIsland = index;
         View island = art[index];
         boolean animated = ValueAnimator.areAnimatorsEnabled();
@@ -486,6 +557,7 @@ final class JourneyHubView extends FrameLayout {
             contact.start();
         }
         ArcadeMode mode = ARCADE_ORDER[index];
+        AndroidHaptics.contact(this);
         AndroidGameAudio.cue(this, "cta");
         String scene = switch (mode) {
             case ENDURANCE -> "arena-endurance";

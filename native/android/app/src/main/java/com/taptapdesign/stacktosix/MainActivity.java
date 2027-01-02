@@ -56,14 +56,20 @@ public final class MainActivity extends Activity {
     private JourneyStageTransitionView journeyCover;
     private boolean nextBeachVariation = java.util.concurrent.ThreadLocalRandom.current().nextBoolean();
     private FrameLayout routeHost;
+    private TutorialFarewellView tutorialFarewell;
+    private View checkedFarewellSurface;
     private View surface;
     private ReleaseCollectionView collection;
+    private record CollectionRequest(View origin, int world, boolean arcade) {}
+    private CollectionRequest pendingCollection;
     private boolean collectionReturning;
     private Thread collectionBadgeReader;
     private AndroidGameAudio gameAudio;
+    private final AndroidHaptics.Governor hapticGovernor = new AndroidHaptics.Governor();
     View navigationAudioSurface() { return routeHost; }
 
     AndroidGameAudio gameAudio() { return gameAudio; }
+    AndroidHaptics.Governor hapticGovernor() { return hapticGovernor; }
 
     private int route = HOME;
     private int destination = HOME;
@@ -118,7 +124,10 @@ public final class MainActivity extends Activity {
                 splash.animate().alpha(0f).setDuration(240).withEndAction(splash::remove).start();
             });
         }
-        if (showIntro) studioIntro = new StudioIntroView(this, this::finishStudioIntro);
+        if (showIntro) {
+            gameAudio.deferStartupContactPreparation();
+            studioIntro = new StudioIntroView(this, this::finishStudioIntro);
+        }
         mount(restored == DEVELOPER && !BuildConfig.DEBUG ? SETTINGS : restored);
         if (studioIntro != null) {
             surface.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
@@ -142,11 +151,44 @@ public final class MainActivity extends Activity {
     }
 
     private void setIdle(boolean active) {
-        if (active && (studioIntro != null || collection != null)) return;
+        if (active && (studioIntro != null || collection != null || tutorialFarewell != null
+                || presentTutorialFarewellIfNeeded())) return;
+        if (active) gameAudio.completeStartupContactPreparation();
         if (surface instanceof ReleaseHomeView view) view.setIdle(active);
         if (surface instanceof JourneyHubView view) view.setIdle(active);
         if (surface instanceof ReleaseWorldView view) view.setIdle(active);
         if (surface instanceof ReleaseSettingsView view) view.setIdle(active);
+    }
+
+    private boolean presentTutorialFarewellIfNeeded() {
+        if (!resumed || !hasWindowFocus() || motion != null || waitingForScene || surface == null
+                || checkedFarewellSurface == surface || tutorialFarewell != null) return false;
+        if (route != HOME && route != JOURNEY && route != ARCADE
+                && !(surface instanceof ReleaseWorldView world && world.isEntryComplete())) return false;
+        checkedFarewellSurface = surface;
+        if (!NativeWorldLayout.tutorialFarewell(journeySaveDirectory, false)) return false;
+        if (surface instanceof ReleaseHomeView homeView) homeView.pauseIdle();
+        if (surface instanceof JourneyHubView hub) hub.pauseIdle();
+        if (surface instanceof ReleaseWorldView world) world.pauseIdle();
+        surface.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        TutorialFarewellView overlay = new TutorialFarewellView(this, () -> {
+            if (NativeWorldLayout.tutorialFarewell(journeySaveDirectory, true)) return true;
+            android.widget.Toast.makeText(this, R.string.journey_save_failed,
+                    android.widget.Toast.LENGTH_SHORT).show();
+            return false;
+        }, () -> {
+            TutorialFarewellView retiring = tutorialFarewell;
+            tutorialFarewell = null;
+            routeHost.removeView(retiring);
+            surface.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+            setIdle(resumed);
+        });
+        tutorialFarewell = overlay;
+        routeHost.addView(overlay, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        routeHost.requestApplyInsets();
+        overlay.open();
+        return true;
     }
 
     private void mount(int next) {
@@ -168,11 +210,13 @@ public final class MainActivity extends Activity {
 
     private void openWorldStage(int world, int board) {
         if (route != world || (board + 9) / 10 != world || !canStartNavigation()) return;
+        boolean firstPlayCard = false;
         if (surface instanceof ReleaseWorldView view) {
+            firstPlayCard = view.acceptFirstPlayCard(board);
             if (worldReturn != DEVELOPER) worldOffsets[world] = view.scrollOffset();
             view.captureStageExitPose(motion != null);
         }
-        beginStage(board, world, true, 0, false);
+        beginStage(board, world, true, 0, false, firstPlayCard);
     }
 
     private void openStage(int returnRoute) {
@@ -194,6 +238,11 @@ public final class MainActivity extends Activity {
     }
 
     private void beginStage(int board, int returnRoute, boolean firstTime, int fixture, boolean replace) {
+        beginStage(board, returnRoute, firstTime, fixture, replace, false);
+    }
+
+    private void beginStage(int board, int returnRoute, boolean firstTime, int fixture, boolean replace,
+                            boolean directFirstPlay) {
         stageBoard = board;
         stageReturn = returnRoute;
         arcadeVariant = -1;
@@ -203,7 +252,7 @@ public final class MainActivity extends Activity {
         stageSeed = fixedSeed ? 1 : java.util.concurrent.ThreadLocalRandom.current().nextLong();
         restoreObjective = !firstTime && fixture == 0;
         restoreGuideDismissal = false;
-        navigate(STAGE, replace);
+        navigate(STAGE, replace, directFirstPlay);
     }
 
     private void openArcade(int variant) {
@@ -364,7 +413,12 @@ public final class MainActivity extends Activity {
     }
 
     private void mount(int next, ReleaseWorldView preparedWorld) {
+        mount(next, preparedWorld, null);
+    }
+
+    private void mount(int next, ReleaseWorldView preparedWorld, ForestStageView preparedStage) {
         View outgoing = surface;
+        checkedFarewellSurface = null;
         route = next;
         destination = next;
         surface = switch (next) {
@@ -385,7 +439,7 @@ public final class MainActivity extends Activity {
                 if (waitingForScene && ValueAnimator.areAnimatorsEnabled()) hub.primeEntrance();
                 yield hub;
             }
-            case STAGE -> createStage();
+            case STAGE -> preparedStage == null ? createStage() : preparedStage;
             case SETTINGS, DEVELOPER -> new ReleaseSettingsView(this, preferences, next == DEVELOPER,
                     () -> navigate(next == DEVELOPER ? SETTINGS : HOME),
                     () -> navigate(DEVELOPER), () -> openStage(DEVELOPER),
@@ -423,6 +477,7 @@ public final class MainActivity extends Activity {
             world.whenSceneReady(() -> {
                 world.revealPreparedScene();
                 world.completeEntry();
+                if (resumed) setIdle(true);
             });
         }
         if (resumed && !waitingForScene) setIdle(true);
@@ -442,10 +497,12 @@ public final class MainActivity extends Activity {
     // Only the mounted World can supersede its own entrance. Once a World has
     // dispatched Stage or Hub, duplicate Back cannot retarget that transaction.
     private void leaveWorld() {
-        if (!(surface instanceof ReleaseWorldView world) || destination != route) {
+        if (!(surface instanceof ReleaseWorldView world) || destination != route || collection != null) {
             return;
         }
         if (world.dismissCard()) return;
+        finishCollectionReturn();
+        world.playBackContact();
         if (worldReturn == JOURNEY) worldOffsets[route] = world.scrollOffset();
         returnedBoard = 0;
         world.beginExit(motion != null);
@@ -456,6 +513,7 @@ public final class MainActivity extends Activity {
     }
 
     private void cancelMotion() {
+        pendingCollection = null;
         if (motion != null) {
             Animator cancelled = motion;
             motion = null;
@@ -463,17 +521,45 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private void finishCollectionReturn() {
+        if (!collectionReturning) return;
+        collectionReturning = false;
+        surface.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+    }
+
     private void showCollection(int world, boolean arcade) {
-        if (collection != null || navigationBusy() || !resumed || !hasWindowFocus()) return;
+        if (!canOpenCollection(surface)) return;
+        CollectionRequest request = new CollectionRequest(surface, world, arcade);
+        if (motion != null) {
+            if (pendingCollection == null) pendingCollection = request;
+            return;
+        }
+        openCollection(request);
+    }
+
+    private boolean canOpenCollection(View origin) {
+        if (origin != surface || collection != null || collectionReturning || tutorialFarewell != null
+                || !resumed || !hasWindowFocus() || !interactiveEntrance()) return false;
+        if (origin instanceof JourneyHubView hub) return hub.canOpenCollection();
+        return origin instanceof ReleaseWorldView world && world.canOpenCollection();
+    }
+
+    private void openCollection(CollectionRequest request) {
+        View origin = request.origin();
+        if (!canOpenCollection(origin)) return;
+        if (origin instanceof JourneyHubView hub) hub.playCollectionContact();
+        else ((ReleaseWorldView) origin).playCollectionContact();
+        AndroidHaptics.contact(routeHost);
         gameAudio.collectionVoice(routeHost);
         gameAudio.play(routeHost, "cta");
-        View origin = surface;
-        setIdle(false);
+        if (request.arcade() && origin instanceof JourneyHubView hub) hub.pauseIdle();
+        else setIdle(false);
         origin.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         setCollectionIcon(origin, true);
         boolean reduced = !ValueAnimator.areAnimatorsEnabled();
         List<Animator> exit = collectionOriginMotion(origin, false, reduced, 0);
-        collection = new ReleaseCollectionView(this, arcade, world, journeySaveDirectory, ReleaseMotion.remainingHeaderHandoff(exit), () -> {
+        collection = new ReleaseCollectionView(this, request.arcade(), request.world(), journeySaveDirectory,
+                ReleaseMotion.remainingHeaderHandoff(exit), () -> {
             ReleaseCollectionView closed = collection;
             if (closed == null || origin != surface) return;
             collectionReturning = true;
@@ -484,8 +570,7 @@ public final class MainActivity extends Activity {
             setCollectionIcon(origin, false);
             refreshCollectionUnread();
             play(entry, () -> {
-                collectionReturning = false;
-                origin.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+                finishCollectionReturn();
             });
         });
         ReleaseCollectionView incoming = collection;
@@ -547,8 +632,10 @@ public final class MainActivity extends Activity {
     }
 
     private void leaveHub() {
-        if ((route != JOURNEY && route != ARCADE) || destination != route) return;
-        if (surface instanceof JourneyHubView hub && hub.dismissArcadeMode()) return;
+        if ((route != JOURNEY && route != ARCADE) || destination != route || collection != null
+                || !(surface instanceof JourneyHubView hub) || hub.dismissArcadeMode()) return;
+        finishCollectionReturn();
+        hub.playBackContact();
         readyEntry = null;
         waitingForScene = false;
         cancelMotion();
@@ -560,13 +647,21 @@ public final class MainActivity extends Activity {
     }
 
     private void navigate(int next, boolean replaceCurrent) {
+        navigate(next, replaceCurrent, false);
+    }
+
+    private void navigate(int next, boolean replaceCurrent, boolean directFirstPlay) {
         if (!canStartNavigation() || !replaceCurrent && next == route || (next == DEVELOPER && !BuildConfig.DEBUG)) {
             return;
         }
         if (next == HOME || (next == JOURNEY && route != HOME) || (next == SETTINGS && route == DEVELOPER)) {
+            if (surface instanceof ReleaseSettingsView settings) settings.playBackContact();
+            if (route != STAGE) AndroidHaptics.contact(routeHost);
             if (route == DEVELOPER) AndroidGameAudio.modalClose(routeHost);
             else gameAudio.play(routeHost, "back");
         } else if (next == DEVELOPER) {
+            if (surface instanceof ReleaseSettingsView settings) settings.playDeveloperContact();
+            AndroidHaptics.contact(routeHost);
             gameAudio.play(routeHost, "cta");
             gameAudio.play(routeHost, "modalWhoosh");
         }
@@ -575,6 +670,10 @@ public final class MainActivity extends Activity {
         cancelMotion();
         setIdle(false);
         destination = next;
+        if (directFirstPlay) {
+            prepareFirstPlayBoard();
+            return;
+        }
         boolean reduced = !ValueAnimator.areAnimatorsEnabled();
         if (reduced) {
             mount(next);
@@ -628,6 +727,30 @@ public final class MainActivity extends Activity {
             if (incoming instanceof ReleaseWorldView world) world.whenSceneReady(begin);
             else if (incoming instanceof ForestStageView stage) stage.whenSceneReady(begin);
             else begin.run();
+        });
+    }
+
+    private void prepareFirstPlayBoard() {
+        View outgoing = surface;
+        ForestStageView stage = createStage();
+        waitingForScene = true;
+        stage.setVisibility(View.INVISIBLE);
+        stage.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        routeHost.addView(stage, routeHost.indexOfChild(outgoing));
+        routeHost.requestApplyInsets();
+        stage.whenSceneReady(() -> {
+            if (surface != outgoing || isDestroyed()) return;
+            readyEntry = () -> {
+                Runnable reveal = () -> {
+                    mount(STAGE, null, stage);
+                    waitingForScene = false;
+                    stage.setVisibility(View.VISIBLE);
+                    stage.afterEntry();
+                };
+                if (ValueAnimator.areAnimatorsEnabled()) play(routeMotion(false, 0), reveal);
+                else reveal.run();
+            };
+            startReadyEntry();
         });
     }
 
@@ -721,7 +844,12 @@ public final class MainActivity extends Activity {
                 if (motion == transaction) {
                     motion = null;
                     complete.run();
-                    if (resumed && motion == null && !waitingForScene) setIdle(true);
+                    if (resumed && motion == null && !waitingForScene) {
+                        setIdle(true);
+                        CollectionRequest requested = pendingCollection;
+                        pendingCollection = null;
+                        if (requested != null) openCollection(requested);
+                    }
                 }
             }
         });
@@ -733,7 +861,10 @@ public final class MainActivity extends Activity {
     public boolean dispatchTouchEvent(MotionEvent event) {
         int action = event.getActionMasked();
         if (action == MotionEvent.ACTION_DOWN) {
-            touchSurface = canStartNavigation() ? surface : null;
+            boolean returningBack = collectionReturning && resumed && hasWindowFocus()
+                    && (surface instanceof ReleaseWorldView world && world.hitsVisibleBack(event)
+                    || surface instanceof JourneyHubView hub && hub.hitsVisibleBack(event));
+            touchSurface = tutorialFarewell != null || canStartNavigation() || returningBack ? surface : null;
         }
         boolean delivered = touchSurface != null && touchSurface == surface;
         if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) touchSurface = null;
@@ -742,8 +873,13 @@ public final class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (tutorialFarewell != null) return;
         if (studioIntro != null || arcadeEntryCover != null || route == STAGE && stageReturn == ARCADE && navigationBusy()) return;
-        if (collectionReturning) return;
+        if (collectionReturning) {
+            if (surface instanceof ReleaseWorldView) leaveWorld();
+            else if (surface instanceof JourneyHubView) leaveHub();
+            return;
+        }
         if (collection != null) {
             if (collection.isAttachedToWindow()) collection.requestClose();
             return;
@@ -771,6 +907,9 @@ public final class MainActivity extends Activity {
     @Override
     protected void onPause() {
         resumed = false;
+        pendingCollection = null;
+        hapticGovernor.reset();
+        if (tutorialFarewell != null) tutorialFarewell.setForeground(false);
         gameAudio.setForeground(false);
         if (studioIntro != null) studioIntro.setActive(false);
         if (journeyCover != null) journeyCover.setForeground(false);
@@ -810,11 +949,17 @@ public final class MainActivity extends Activity {
         if (studioIntro != null) studioIntro.setActive(hasWindowFocus());
         if (journeyCover != null) journeyCover.setForeground(hasWindowFocus());
         if (collection != null) collection.setForeground(hasWindowFocus());
+        if (tutorialFarewell != null) tutorialFarewell.setForeground(hasWindowFocus());
         startReadyEntry();
         if (motion == null && !waitingForScene) setIdle(true);
-        if (motion != null && (journeyCover == null && arcadeEntryCover == null && collection == null && !collectionReturning || hasWindowFocus())) {
+        if (motion != null && (hasWindowFocus() || journeyCover == null && arcadeEntryCover == null
+                && collection == null && !collectionReturning && !hasConfirmedBoardExit())) {
             motion.resume();
         }
+    }
+
+    private boolean hasConfirmedBoardExit() {
+        return surface instanceof ForestStageView stage && stage.hasConfirmedBoardExit();
     }
 
     void refreshDialogAudioFocus() {
@@ -827,13 +972,18 @@ public final class MainActivity extends Activity {
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
+        if (!hasFocus) pendingCollection = null;
         refreshDialogAudioFocus();
         if (hasFocus) hideSystemBars();
+        if (tutorialFarewell != null) tutorialFarewell.setForeground(resumed && hasFocus);
+        else if (resumed && hasFocus && studioIntro == null && collection == null) {
+            presentTutorialFarewellIfNeeded();
+        }
         if (studioIntro != null) studioIntro.setActive(resumed && hasFocus);
         if (collection != null) collection.setForeground(resumed && hasFocus);
         if (journeyCover != null) journeyCover.setForeground(resumed && hasFocus);
         if (journeyCover != null || arcadeEntryCover != null || collection != null || collectionReturning
-                || preparedResultWorld != null || preparingArcadeRound != null
+                || preparedResultWorld != null || preparingArcadeRound != null || hasConfirmedBoardExit()
                 || surface instanceof ForestStageView && stageReturn == ARCADE && waitingForScene) {
             if (resumed && hasFocus) {
                 startReadyEntry();

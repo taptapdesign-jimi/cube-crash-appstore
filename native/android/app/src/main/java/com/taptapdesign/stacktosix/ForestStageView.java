@@ -17,6 +17,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.PointF;
+import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.drawable.GradientDrawable;
 import android.text.SpannableString;
@@ -63,6 +64,9 @@ final class ForestStageView extends FrameLayout {
     private final TextView body;
     private final Button next;
     private final View veil;
+    private final TutorialHudPointer hudPointer;
+    private boolean collectionPointerEntering;
+    private String tutorialCollectionDieID = "";
     private final boolean restoreObjective;
     private final boolean restoreDismissal;
     private final boolean haptics;
@@ -74,11 +78,13 @@ final class ForestStageView extends FrameLayout {
     private int topInset;
     private int bottomInset;
     private boolean ready;
-    private boolean confirmedArcadeExit;
+    private boolean confirmedBoardExit;
+    private boolean boardDepartureSoundStarted;
     private double comboExpirationDeadline = Double.NaN;
     private long scheduledComboExpiry = -1;
     private final Runnable comboExpiryWake = this::refreshExpiredCombo;
     private double entrySeconds;
+    private double[] entryHapticBeats = new double[0];
     private boolean boardEntrySoundStarted;
     private boolean awaitingPaint;
     private boolean painted;
@@ -266,10 +272,10 @@ final class ForestStageView extends FrameLayout {
         page.setClipToOutline(true);
         lesson.addView(page,new LayoutParams(-1, sheetHeight + dp(40)));
 
-        illustration = picture(R.drawable.tutorial_objective, ImageView.ScaleType.FIT_END);
+        illustration = picture(R.drawable.tutorial_objective, ImageView.ScaleType.FIT_CENTER);
         illustration.setVisibility(INVISIBLE);
-        // Keep the character silhouette above the sheet, outside its rounded paper mask.
-        addView(illustration, new LayoutParams(-1, dp(200), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
+        // The illustration follows the sheet. Only the paper raster is clipped to its rounded outline.
+        lesson.addView(illustration, new LayoutParams(-1, dp(200), Gravity.TOP | Gravity.CENTER_HORIZONTAL));
         heading = label(26, true);
         lesson.addView(heading, below(dp(28),dp(40)));
         body = label(18,false);
@@ -298,6 +304,8 @@ final class ForestStageView extends FrameLayout {
                 && historySheet == null && !meterOpenPending && !grid.feedbackOwnsMove
                 && grid.postcheckDeadlines.isEmpty());
         addView(idlePrompt, new LayoutParams(-1, -1));
+        hudPointer = new TutorialHudPointer(context, hud);
+        addView(hudPointer, new LayoutParams(-1, -1));
         setOnApplyWindowInsetsListener((view, insets) -> {
             topInset = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
                     ? insets.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars() | WindowInsets.Type.displayCutout()).top
@@ -473,40 +481,51 @@ final class ForestStageView extends FrameLayout {
         header.getLayoutParams().height = header.place(viewport, geometry);
         hud.getLayoutParams().height = hud.place(widthDp, geometry);
         float artScale = geometry.tablet() ? 1.4f : 1;
-        int width = Math.min(viewport - dp(28), dp((comboLesson ? 220 : 360) * artScale));
+        int width = Math.min(viewport - dp(28), dp(360 * artScale));
         LayoutParams art = (LayoutParams) illustration.getLayoutParams();
         art.width = Math.max(1,width);
         art.height = Math.round(art.width * (float)illustration.getDrawable().getIntrinsicHeight()
                 / illustration.getDrawable().getIntrinsicWidth());
         int systemClearance = Math.max(0,bottomInset - dp(12));
+        int copyInset = deliveryPrompt ? dp(16) : 0;
+        ((LayoutParams) heading.getLayoutParams()).topMargin = dp(28) + copyInset;
+        ((LayoutParams) body.getLayoutParams()).topMargin = dp(74) + copyInset;
+        ((LayoutParams) next.getLayoutParams()).topMargin = dp(153) + copyInset;
         LayoutParams bag = (LayoutParams) deliveryBag.getLayoutParams();
         bag.width = Math.min(dp(216), viewport / 2);
         bag.height = Math.round(bag.width * 438f / 379);
-        bag.bottomMargin = sheetHeight + systemClearance - dp(64)
+        bag.bottomMargin = sheetHeight + systemClearance + copyInset - dp(64)
                 + Math.round(bag.width * 106f / 379) - bag.height;
         LayoutParams sheet = (LayoutParams) lesson.getLayoutParams();
-        sheet.height = sheetHeight + systemClearance;
-        float artOverlap = completionLesson ? 21 * artScale - (geometry.tablet() ? 16 : 0)
-                : comboLesson ? 21 * artScale : 37;
-        art.bottomMargin = sheet.height - dp(artOverlap);
+        sheet.height = sheetHeight + systemClearance + copyInset;
+        lesson.getChildAt(0).getLayoutParams().height = sheet.height + dp(40);
+        art.topMargin = tutorialArtOverlap(art.height, artScale, geometry.tablet()) - art.height;
         super.onMeasure(widthSpec,heightSpec);
     }
 
     List<Animator> motion(boolean entering) {
         if (entering) return stageEntryMotion(false);
-        if (confirmedArcadeExit) return List.of(confirmedArcadeExitMotion());
+        if (confirmedBoardExit) return List.of(confirmedBoardExitMotion());
         return List.of(ReleaseMotion.fade(this, false, 220, 0));
     }
 
-    private ValueAnimator confirmedArcadeExitMotion() {
+    boolean hasConfirmedBoardExit() { return confirmedBoardExit; }
+
+    private ValueAnimator confirmedBoardExitMotion() {
         var cells = ClearedBoardDeparture.cells(grid.columns * grid.rows);
-        double duration = ClearedBoardDeparture.duration(ClearedBoardDeparture.audioDuration(cells));
+        double audioDuration = ClearedBoardDeparture.audioDuration(cells);
+        double duration = ClearedBoardDeparture.duration(audioDuration);
         ValueAnimator departure = ValueAnimator.ofFloat(0, (float) duration);
         departure.setInterpolator(new LinearInterpolator());
         departure.setDuration((long) Math.ceil(duration * 1000));
         departure.addUpdateListener(clock -> {
             float seconds = (float) clock.getAnimatedValue();
             paintBoardDeparture(cells, seconds, seconds, false);
+            if (!boardDepartureSoundStarted) {
+                boardDepartureSoundStarted = true;
+                AndroidGameAudio audio = AndroidGameAudio.from(this);
+                if (audio != null && audioDuration > 0) audio.playBoardExit(this, audioDuration);
+            }
         });
         return departure;
     }
@@ -561,24 +580,41 @@ final class ForestStageView extends FrameLayout {
             header.setVisibility(VISIBLE);
             updateHud();
         }
-        wave.addUpdateListener(clock -> {
-            float seconds = (float) clock.getAnimatedValue();
-            if (!boardEntrySoundStarted) {
-                boardEntrySoundStarted = true;
-                AndroidGameAudio audio = AndroidGameAudio.from(this);
-                if (audio != null) audio.playBoardEntry(this, entrySeconds);
-            }
-            grid.sample(seconds);
-            if (scenery != null) scenery.paintEntry(seconds - ForestBoardHud.ENTRY_WAIT);
-            if (ordinary) {
-                if (!keepUpperChrome) {
-                    hud.paintEntry(seconds);
-                    header.paintBoardEntry(seconds);
+        double[] hapticBeats = entryHapticBeats;
+        wave.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+            private int nextHaptic;
+
+            @Override public void onAnimationUpdate(ValueAnimator clock) {
+                float seconds = (float) clock.getAnimatedValue();
+                boolean hapticDue = false;
+                while (nextHaptic < hapticBeats.length && seconds >= hapticBeats[nextHaptic]) {
+                    nextHaptic++;
+                    hapticDue = true;
                 }
-                if (arcadeRound != null) arcadeRound.paintEntry(seconds);
+                if (hapticDue && haptics) {
+                    AndroidHaptics.impact(ForestStageView.this, AndroidHaptics.Style.LIGHT, true);
+                }
+                paintBoardEntry(seconds, ordinary, keepUpperChrome);
             }
         });
         return List.of(wave);
+    }
+
+    private void paintBoardEntry(float seconds, boolean ordinary, boolean keepUpperChrome) {
+        if (!boardEntrySoundStarted) {
+            boardEntrySoundStarted = true;
+            AndroidGameAudio audio = AndroidGameAudio.from(this);
+            if (audio != null) audio.playBoardEntry(this, entrySeconds);
+        }
+        grid.sample(seconds);
+        if (scenery != null) scenery.paintEntry(seconds - ForestBoardHud.ENTRY_WAIT);
+        if (ordinary) {
+            if (!keepUpperChrome) {
+                hud.paintEntry(seconds);
+                header.paintBoardEntry(seconds);
+            }
+            if (arcadeRound != null) arcadeRound.paintEntry(seconds);
+        }
     }
 
     void afterEntry() {
@@ -640,6 +676,10 @@ final class ForestStageView extends FrameLayout {
             startPendingDelivery();
             return;
         }
+        if (terminalKind != null && resultPresentationReady) {
+            showJourneyResult();
+            return;
+        }
         if (restoredRun) {
             tutorialHudEntered = !tutorialActive;
             acknowledged = savedObjective;
@@ -682,7 +722,8 @@ final class ForestStageView extends FrameLayout {
         lifecycle(backpackMotion, focused);
         if (backpackSheet instanceof FrameLayout overlay && overlay.getChildAt(0) instanceof BackpackPlane card
                 && card.close != null) {
-            card.idle.setForeground(focused);
+            if (!focused && !closingBackpack) card.cancelDrag();
+            card.idle.setForeground(focused && !card.dragHoldsIdle());
             lifecycle(card.guideMotion, focused);
             card.invalidate();
             if (focused) card.close.resumeFeedback();
@@ -715,18 +756,25 @@ final class ForestStageView extends FrameLayout {
                 || grid.dragging != null || grid.returning != null || grid.feedbackOwnsMove
                 || !grid.postcheckDeadlines.isEmpty()) return;
         if (tutorialRun) {
-            if (hudContact) AndroidGameAudio.cue(this, "back");
+            if (hudContact) {
+                AndroidGameAudio.cue(this, "back");
+                AndroidHaptics.contact(this);
+            }
+            if (!arcade && dismissed && lesson.getVisibility() != VISIBLE && grid.isShown()) {
+                confirmedBoardExit = true;
+            }
             onClose.run();
             return;
         }
         if (exitPaper == null) return;
         if (hudContact) AndroidGameAudio.cue(this, "back");
+        AndroidHaptics.contact(this);
         AndroidGameAudio.modalEnter(this);
         obscureBoardForSheet();
         exitConfirmation = new BoardExitConfirmationView(getContext(), stageNumber, arcade, exitPaper,
                 () -> clearExitConfirmation(true), () -> {
                     clearExitConfirmation(false);
-                    confirmedArcadeExit = arcade;
+                    confirmedBoardExit = true;
                     onClose.run();
                 }, () -> {
                     clearExitConfirmation(false);
@@ -796,6 +844,7 @@ final class ForestStageView extends FrameLayout {
                     (returning, elapsed) -> {}, () -> clearHistory(true));
             addView(historySheet, new LayoutParams(-1, -1));
             historySheet.enter();
+            AndroidHaptics.contact(historySheet);
         } catch (JSONException invalid) {
             android.util.Log.w("StackToSixStage", "Invalid board history", invalid);
         }
@@ -836,10 +885,6 @@ final class ForestStageView extends FrameLayout {
                 return;
             }
 
-            if (tutorialRun && "complete".equals(terminalKind) && fixture == 0) {
-                showJourneyResult();
-                return;
-            }
             if (nextBoard != 0) onContinue.accept(nextBoard);
             else onClose.run();
             return;
@@ -849,6 +894,7 @@ final class ForestStageView extends FrameLayout {
             return;
         }
         if (comboLesson || completionLesson) {
+            AndroidGameAudio.cue(this, "cta");
             dismissLaterLesson(comboLesson ? 8 : 9);
             return;
         }
@@ -857,6 +903,7 @@ final class ForestStageView extends FrameLayout {
             objectiveReceipt = true;
         }
         if (specialBarLesson && !read(3)) return;
+        AndroidGameAudio.cue(this, "cta");
         next.setEnabled(false);
         moveLesson(false, () -> {
             if (acknowledged) {
@@ -880,6 +927,7 @@ final class ForestStageView extends FrameLayout {
 
     private void openTutorialBackpack() {
         if (!read(4)) return;
+        AndroidGameAudio.cue(this, "cta");
         next.setEnabled(false);
         deliveryBag.setClickable(false);
         moveLesson(false, () -> {
@@ -899,6 +947,7 @@ final class ForestStageView extends FrameLayout {
         deliveryBag.setVisibility(INVISIBLE);
         if (!ValueAnimator.areAnimatorsEnabled()) {
             ordinarySound.wildLanding();
+            if (haptics) AndroidHaptics.impact(this, AndroidHaptics.Style.MEDIUM, false);
             finishTutorialDelivery(guided);
             return;
         }
@@ -921,6 +970,7 @@ final class ForestStageView extends FrameLayout {
             int landing = ForestDeliveryMotion.TRAVEL_START_MS + ForestDeliveryMotion.TRAVEL_MS;
             if (previous < landing && deliveryTime >= landing) {
                 ordinarySound.wildLanding();
+                if (haptics) AndroidHaptics.impact(this, AndroidHaptics.Style.MEDIUM, false);
                 grid.startBoardRecoil(MergeSixShake.meterLanding(SystemClock.uptimeMillis()), false);
             }
             invalidate();
@@ -1070,14 +1120,17 @@ final class ForestStageView extends FrameLayout {
 
     private void showCurrentLesson() {
         if (terminalKind != null && (!resultPresentationReady || grid.directFinalePending())) return;
-        if (terminalKind != null && fixture == 0 && (!tutorialRun || !"complete".equals(terminalKind))) {
+        if (terminalKind != null && fixture == 0) {
             showJourneyResult();
             return;
         }
         dismissed = false;
         next.setEnabled(false);
+        collectionPointerEntering = collectionLesson;
         paintLesson();
         moveLesson(true, () -> {
+            collectionPointerEntering = false;
+            updateHudPointer();
             next.setEnabled(true);
             grid.refreshHint();
             speakLesson();
@@ -1104,9 +1157,9 @@ final class ForestStageView extends FrameLayout {
     }
 
     private void moveLesson(boolean entering, Runnable completed, Runnable halfway) {
+        if (!entering) hudPointer.show(false, false);
         if (!ValueAnimator.areAnimatorsEnabled()) {
             lesson.setTranslationY(0);
-            illustration.setTranslationY(0);
             if (entering && tutorialHudEntrancePending) {
                 tutorialHudEntrancePending = false;
                 hud.paintTutorialEntry(1);
@@ -1124,7 +1177,6 @@ final class ForestStageView extends FrameLayout {
             float t = (float) clock.getAnimatedValue();
             float offset = travel * (entering ? sheetEntrance(t) : t * t * t);
             lesson.setTranslationY(offset);
-            illustration.setTranslationY(offset);
             if (revealsHud) hud.paintTutorialEntry(t * .780f);
             if (deliveryPrompt && deliveryMotion == null) {
                 if (entering && t >= .8f && deliveryBag.getVisibility() != VISIBLE) showDeliveryCarrier();
@@ -1228,10 +1280,7 @@ final class ForestStageView extends FrameLayout {
     private void speakLesson() {
         if (!isAttachedToWindow() || dismissed) return;
         if (!tutorialRun) return;
-        if (terminalKind != null) {
-            if ("complete".equals(terminalKind)) playTutorialVoice("farewell");
-            return;
-        }
+        if (terminalKind != null) return;
         playTutorialVoice(!acknowledged ? "objective" : deliveryPrompt ? "delivery"
                 : specialBarLesson ? "special-bar" : collectionLesson ? "collection"
                 : comboLesson ? "combo" : completionLesson ? "completion"
@@ -1325,26 +1374,47 @@ final class ForestStageView extends FrameLayout {
         return true;
     }
 
+    private int tutorialArt() {
+        if (terminalKind != null) return 0;
+        if (completionLesson) return R.drawable.tutorial_completion_art;
+        if (!acknowledged) return R.drawable.tutorial_objective;
+        if (specialBarLesson) return R.drawable.tutorial_special_art;
+        if (deliveryPrompt) return arcade ? R.drawable.tutorial_box_delivery_art : R.drawable.tutorial_delivery_art;
+        return 0;
+    }
+
+    private int tutorialArtOverlap(int artworkHeight, float scale, boolean tablet) {
+        int artwork = tutorialArt();
+        if (artwork == R.drawable.tutorial_box_delivery_art) {
+            // The original 741-px image's torso ends at row 625. Its hands rest across the paper.
+            return Math.round(artworkHeight * (116f / 741));
+        }
+        if (artwork == R.drawable.tutorial_completion_art) return dp(21 * scale - (tablet ? 16 : 0));
+        if (artwork == R.drawable.tutorial_objective) return dp(37 * scale);
+        if (artwork == R.drawable.tutorial_special_art) return dp(29 * scale);
+        return dp(21 * scale);
+    }
+
+    private void updateHudPointer() {
+        hudPointer.show(!dismissed && terminalKind == null
+                && (comboLesson || collectionLesson && !collectionPointerEntering), collectionLesson);
+    }
+
     private void paintLesson() {
         grid.updateIdleAdmission();
+        updateHudPointer();
         veil.setVisibility(dismissed ? INVISIBLE : VISIBLE);
         lesson.setVisibility(dismissed ? INVISIBLE : VISIBLE);
-        int art = "complete".equals(terminalKind) ? R.drawable.tutorial_farewell_art
-                : completionLesson ? R.drawable.tutorial_completion_art
-                : comboLesson ? R.drawable.tutorial_combo_art
-                : deliveryPrompt ? R.drawable.tutorial_delivery_art
-                : specialBarLesson ? R.drawable.tutorial_special_art
-                : !acknowledged ? R.drawable.tutorial_objective : 0;
+        int art = tutorialArt();
         if (!dismissed && art != 0) {
             illustration.setImageResource(art);
-            illustration.bringToFront();
             illustration.setVisibility(VISIBLE);
             requestLayout();
         } else {
             illustration.setVisibility(INVISIBLE);
         }
         grid.invalidate();
-        int titleRes = terminalKind != null ? ("complete".equals(terminalKind) ? R.string.tutorial_farewell_title : R.string.tutorial_end_title)
+        int titleRes = terminalKind != null ? R.string.tutorial_end_title
                 : deliveryPrompt ? R.string.tutorial_delivery_title
                 : collectionLesson ? R.string.tutorial_collection_title
                 : comboLesson ? R.string.tutorial_combo_title
@@ -1362,7 +1432,7 @@ final class ForestStageView extends FrameLayout {
         heading.setText(styled);
         next.setText(deliveryPrompt || collectionLesson ? openCollectionLabel()
                 : completionLesson ? R.string.tutorial_keep_going
-                : terminalKind != null ? ("complete".equals(terminalKind) ? R.string.tutorial_high_five : R.string.settings_close_sheet)
+                : terminalKind != null ? R.string.settings_close_sheet
                 : R.string.got_it);
         if (terminalKind != null && !tutorialRun) {
             next.setText(nextBoard != 0 ? R.string.journey_next_stage : R.string.journey_back_to_world);
@@ -1374,7 +1444,7 @@ final class ForestStageView extends FrameLayout {
             cta.width = buttonWidth;
             next.setLayoutParams(cta);
         }
-        body.setText(terminalKind != null ? ("complete".equals(terminalKind) ? R.string.tutorial_farewell_body : R.string.tutorial_end_body)
+        body.setText(terminalKind != null ? R.string.tutorial_end_body
                 : deliveryPrompt ? (arcade ? R.string.arcade_delivery_body : R.string.tutorial_delivery_body)
                 : collectionLesson ? (arcade ? R.string.arcade_collection_body : R.string.tutorial_collection_body)
                 : comboLesson ? R.string.tutorial_combo_body
@@ -1395,7 +1465,9 @@ final class ForestStageView extends FrameLayout {
                 || tutorialActive || terminalKind != null || !ready
                 || grid.dragging != null || grid.feedbackOwnsMove) return;
         if (!readBackpack()) return;
-        if (hudContact) AndroidGameAudio.cue(this, "tab");
+        if (collectionLesson) AndroidGameAudio.cue(this, "cta");
+        else if (hudContact) AndroidGameAudio.cue(this, "tab");
+        if (hudContact) AndroidHaptics.contact(this);
         AndroidGameAudio.modalEnter(this);
         AndroidGameAudio audio = AndroidGameAudio.from(this);
         if (audio != null && !collectionLesson) audio.collectionVoice(this);
@@ -1551,9 +1623,9 @@ final class ForestStageView extends FrameLayout {
                 read(0);
             }
         } else {
+            hud.setBackpackPresented(true);
             obscureBoardForSheet();
             grid.onInteractionFocus(false);
-            hud.setBackpackPresented(true);
         }
         backpackDetail = detail;
         FrameLayout overlay = new FrameLayout(getContext());
@@ -1659,6 +1731,7 @@ final class ForestStageView extends FrameLayout {
                 BoxScrollViewport boxViewport = new BoxScrollViewport(getContext());
                 android.widget.ScrollView scroll = boxViewport.scroll();
                 cells = new FrameLayout(getContext());
+                scroll.setOnScrollChangeListener((view, x, y, oldX, oldY) -> card.invalidate());
                 scroll.addView(cells, new android.widget.ScrollView.LayoutParams(
                         LayoutParams.MATCH_PARENT, rows * side + (rows - 1) * gap));
                 LayoutParams viewport = new LayoutParams(LayoutParams.MATCH_PARENT, gridHeight);
@@ -1690,7 +1763,9 @@ final class ForestStageView extends FrameLayout {
                 slot.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
                 if (item.unlocked()) {
                     slot.setFocusable(true);
-                    if (card.guideDie == null) card.guideDie = art;
+                    if (arcade ? item.id().equals(tutorialCollectionDieID) : card.guideDie == null) {
+                        card.guideDie = art;
+                    }
                     slot.setSoundEffectsEnabled(false);
                     art.contact.bind(slot, true, () -> selectBackpackDie(overlay, card, item));
                 }
@@ -1702,6 +1777,12 @@ final class ForestStageView extends FrameLayout {
         }
         card.addView(close, closePosition);
         card.guideCloseMark = closeMark;
+        card.configureDrag(() -> hasWindowFocus() && backpackSheet == overlay && !card.entering
+                        && !closingBackpack && backpackMotion == null,
+                this::dismissBackpack, held -> card.idle.setForeground(!held && hasWindowFocus()),
+                close);
+        if (!detail) card.protectGrid(top, gridHeight);
+
         if (detail) {
             AndroidGameAudio.modalEnter(overlay);
             speakBackpackDetail(overlay, selected.id());
@@ -1719,6 +1800,7 @@ final class ForestStageView extends FrameLayout {
         }
         if (backpackMotion != null) return;
         AndroidGameAudio.cue(this, "tab");
+        AndroidHaptics.contact(this);
         selectedBackpackItem = item;
         exchangeBackpackPaper(card, .30f, () -> mountBackpack(true));
     }
@@ -1777,6 +1859,7 @@ final class ForestStageView extends FrameLayout {
 
     private void exchangeBackpackPaper(BackpackPlane outgoing, float handoff, Runnable incoming) {
         outgoing.idle.stop();
+        CollectionPaperDrag.Release drag = outgoing.releaseForClose();
         outgoing.setAlertsActive(false);
         outgoing.retireGuide();
         Runnable exchange = () -> {
@@ -1795,6 +1878,7 @@ final class ForestStageView extends FrameLayout {
         exit.addUpdateListener(frame -> {
             float progress = (float) frame.getAnimatedValue();
             outgoing.paint(JourneyPaperMotion.exit(progress));
+            drag.paint(outgoing, progress);
             outgoing.setAlpha(1 - ForestDragMotion.unit((progress - .18f) / (handoff - .18f)));
         });
         backpackMotion = exit;
@@ -1808,7 +1892,7 @@ final class ForestStageView extends FrameLayout {
         exit.start();
     }
 
-    private final class BackpackPlane extends FrameLayout {
+    private final class BackpackPlane extends CollectionPaperDrag {
         private final JourneyPaperMotion.Idle idle = new JourneyPaperMotion.Idle();
         private final JourneyPaperMotion.Plane plane = new JourneyPaperMotion.Plane();
         private JourneyPaperMotion.Pose paintedPose;
@@ -1825,13 +1909,14 @@ final class ForestStageView extends FrameLayout {
         private float guideMillis = 2800;
         private final Paint guidePaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         private final RectF guideBounds = new RectF();
+        private final Rect guideTarget = new Rect();
 
         void setAlertsActive(boolean active) {
             for (BackpackAlertView alert : alerts.values()) alert.setMotionActive(active);
         }
 
         void admitGuide() {
-            if (!collectionLesson || arcade) return;
+            if (!collectionLesson) return;
             if (guideClose) backpackTutorialDetailVisited = true;
             if (!backpackTutorialDetailVisited && guideDie == null) return;
             if (guideHand == null) {
@@ -1865,8 +1950,7 @@ final class ForestStageView extends FrameLayout {
             if (guideHand == null || !hasWindowFocus()) return;
             boolean closes = backpackTutorialDetailVisited;
             boolean tablet = grid.columns == 7;
-            boolean mirror = closes ? tablet : ((View) guideDie.getParent()).getLeft() + guideDie.getLeft()
-                    + guideDie.getWidth() / 2f > getWidth() / 2f;
+            boolean mirror = tablet;
             float x, y;
             if (closes) {
                 View artwork = close.artwork;
@@ -1875,14 +1959,17 @@ final class ForestStageView extends FrameLayout {
                 x += dp(tablet ? -12 : 4);
                 y += dp(tablet ? 20 : 8);
             } else {
-                View slot = (View) guideDie.getParent();
-                x = slot.getLeft() + guideDie.getLeft() + guideDie.getWidth() * (mirror ? .1f : .9f);
-                y = slot.getTop() + guideDie.getTop() + guideDie.getHeight() * .9f;
+                if (!guideDie.getLocalVisibleRect(guideTarget)) return;
+                guideTarget.set(0, 0, guideDie.getWidth(), guideDie.getHeight());
+                offsetDescendantRectToMyCoords(guideDie, guideTarget);
+                mirror = guideTarget.centerX() > getWidth() / 2f;
+                x = guideTarget.left + guideTarget.width() * (mirror ? .1f : .9f);
+                y = guideTarget.top + guideTarget.height() * .9f;
             }
             float width = Math.min(ForestStageView.this.getWidth() * .34f, dp(190)) * .7f;
             if (closes && !tablet) width *= .7f;
             float height = width * guideHand.getHeight() / guideHand.getWidth();
-            float cycle = guideMillis % 1400 / 1400;
+            float cycle = guideMillis >= 2800 ? 0 : guideMillis % 1400 / 1400;
             float press = Math.min(1, Math.min(cycle / .32f, Math.max(0, (.65f - cycle) / .19f)));
             float squash = Math.max(0, Math.min((cycle - .32f) / .14f, (.65f - cycle) / .19f));
             float scale = 1 - .1f * squash;
@@ -2045,6 +2132,7 @@ final class ForestStageView extends FrameLayout {
         card.pendingSelection = null;
         if (closingBackpack || backpackMotion != null) return true;
         card.close.accepted();
+        AndroidHaptics.contact(this);
         AndroidGameAudio audio = AndroidGameAudio.from(this);
         if (audio != null) audio.stopOwner(overlay);
         AndroidGameAudio.modalClose(this);
@@ -2087,6 +2175,7 @@ final class ForestStageView extends FrameLayout {
         }
         closingBackpack = true;
         card.idle.stop();
+        CollectionPaperDrag.Release drag = card.releaseForClose();
         boolean detail = backpackDetail;
         ValueAnimator exit = ValueAnimator.ofFloat(0, JourneyPaperMotion.DURATION_MS);
         exit.setDuration(JourneyPaperMotion.DURATION_MS);
@@ -2095,6 +2184,7 @@ final class ForestStageView extends FrameLayout {
             float elapsed = (float) frame.getAnimatedValue();
             float progress = elapsed / JourneyPaperMotion.DURATION_MS;
             card.paint(JourneyPaperMotion.exit(progress));
+            drag.paint(card, progress);
             card.setAlpha(1 - ForestDragMotion.unit((progress - .18f) / .82f));
             if (!detail) {
                 overlay.getBackground().setAlpha(Math.round(128 * GameplayModalMotion.backdropExit(elapsed)));
@@ -2126,6 +2216,13 @@ final class ForestStageView extends FrameLayout {
         try {
             JSONObject snapshot = new JSONObject(json);
             entrySeconds = snapshot.getDouble("entrySeconds");
+            if (action == 0 && !ready && !boardEntrySoundStarted) {
+                JSONArray beats = snapshot.optJSONArray("entryHapticBeats");
+                if (beats != null) {
+                    entryHapticBeats = new double[beats.length()];
+                    for (int i = 0; i < beats.length(); i++) entryHapticBeats[i] = beats.getDouble(i);
+                }
+            }
             grid.bind(snapshot);
             JSONObject cell = snapshot.optJSONObject("deliveryCell");
             if (cell != null) {
@@ -2163,6 +2260,11 @@ final class ForestStageView extends FrameLayout {
             resultArcadeReached = snapshot.optBoolean("resultArcadeReached");
             nextBoard = snapshot.optInt("nextBoard");
             JSONObject tutorial = state.optJSONObject("tutorial");
+            if (arcade && tutorial != null) {
+                String archetype = tutorial.optString("rewardArchetype", "wild");
+                tutorialCollectionDieID = tutorial.optString("rewardVariant",
+                        "wild-tnt".equals(archetype) ? "tnt" : archetype);
+            }
             savedObjective = tutorial != null && tutorial.optBoolean("objectiveAcknowledged");
             tutorialActive = tutorial != null && tutorial.optBoolean("active");
             needsEncouragement = !tutorialActive && tutorial != null && tutorial.optBoolean("guideCompleted")
@@ -2237,6 +2339,7 @@ final class ForestStageView extends FrameLayout {
         preparedResultReward = null;
         ordinarySound.stop();
         ready = false;
+        hud.setBackpackAlertActive(false);
         reconcileComboExpiry();
         if (resultView != null) resultView.dispose();
         idlePrompt.clear();
@@ -3181,6 +3284,7 @@ final class ForestStageView extends FrameLayout {
             tntReservationPending = false;
             tntImpactTimes.clear();
             laserPrepared = laserFired = 0;
+            nextWildMergeHaptic = nextMagnetHaptic = 0;
             tntAudioOrder = null;
             capturedLaserArt = null;
             laserRelay = null;
@@ -3369,7 +3473,11 @@ final class ForestStageView extends FrameLayout {
                             }
                         }
                         if (contactPainted) {
-                            if (contactProjected && tntPending()) advanceTnt(effectTime - paintedContactTime, true);
+                            if (contactProjected) {
+                                float elapsed = effectTime - paintedContactTime;
+                                if (tntPending()) advanceTnt(elapsed, true);
+                                sampleWildMergeHaptics(elapsed);
+                            }
                             if (laserRelay != null) ForestStageView.this.invalidate();
                             if (sixMultiplier != null) sixMultiplier.advance(effectTime - paintedContactTime);
                         }
@@ -3575,9 +3683,6 @@ final class ForestStageView extends FrameLayout {
                     }
                     boolean laser = "laser-gun".equals(contactWildVariant);
                     if (laser) startBoardRecoil(MergeSixShake.laserImpact(index, SystemClock.uptimeMillis()), true);
-                    if (haptics && (laser || index == 0 || index == blastTargets.size() - 1)) {
-                        performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM);
-                    }
                     for (Face replacement : cells) {
                         if (replacement.col() == target.col() && replacement.row() == target.row()) {
                             ForestWildRefill.Kind kind = replacement.id().equals(target.id())
@@ -3586,6 +3691,11 @@ final class ForestStageView extends FrameLayout {
                             break;
                         }
                     }
+                }
+                boolean laser = "laser-gun".equals(contactWildVariant);
+                if (haptics && (animated ? laser || index == 0 || index == blastTargets.size() - 1
+                        : laser && index == 0)) {
+                    AndroidHaptics.impact(this, AndroidHaptics.Style.HEAVY, laser);
                 }
                 onMergeContact();
                 index++;
@@ -3601,7 +3711,44 @@ final class ForestStageView extends FrameLayout {
         }
 
         private int laserPrepared, laserFired;
+        private int nextWildMergeHaptic, nextMagnetHaptic;
         private int[] tntAudioOrder;
+
+        private boolean usesTntMergeHaptics() {
+            return "wild-tnt".equals(contactWildArchetype) || "flower".equals(contactWildVariant)
+                    || "beach-ball".equals(contactWildVariant) || "barell".equals(contactWildVariant);
+        }
+
+        private void sampleWildMergeHaptics(float elapsed) {
+            if (!haptics || !wildContact || "laser-gun".equals(contactWildVariant)) return;
+            AndroidHaptics.Style due = null;
+            boolean tnt = usesTntMergeHaptics();
+            if (tnt) {
+                while (nextWildMergeHaptic < 2 && elapsed >= (nextWildMergeHaptic == 0 ? 450 : 850)) {
+                    nextWildMergeHaptic++;
+                    due = AndroidHaptics.Style.LIGHT;
+                }
+            } else if (nextWildMergeHaptic == 0 && elapsed >= 150) {
+                nextWildMergeHaptic++;
+                due = AndroidHaptics.Style.HEAVY;
+            }
+            // The visual pull has committed when this clock starts. Match the
+            // source's captured-target schedule without adding a separate timer.
+            int count = Math.min(4, magnetPulls.size());
+            int lastTwo = Math.max(0, count - 2);
+            while (nextMagnetHaptic < count) {
+                boolean medium = nextMagnetHaptic >= lastTwo;
+                int at = nextMagnetHaptic * 50 + (medium ? 50 : 0);
+                if (elapsed < at) break;
+                nextMagnetHaptic++;
+                if (due != AndroidHaptics.Style.HEAVY) {
+                    due = medium ? AndroidHaptics.Style.MEDIUM : AndroidHaptics.Style.LIGHT;
+                }
+            }
+            // On a delayed frame emit only one contact. Back-to-back requests on
+            // Samsung otherwise cancel one another before the motor can respond.
+            if (due != null) AndroidHaptics.impact(this, due, false);
+        }
 
         private boolean usesSharedTntBonus() {
             return "wild-tnt".equals(contactWildArchetype)
@@ -3642,7 +3789,9 @@ final class ForestStageView extends FrameLayout {
             boolean sharedBonus = usesSharedTntBonus();
             if (tntTailFrame != 0) effectTime += sharedBonus ? now - tntTailFrame : Math.min(33, now - tntTailFrame);
             tntTailFrame = now;
-            advanceTnt(effectTime - paintedContactTime, true);
+            float elapsed = effectTime - paintedContactTime;
+            advanceTnt(elapsed, true);
+            sampleWildMergeHaptics(elapsed);
             invalidate();
             if (paintsSharedTntBonusParticles() || laserRelay != null) ForestStageView.this.invalidate();
             if (tntPresentationPending()) {
@@ -3692,8 +3841,10 @@ final class ForestStageView extends FrameLayout {
             }
             if (contactProjected && beforeWild != null && !arrivals.isEmpty()) beginWildRefills(beforeWild);
             if (contactProjected && haptics) {
-                performHapticFeedback(mergeSix ? android.view.HapticFeedbackConstants.CONFIRM
-                        : android.view.HapticFeedbackConstants.CLOCK_TICK);
+                if (!wildContact) AndroidHaptics.merge(this, mergeSix);
+                else if (!"laser-gun".equals(contactWildVariant)) {
+                    AndroidHaptics.impact(this, AndroidHaptics.Style.HEAVY, true);
+                }
             }
             if (contactProjected) {
                 if (beforeWild != null && tntReservationPending

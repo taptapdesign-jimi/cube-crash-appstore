@@ -1,5 +1,11 @@
 package com.taptapdesign.stacktosix;
 
+import static com.taptapdesign.stacktosix.AndroidHaptics.Style.ERROR;
+import static com.taptapdesign.stacktosix.AndroidHaptics.Style.HEAVY;
+import static com.taptapdesign.stacktosix.AndroidHaptics.Style.LIGHT;
+import static com.taptapdesign.stacktosix.AndroidHaptics.Style.MEDIUM;
+import static com.taptapdesign.stacktosix.AndroidHaptics.Style.SELECTION;
+
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
@@ -59,6 +65,7 @@ final class JourneyResultView extends FrameLayout {
     private static final float[] SHAKE_X = {0, 22, -18.7f, 12.1f, -5.5f, 0};
     private static final float[] SHAKE_Y = {0, -9.9f, 7.7f, -5.5f, 2.64f, 0};
     private final boolean clean;
+    private final boolean arcadeRoundReached;
     private final boolean arcade;
     private final boolean cleanSummary, scoreOnlyArcadeSummary;
     private final BooleanSupplier arcadeNewRecord;
@@ -118,6 +125,7 @@ final class JourneyResultView extends FrameLayout {
         super(context);
         this.clean = clean || arcadeReached;
         this.arcade = arcade;
+        arcadeRoundReached = arcade && board >= 2;
         this.arcadeNewRecord = arcadeNewRecord;
         showClearAnnouncement = clean;
         cleanSummary = this.clean && (!arcade || arcadeReached || tutorial);
@@ -545,8 +553,12 @@ final class JourneyResultView extends FrameLayout {
 
     private float lastPaperAudio = -1;
     private boolean boardDepartureAudioStarted;
+    private boolean clearedThumbContact;
+    private float lastCounterHaptic = Float.NEGATIVE_INFINITY;
 
     void start() {
+        if (showClearAnnouncement) AndroidHaptics.impact(this, HEAVY, false);
+        else AndroidHaptics.impact(this, arcadeRoundReached ? MEDIUM : ERROR, false);
         AndroidGameAudio audio = AndroidGameAudio.from(this);
         boolean animated = ValueAnimator.areAnimatorsEnabled();
         if (audio != null) {
@@ -608,7 +620,11 @@ final class JourneyResultView extends FrameLayout {
             letter.setRotation(cueTilt + cueTurns[i] * (1 - fade));
         }
         if (!showClearAnnouncement) return;
-        float entryAge = (ms - 200) / 1000f;
+        float entryAge = (ms - ANNOUNCEMENT_ENTRY_START_MS) / 1000f;
+        if (!clearedThumbContact && entryAge >= .42f) {
+            clearedThumbContact = true;
+            AndroidHaptics.impact(this, HEAVY, false);
+        }
         float entry = back(entryAge / .42f, 2.05f);
         float scale = entry;
         if (entryAge >= .42f && entryAge < .68f) {
@@ -689,9 +705,11 @@ final class JourneyResultView extends FrameLayout {
     private void showReward() {
         AndroidGameAudio.voice(this, "reward-interim");
         reward.setVisibility(VISIBLE);
+        AndroidHaptics.impact(this, MEDIUM, false);
         if (ValueAnimator.areAnimatorsEnabled()) {
             rewardAnimating = true;
             animateFinite(850, ms -> {
+                playRewardOpeningHaptics(ms);
                 playRewardOpeningAudio(ms);
                 float age = ms / 1000f;
                 enter(rewardTitle, age, 0, .56f, -23);
@@ -702,6 +720,7 @@ final class JourneyResultView extends FrameLayout {
                 rewardCard.setScaleY(coverScale);
             }, () -> {
                 rewardAnimating = false;
+                AndroidHaptics.impact(this, MEDIUM, false);
                 rewardCard.setEffectActive(hasWindowFocus());
             });
         } else {
@@ -711,6 +730,13 @@ final class JourneyResultView extends FrameLayout {
     }
 
     private boolean rewardCrumbsPlayed, rewardPuffPlayed;
+    private int lastRewardHapticMs = -1;
+
+    private void playRewardOpeningHaptics(int elapsed) {
+        if (lastRewardHapticMs < 240 && elapsed >= 240) AndroidHaptics.impact(this, MEDIUM, false);
+        else if (lastRewardHapticMs < 120 && elapsed >= 120) AndroidHaptics.impact(this, LIGHT, false);
+        lastRewardHapticMs = elapsed;
+    }
 
     private void playRewardOpeningAudio(float elapsed) {
         if (elapsed >= 170 && !rewardCrumbsPlayed) {
@@ -820,6 +846,7 @@ final class JourneyResultView extends FrameLayout {
             float coverY = rewardCard.getTranslationY() / density;
             float coverRoll = rewardCard.getRotation(), coverPitch = rewardCard.getRotationX();
             float coverYaw = rewardCard.yaw();
+            AndroidHaptics.impact(this, MEDIUM, false);
             AndroidGameAudio.cue(this, "newCardReveal");
             if (!ValueAnimator.areAnimatorsEnabled()) {
                 paintRevealedReward();
@@ -830,7 +857,14 @@ final class JourneyResultView extends FrameLayout {
                 int glyphs = legendaryReward ? "Legendary!".length() : "Common".length();
                 float copyStart = titleStart + (REWARD_CAPTION_DURATION + (glyphs - 1) * REWARD_GLYPH_STAGGER) * .9f;
                 int revealDuration = Math.round((copyStart + REWARD_CAPTION_DURATION + .08f) * 1000);
+                lastRewardHapticMs = -1;
                 animateFinite(revealDuration, ms -> {
+                    if (lastRewardHapticMs < REWARD_ART_SETTLED && ms >= REWARD_ART_SETTLED) {
+                        AndroidHaptics.impact(this, MEDIUM, false);
+                    } else if (lastRewardHapticMs < 176 && ms >= 176) {
+                        AndroidHaptics.impact(this, LIGHT, false);
+                    }
+                    lastRewardHapticMs = ms;
                     if (ms < REWARD_ART_ENTRY) {
                         float anticipation = clamp(ms / 180f);
                         float collapse = power((ms - 180) / 191f);
@@ -859,6 +893,7 @@ final class JourneyResultView extends FrameLayout {
                     rewardAnimating = false;
                     if (collectPending) advanceReward();
                     else {
+                        AndroidHaptics.impact(this, LIGHT, false);
                         rewardCard.setEffectActive(hasWindowFocus());
                         scheduleCollectCoach(1000);
                     }
@@ -866,6 +901,7 @@ final class JourneyResultView extends FrameLayout {
             }
             return;
         }
+        AndroidHaptics.emit(this, SELECTION);
         AndroidGameAudio.cue(this, "cardTap");
         AndroidGameAudio.cue(this, "returnFlip");
         if (!ValueAnimator.areAnimatorsEnabled()) finishReward();
@@ -970,6 +1006,9 @@ final class JourneyResultView extends FrameLayout {
     }
 
     private void paintPaper(float time) {
+        boolean animated = ValueAnimator.areAnimatorsEnabled();
+        boolean cleanImpact = clean && animated && lastPaperAudio < .1f && time >= .1f;
+        boolean counterChanged = false;
         if (lastPaperAudio < 0) {
             AndroidGameAudio audio = AndroidGameAudio.from(this);
             if (audio != null) {
@@ -991,7 +1030,10 @@ final class JourneyResultView extends FrameLayout {
             }
             for (int i = 0; i < earned; i++) {
                 float contact = 1.31f + i * .30f;
-                if (lastPaperAudio < contact && time >= contact) AndroidGameAudio.cue(this, "cleanStar" + i);
+                if (lastPaperAudio < contact && time >= contact) {
+                    AndroidGameAudio.cue(this, "cleanStar" + i);
+                    cleanImpact = true;
+                }
             }
         }
         if (clean && total > 0 && lastPaperAudio < finalScoreTime() && time >= finalScoreTime()) {
@@ -1033,6 +1075,7 @@ final class JourneyResultView extends FrameLayout {
                     : count(0, base, time - .47f);
             shown = Math.min(total, shown);
             if (shown != lastScore) {
+                counterChanged = lastScore >= 0;
                 lastScore = shown;
                 score.setText(number.format(shown));
             }
@@ -1061,10 +1104,24 @@ final class JourneyResultView extends FrameLayout {
         else enterResult(status, time, .42f, .55f, -10, .82f);
         float first = scoreOnlyArcadeSummary ? 2.05f : clean ? 5.39f : .64f;
         float second = first + (clean ? .35f : .18f);
-        if (ValueAnimator.areAnimatorsEnabled()) {
+        if (animated) {
             String cue = clean ? "cleanCTA" : "failCTA";
-            if (previousPaperAudio < first && time >= first) AndroidGameAudio.cue(this, cue + "0");
-            if (previousPaperAudio < second && time >= second) AndroidGameAudio.cue(this, cue + "1");
+            if (previousPaperAudio < first && time >= first) {
+                AndroidGameAudio.cue(this, cue + "0");
+                cleanImpact |= clean;
+            }
+            if (previousPaperAudio < second && time >= second) {
+                AndroidGameAudio.cue(this, cue + "1");
+                cleanImpact |= clean;
+            }
+            // A medium contact owns the frame if it coincides with a score tick.
+            if (cleanImpact) {
+                lastCounterHaptic = time;
+                AndroidHaptics.impact(this, MEDIUM, false);
+            } else if (counterChanged && time - lastCounterHaptic >= .05f) {
+                lastCounterHaptic = time;
+                AndroidHaptics.impact(this, LIGHT, true);
+            }
         }
         enterAction(primary, time - first);
         enterAction(secondary, time - second);
@@ -1163,7 +1220,10 @@ final class JourneyResultView extends FrameLayout {
     private void leave(Runnable action, boolean clickedPrimary, boolean tapped) {
         ModalCtaButton selected = clickedPrimary ? primary : secondary;
         if (leaving || !selected.isEnabled() || !commit.getAsBoolean()) return;
-        if (tapped) selected.accepted();
+        if (tapped) {
+            selected.accepted();
+            AndroidHaptics.emit(this, SELECTION);
+        }
         boolean returning = action == exitAction;
         if (returning) prepareWorldReturn.run();
         dispose();

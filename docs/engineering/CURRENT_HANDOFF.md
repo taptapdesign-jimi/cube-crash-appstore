@@ -1,3 +1,423 @@
+## 2027-01-02 · Android final v1 Git checkpoint
+
+The release checkpoint is tagged `stack-to-six-android-v1-final`. It
+captures the Android source for the verified Samsung Work profile build,
+including haptics, detail artwork drag, first-tap collection admission and
+the Back chevron during collection return. The signed phone APK is
+`Stack-to-Six-Android-Collection-Return-Back-Release.apk` on Transformer
+with SHA-256 `eff961b8f3d3a949cdb22ddafde7708d57785396188f488778f255e64a3d5b15`.
+The original `v1` tag continues to identify the iOS checkpoint at
+`0bedfe73`.
+
+## 2027-01-02 · Android Back during collection return
+
+After Backpack or Box closes, the origin starts its entrance. While that
+animation runs, the Android activity now admits a tap on the visible Back
+chevron and leaves from the painted pose. World and Hub Back clear the
+collection-return state before interrupting the animation. The touch
+exception covers only the chevron. Header bounce is owned by an accepted
+Back or Close action, following the iOS World header's admission order.
+
+The previous APK reproduced the dropped first Forest chevron tap after
+closing Backpack. One tap during the return passed on Forest, Beach,
+Area 55, Journey Hub and Arcade Hub. The queued early Backpack open also
+still canceled on Back. Android Release build, lint, APK signing and
+full QA passed. Touch probe evidence is under
+`review-archives/collection-return-chevron` on Transformer.
+
+The signed `Stack-to-Six-Android-Collection-Return-Back-Release.apk`
+updated the Samsung Work profile in place. The installed SHA-256 matched
+`eff961b8f3d3a949cdb22ddafde7708d57785396188f488778f255e64a3d5b15`.
+Stack to Six cold-launched and held window focus. There was no uninstall
+or data clear. Physical touch confirmation on Samsung is pending.
+
+## 2027-01-02 · Android first tap on Backpack and Box
+
+Android admitted touch on the incoming Journey header and bounced the
+collection icon, while the shared opener rejected the tap during the
+route animation. The iOS World owner checks active, admitted and
+transition state before starting Backpack feedback. Android now retains
+one tap from an eligible incoming collection header until that route's
+existing entry completion, then bounces the icon and opens once. Route
+replacement, Back and focus loss clear the request. The tutorial
+spotlight and active card retain their input ownership.
+
+The same admission covers Forest, Beach, Area 55, Journey Hub Backpack
+and Arcade Hub Box. The older APK failed the one-tap Forest probe.
+The candidate passed all five real-touch entry probes and the Back
+cancellation probe on emulator-5556. Each probe exercised the actual
+mounted control and waited for the collection Close control. Release
+build, lint, APK signing and full deterministic QA passed. Evidence is
+under `review-archives/early-collection-tap` on Transformer.
+
+The signed `Stack-to-Six-Android-First-Tap-Collections-Release.apk` updated
+the Samsung Work profile in place. The installed SHA-256 matched
+`9a225a7793d85f2cbe6a325eaddca4fb19e2011fe8bfba57d9d47a23dc5188cc`.
+Stack to Six cold-launched and held window focus. There was no uninstall
+or data clear. Physical touch confirmation on Samsung is pending.
+
+## 2027-01-02 · Android collection detail artwork drag
+
+The collection detail's large die illustration now participates in the
+shared vertical paper gesture on both Journey Backpack and Arcade Box.
+Both the map or Hub collection route and the in-game HUD collection use
+the same drag owner. The parent takes over once the gesture crosses the
+vertical touch threshold, so a regular tap still reaches the artwork's
+description action. The Close control and the collection grid retain
+their existing touch handling.
+
+Android Release build, lint, full deterministic QA and signing passed.
+The emulator verified upward and downward 450 px swipes from the large
+Cubero, Wee Bee and Bloob Bucket artwork. A tap and 70 px pull kept the
+Cubero detail open. With normal motion enabled, a swipe from the large
+Bloob Bucket illustration returned to the Backpack grid. Test evidence
+is under `review-archives/detail-artwork-drag` on Transformer.
+
+The signed `Stack-to-Six-Android-Backpack-Artwork-Drag-Release.apk` updated
+the Samsung Work profile in place. The installed hash matched
+`e81880ba4b965ce0631f88de1e32209e5bf93874aaad2981bd7a94dcef044a56`.
+Stack to Six cold-launched and held window focus. There was no uninstall
+or data clear. Physical touch feel remains open.
+
+## 2027-01-02 · Samsung haptic strength tuning
+
+Physical feedback on the parity APK was that gameplay vibrations felt too
+strong. The Samsung transport now uses lower amplitudes and shorter
+pulses, with a dedicated ordinary-stack contact as in iOS. The stack
+requests 21 ms, ordinary merge-to-six 31 ms, and heavy Special impacts
+43 ms. Amplitudes are ordered by effect strength and Samsung devices
+without amplitude control use the shorter durations. The Vibration
+preference and Android touch policy gate output.
+
+Android assembleRelease, lintRelease, full deterministic QA (4,011 tests),
+and the standalone haptic governor and relative-strength checks passed. The perceived strength needs
+confirmation on the Samsung.
+
+The tuned Release was signed and installed in place on the Samsung Work
+profile. The installed APK matched SHA-256
+`f0095cfc8cbc9298bb633c14b1e91ce045c442ac1e00aaa6172e6d19d9b01747`
+and Stack to Six held window focus. There was no uninstall or data clear.
+Samsung reported 29 completed effects at the new amplitudes in the
+review sample, including 19 ms, 21 ms, 31 ms and 43 ms pulses. The log
+is under `review-archives/samsung-haptics` on Transformer.
+
+## 2027-01-02 · Android haptic parity pass
+
+Compared the current iOS event owners with Android in three workstreams.
+Navigation now covers Home reveal, selection and committed swipe, Journey
+and Arcade entry actions, World and stage-card actions, Backpack and
+Box controls, Settings including the last pulse when disabling Vibration,
+and accepted modal actions. Board entry beats are projected from the
+shared iOS source plan. The board and Special timelines now cover the
+meter carrier landing, Wild merge accents, Magnet pulls, Laser beam
+contacts, TNT follow-through and the sampled character finales. Result
+owners now cover CLEARED, No Moves, Clean Board score, stars and CTAs,
+reward presentation and collection, and the tutorial farewell.
+
+The Android touch transport uses distinct Samsung patterns and preserves
+the game's Vibration control and the OS touch policy. The per-Activity
+governor follows the iOS burst limits and resets on pause. Accepted
+manual contacts bypass the timed burst budget. A weaker timed beat
+cannot cut off a stronger Samsung effect already playing. Timed event
+owners can coalesce simultaneous overdue beats, and reduced-motion Laser
+uses one contact for the collapsed impact batch. The implementation uses
+existing animation owners and does not change board rules or save formats.
+
+Independent code review findings were corrected and rechecked. Android
+assembleRelease and lintRelease passed. A standalone JVM check covered
+the burst budget, Samsung pulse priority and lifecycle reset. Physical
+timing and strength still require comparison of the matching actions on
+Samsung and iPhone.
+
+The signed `Stack-to-Six-Android-Haptics-Parity-Release.apk` was installed
+in place on the Samsung Work profile. Its installed SHA-256 matched
+`00176344a853963f643136a0af1600c62de7241977e5ab74715763ea0e256e98`.
+Stack to Six cold-launched and held window focus. There was no uninstall
+or data clear. Physical follow-up is captured under
+`review-archives/samsung-haptics` on Transformer. Full deterministic QA passed (4,011 tests
+and all 330 Gameplay KING tests). During the confirmed follow-up capture,
+179 of 181 unique app vibration requests finished and two were superseded.
+Completed requests included the 18, 25, 45 and 60 ms pulses and the error
+pattern. The service trace verifies playback but cannot establish which
+events felt correct, and the user has not yet reported the feel verdict.
+
+## 2027-01-02 · Samsung live capture and Journey navigation haptics
+
+Installed the signed Haptics Release in place on the Samsung Work profile
+with the user's approval. The installed SHA-256 matched the signed APK and
+the app cold-launched. No data clear or uninstall was run. During the
+KRENI-to-GOTOVO capture the vibrator reported 12 finished app requests,
+including one 25 ms and three 45 ms merge effects. The user reported missing
+feedback on the Journey CTA, World selection, map Backpack navigation,
+Backpack selections and Close, HUD Backpack, and the Exit modal's HUD X.
+The phone's history does not attribute each platform request to a UI action.
+
+Those Android contact owners now admit a preference-gated haptic at the
+accepted action. The same handling covers World stage-card contacts and the
+Exit confirmation Close. Samsung uses the same short touch pulse used for
+regular stacks, with a platform context-click fallback elsewhere. The
+capture is under `review-archives/samsung-haptics` on Transformer. Earlier
+audit gaps around result, landing, board entry and Special sequences still
+need their own timing verification.
+
+The follow-up `Stack-to-Six-Android-Journey-Haptics-Release.apk` passed
+Android assembleRelease, lintRelease, APK alignment and signature
+verification. It updated the Work profile in place. The installed SHA-256
+matched `0d9c0ae3a3bdf4344ecfda0bbb7946375a37a2ee6a1b9814e90ec12bdd73d3dc`.
+Android accepted the launch intent. The lock screen was still in front
+when checking focus, so hands-on verification of the follow-up is pending.
+
+## 2027-01-02 · Samsung haptic parity audit
+
+The connected Galaxy S20 FE (SM-G780G, Android 13, One UI 5.1) Work profile
+still had the Journey Exit Release APK at the time of this audit. Its installed
+APK SHA-256 matched that artifact and differed from the signed Haptics Release.
+System touch feedback was enabled, Battery Saver was off, and the vibrator
+reported amplitude control with no advertised standard composition primitives.
+Among 48 recent Stack to Six vibration records, 40 finished and eight were
+superseded. Nine records contained a 7 ms step. Superseded records include a
+burst around 95 ms apart and one request replaced after 4 ms. OS records do
+not identify the game action or establish perceived strength.
+
+| Event | iOS source | Android coverage in the signed haptic candidate |
+| --- | --- | --- |
+| Settings | Light contact on Sounds, Music, Vibration On and Vibration Off | Vibration On requests a platform confirmation. The other three contacts have no explicit pulse. |
+| Home, route taps, World cards | Authored Home reveal beats, protected accepted navigation and manual card feedback in NativeBootstrap | Accepted navigation and manual card flip are partial. The World card close has its own pulse. |
+| Board transition and entry | Separate digit transition contacts and finite board-entry beats | Digit transitions have explicit contacts. The board-entry wave has an audio cue and no explicit haptic schedule. |
+| Stack and ordinary six | Separate light stack and protected medium six | Confirmed contacts request distinct Samsung touch pulses in the candidate. |
+| Special board actions | Authored Wild and TNT sequences, Magnet pull counts and Laser beam contacts | Generic confirmed contact plus existing platform pulses for some finals and target impacts. Device transport can supersede an earlier request. Full contact ownership and timing remain open. |
+| Wild meter drop | Medium pulse at actual carrier landing | Animated and reduced-motion landing branches play audio without an explicit haptic. |
+| Combo and High Score | Light feedback on accepted opening | Candidate requests opening and existing closing feedback. |
+| No Moves, Clean Board, rewards | Terminal notification or medium Arcade impact, Clean Board moments, score-counter ticks, reward beats and result-action selection | Result timelines have audio and motion but lack explicit equivalents for those haptic families. |
+
+Physical comparison requires the candidate on the Work profile and a
+timestamped run of isolated stack, six, modal open/close, transition and
+rapid Special contacts. Keep system and game vibration preferences in place.
+Use the paired iOS event and contact timing as the reference. The device
+history can report completed or superseded requests. The player supplies
+the perceived strength and timing verdict.
+
+## 2027-01-02 · Android merge and history haptics
+
+Confirmed merge contacts request a 25 ms touch pulse for a regular stack
+and a 45 ms pulse for merge-to-six on Samsung devices running Android 13
+or later. Android applies its touch vibration preferences, and the board
+still gates the request on the game Vibration preference and window focus.
+Other Android devices use the existing platform merge effects. The in-board
+Combo and High Score sheets now request feedback on accepted opening, in line
+with the iOS score owner.
+
+Android assembleRelease, lintRelease, APK alignment and signing, and
+full deterministic QA passed, including all 330 Gameplay KING tests.
+The signed `Stack-to-Six-Android-Haptics-Release.apk` is under Transformer
+`builds` and uses the same package and certificate as the prior Samsung
+Release. Physical installation and haptic feel still need verification.
+
+## 2027-01-02 · Android paper modal drag dismissal
+
+Box and Backpack die details use the iOS upward or downward release rule
+from both the collection route and gameplay collection. Gameplay Box and
+Backpack also accept that gesture on their paper outside the scrollable
+grid. High Score and Combo from the gameplay HUD, the Journey card history,
+Creator Story and Privacy reuse the same drag threshold and resisted
+movement. A short drag returns to the settled sheet. Arcade mode cards
+retain horizontal record flips, and the Exit confirmation keeps its
+separate Cancel, Exit and Restart receipts.
+
+Android assembleDebug, lintDebug, feature runtime and full QA passed. The
+signed `Stack-to-Six-Android-Modal-Drag-Parity-review.apk` was installed
+in place on emulator-5556 with matching APK hashes. The emulator verified
+Story and Hub Box detail in both directions, a short Story and High Score
+pull, downward High Score and upward Combo dismissal, an in-game Box
+detail return, an in-game Box paper dismissal, and an Arcade mode card
+return. An animated Story capture verified spring-back and release. A
+Privacy header drag returned to Settings. The original owner save hashes
+matched after the temporary QA profile was removed. Evidence is under
+`review-archives/modal-drag-parity` on Transformer. Physical Samsung
+gesture and motion acceptance remain open.
+
+## 2027-01-02 · Android Arcade island idle
+
+Endurance, One Lucky Drop, and Slow Burn now use the iOS 8-point float,
+per-island periods, and separate pitch, yaw, and roll keyframes. Artwork
+carriers keep the idle pose separate from island tap feedback and route
+motion. The mode card and Box hold the painted Hub position. Normal return
+resumes from the paused phase and reduced motion leaves the islands still.
+
+Android assembleDebug, lintDebug and full deterministic QA passed. Recorded
+emulator samples show higher vertical travel for a distinct marker on
+each island, and the two reduced-motion frames match exactly. The before
+and after emulator save hashes match. Evidence is under
+`review-archives/arcade-island-idle` on Transformer. Physical motion
+acceptance remains open.
+
+## 2027-01-02 · Android Journey confirmed Exit
+
+Confirmed Exit now shares the iOS-referenced Android departure across
+Forest, Beach, Area 55, and Arcade. Dice and ghosts collapse individually.
+HUD groups, meter, divider, and World scenery or the Arcade round footer
+depart over stationary paper. The route waits for the component tracks
+before revealing the original selection. Eligible direct Journey tutorial
+Back reuses the departure. The first sampled frame admits one copy of the
+original three-layer boardExit package with its authored delay and fade.
+Modal cancellation and Restart bypass that package.
+
+Android assembleDebug, lintDebug, iOS source audit, audio runtime and full
+deterministic QA passed. The signed
+`Stack-to-Six-Android-Journey-Exit-Motion-review.apk` was installed on the
+Pixel 7 emulator and the installed APK hash matched. Isolated Forest,
+Beach, and Area 55 runs each returned to their original World with the
+save unchanged across Exit. Playback logs show one departure receipt and
+one start per original sound layer in each World. The Forest X returned to
+the board without a departure receipt. Reduced-motion Exit returned directly
+without departure audio. The original emulator save hashes matched after
+removing the temporary QA profile. Before/after video and logs are
+under `review-archives/journey-exit-motion` on Transformer.
+
+Android assembleRelease, lintRelease, package signing and the authored audio
+check passed. The non-debuggable
+`Stack-to-Six-Android-Journey-Exit-Motion-Release.apk` updated the Samsung
+SM-G780G Work profile in place. The installed hash matched. After explicit
+confirmation, the full Stack to Six data reset succeeded in that profile,
+and the Release cold-launched in the foreground. Physical Exit motion and
+sound acceptance remain open.
+
+## 2027-01-02 · Android first-play selection and farewell
+
+The first interim Journey Unit retains its live artwork above the shaded and
+blurred map. The original paper prompt and hand follow the card. Its accepted
+tap starts board preparation behind the departing map and bypasses the
+illustrated Journey cover and normal dice entrance. The two tutorial HUD
+hands use the iOS anchors and motion. The in-collection guide points to the
+first relevant die, then the detail and collection close controls.
+
+The final tutorial merge now enters Clean Board. Either result action returns
+to the owning World or Arcade selection, which presents High Five from the
+shared saved farewell receipt. Accepted High Five clears only that receipt.
+
+Android Debug/Release build and lint, full QA, Gameplay KING, packaged audio
+checks and the Android engine bridge probe passed. The probe cleared Journey
+and Arcade and checked pending and repeat High Five receipts. An isolated
+emulator profile captured the Forest spotlight, direct objective entry, and
+the Backpack and Combo HUD pointers. The real Forest clear ran through the
+reward, Clean Board, Exit and World High Five. High Five changed only its
+saved receipt. The original emulator save hashes matched after cleanup.
+Evidence is under
+`review-archives/first-play-parity` on Transformer.
+
+The non-debuggable `Stack-to-Six-Android-First-Play-Parity-Release.apk`
+updated the Samsung SM-G780G Work profile. The installed APK hash matched.
+The requested full game reset succeeded in that profile and the Release
+cold-launched in the foreground. Physical end-to-end tutorial review remains
+open.
+
+## 2027-01-02 · Android tutorial parity
+
+Android tutorial lesson buttons, the delivery carrier and the accepted
+collection CTA use the original iOS pop and wood click pair. The existing
+tutorial narration queue now plays the original optional Nala response after
+Objective, Special bar, Delivery and Completion when Jimbo finishes naturally
+and no lesson is waiting. The next lesson takes priority over a playing bark.
+
+The Combo lesson is text-only. Illustrated lessons mount the original
+characters on the moving paper sheet, with the dedicated iOS Box illustration
+for Arcade delivery. The Journey HUD starts the unread Backpack badge's idle
+pulse once the carrier appears and retires it with the authored dismissal
+curve when collection opens.
+
+Android assembleDebug, lintDebug, fast/full QA and the packaged audio and
+speech checks passed. The signed
+`Stack-to-Six-Android-Tutorial-iOS-Parity-review.apk` was installed in place
+on emulator-5556 with matching APK and save hashes. The isolated Wee Bee
+replay verified the tutorial CTA
+contacts, delivery, Backpack detail and return, Combo and the completion
+lesson. Captured frames show the Backpack badge changing pose. Objective
+playback tracing verified the original Nala response after the narration.
+Evidence is under `review-archives/tutorial-ios-parity` on Transformer.
+Arcade Box placement was checked against the iOS source.
+
+Android assembleRelease, lintRelease, target audit and packaged audio checks
+passed. The non-debuggable `Stack-to-Six-Android-Tutorial-Parity-Release.apk`
+updated the Samsung SM-G780G Work profile in place. The installed APK hash
+matched, the existing app data directory was retained, and MainActivity
+launched and stayed in the foreground. Physical tutorial audio and visual
+acceptance remain open. Samsung evidence is in the same archive.
+
+After the user confirmed a full reset, Android cleared Stack to Six data
+only in the Samsung Work profile. The same Release package remained installed
+and cold-launched successfully for first-play review.
+
+## 2027-01-02 · Android Area 55 Unit beam idle
+
+Android now consumes the same Swift beam points, phase and duration as the
+iOS Area 55 map. The existing visible Unit clock samples the eased opacity,
+and each beam follows its Unit's existing float. Unlocked and locked Units
+keep their source tempos. Offscreen Units retire the pulse, covered or
+backgrounded maps pause it, and reduced motion displays the resting opacity.
+A normal exit starts from the painted beam opacity.
+
+Android assembleDebug, lintDebug, fast/full QA and the shared ten-Unit
+beam schedule test passed. The signed
+`Stack-to-Six-Android-Area55-Unit-Beams-review.apk` was installed in place on
+emulator-5556 with matching save hashes. Before/after video shows the BIBI–RIBI
+beam pulsing independently of the island's movement. Two reduced-motion Unit
+captures matched exactly, and the emulator setting was restored.
+Evidence is under `review-archives/area55-unit-beams` on Transformer.
+Physical Android acceptance remains open.
+
+## 2027-01-02 · Samsung Android studio-intro stalls
+
+Samsung SM-G780G traces identified repeated 58–73 ms media-player disconnects
+on the UI thread during the studio intro, even after audio asset open and
+preparation moved off the UI thread. The final implementation also releases
+studio players on the existing intro worker and drains in-flight preparation
+and retirement on close. Cue contacts, original artwork and the 4.33-second
+timeline retain their authored values. Initial logo and character textures
+prepare on the existing worker. General navigation and failure contacts
+prepare one at a time after the Home entry settles. The Samsung ignored a
+temporary 60 Hz window request, so the final build omits the request.
+
+The matching Samsung trace shifted all 17 measured disconnects over 45 ms
+from the UI thread to the intro worker. Three early capture windows had
+seven frames over 50 ms originally and zero on the final build. The worst
+sampled early animation frame dropped from 124 ms to 45 ms. Three later
+120-frame windows retained one frame over 50 ms each, down from five each.
+These are device measurements across randomly selected studio characters.
+
+Android assembleRelease, lintRelease, audio runtime and full QA passed. A
+mid-intro background and resume returned to the visible app without a crash.
+The signed
+non-debuggable `Stack-to-Six-Android-v1-Studio-Intro-Release.apk` was installed
+in place on the Samsung Work profile and its installed SHA-256 matched.
+Launch captures and build evidence are under
+`review-archives/samsung-studio-intro` on Transformer. The v1 Git tags retain
+their original source checkpoints.
+
+## 2027-01-02 · Android v1 Release on Samsung
+
+Built `stack-to-six-android-v1` at `6a795937` with assembleRelease and
+lintRelease. The APK is non-debuggable and Release sets BuildConfig.DEBUG
+to false, disabling Developer tools. Signed with the same certificate as
+the existing app and installed in place on the Samsung SM-G780G Work profile.
+The installed APK SHA-256 matched the signed artifact and MainActivity
+cold-launched successfully. The profile had no canonical save files before
+installation. Package version remains 0.1.0, version code 1.
+
+Artifact: `builds/Stack-to-Six-Android-v1-Release.apk` on Transformer.
+Evidence: `review-archives/final-v1-git/samsung-release`.
+
+## 2027-01-02 · iOS v1 App Store source decision
+
+The user confirmed `stack-to-six-ios-v1` at `6a795937` as the iOS source
+checkpoint for the App Store path going forward. The earlier
+`stack-to-six-v1` stays at `9d78cf42` as the historical release. Use the
+standalone `Stack to Six` scheme's Release archive configuration for
+`com.taptapdesign.stacktosix.native`. Release disables the Developer tools
+entry and action admission through `NativeBuildMode`. The unsigned iPhone
+Release build of version 1.0 and the compiled Native audit passed. The
+resolved Release conditions excluded DEBUG. Logs are on Transformer under
+`review-archives/final-v1-git`. This was local build validation.
+
 ## 2027-01-02 · Android and iOS final v1 source checkpoints
 
 The user designated the current Android and iOS builds as the final v1

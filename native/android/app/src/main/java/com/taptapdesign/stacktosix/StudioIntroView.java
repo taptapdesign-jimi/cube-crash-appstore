@@ -77,6 +77,8 @@ final class StudioIntroView extends View {
     private List<Puff> landing = List.of(), exiting = List.of();
     private double elapsed, exitPuffX;
     private boolean started, active;
+    private volatile int audioGeneration;
+    private int pendingAudioPreparations;
     private volatile boolean retired;
 
     StudioIntroView(Context context, Runnable completion) {
@@ -115,7 +117,37 @@ final class StudioIntroView extends View {
                 beginWhenReady();
             });
         });
-        worker.shutdown();
+    }
+
+    int audioGeneration() {
+        return audioGeneration;
+    }
+
+    boolean admitsAudio(int generation) {
+        return !retired && active && audioGeneration == generation;
+    }
+
+    void prepareAudio(int generation, Runnable task) {
+        if (retired) return;
+        pendingAudioPreparations++;
+        worker.execute(() -> {
+            try {
+                if (current() && audioGeneration == generation) task.run();
+            } finally {
+                getContext().getMainExecutor().execute(() -> {
+                    pendingAudioPreparations--;
+                    shutdownWorkerIfDrained();
+                });
+            }
+        });
+    }
+
+    void releaseAudio(android.media.MediaPlayer player) {
+        worker.execute(player::release);
+    }
+
+    private void shutdownWorkerIfDrained() {
+        if (retired && pendingAudioPreparations == 0) worker.shutdown();
     }
 
     private boolean current() {
@@ -168,7 +200,21 @@ final class StudioIntroView extends View {
             still = readBitmap(ART + character.still() + ".png");
             if (still != null) aspect = (double) still.getHeight() / still.getWidth();
         }
-        return new Prepared(logo, still, plaque, frames, ends, aspect);
+        Prepared media = new Prepared(logo, still, plaque, frames, ends, aspect);
+        if (current()) {
+            if (paper != null) paper.prepareToDraw();
+            if (plaque != null) plaque.prepareToDraw();
+            else if (logo != null) logo.prepareToDraw();
+            Bitmap previous = null;
+            // Prepare the first visible part of the selected loop. Later frames
+            // keep their original cache and duration behavior.
+            for (int i = 0; i < 5; i++) {
+                Bitmap initial = media.frame(StudioIntroMotion.CHARACTER_ENTRY + i * .04);
+                if (initial != null && initial != previous) initial.prepareToDraw();
+                previous = initial;
+            }
+        }
+        return media;
     }
 
     private Bitmap readBitmap(String path) {
@@ -198,6 +244,7 @@ final class StudioIntroView extends View {
     void setActive(boolean value) {
         if (retired || active == value) return;
         active = value;
+        if (!active) audioGeneration++;
         if (clock == null) {
             if (active) beginWhenReady();
         } else if (active) {
@@ -247,7 +294,7 @@ final class StudioIntroView extends View {
         retired = true;
         AndroidGameAudio audio = AndroidGameAudio.from(this);
         if (audio != null) audio.stopOwner(this);
-        worker.shutdownNow();
+        shutdownWorkerIfDrained();
         main.removeCallbacksAndMessages(null);
         ValueAnimator owner = clock;
         clock = null;

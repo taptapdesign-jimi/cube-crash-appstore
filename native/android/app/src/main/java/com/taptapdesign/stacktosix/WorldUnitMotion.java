@@ -8,6 +8,8 @@ import android.view.animation.PathInterpolator;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 /** Moves one release Unit across its globally sorted artwork planes. */
 final class WorldUnitMotion {
@@ -76,13 +78,68 @@ final class WorldUnitMotion {
     }
 
     private record Layer(View view, float centerX, float centerY, int height,
-                         float opacity, boolean card, boolean cloud, int cloudIndex) {}
+                         float opacity, boolean card, boolean cloud, int cloudIndex, BeamIdle beam) {}
     private record CloudPose(float scale, float x, float y, float alpha) {}
 
+    /** Shared Swift map snapshot track, sampled by the existing visible Unit clock. */
+    static final class BeamIdle {
+        private final double[] times;
+        private final float[] opacities;
+        private final double duration, phase;
+        private double start = -1;
+        private float exitOpacity;
+
+        private BeamIdle(double[] times, float[] opacities, double duration, double phase) {
+            this.times = times;
+            this.opacities = opacities;
+            this.duration = duration;
+            this.phase = phase;
+        }
+
+        static BeamIdle from(JSONObject value) {
+            if (value == null) return null;
+            JSONArray points = value.optJSONArray("points");
+            double duration = value.optDouble("duration"), phase = value.optDouble("phase");
+            if (points == null || points.length() < 2 || points.length() > 64
+                    || !Double.isFinite(duration) || duration <= 0 || duration >= 120
+                    || !Double.isFinite(phase) || phase < 0 || phase > duration) return null;
+            double[] times = new double[points.length()];
+            float[] opacities = new float[points.length()];
+            for (int i = 0; i < times.length; i++) {
+                JSONObject point = points.optJSONObject(i);
+                if (point == null) return null;
+                double time = point.optDouble("time"), opacity = point.optDouble("opacity");
+                if (!Double.isFinite(time) || time < 0 || time > duration
+                        || i > 0 && time <= times[i - 1]
+                        || !Double.isFinite(opacity) || opacity < 0 || opacity > 1) return null;
+                times[i] = time;
+                opacities[i] = (float) opacity;
+            }
+            if (times[0] != 0 || times[times.length - 1] != duration) return null;
+            return new BeamIdle(times, opacities, duration, phase);
+        }
+
+        float restOpacity() { return opacities[0]; }
+
+        void paint(View view, double elapsed) {
+            if (start < 0) start = elapsed;
+            double local = (elapsed - start + phase) % duration;
+            int segment = 0;
+            while (segment < times.length - 2 && local >= times[segment + 1]) segment++;
+            float progress = (float) ((local - times[segment]) / (times[segment + 1] - times[segment]));
+            view.setAlpha(interpolate(opacities, segment, CONTACT_EASE.getInterpolation(progress)));
+        }
+    }
+
+
     void add(View view, int x, int y, int width, int height, String role) {
+        add(view, x, y, width, height, role, null);
+    }
+
+    void add(View view, int x, int y, int width, int height, String role, BeamIdle beam) {
         Layer layer = new Layer(view, x + width / 2f, y + height / 2f, height,
                 view.getAlpha(), role.equals("card"), role.equals("cloud"),
-                role.equals("cloud") ? cloudCount++ : 0);
+                role.equals("cloud") ? cloudCount++ : 0, beam);
         layers.add(layer);
         if (role.equals("earned-star")) stars.add(new StarBounce(view));
         visualBounds.union(x, y, x + width, y + height);
@@ -123,6 +180,7 @@ final class WorldUnitMotion {
                 lift += cardLandingY;
             }
             layer.view().setTranslationY(lift);
+            if (layer.beam() != null) layer.beam().paint(layer.view(), elapsed);
         }
         if (idleHit != null) idleHit.setTranslationY(y);
         if (starsActive) {
@@ -137,13 +195,17 @@ final class WorldUnitMotion {
     }
 
     void resetIdle() {
-        resetIdle(false);
+        resetIdle(false, false);
     }
 
-    void resetIdle(boolean keepCloudPose) {
+    void resetIdle(boolean keepCloudPose, boolean keepBeamPose) {
         resetStars();
         cardIdleY = 0;
         for (Layer layer : layers) {
+            if (layer.beam() != null) {
+                layer.beam().start = -1;
+                if (!keepBeamPose) layer.view().setAlpha(layer.opacity());
+            }
             if (keepCloudPose && layer.cloud()) continue;
             layer.view().setTranslationX(0);
             layer.view().setTranslationY(layer == cardArt ? cardLandingY : 0);
@@ -215,6 +277,11 @@ final class WorldUnitMotion {
                 View view = layer.view();
                 outgoingClouds[layer.cloudIndex()] = new CloudPose(view.getScaleX(), view.getTranslationX(),
                         view.getTranslationY(), view.getAlpha());
+            }
+        }
+        if (!enter && !interrupted) {
+            for (Layer layer : layers) {
+                if (layer.beam() != null) layer.beam().exitOpacity = layer.view().getAlpha();
             }
         }
         apply(0, enter, reduced, main, density, interrupted, outgoingClouds);
@@ -310,7 +377,9 @@ final class WorldUnitMotion {
             view.setScaleY(sy);
             view.setTranslationX(dx * (scale - 1));
             view.setTranslationY(dy * (scale - 1) + shift + contactOffset);
-            view.setAlpha(layer.opacity() * opacity);
+            float baseOpacity = !enter && !interrupted && layer.beam() != null
+                    ? layer.beam().exitOpacity : layer.opacity();
+            view.setAlpha(baseOpacity * opacity);
         }
     }
 

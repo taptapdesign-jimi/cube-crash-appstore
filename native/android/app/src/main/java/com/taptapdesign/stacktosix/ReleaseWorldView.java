@@ -62,6 +62,13 @@ final class ReleaseWorldView extends FrameLayout {
     private boolean sceneReady;
     private boolean presented;
     private boolean entryComplete;
+    private int firstPlayBoard;
+    private ImageView firstPlayCard;
+    private final List<SpotlightPart> firstPlayParts = new ArrayList<>();
+    private FrameLayout firstPlaySpotlight;
+    private FirstPlayCardCue firstPlayCue;
+    private record SpotlightPart(View view, int index) {}
+
     private boolean returnReminderPending;
     private ReturnArtwork returnArtwork;
     private ImageView returnReminderSource;
@@ -90,7 +97,7 @@ final class ReleaseWorldView extends FrameLayout {
             if (idleClock != null) {
                 idleClock.cancel();
                 idleClock = null;
-                for (WorldUnitMotion unit : units) unit.resetIdle(exiting);
+                for (WorldUnitMotion unit : units) unit.resetIdle(exiting, ValueAnimator.areAnimatorsEnabled());
             }
             idleVisible.clear();
         } else {
@@ -136,6 +143,7 @@ final class ReleaseWorldView extends FrameLayout {
                     && (cardOverlay == null || returningStageCard) && hasWindowFocus()) {
                 ambient.advance(playTime, top, bottom, preparation);
             }
+            if (firstPlayCue != null) firstPlayCue.invalidate();
             double elapsed = playTime / 1000.0;
             float scale = getWidth() / 390f;
             for (int i = 0; i < units.size(); i++) {
@@ -164,6 +172,7 @@ final class ReleaseWorldView extends FrameLayout {
 
     void beginExit(boolean interruptEntry) {
         exiting = true;
+        retireFirstPlaySpotlight();
         header.resetBackpackIdle();
         retireReturnReminder();
         stopImpact();
@@ -187,12 +196,71 @@ final class ReleaseWorldView extends FrameLayout {
 
     void completeEntry() {
         entryComplete = true;
+        showFirstPlaySpotlight();
         startReturnReminderIfReady();
+    }
+
+    boolean isEntryComplete() {
+        return entryComplete && sceneReady && presented && !exiting;
+    }
+
+    boolean acceptFirstPlayCard(int board) {
+        if (board != firstPlayBoard) return false;
+        if (firstPlayCue != null) firstPlayCue.dismiss(this::retireFirstPlaySpotlight);
+        return true;
+    }
+
+    private void showFirstPlaySpotlight() {
+        if (!presented || exiting || firstPlayCard == null || firstPlaySpotlight != null) return;
+        firstPlaySpotlight = new FrameLayout(getContext());
+        firstPlaySpotlight.setClipChildren(false);
+        firstPlaySpotlight.setClipToPadding(false);
+        firstPlaySpotlight.setClickable(true);
+        var shade = new View(getContext());
+        shade.setBackgroundColor(0x80dcb7a3);
+        firstPlaySpotlight.addView(shade, new LayoutParams(-1, -1));
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            scroll.setRenderEffect(android.graphics.RenderEffect.createBlurEffect(
+                    dp(4), dp(4), android.graphics.Shader.TileMode.CLAMP));
+        }
+        scroll.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        int scrollTop = scroll.getScrollY();
+        for (SpotlightPart part : firstPlayParts) {
+            View view = part.view();
+            LayoutParams params = new LayoutParams((LayoutParams) view.getLayoutParams());
+            params.topMargin -= scrollTop;
+            scene.removeView(view);
+            firstPlaySpotlight.addView(view, params);
+        }
+        firstPlayCue = new FirstPlayCardCue(getContext(), firstPlayCard);
+        firstPlaySpotlight.addView(firstPlayCue, new LayoutParams(-1, -1));
+        addView(firstPlaySpotlight, new LayoutParams(-1, -1));
+        header.bringToFront();
+        firstPlayCue.enter(shade);
+    }
+
+    private void retireFirstPlaySpotlight() {
+        if (firstPlaySpotlight == null) return;
+        firstPlayCue.retire();
+        int scrollTop = scroll.getScrollY();
+        for (SpotlightPart part : firstPlayParts) {
+            View view = part.view();
+            LayoutParams params = new LayoutParams((LayoutParams) view.getLayoutParams());
+            params.topMargin += scrollTop;
+            firstPlaySpotlight.removeView(view);
+            scene.addView(view, part.index(), params);
+        }
+        removeView(firstPlaySpotlight);
+        scroll.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+        if (android.os.Build.VERSION.SDK_INT >= 31) scroll.setRenderEffect(null);
+        firstPlayCue = null;
+        firstPlaySpotlight = null;
     }
 
     @Override
     public void onWindowFocusChanged(boolean focused) {
         super.onWindowFocusChanged(focused);
+        if (firstPlayCue != null) firstPlayCue.setForeground(focused);
         if (!focused) {
             if (ambient != null) ambient.park();
             header.resetBackpackIdle();
@@ -328,6 +396,7 @@ final class ReleaseWorldView extends FrameLayout {
             callback.run();
         }
         startIdleIfReady();
+        if (entryComplete) showFirstPlaySpotlight();
         startReturnReminderIfReady();
     }
 
@@ -357,12 +426,7 @@ final class ReleaseWorldView extends FrameLayout {
         int title = world == 1 ? R.string.forest_title
                 : world == 2 ? R.string.beach_title : R.string.area55_title;
         header = new ReleaseNavigationHeader(context, title, backLabel, back,
-                openCollection == null ? 0 : R.drawable.nav_journey, R.string.backpack, () -> {
-                    if (cardOverlay == null && openCollection != null) {
-                        retireReturnReminder();
-                        openCollection.run();
-                    }
-                });
+                openCollection == null ? 0 : R.drawable.nav_journey, R.string.backpack, openCollection);
         header.setVisibility(INVISIBLE);
         addView(header, new LayoutParams(LayoutParams.MATCH_PARENT, header.paintedHeight()));
     }
@@ -390,11 +454,25 @@ final class ReleaseWorldView extends FrameLayout {
         }
         double stagger = targets.size() == 1 ? 0
                 : Math.min(30, (reduced ? 60.0 : 130.0) / (targets.size() - 1));
+        long unitEnd = 0;
         for (int rank = 0; rank < targets.size(); rank++) {
             int index = targets.get(entering || rank == 0 ? rank : targets.size() - rank);
             long delay = entering ? entryDelays[index] : Math.round(rank * stagger);
-            tracks.add(units.get(index).animate(entering, reduced, index == 0, delay, density,
-                    interruptedEntry));
+            ValueAnimator unit = units.get(index).animate(entering, reduced, index == 0, delay, density,
+                    interruptedEntry);
+            unitEnd = Math.max(unitEnd, unit.getStartDelay() + unit.getDuration());
+            tracks.add(unit);
+        }
+        if (entering && firstPlayCard != null) {
+            ValueAnimator cue = ValueAnimator.ofFloat(0, 1);
+            cue.setDuration(1);
+            cue.setStartDelay(Math.max(0, unitEnd - 600));
+            cue.addListener(new AnimatorListenerAdapter() {
+                @Override public void onAnimationStart(Animator animation) {
+                    showFirstPlaySpotlight();
+                }
+            });
+            tracks.add(cue);
         }
         return tracks;
     }
@@ -405,6 +483,7 @@ final class ReleaseWorldView extends FrameLayout {
         if (exiting || width <= 0 || height <= 0) {
             return;
         }
+        retireFirstPlaySpotlight();
         if (pending != null) {
             pending.cancel(true);
         }
@@ -423,6 +502,7 @@ final class ReleaseWorldView extends FrameLayout {
         generation++;
         onReady = null;
         cancelLayoutReceipt();
+        retireFirstPlaySpotlight();
         setIdle(false);
         stopImpact();
         stopResidentLanding();
@@ -523,7 +603,8 @@ final class ReleaseWorldView extends FrameLayout {
                     cardMaterials = materials;
                     retireAmbient();
                     ambient = preparedAmbient;
-                    mount(parts, lockedStages, groups, actions, contentHeight, playedOwner, returnBack);
+                    mount(parts, lockedStages, groups, actions, contentHeight, playedOwner, returnBack,
+                            saveDirectory != null && !snapshot.optBoolean("firstPlayTutorialComplete"));
                     awaitSceneLayout(request);
                 } else {
                     preparedAmbient.close();
@@ -563,6 +644,9 @@ final class ReleaseWorldView extends FrameLayout {
             }
             String role = record.getString("role");
             boolean isCard = role.equals("card");
+            boolean isBeam = role.equals("beam");
+            WorldUnitMotion.BeamIdle beam = isBeam ? WorldUnitMotion.BeamIdle.from(record.optJSONObject("beamIdle")) : null;
+            float opacity = isBeam ? (beam == null ? .2f : beam.restOpacity()) : (float) record.getDouble("opacity");
             int width = Math.max(1, Math.round((float) record.getDouble("width") * scale));
             Bitmap image = imageFor(path.substring(2), width, images);
             if (image == null) {
@@ -574,10 +658,10 @@ final class ReleaseWorldView extends FrameLayout {
             int x = Math.round((float) (originX + record.getDouble("x")) * scale);
             int y = Math.round((float) (originY + record.getDouble("y")) * scale);
             parts.add(new Part(image, x + (isCard ? cardOffset : 0), y + (isCard ? cardDrop : 0), width, Math.max(1, height), record.getInt("zIndex"),
-                    (float) record.getDouble("rotation"), (float) record.getDouble("opacity"),
+                    (float) record.getDouble("rotation"), opacity,
                     owner, role.equals("star") && path.contains("star-filled-") ? "earned-star" : role,
                     isCard ? stage : null, role.equals("cloud")
-                    && (path.endsWith("oblak+srednji.png") || path.endsWith("oblak veliki ljevo dole.png"))));
+                    && (path.endsWith("oblak+srednji.png") || path.endsWith("oblak veliki ljevo dole.png")), beam));
         }
     }
 
@@ -609,7 +693,7 @@ final class ReleaseWorldView extends FrameLayout {
         Bitmap artwork = imageFor(asset, endingWidth, images);
         if (artwork == null) throw new IOException("Missing Journey World ending: " + asset);
         Part ending = new Part(artwork, x, y, endingWidth, px(height, scale), 2,
-                0, 1, owner, "ending", null, false);
+                0, 1, owner, "ending", null, false, null);
         int cloudShift = x + endingWidth / 2 - px(finalIsland.centerX(), scale);
         int cloudDrop = dp(world == 2 ? 120 : 80);
         float bottom = Math.max(ending.y() + ending.height(),
@@ -624,7 +708,7 @@ final class ReleaseWorldView extends FrameLayout {
             if (part.endingCloud()) {
                 parts.set(index, new Part(part.image(), part.x() + cloudShift, part.y() + cloudDrop,
                         part.width(), part.height(), part.depth(), part.rotation(), part.opacity(),
-                        owner, part.role(), null, true));
+                        owner, part.role(), null, true, part.beam()));
             }
         }
         parts.add(ending);
@@ -684,7 +768,12 @@ final class ReleaseWorldView extends FrameLayout {
 
     private void mount(List<Part> parts, List<LockedStage> lockedStages,
                        List<WorldUnitMotion> groups, Map<Integer, StageAction> actions, int contentHeight, int playedOwner,
-                       Bitmap returnBack) {
+                       Bitmap returnBack, boolean firstPlay) {
+        firstPlayParts.clear();
+        firstPlayCard = null;
+        firstPlayBoard = 0;
+        int spotlightOwner = firstPlay ? actions.entrySet().stream()
+                .filter(entry -> entry.getValue().interim()).mapToInt(Map.Entry::getKey).min().orElse(0) : 0;
         returnArtwork = null;
         units = groups;
         scene.removeAllViews();
@@ -717,13 +806,17 @@ final class ReleaseWorldView extends FrameLayout {
             WorldUnitMotion group = groups.get(part.owner());
             image.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
             scene.addView(image, params);
+            if (spotlightOwner != 0 && part.owner() == spotlightOwner && !part.role().equals("cloud")) {
+                firstPlayParts.add(new SpotlightPart(image, scene.indexOfChild(image)));
+                if (part.stage() != null) firstPlayCard = image;
+            }
             if (part.stage() != null) {
                 cardImages.put(part.owner(), image);
                 if (returnReminderPending && part.owner() == playedOwner && returnBack != null) {
                     returnArtwork = new ReturnArtwork(group, image, part.image(), returnBack);
                 }
             }
-            group.add(image, part.x(), part.y(), part.width(), part.height(), part.role());
+            group.add(image, part.x(), part.y(), part.width(), part.height(), part.role(), part.beam());
         }
         for (LockedStage stage : lockedStages) {
             TextView number = label(0, 32);
@@ -749,9 +842,11 @@ final class ReleaseWorldView extends FrameLayout {
                     action.detail().resume() ? R.string.stage_resume_available : R.string.stage_available, action.detail().number()));
             button.setSoundEffectsEnabled(false);
             button.setOnClickListener(v -> {
-                if (!presented || exiting || cardOverlay != null || !group.cardIsVisible()) return;
+                if (!presented || exiting || cardOverlay != null || !group.cardIsVisible()
+                        || firstPlayBoard != 0 && !entryComplete) return;
                 retireReturnReminder();
                 if (action.interim()) {
+                    AndroidHaptics.contact(this);
                     AndroidGameAudio.cue(this, "cardTap");
                     openStage.accept(action.board());
                 } else presentCard(action, part.image(), cardImages.get(part.owner()), group);
@@ -762,6 +857,12 @@ final class ReleaseWorldView extends FrameLayout {
             params.leftMargin = hit.left;
             params.topMargin = hit.top;
             scene.addView(button, params);
+            if (part.owner() == spotlightOwner && firstPlayCard != null) {
+                firstPlayBoard = action.board();
+                button.setContentDescription(getResources().getString(R.string.tutorial_tap_card)
+                        + ". " + button.getContentDescription());
+                firstPlayParts.add(new SpotlightPart(button, scene.indexOfChild(button)));
+            }
             group.setIdleHit(button);
         }
     }
@@ -797,6 +898,7 @@ final class ReleaseWorldView extends FrameLayout {
 
     private void presentCard(StageAction action, Bitmap artwork, ImageView source, WorldUnitMotion unit) {
         if (source == null || cardMaterials == null || cardMaterials.panel() == null || landingUnit == unit) return;
+        AndroidHaptics.contact(this);
         AndroidGameAudio.cue(this, "cardTap");
         stopImpact();
         stopResidentLanding();
@@ -850,6 +952,24 @@ final class ReleaseWorldView extends FrameLayout {
 
     void setCollectionUnread(boolean visible) {
         header.setTrailingUnread(visible);
+    }
+
+    boolean hitsVisibleBack(android.view.MotionEvent event) {
+        return header.hitsVisibleBack(event);
+    }
+
+    void playBackContact() {
+        header.playBackContact();
+    }
+
+    boolean canOpenCollection() {
+        return presented && !exiting && cardOverlay == null && firstPlaySpotlight == null
+                && (entryComplete || firstPlayCard == null);
+    }
+
+    void playCollectionContact() {
+        retireReturnReminder();
+        header.playTrailingContact();
     }
 
     void setCollectionIcon(boolean open) {
@@ -983,7 +1103,8 @@ final class ReleaseWorldView extends FrameLayout {
     }
 
     private record Part(Bitmap image, int x, int y, int width, int height, int depth,
-                        float rotation, float opacity, int owner, String role, String stage, boolean endingCloud) {}
+                        float rotation, float opacity, int owner, String role, String stage, boolean endingCloud,
+                        WorldUnitMotion.BeamIdle beam) {}
 
     private record StageAction(int board, boolean interim, JourneyStageCardView.Stage detail, String art2x) {}
 

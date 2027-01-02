@@ -44,6 +44,7 @@ final class ReleaseStoryView extends FrameLayout {
     private final View divider;
     private final TextView factCopy;
     private final Runnable dismissed;
+    private final ModalVerticalDrag drag;
     private ValueAnimator clock;
     private boolean ready;
     private boolean closing;
@@ -80,6 +81,11 @@ final class ReleaseStoryView extends FrameLayout {
         close.setRotation(-8.585f);
         close.setFocusable(true);
         close.contact.bind(close, true, this::requestClose);
+        drag = new ModalVerticalDrag(this, card,
+                () -> ready && !closing && hasWindowFocus(),
+                event -> ModalVerticalDrag.hits(close, event),
+                active -> idle.setForeground(!active && hasWindowFocus()), this::requestClose);
+
 
         paper = new BackpackModalPaper(context, material, close, true);
         card.addView(paper, new LayoutParams(-1, -1));
@@ -239,6 +245,7 @@ final class ReleaseStoryView extends FrameLayout {
     }
 
     void enter() {
+        AndroidHaptics.contact(this);
         AndroidGameAudio.cue(this, "cta");
         AndroidGameAudio.cue(this, "modalWhoosh");
         if (!ValueAnimator.areAnimatorsEnabled()) {
@@ -259,12 +266,19 @@ final class ReleaseStoryView extends FrameLayout {
         });
     }
 
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent event) {
+        return drag.dispatch(event, super::dispatchTouchEvent);
+    }
+
     void requestClose() {
         if (!ready || closing) return;
         closing = true;
+        drag.cancel(true);
+        AndroidHaptics.contact(this);
         AndroidGameAudio.modalClose(this);
         idle.stop();
         float startY = card.getTranslationY();
+        float releaseLean = card.getRotation() - REST_TILT;
         float startScale = card.getScaleX() / fit;
         close.setEnabled(false);
         if (!ValueAnimator.areAnimatorsEnabled()) {
@@ -274,6 +288,7 @@ final class ReleaseStoryView extends FrameLayout {
         runMotion(JourneyPaperMotion.DURATION_MS, time -> {
             float phase = ForestDragMotion.unit(time / JourneyPaperMotion.DURATION_MS);
             card.paint(JourneyPaperMotion.exit(phase), startY, startScale);
+            card.setRotation(card.getRotation() + releaseLean * (1 - phase));
             card.setAlpha(1 - ForestDragMotion.unit((phase - .18f) / .82f));
             tint.setAlpha(Math.round(128 * (1 - GameplayModalMotion.backdropEnter(time))));
             paper.invalidate();
@@ -334,6 +349,7 @@ final class ReleaseStoryView extends FrameLayout {
 
     @Override public void onWindowFocusChanged(boolean focused) {
         super.onWindowFocusChanged(focused);
+        if (!focused) drag.cancel(false);
         idle.setForeground(focused);
         if (clock == null) return;
         if (focused && clock.isPaused()) clock.resume();
@@ -341,6 +357,7 @@ final class ReleaseStoryView extends FrameLayout {
     }
 
     @Override protected void onDetachedFromWindow() {
+        drag.cancel(true);
         idle.stop();
         ValueAnimator retired = clock;
         clock = null;

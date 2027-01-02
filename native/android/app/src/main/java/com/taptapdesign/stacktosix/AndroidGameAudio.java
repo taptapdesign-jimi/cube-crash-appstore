@@ -65,6 +65,7 @@ final class AndroidGameAudio {
     private boolean contactsRequested;
     private View beeBoard;
     private final Map<MediaPlayer, Object> voices = new LinkedHashMap<>();
+    private final Map<MediaPlayer, StudioIntroView> studioVoices = new LinkedHashMap<>();
     private final Map<MediaPlayer, Runnable> resultSaxReleases = new LinkedHashMap<>();
     private final Map<String, Integer> lastChoices = new LinkedHashMap<>();
     private final Object speechVoice = new Object();
@@ -75,6 +76,7 @@ final class AndroidGameAudio {
     private final Object rewardSpeech = new Object();
     private final java.util.LinkedHashSet<String> tutorialQueue = new java.util.LinkedHashSet<>();
     private View speechOwner;
+    private static final String TUTORIAL_BARK = "nala-bark";
     private String tutorialScene;
     private boolean interimRewardSpeaking;
     private SpeechLine queuedRewardSpeech;
@@ -121,6 +123,8 @@ final class AndroidGameAudio {
     private JSONObject groups = new JSONObject(), speech = new JSONObject(), speechPolicy = new JSONObject();
     private JSONObject resultTitles = new JSONObject();
     private boolean foreground, focused, closed;
+    private boolean startupContactPreparationDeferred;
+    private int effectGeneration;
 
     AndroidGameAudio(Context context, SharedPreferences preferences) {
         this.context = context;
@@ -314,15 +318,40 @@ final class AndroidGameAudio {
         } else stopEffects();
     }
 
+    void deferStartupContactPreparation() {
+        startupContactPreparationDeferred = true;
+    }
+
+    void completeStartupContactPreparation() {
+        if (!startupContactPreparationDeferred) return;
+        startupContactPreparationDeferred = false;
+        if (soundsEnabled()) prepareContacts(true);
+    }
+
     private void prepareContacts() {
-        if (contactsRequested) return;
+        prepareContacts(false);
+    }
+
+    private void prepareContacts(boolean afterStartup) {
+        if (contactsRequested || startupContactPreparationDeferred) return;
         contactsRequested = true;
+        long next = android.os.SystemClock.uptimeMillis();
         for (String group : CONTACT_GROUPS) {
             JSONArray cues = groups.optJSONArray(group);
             if (cues == null) continue;
             for (int index = 0; index < cues.length(); index++) {
                 JSONObject cue = cues.optJSONObject(index);
-                if (cue != null) prepareContact(cue.optString("source"), (float) cue.optDouble("gain", 1), null);
+                if (cue == null) continue;
+                String source = cue.optString("source");
+                float gain = (float) cue.optDouble("gain", 1);
+                if (afterStartup) {
+                    next += 70;
+                    clock.postAtTime(() -> {
+                        if (soundsEnabled()) prepareContact(source, gain, null);
+                    }, preparedContacts, next);
+                } else {
+                    prepareContact(source, gain, null);
+                }
             }
         }
     }
@@ -764,7 +793,7 @@ final class AndroidGameAudio {
     void tutorialVoice(View owner, String scene) {
         if (!soundsEnabled() || !owner.isAttachedToWindow() || scene.equals(tutorialScene)
                 || tutorialQueue.size() >= 10) return;
-        if (tutorialScene == null) {
+        if (tutorialScene == null || TUTORIAL_BARK.equals(tutorialScene)) {
             stopSpeech();
             stopOwner(roundWon);
             stopOwner(arcadeCharacter);
@@ -775,14 +804,34 @@ final class AndroidGameAudio {
 
     private void drainTutorial(View scope) {
         if (tutorialScene != null || tutorialQueue.isEmpty() || !soundsEnabled()) return;
-        tutorialScene = tutorialQueue.iterator().next();
-        tutorialQueue.remove(tutorialScene);
+        String scene = tutorialQueue.iterator().next();
+        tutorialScene = scene;
+        tutorialQueue.remove(scene);
         speechOwner = scope;
-        admit(scope, speechVoice, "tutorial-speech/tutorial-" + tutorialScene + ".wav",
-                .754f, 1, 0, Double.NaN, 0, SPEECH, false, () -> {
+        admitWithOutcome(scope, speechVoice, "tutorial-speech/tutorial-" + scene + ".wav",
+                .754f, 1, 0, Double.NaN, 0, SPEECH, false, ended -> {
                     tutorialScene = null;
+                    if (ended && tutorialQueue.isEmpty() && scope.isAttachedToWindow()
+                            && soundsEnabled()) playTutorialBark(scope, scene);
                     drainTutorial(scope);
-                });
+                }, null, false);
+    }
+
+    private void playTutorialBark(View scope, String scene) {
+        switch (scene) {
+            case "objective", "special-bar", "delivery", "completion" -> {
+                JSONArray cues = groups.optJSONArray("modalNala" + (3 + choose("nala-tutorial-bark", 2)));
+                if (cues == null) return;
+                JSONObject cue = cues.optJSONObject(0);
+                if (cue == null) return;
+                tutorialScene = TUTORIAL_BARK;
+                speechOwner = scope;
+                admit(scope, speechVoice, cue.optString("source"), (float) cue.optDouble("gain", .42),
+                        (float) cue.optDouble("rate", 1), 0, Double.NaN, 0, SPEECH, false,
+                        () -> tutorialScene = null);
+            }
+            default -> { }
+        }
     }
 
     private void playRewardSpeech(View scope, SpeechLine line, boolean interim) {
@@ -836,86 +885,136 @@ final class AndroidGameAudio {
     private void admit(View owner, Object token, String source, float gain, float rate, double delay,
                        double stopAfter, double fade, AudioAttributes attributes, boolean resultSax,
                        Runnable completion, KantaFade capture, boolean looping) {
+        admitWithOutcome(owner, token, source, gain, rate, delay, stopAfter, fade, attributes,
+                resultSax, completion == null ? null : ended -> completion.run(), capture, looping);
+    }
+
+    private void admitWithOutcome(View owner, Object token, String source, float gain, float rate,
+                                  double delay, double stopAfter, double fade, AudioAttributes attributes,
+                                  boolean resultSax, java.util.function.Consumer<Boolean> completion,
+                                  KantaFade capture, boolean looping) {
         if (!soundsEnabled() || source.isEmpty()) return;
         long scheduled = android.os.SystemClock.uptimeMillis() + Math.round(delay * 1000);
         // Prepare shortly before a scheduled contact and bound preparation as part of the voice count.
         Runnable prepareCue = () -> {
             if (!soundsEnabled() || !owner.isAttachedToWindow() || capture != null && capture.fraction == 1) return;
-            if (!makeVoiceRoom()) {
-                if (completion != null) completion.run();
+            StudioIntroView studio = owner instanceof StudioIntroView intro ? intro : null;
+            if (studio == null && !makeVoiceRoom()) {
+                if (completion != null) completion.accept(false);
                 return;
             }
             Contact selected = readyWildContact(owner, source);
             boolean prewarmed = selected != null;
-            MediaPlayer player;
-            if (prewarmed) {
-                if (!selectedWildContacts.remove(source, selected)) selectedWildRepeats.remove(source, selected);
-                player = selected.player;
-            } else {
-                try {
-                    player = open(context, source, attributes);
-                } catch (IOException | RuntimeException failure) {
-                    Log.w(TAG, "Unavailable authored cue: " + source, failure);
-                    if (completion != null) completion.run();
-                    return;
+            java.util.function.Consumer<MediaPlayer> attach = player -> {
+                if (prewarmed && !selectedWildContacts.remove(source, selected)) {
+                    selectedWildRepeats.remove(source, selected);
                 }
-            }
-            voices.put(player, token);
-            player.setOnErrorListener((failed, what, extra) -> {
-                Log.w(TAG, "Cue playback error " + what + "/" + extra + ": " + source);
-                finishPlayback(player, token, completion);
-                return true;
-            });
-            player.setOnCompletionListener(ended -> {
-                if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG, "Completed cue: " + source);
-                finishPlayback(player, token, completion);
-            });
-            Runnable startCue = () -> {
-                if (!voices.containsKey(player)) return;
-                long deadline = source.startsWith(BEE_AUDIO) ? 1000 : 350;
-                if (!soundsEnabled() || !owner.isAttachedToWindow()
-                        || android.os.SystemClock.uptimeMillis() - scheduled > deadline
-                        || capture != null && capture.fraction == 1) {
-                    finishPlayback(player, token, completion);
-                    return;
-                }
-                try {
-                    float volume = capture == null ? gain : gain * (1 - capture.fraction);
-                    player.setVolume(volume, volume);
-                    if (rate != 1) player.setPlaybackParams(new PlaybackParams().setSpeed(rate).setPitch(rate));
-                    if (looping) player.setLooping(true);
-                    player.start();
-                    if (capture != null) capture.captured.put(player, gain);
-                    if (resultSax) {
-                        Runnable release = music.beginResultSax();
-                        if (release != null) resultSaxReleases.put(player, release);
+                voices.put(player, token);
+                if (studio != null) studioVoices.put(player, studio);
+                player.setOnErrorListener((failed, what, extra) -> {
+                    Log.w(TAG, "Cue playback error " + what + "/" + extra + ": " + source);
+                    finishPlayback(player, token, completion, false);
+                    return true;
+                });
+                player.setOnCompletionListener(ended -> {
+                    if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG, "Completed cue: " + source);
+                    finishPlayback(player, token, completion, true);
+                });
+                Runnable startCue = () -> {
+                    if (!voices.containsKey(player)) return;
+                    long deadline = source.startsWith(BEE_AUDIO) ? 1000 : 350;
+                    if (!soundsEnabled() || !owner.isAttachedToWindow()
+                            || android.os.SystemClock.uptimeMillis() - scheduled > deadline
+                            || capture != null && capture.fraction == 1) {
+                        finishPlayback(player, token, completion, false);
+                        return;
                     }
-                    traceStart(source, gain, rate, android.os.SystemClock.uptimeMillis() - scheduled);
-                    if (Double.isFinite(stopAfter)) limitVoice(player, gain, stopAfter, fade);
-                } catch (RuntimeException failure) {
-                    Log.w(TAG, "Unable to start authored cue: " + source, failure);
-                    finishPlayback(player, token, completion);
+                    try {
+                        float volume = capture == null ? gain : gain * (1 - capture.fraction);
+                        player.setVolume(volume, volume);
+                        if (rate != 1) player.setPlaybackParams(new PlaybackParams().setSpeed(rate).setPitch(rate));
+                        if (looping) player.setLooping(true);
+                        player.start();
+                        if (capture != null) capture.captured.put(player, gain);
+                        if (resultSax) {
+                            Runnable release = music.beginResultSax();
+                            if (release != null) resultSaxReleases.put(player, release);
+                        }
+                        traceStart(source, gain, rate, android.os.SystemClock.uptimeMillis() - scheduled);
+                        if (Double.isFinite(stopAfter)) limitVoice(player, gain, stopAfter, fade);
+                    } catch (RuntimeException failure) {
+                        Log.w(TAG, "Unable to start authored cue: " + source, failure);
+                        finishPlayback(player, token, completion, false);
+                    }
+                };
+                if (prewarmed || studio != null) {
+                    if (delay == 0 || android.os.SystemClock.uptimeMillis() >= scheduled) startCue.run();
+                    else clock.postAtTime(startCue, player, scheduled);
+                    return;
+                }
+                player.setOnPreparedListener(ready -> {
+                    if (android.os.SystemClock.uptimeMillis() >= scheduled) startCue.run();
+                    else clock.postAtTime(startCue, player, scheduled);
+                });
+                try { player.prepareAsync(); }
+                catch (RuntimeException failure) {
+                    Log.w(TAG, "Unable to prepare authored cue: " + source, failure);
+                    finishPlayback(player, token, completion, false);
                 }
             };
             if (prewarmed) {
-                if (delay == 0) startCue.run();
-                else clock.postAtTime(startCue, player, scheduled);
-                return;
-            }
-            player.setOnPreparedListener(ready -> {
-                if (android.os.SystemClock.uptimeMillis() >= scheduled) startCue.run();
-                else clock.postAtTime(startCue, player, scheduled);
-            });
-            try { player.prepareAsync(); }
-            catch (RuntimeException failure) {
-                Log.w(TAG, "Unable to prepare authored cue: " + source, failure);
-                finishPlayback(player, token, completion);
+                attach.accept(selected.player);
+            } else if (studio != null) {
+                int generation = studio.audioGeneration();
+                int effects = effectGeneration;
+                studio.prepareAudio(generation, () -> {
+                    MediaPlayer loaded = prepareStudioCue(source, attributes);
+                    // This delivery must run even after cancellation to release an
+                    // already-opened player for a retired or suspended intro.
+                    context.getMainExecutor().execute(() -> {
+                        if (!soundsEnabled() || effectGeneration != effects || !studio.admitsAudio(generation)) {
+                            if (loaded != null) studio.releaseAudio(loaded);
+                        } else if (loaded != null && makeVoiceRoom()) {
+                            attach.accept(loaded);
+                        } else {
+                            if (loaded != null) studio.releaseAudio(loaded);
+                            if (completion != null) completion.accept(false);
+                        }
+                    });
+                });
+            } else {
+                MediaPlayer loaded = openCue(source, attributes);
+                if (loaded != null) attach.accept(loaded);
+                else if (completion != null) completion.accept(false);
             }
         };
         if (delay == 0 && readyWildContact(owner, source) != null) {
             prepareCue.run();
         } else {
-            clock.postAtTime(prepareCue, token, Math.max(android.os.SystemClock.uptimeMillis(), scheduled - 160));
+            int preparationLead = owner instanceof StudioIntroView ? 240 : 160;
+            clock.postAtTime(prepareCue, token, Math.max(android.os.SystemClock.uptimeMillis(), scheduled - preparationLead));
+        }
+    }
+
+    private MediaPlayer prepareStudioCue(String source, AudioAttributes attributes) {
+        MediaPlayer player = openCue(source, attributes);
+        if (player == null) return null;
+        try {
+            player.prepare();
+            return player;
+        } catch (IOException | RuntimeException failure) {
+            Log.w(TAG, "Unable to prepare studio cue: " + source, failure);
+            player.release();
+            return null;
+        }
+    }
+
+    private MediaPlayer openCue(String source, AudioAttributes attributes) {
+        try {
+            return open(context, source, attributes);
+        } catch (IOException | RuntimeException failure) {
+            Log.w(TAG, "Unavailable authored cue: " + source, failure);
+            return null;
         }
     }
 
@@ -930,11 +1029,12 @@ final class AndroidGameAudio {
         return false;
     }
 
-    private void finishPlayback(MediaPlayer player, Object token, Runnable completion) {
+    private void finishPlayback(MediaPlayer player, Object token,
+                                java.util.function.Consumer<Boolean> completion, boolean ended) {
         if (!voices.containsKey(player)) return;
         retire(player);
         if (token == speechVoice) speechOwner = null;
-        if (completion != null) completion.run();
+        if (completion != null) completion.accept(ended);
     }
 
     private void limitVoice(MediaPlayer player, float gain, double duration, double fade) {
@@ -977,12 +1077,15 @@ final class AndroidGameAudio {
     private void retire(MediaPlayer player) {
         if (voices.remove(player) == null) return;
         clock.removeCallbacksAndMessages(player);
-        player.release();
+        StudioIntroView studio = studioVoices.remove(player);
+        if (studio != null) studio.releaseAudio(player);
+        else player.release();
         Runnable release = resultSaxReleases.remove(player);
         if (release != null) release.run();
     }
 
     private void stopEffects() {
+        effectGeneration++;
         releaseWildContact(null);
         releaseTntBonusImpacts(null);
         tutorialScene = null;

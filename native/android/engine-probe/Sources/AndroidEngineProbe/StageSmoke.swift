@@ -337,6 +337,7 @@ func checkStageBridge(in root: URL) throws {
         precondition(persisted?.progression.completedJourneyBoards.contains(1) == true)
         precondition(persisted?.progression.boardStats[1]?.highScore == result.resultScore)
         precondition(persisted?.firstPlayRun == nil)
+        try verifyTutorialFarewellReceipt(in: profile, store: store)
         let finishingRoute = finishingMoves.map { source, target in
             "\(source.column),\(source.row)>\(target.column),\(target.row)"
         }.joined(separator: " ")
@@ -756,14 +757,32 @@ func checkArcadeBridge(in root: URL) throws {
             precondition(current.state.terminal?.kind == .complete && !current.resultContinue)
             let result = try session.snapshot(11)
             precondition(result.state.tutorial?.done == true)
-            let persisted = try NativeSaveStore(directory: practice.appendingPathComponent(String(seed))).load()
+            let directory = practice.appendingPathComponent(String(seed))
+            let store = NativeSaveStore(directory: directory)
+            let persisted = try store.load()
             precondition(persisted?.progression.firstPlayTutorialComplete == true)
             precondition(persisted?.firstPlayRun == nil && persisted?.pendingArcadeRound == nil)
             precondition(persisted?.progression.arcadeStats == NativeArcadeStats())
+            try verifyTutorialFarewellReceipt(in: directory, store: store)
         }
     }
     precondition(rewards.count > 1, "Arcade introductory Box must admit more than one reward identity")
     FileHandle.standardError.write(Data("PASS three Arcade modes on both board widths, split saves and rankings, round carry, Box, practice delivery and assisted clear\n".utf8))
+}
+
+private func verifyTutorialFarewellReceipt(in directory: URL, store: NativeSaveStore) throws {
+    guard var expected = try store.load() else { preconditionFailure("Missing tutorial completion save") }
+    precondition(expected.progression.tutorialFarewellPending)
+    precondition(directory.path.withCString { tutorialFarewell($0, 0) } == 1)
+    precondition(directory.path.withCString { tutorialFarewell($0, 1) } == 1)
+    guard let acknowledged = try store.load() else { preconditionFailure("Missing farewell acknowledgement save") }
+    expected.progression.tutorialFarewellPending = false
+    expected.savedAt = acknowledged.savedAt
+    precondition(acknowledged == expected, "High Five must only consume the farewell receipt")
+    precondition(directory.path.withCString { tutorialFarewell($0, 0) } == 0)
+    precondition(directory.path.withCString { tutorialFarewell($0, 1) } == 1)
+    let afterRepeat = try store.load()
+    precondition(afterRepeat == acknowledged, "Repeat acknowledgement must leave the canonical save intact")
 }
 
 func checkHUDCoinBridge(in root: URL) throws {

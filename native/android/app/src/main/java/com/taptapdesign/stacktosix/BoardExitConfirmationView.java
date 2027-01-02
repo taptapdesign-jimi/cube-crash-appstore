@@ -139,7 +139,9 @@ final class BoardExitConfirmationView extends FrameLayout {
         button.setOnClickListener(v -> {
             if (!ready || closing) return;
             button.accepted();
-            AndroidGameAudio.cue(this, title == R.string.board_exit_restart ? "cta" : "back");
+            boolean restarting = title == R.string.board_exit_restart;
+            AndroidHaptics.emit(this, restarting ? AndroidHaptics.Style.SELECTION : AndroidHaptics.Style.LIGHT);
+            AndroidGameAudio.cue(this, restarting ? "cta" : "back");
             AndroidGameAudio.modalExit(this);
             finish(selected);
         });
@@ -230,6 +232,7 @@ final class BoardExitConfirmationView extends FrameLayout {
             return;
         }
         close.accepted();
+        AndroidHaptics.contact(this);
         AndroidGameAudio.modalClose(this);
         finish(dismissed);
     }
@@ -301,12 +304,14 @@ final class BoardExitConfirmationView extends FrameLayout {
                 downX = event.getX();
                 downY = event.getY();
                 pointerOnPaper = downX >= card.getLeft() && downX <= card.getRight()
-                        && downY >= card.getTop() && downY <= card.getBottom();
+                        && downY >= card.getTop() && downY <= card.getBottom()
+                        && !ModalVerticalDrag.hits(close, event)
+                        && !ModalVerticalDrag.hits(restart, event) && !ModalVerticalDrag.hits(exit, event);
                 dragging = false;
             }
             case MotionEvent.ACTION_MOVE -> {
                 float vertical = Math.abs(event.getY() - downY);
-                if (pointerOnPaper && vertical > touchSlop && vertical > Math.abs(event.getX() - downX)) {
+                if (pointerOnPaper && vertical > touchSlop && ModalVerticalDrag.isVertical(event.getX() - downX, event.getY() - downY)) {
                     if (animation != null) {
                         ValueAnimator previous = animation;
                         animation = null;
@@ -340,14 +345,12 @@ final class BoardExitConfirmationView extends FrameLayout {
             }
             case MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 dragging = false;
-                if (event.getActionMasked() == MotionEvent.ACTION_UP && Math.abs(delta) >= 96 * unit
-                        && Math.abs(delta) > Math.abs(event.getX() - downX) * 1.15f) {
+                if (event.getActionMasked() == MotionEvent.ACTION_UP && ModalVerticalDrag.shouldDismiss(event.getX() - downX, delta, density)) {
                     requestClose();
                 } else if (ValueAnimator.areAnimatorsEnabled()) {
                     float offset = card.getTranslationY(), rotation = card.getRotation();
                     play(280, elapsed -> {
-                        float remaining = 1 - elapsed / 280;
-                        float weight = remaining * remaining;
+                        float weight = ModalVerticalDrag.returnWeight(elapsed / 280);
                         card.setTranslationY(offset * weight);
                         card.setRotation(tilt + (rotation - tilt) * weight);
                     }, this::startIdle);

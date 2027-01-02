@@ -84,6 +84,20 @@ Java_com_taptapdesign_stacktosix_NativeWorldLayout_completedCounts(JNIEnv *env, 
     return result;
 }
 
+extern int32_t sts_android_tutorial_farewell(const char *directory, int32_t acknowledge);
+
+JNIEXPORT jboolean JNICALL
+Java_com_taptapdesign_stacktosix_NativeWorldLayout_tutorialFarewell(JNIEnv *env, jclass type,
+        jstring directory, jboolean acknowledge) {
+    (void) type;
+    if (directory == NULL) return JNI_FALSE;
+    const char *path = (*env)->GetStringUTFChars(env, directory, NULL);
+    if (path == NULL) return JNI_FALSE;
+    int32_t result = sts_android_tutorial_farewell(path, acknowledge ? 1 : 0);
+    (*env)->ReleaseStringUTFChars(env, directory, path);
+    return result ? JNI_TRUE : JNI_FALSE;
+}
+
 extern char *sts_android_journey_backpack(const char *directory, int32_t world);
 extern int32_t sts_android_journey_backpack_read(const char *directory, const char *ids_json);
 

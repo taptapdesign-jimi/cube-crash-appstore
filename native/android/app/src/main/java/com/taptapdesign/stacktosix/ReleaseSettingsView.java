@@ -159,12 +159,12 @@ final class ReleaseSettingsView extends FrameLayout {
         row.copy = copy;
         row.setPreference(toggle.isChecked(), false);
         toggle.setOnCheckedChangeListener((button, checked) -> {
+            boolean enableVibration = HAPTICS.equals(key) && checked;
+            if (!developer && !enableVibration) AndroidHaptics.contact(button);
             preferences.edit().putBoolean(key, checked).apply();
             row.setPreference(checked, !developer);
             if (!developer) AndroidGameAudio.cue(this, "cta");
-            if (HAPTICS.equals(key) && checked) {
-                button.performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM);
-            }
+            if (!developer && enableVibration) AndroidHaptics.contact(button);
         });
         row.addView(toggle, new LinearLayout.LayoutParams(dp(67), dp(52)));
         row.setOnClickListener(view -> toggle.performClick());
@@ -259,6 +259,14 @@ final class ReleaseSettingsView extends FrameLayout {
         story.enter();
     }
 
+    void playBackContact() {
+        header.playBackContact();
+    }
+
+    void playDeveloperContact() {
+        header.playTrailingContact();
+    }
+
     boolean hasPrivacyDialog() {
         return sheet != null && sheet.isShowing();
     }
@@ -295,6 +303,30 @@ final class ReleaseSettingsView extends FrameLayout {
         sheet = modal;
         privacyClosing = false;
         JourneyPaperMotion.Idle privacyIdle = new JourneyPaperMotion.Idle();
+        class PrivacyPaperHost extends FrameLayout {
+            ModalVerticalDrag pan;
+
+            PrivacyPaperHost() {
+                super(ReleaseSettingsView.this.getContext());
+                setClipChildren(false);
+                setClipToPadding(false);
+            }
+
+            @Override public boolean dispatchTouchEvent(android.view.MotionEvent event) {
+                return pan.dispatch(event, super::dispatchTouchEvent);
+            }
+
+            @Override public void onWindowFocusChanged(boolean focused) {
+                super.onWindowFocusChanged(focused);
+                if (!focused) pan.cancel(false);
+            }
+
+            @Override protected void onDetachedFromWindow() {
+                pan.cancel(true);
+                super.onDetachedFromWindow();
+            }
+        }
+        PrivacyPaperHost host = new PrivacyPaperHost();
         FrameLayout card = new FrameLayout(getContext()) {
             @Override public void onWindowFocusChanged(boolean focused) {
                 super.onWindowFocusChanged(focused);
@@ -306,6 +338,8 @@ final class ReleaseSettingsView extends FrameLayout {
                 super.onDetachedFromWindow();
             }
         };
+        card.setClickable(true);
+        card.setSoundEffectsEnabled(false);
         card.setBackground(rowPaper == null ? rounded(0xfffdf8f0, 24)
                 : new WrinkledPaper(rowPaper, dp(24), dp(1), .5f, true));
         ScrollView body = new ScrollView(getContext());
@@ -344,22 +378,36 @@ final class ReleaseSettingsView extends FrameLayout {
         close.setContentDescription(getResources().getString(R.string.settings_close_sheet));
         close.setPadding(dp(11), dp(11), dp(11), dp(11));
         close.setFocusable(true);
-        close.contact.bind(close, true, () -> {
+        Runnable closePrivacy = () -> {
+            host.pan.cancel(true);
             privacyIdle.stop();
             if (privacyClosing) return;
             privacyClosing = true;
+            AndroidHaptics.contact(host);
             AndroidGameAudio.modalClose(this);
             dismissPaperSheet(modal, card);
-        });
+        };
+        close.contact.bind(close, true, closePrivacy);
         LayoutParams closePosition = new LayoutParams(dp(48), dp(48), Gravity.TOP | Gravity.START);
         closePosition.leftMargin = dp(8);
         closePosition.topMargin = dp(2);
         card.addView(close, closePosition);
-        modal.setContentView(card);
+        host.addView(card, new LayoutParams(-1, -1));
+        host.pan = new ModalVerticalDrag(host, card,
+                () -> sheet == modal && !privacyClosing && sheetMotion == null && host.hasWindowFocus(),
+                event -> ModalVerticalDrag.hits(close, event) || ModalVerticalDrag.hits(link, event)
+                        || ModalVerticalDrag.hits(body, event)
+                            && (body.canScrollVertically(-1) || body.canScrollVertically(1)),
+                active -> privacyIdle.setForeground(!active && host.hasWindowFocus()), closePrivacy);
+        modal.setContentView(host);
         modal.setOnDismissListener(dialog -> settleDismissal(modal));
         modal.setOnCancelListener(dialog -> {
-            if (!privacyClosing) AndroidGameAudio.modalClose(this);
+            if (!privacyClosing) {
+                AndroidHaptics.contact(host);
+                AndroidGameAudio.modalClose(this);
+            }
         });
+        AndroidHaptics.contact(this);
         modal.show();
         AndroidGameAudio.cue(this, "cta");
         AndroidGameAudio.cue(this, "modalWhoosh");

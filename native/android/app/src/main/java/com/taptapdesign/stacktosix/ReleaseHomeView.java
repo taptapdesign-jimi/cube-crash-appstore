@@ -137,6 +137,7 @@ final class ReleaseHomeView extends FrameLayout {
             pages[page].setOnClickListener(view -> {
                 if (destination != selected || dragging) return;
                 playCartoonContact(heroArtwork[destination]);
+                AndroidHaptics.contact(this);
                 AndroidGameAudio.cue(this, "cta");
                 AndroidGameAudio.navigationVoice(this, voices[destination]);
                 destinations[destination].run();
@@ -152,6 +153,7 @@ final class ReleaseHomeView extends FrameLayout {
             addView(icon);
             icon.setContentDescription(getResources().getString(TITLES[page]));
             icon.contact.bind(icon, true, () -> {
+                AndroidHaptics.contact(this);
                 AndroidGameAudio.cue(this, "tab");
                 if (selected != destination) {
                     AndroidGameAudio.cue(this, "swipe");
@@ -220,6 +222,7 @@ final class ReleaseHomeView extends FrameLayout {
         button.setSoundEffectsEnabled(false);
         button.setOnClickListener(view -> {
             if (page != selected || dragging) return;
+            AndroidHaptics.contact(this);
             AndroidGameAudio.cue(this, "cta");
             if (pressMotion == null) {
                 playCartoonContact(contactShell);
@@ -541,6 +544,23 @@ final class ReleaseHomeView extends FrameLayout {
         contact.start();
     }
 
+    private void addRevealHaptics(ValueAnimator clock) {
+        long[] beats = {200, 355, 485};
+        clock.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+            private int nextBeat;
+
+            @Override public void onAnimationUpdate(ValueAnimator frame) {
+                long time = frame.getCurrentPlayTime() + frame.getStartDelay();
+                if (nextBeat == beats.length || time < beats[nextBeat]) return;
+                // Keep the remaining reveal contacts on this route's clock. A
+                // frame gap should not replay several obsolete beats at once.
+                while (nextBeat + 1 < beats.length && time >= beats[nextBeat + 1]) nextBeat++;
+                long beat = beats[nextBeat++];
+                if (time - beat < 100) AndroidHaptics.emit(ReleaseHomeView.this, AndroidHaptics.Style.LIGHT);
+            }
+        });
+    }
+
     private float cloudPanorama() {
         float page = Math.max(0, Math.min(2, slidePosition));
         float density = getResources().getDisplayMetrics().density;
@@ -589,9 +609,13 @@ final class ReleaseHomeView extends FrameLayout {
         dragging = false;
         finishSlide();
         if (entering) settleClouds();
-        motions.add(entering
+        Animator heroMotion = entering
                 ? ReleaseMotion.spring(pages[selected], true, 0, 0, 650, 45, 1.7f)
-                : ReleaseMotion.islandExit(pages[selected], true, 0));
+                : ReleaseMotion.islandExit(pages[selected], true, 0);
+        if (entering && heroMotion instanceof ValueAnimator heroClock) {
+            addRevealHaptics(heroClock);
+        }
+        motions.add(heroMotion);
         motions.add(ambient.route(entering));
         motions.add(ReleaseMotion.homeLogoPiece(wordmark, entering, 1));
         for (int index = 0; index < logoShards.size(); index++) {
@@ -849,7 +873,10 @@ final class ReleaseHomeView extends FrameLayout {
                 next += (distance == 0 ? speed : distance) < 0 ? 1 : -1;
             }
             next = Math.max(0, Math.min(next, pages.length - 1));
-            if (next != selected) AndroidGameAudio.cue(this, "swipe");
+            if (next != selected) {
+                AndroidHaptics.contact(this);
+                AndroidGameAudio.cue(this, "swipe");
+            }
             dragging = false;
             selectPage(next);
         }

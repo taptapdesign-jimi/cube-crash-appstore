@@ -22,6 +22,7 @@ final class ForestBoardHud extends FrameLayout {
     private final FrameLayout backpackGroup;
     private final BackpackAlertView backpackAlert;
     private boolean backpackPresented, backpackUnread;
+    private boolean backpackAlertRequested;
     private final boolean arcade;
     private final Counter score;
     private final Counter combo;
@@ -82,6 +83,14 @@ final class ForestBoardHud extends FrameLayout {
                 getY() + score.getY() + score.getHeight() / 2f);
     }
 
+    android.graphics.PointF tutorialTarget(boolean collection) {
+        View target = collection ? backpackGroup : combo;
+        if (target.getVisibility() != VISIBLE || target.getWidth() == 0) return null;
+        float center = collection ? target.getWidth() / 2f : combo.iconCenterX();
+        return new android.graphics.PointF(getX() + target.getX() + center,
+                getY() + target.getY() + target.getHeight() / 2f);
+    }
+
     void creditCoin(int currentScore) {
         score.value(currentScore);
         score.pulseCoin();
@@ -106,13 +115,19 @@ final class ForestBoardHud extends FrameLayout {
     }
 
     void setBackpackAlertActive(boolean active) {
-        backpackAlert.setMotionActive(active);
+        backpackAlertRequested = active;
+        refreshBackpackAlertMotion();
+    }
+
+    private void refreshBackpackAlertMotion() {
+        backpackAlert.setMotionActive(backpackAlertRequested && backpackGroup.getAlpha() > .01f);
     }
 
     void setBackpackPresented(boolean presented) {
         if (backpackPresented == presented) return;
         backpackPresented = presented;
-        backpackAlert.setUnread(backpackUnread && !presented);
+        if (presented) backpackAlert.dismissFromHud();
+        else backpackAlert.setUnread(backpackUnread);
         backpack.setImageResource(arcade ? (presented ? R.drawable.arcade_box_open : R.drawable.arcade_box)
                 : (presented ? R.drawable.nav_backpack_open : R.drawable.nav_journey));
         ReleaseMotion.filter(backpack.getDrawable());
@@ -227,6 +242,7 @@ final class ForestBoardHud extends FrameLayout {
         tutorialArrive(score, seconds);
         tutorialArrive(combo, seconds - .13f / NAVIGATION_SPEED);
         tutorialArrive(backpackGroup, seconds - .26f / NAVIGATION_SPEED);
+        refreshBackpackAlertMotion();
     }
 
     private void tutorialArrive(View group, float seconds) {

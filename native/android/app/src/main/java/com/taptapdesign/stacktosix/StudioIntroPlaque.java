@@ -217,6 +217,10 @@ final class StudioIntroPlaque {
         canvas.rotate((float) swing[0], (float) swing[1], (float) swing[2]);
     }
 
+    void prepareToDraw() {
+        for (Artwork art : images) art.image().prepareToDraw();
+    }
+
     void draw(Canvas canvas, double time, boolean reduced, int alpha) {
         for (int i = 0; i < images.length; i++) {
             Artwork art = images[i];

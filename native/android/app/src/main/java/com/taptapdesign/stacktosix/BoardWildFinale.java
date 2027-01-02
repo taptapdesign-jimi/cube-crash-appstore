@@ -620,17 +620,46 @@ final class BoardWildFinale {
         }
     }
 
-    private static final double[] BEE_KITE_LIGHT_BEATS = {
+    private static final double[] SPARKLE_HAPTICS = {
             0, .095, .190, .285, .380, .475, .570, 1, 1.110, 1.220, 1.330, 1.440, 1.550
+    };
+    private static final double[] JUICE_HAPTICS = {
+            .2, .27, .34, .52, .78, 1.04, 1.325, 1.425, 1.525, 1.625, 2.225, 2.405, 2.585, 2.725
+    };
+    private static final double[] ROBO_HAPTICS = {.08, .175, .27, 1.78, 1.86, 1.94};
+    // NativeMushroomFinalePresentation anchors the burst after the twenty
+    // growth delays, quantized to milliseconds before adding the 200ms lead.
+    private static final double MUSHROOM_BURST = .2 + (int)(20 * 25 * (1.86 / 2.86) * .75) / 1000.0;
+    private static final double[] MUSHROOM_HAPTICS = {
+            .2, .27, .34, MUSHROOM_BURST, MUSHROOM_BURST + .1, MUSHROOM_BURST + .2,
+            MUSHROOM_BURST + .3, MUSHROOM_BURST + .9, MUSHROOM_BURST + 1.08,
+            MUSHROOM_BURST + 1.26, MUSHROOM_BURST + 1.40
+    };
+    private static final double[] KANTA_COMPOSITE_HAPTICS = {
+            BoardKantaFinale.EXIT_START + .62 * BoardKantaFinale.EXIT_DURATION,
+            BoardKantaFinale.EXIT_START + .8 * BoardKantaFinale.EXIT_DURATION,
+            BoardKantaFinale.EXIT_START + .98 * BoardKantaFinale.EXIT_DURATION
     };
 
     void sampleHaptics(android.view.View board, double previous, double time) {
-        if (lane != Lane.WEEBEE && lane != Lane.KITE) return;
-        for (double beat : BEE_KITE_LIGHT_BEATS) {
-            if (crossed(previous, time, beat)) {
-                board.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);
-            }
+        boolean due = switch (lane) {
+            case STAR, WEEBEE, KITE, CUBERO -> crossedAny(previous, time, SPARKLE_HAPTICS);
+            case JUICE -> crossedAny(previous, time, JUICE_HAPTICS);
+            case ROBO -> crossedAny(previous, time, ROBO_HAPTICS);
+            case MUSHROOM -> crossedAny(previous, time, MUSHROOM_HAPTICS);
+            case KANTA -> crossedAny(previous, time, SPARKLE_HAPTICS)
+                    || crossedAny(previous, time, kanta.pickupStarts)
+                    || crossedAny(previous, time, KANTA_COMPOSITE_HAPTICS);
+            default -> false;
+        };
+        if (due) AndroidHaptics.impact(board, AndroidHaptics.Style.LIGHT, false);
+    }
+
+    private static boolean crossedAny(double previous, double time, double[] schedule) {
+        for (double beat : schedule) {
+            if (crossed(previous, time, beat)) return true;
         }
+        return false;
     }
 
     private static boolean crossed(double previous, double time, double moment) {

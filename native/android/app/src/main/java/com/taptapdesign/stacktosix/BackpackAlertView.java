@@ -1,9 +1,12 @@
 package com.taptapdesign.stacktosix;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.view.Gravity;
+import android.view.animation.LinearInterpolator;
 import android.view.animation.PathInterpolator;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -24,6 +27,8 @@ final class BackpackAlertView extends ImageView {
     private boolean active;
     private boolean unread;
     private ValueAnimator clock;
+    private boolean dismissing;
+    private float dismissalScale = 1;
     private long cycle = -1;
     private float phase, cycleAngle;
 
@@ -58,8 +63,35 @@ final class BackpackAlertView extends ImageView {
     void setUnread(boolean value) {
         if (unread == value) return;
         unread = value;
+        if (dismissing) stopMotion();
         setVisibility(value ? VISIBLE : INVISIBLE);
         reconcile();
+    }
+
+    void dismissFromHud() {
+        if (!unread || !active || !isShown() || !hasWindowFocus() || !ValueAnimator.areAnimatorsEnabled()) {
+            setUnread(false);
+            return;
+        }
+        unread = false;
+        if (clock != null) clock.cancel();
+        dismissing = true;
+        ValueAnimator exit = ValueAnimator.ofFloat(0, 1);
+        clock = exit;
+        exit.setInterpolator(new LinearInterpolator());
+        exit.setDuration(160);
+        exit.addUpdateListener(frame -> {
+            float t = (float) frame.getAnimatedValue();
+            dismissalScale = 1 - t * t * (2.7f * t - 1.7f);
+            setAlpha(1 - t * t * (3 - 2 * t));
+            invalidate();
+        });
+        exit.addListener(new AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(Animator animation) {
+                if (clock == animation) stopMotion();
+            }
+        });
+        exit.start();
     }
 
     void setMotionActive(boolean active) {
@@ -68,6 +100,8 @@ final class BackpackAlertView extends ImageView {
     }
 
     private void reconcile() {
+        if (dismissing && isAttachedToWindow() && isShown()
+                && hasWindowFocus() && ValueAnimator.areAnimatorsEnabled()) return;
         if (!unread || !active || !isAttachedToWindow() || !isShown()
                 || !hasWindowFocus() || !ValueAnimator.areAnimatorsEnabled()) {
             stopMotion();
@@ -89,8 +123,15 @@ final class BackpackAlertView extends ImageView {
 
     private void stopMotion() {
         if (clock == null) return;
-        clock.cancel();
+        ValueAnimator stopped = clock;
         clock = null;
+        stopped.cancel();
+        if (dismissing) {
+            dismissing = false;
+            setAlpha(1);
+            dismissalScale = 1;
+            if (!unread) setVisibility(INVISIBLE);
+        }
         phase = 0;
         cycle = -1;
         invalidate();
@@ -123,7 +164,8 @@ final class BackpackAlertView extends ImageView {
         int saved = canvas.save();
         canvas.translate(0, density * bounceScale * scale * sample(OFFSET, segment, t));
         canvas.rotate(rotationOffset + (right ? angle : -angle), x, y);
-        canvas.scale(sample(SCALE_X, segment, t), sample(SCALE_Y, segment, t), x, y);
+        canvas.scale(sample(SCALE_X, segment, t) * dismissalScale,
+                sample(SCALE_Y, segment, t) * dismissalScale, x, y);
         super.onDraw(canvas);
         canvas.restoreToCount(saved);
     }

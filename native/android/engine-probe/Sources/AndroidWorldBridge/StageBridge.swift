@@ -9,6 +9,7 @@ private final class StageOpening {
     let engine: NativeGameplayEngine
     let rotations: [Double]
     let entry: [NativeSourceBoardEntryPlan]
+    let entryHapticBeats: [Double]
     let entryTiles: [NativeTile]
     let fixture: Int32
     let tutorialRun: Bool
@@ -176,6 +177,7 @@ private final class StageOpening {
         guard let entry = NativeSourceBoardEntryPlan.make(positions: positions, maxOffset: 128 * 0.42, random: draw)
         else { return nil }
         self.entry = entry
+        entryHapticBeats = NativeSourceBoardEntryPlan.haptics(entry)
         engine.sourceTutorialDemoActivationEnabled = true
         engine.stagedOrdinaryMoves = true
         engine.stagedDirectWildMoves = true
@@ -649,6 +651,7 @@ private final class StageOpening {
             let state: NativeBoardState
             let rotations: [Double]
             let entrySeconds: Double
+            let entryHapticBeats: [Double]
             let ordinaryArrivals: [String]
             let deliveryCell: NativeCell?
             let deliveryArchetype: String?
@@ -700,7 +703,7 @@ private final class StageOpening {
             envelope.progression.journeyStars(board: engine.state.board),
             NativeJourneyContent.earnedStars(score: resultScore, board: engine.state.board)
         ) : 0
-        guard let data = try? JSONEncoder().encode(Snapshot(state: engine.state, rotations: rotations, entrySeconds: (entry.map(\.end).max() ?? 0) + 0.03, ordinaryArrivals: ordinaryArrivalOrder + wildArrivals,
+        guard let data = try? JSONEncoder().encode(Snapshot(state: engine.state, rotations: rotations, entrySeconds: (entry.map(\.end).max() ?? 0) + 0.03, entryHapticBeats: entryHapticBeats, ordinaryArrivals: ordinaryArrivalOrder + wildArrivals,
                                                             deliveryCell: delivery?.cell,
                                                             deliveryArchetype: delivery?.archetype.rawValue,
                                                             deliveryVariant: delivery?.variant,

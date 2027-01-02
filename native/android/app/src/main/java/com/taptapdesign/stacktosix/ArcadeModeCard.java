@@ -459,6 +459,7 @@ final class ArcadeModeCard extends FrameLayout {
     }
 
     private void exit(boolean launch) {
+        AndroidHaptics.contact(this);
         AndroidGameAudio audio = AndroidGameAudio.from(this);
         if (audio != null) audio.stopOwner(this);
         if (launch) {
@@ -513,6 +514,7 @@ final class ArcadeModeCard extends FrameLayout {
         float to = commit ? JourneyStageCardMotion.flipDestination(stable, from, direction)
                 : stable + 360 * Math.round((from - stable) / 360);
         if (commit) {
+            AndroidHaptics.contact(this);
             AndroidGameAudio.cue(this, "manualFlip");
             showingRecords = !showingRecords;
         }
@@ -620,7 +622,9 @@ final class ArcadeModeCard extends FrameLayout {
         float dx = cancelled ? 0 : event.getX(index) - downX;
         float dy = cancelled ? 0 : event.getY(index) - downY;
         if (dragAxis == 0 && action == MotionEvent.ACTION_MOVE && Math.max(Math.abs(dx), Math.abs(dy)) > dp(7)) {
-            dragAxis = Math.abs(dx) > Math.abs(dy) * 1.15f ? 1 : 2;
+            if (Math.abs(dx) > Math.abs(dy) * 1.15f) dragAxis = 1;
+            else if (!turning && ModalVerticalDrag.isVertical(dx, dy)) dragAxis = 2;
+            else return super.dispatchTouchEvent(event);
             stopIdle();
             if (turning) {
                 cancelMotion();
@@ -640,12 +644,17 @@ final class ArcadeModeCard extends FrameLayout {
             pointer = -1;
             if (completedAxis == 1) {
                 flip(Math.copySign(1, dx), !cancelled && JourneyStageCardMotion.commitsHorizontal(dx, dy, getWidth()));
-            } else if (!cancelled && JourneyStageCardMotion.dismissesVertical(dy, paper.getHeight(), density)) {
+            } else if (!cancelled && ModalVerticalDrag.shouldDismiss(dx, dy, density)) {
                 exit(false);
             } else {
                 float y = paper.getTranslationY();
                 if (ValueAnimator.areAnimatorsEnabled()) {
-                    run(200, 0, phase -> paper.setTranslationY(y * (1 - JourneyStageCardMotion.smooth(phase))), this::finishTurn);
+                    float lean = paper.getRotation();
+                    run(280, 0, phase -> {
+                        float remaining = ModalVerticalDrag.returnWeight(phase);
+                        paper.setTranslationY(y * remaining);
+                        paper.setRotation(REST_TILT + (lean - REST_TILT) * remaining);
+                    }, this::finishTurn);
                 } else {
                     paper.setTranslationY(0);
                     finishTurn();
@@ -656,8 +665,11 @@ final class ArcadeModeCard extends FrameLayout {
         if (dragAxis != 0 && action == MotionEvent.ACTION_MOVE) {
             if (ValueAnimator.areAnimatorsEnabled()) {
                 if (dragAxis == 1) paintRotor(dragAngle + JourneyStageCardMotion.scrubHorizontal(dx, getWidth()));
-                else paper.setTranslationY(JourneyStageCardMotion.resistedVertical(dy,
-                        dy < 0 ? paper.getTop() : getHeight() - paper.getBottom()));
+                else {
+                    float offset = ModalVerticalDrag.resisted(dy, paper.getTop(), paper.getBottom(), getHeight());
+                    paper.setTranslationY(offset);
+                    paper.setRotation(REST_TILT + ModalVerticalDrag.lean(offset, density));
+                }
             }
             return true;
         }

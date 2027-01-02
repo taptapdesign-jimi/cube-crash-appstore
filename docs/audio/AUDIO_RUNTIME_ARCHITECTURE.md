@@ -324,6 +324,13 @@ layers. The feature view or board receipt admits each effect at its existing
 presentation boundary. Playback requests carry the mounted scope so a retired
 view cannot start a pending cue. Physical timing and mix are tracked separately.
 
+During the cold studio intro, its existing serial worker opens the selected
+audio assets and prepares their players. The Activity transport keeps cue
+admission, starts and logical retirement on the UI clock. Player release
+runs on the studio worker, including late arrivals after suspension or
+retirement. The worker drains those releases before it shuts down. General
+navigation and failure contacts prepare one at a time after Home settles.
+
 Accepted modal closes use the Activity navigation surface for the authored
 Back click and the modal exit whoosh. The dismissal can remove its own view
 immediately while the accepted cue finishes. Journey stage cards use the
