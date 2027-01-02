@@ -2168,6 +2168,7 @@ final class NativeBoardScene: SKScene {
     private var dragHoverCadence=NativeDragHoverCadence()
     var coconutFinaleBodySize:CGFloat {166.4*(geometry?.scale ?? 1)*371/640}
     private var geometry: NativeBoardGeometry?
+    private var geometryUsesArcadePhoneLane = false
     var boardGeometry: NativeBoardGeometry? { geometry }
     private var safeInsets = UIEdgeInsets.zero
     private var activeTouch: UITouch?
@@ -7231,8 +7232,18 @@ final class NativeBoardScene: SKScene {
             navigationLocked = state.terminal != nil
             lastGeneration = state.generation; lastFrame = nil
         }
-        if geometry == nil || geometry?.columns != state.columns || geometry?.rows != state.rows {
-            geometry = NativeBoardGeometry(columns:state.columns,rows:state.rows,viewport:size,safeInsets:safeInsets)
+        let usesArcadePhoneLane = showsArcadeRound && size.height >= size.width && !NativeTabletLayout.applies(size)
+        if geometry == nil || geometry?.columns != state.columns || geometry?.rows != state.rows ||
+            usesArcadePhoneLane != geometryUsesArcadePhoneLane {
+            let baseline = NativeBoardGeometry(columns:state.columns,rows:state.rows,viewport:size,safeInsets:safeInsets)
+            geometryUsesArcadePhoneLane = usesArcadePhoneLane
+            if usesArcadePhoneLane {
+                let dividerBottom = size.height - NativePreloadBarPresentation.phoneDividerBottom(viewportWidth:size.width)
+                let footerTop = roundIndicatorRestCenter.y + roundIndicator.paperHeight(viewport:size) / 2
+                geometry = baseline.fittingArcadePhoneLane(dividerBottom:dividerBottom,footerTop:footerTop)
+            } else {
+                geometry = baseline
+            }
             if let preparation=sourceTutorialPreparation,sourceTutorialCurrent(sourceTutorialEpoch),let geometry {
                 let positions=Dictionary(uniqueKeysWithValues:state.tiles.map{($0.id,geometry.center(row:$0.cell.row,column:$0.cell.column))})
                 guard preparation.relayout(positions:positions,geometryScale:geometry.scale) else {

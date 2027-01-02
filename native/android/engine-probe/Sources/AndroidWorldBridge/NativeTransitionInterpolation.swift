@@ -1,0 +1,1 @@
+../../../../gameplay-transitions/NativeTransitionInterpolation.swift

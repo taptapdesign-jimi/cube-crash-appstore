@@ -1,4 +1,7 @@
-import UIKit
+import Foundation
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
 import StackToSixGameplay
 
 /// Analytic equivalents of the source's hidden DOM marker reads; visible pose remains immutable.

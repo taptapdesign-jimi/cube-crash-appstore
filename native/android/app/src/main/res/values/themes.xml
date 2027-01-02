@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.StackToSix.Base" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowBackground">@color/app_paper_base</item>
+    </style>
+    <style name="Theme.StackToSix" parent="Theme.StackToSix.Base" />
+</resources>

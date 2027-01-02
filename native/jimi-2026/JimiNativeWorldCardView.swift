@@ -52,12 +52,6 @@ private final class JimiWorldStoneCloseSurface:UIView {
     }
     required init?(coder:NSCoder){fatalError("init(coder:) has not been implemented")}
     func setTexture(_ image:UIImage?){texture.image=image}
-    func outline(in view:UIView)->CGPath {
-        let origin=convert(CGPoint.zero,to:view)
-        let x=convert(CGPoint(x:1,y:0),to:view),y=convert(CGPoint(x:0,y:1),to:view)
-        var mapping=CGAffineTransform(a:x.x-origin.x,b:x.y-origin.y,c:y.x-origin.x,d:y.y-origin.y,tx:origin.x,ty:origin.y)
-        return UIBezierPath(roundedRect:bounds,cornerRadius:bounds.width*16/52).cgPath.copy(using:&mapping)!
-    }
     override func layoutSubviews(){
         super.layoutSubviews();CATransaction.begin();CATransaction.setDisableActions(true)
         // The rounded square keeps the same footprint and texture connection to the slab.
@@ -131,26 +125,7 @@ private final class JimiWorldInfoPanelView:UIImageView {
         layer.minificationFilter = .trilinear
     }
     required init?(coder:NSCoder){fatalError("init(coder:) has not been implemented")}
-    private func outline(in rect:CGRect)->UIBezierPath {
-        let scale = rect.width/326, r = 30*scale
-        let x = rect.minX,y = rect.minY,w = rect.width,h = rect.height
-        let top = 6*scale,bottom = 11*scale,shoulder = 40*scale
-        let path = UIBezierPath()
-        // Every join has the same tangent on both sides. The bottom is one
-        // continuous rolled silhouette, with no corner ears or folded tabs.
-        path.move(to:CGPoint(x:x,y:y+shoulder))
-        path.addCurve(to:CGPoint(x:x+r,y:y+top),controlPoint1:CGPoint(x:x,y:y+22*scale),controlPoint2:CGPoint(x:x+10*scale,y:y+top))
-        path.addCurve(to:CGPoint(x:x+w/2,y:y),controlPoint1:CGPoint(x:x+75*scale,y:y+top),controlPoint2:CGPoint(x:x+w/2-45*scale,y:y))
-        path.addCurve(to:CGPoint(x:x+w-r,y:y+top),controlPoint1:CGPoint(x:x+w/2+45*scale,y:y),controlPoint2:CGPoint(x:x+w-75*scale,y:y+top))
-        path.addCurve(to:CGPoint(x:x+w,y:y+shoulder),controlPoint1:CGPoint(x:x+w-10*scale,y:y+top),controlPoint2:CGPoint(x:x+w,y:y+22*scale))
-        path.addLine(to:CGPoint(x:x+w,y:y+h-shoulder))
-        path.addCurve(to:CGPoint(x:x+w-r,y:y+h-bottom),controlPoint1:CGPoint(x:x+w,y:y+h-22*scale),controlPoint2:CGPoint(x:x+w-10*scale,y:y+h-bottom))
-        path.addCurve(to:CGPoint(x:x+w/2,y:y+h),controlPoint1:CGPoint(x:x+w-75*scale,y:y+h-bottom),controlPoint2:CGPoint(x:x+w/2+45*scale,y:y+h))
-        path.addCurve(to:CGPoint(x:x+r,y:y+h-bottom),controlPoint1:CGPoint(x:x+w/2-45*scale,y:y+h),controlPoint2:CGPoint(x:x+75*scale,y:y+h-bottom))
-        path.addCurve(to:CGPoint(x:x,y:y+h-shoulder),controlPoint1:CGPoint(x:x+10*scale,y:y+h-bottom),controlPoint2:CGPoint(x:x,y:y+h-22*scale))
-        path.close();return path
-    }
-    var shadowOutline:CGPath {outline(in:bounds).cgPath}
+
 }
 
 /// Static leased artwork. The existing card rotor owns entry/exit and retirement.
@@ -348,6 +323,7 @@ final class JimiNativeWorldCardView: UIView, UIGestureRecognizerDelegate {
     var onReturnImpact:((Double)->Void)?
     private let cameraStage = JimiWorldCameraStage()
     private let carrier = JimiWorldRotorView(), dragShell = JimiWorldRotorView(), effectShell = JimiWorldRotorView(), pinchShell = JimiWorldRotorView(), rotorShell = JimiWorldRotorView()
+    private let castShadow = CAGradientLayer()
     private var rotor: CALayer { rotorShell.layer }
     private let front = UIImageView(), back = UIView()
     private let frontFloat = JimiWorldRotorView(),frontSettle=JimiWorldRotorView(), backFloat = JimiWorldRotorView(),backSettle=JimiWorldRotorView()
@@ -464,7 +440,15 @@ final class JimiNativeWorldCardView: UIView, UIGestureRecognizerDelegate {
         cta.addTarget(self,action:#selector(pressCTA),for:[.touchDown,.touchDragEnter])
         cta.addTarget(self,action:#selector(releaseCTA),for:[.touchUpInside,.touchUpOutside,.touchCancel,.touchDragExit])
         var perspective = CATransform3DIdentity; perspective.m34 = -1/NativeManualCardFlip.perspectiveDistance; cameraStage.layer.sublayerTransform = perspective
-        for face in [front as UIView,back] {face.layer.shadowColor = UIColor(red:165/255,green:124/255,blue:98/255,alpha:1).cgColor;face.layer.shadowOpacity = 0.86;face.layer.shadowRadius = 18;face.layer.shadowOffset = CGSize(width:0,height:14)}
+        let shadowColor = UIColor(red:165/255,green:124/255,blue:98/255,alpha:1)
+        castShadow.name = "native.world.card.cast-shadow"
+        castShadow.type = .radial
+        castShadow.colors = [shadowColor.cgColor,shadowColor.withAlphaComponent(0.63).cgColor,shadowColor.withAlphaComponent(0).cgColor]
+        castShadow.locations = [0,0.42,1]
+        castShadow.startPoint = CGPoint(x:0.5,y:0.5)
+        castShadow.endPoint = CGPoint(x:1,y:1)
+        pinchShell.layer.insertSublayer(castShadow,below:rotor)
+        settleCastShadow(at:0)
         effects = JimiNativeWorldCardEffects(front:front,impact:effectShell,overlay:self,assets:assets,resources:resources,boardID:boardID,rarity:unit.cardRarity,flip:rotor,coachSession:coachSession)
 
     }
@@ -523,8 +507,17 @@ final class JimiNativeWorldCardView: UIView, UIGestureRecognizerDelegate {
         stars.setNeedsLayout();stars.layoutIfNeeded()
         panel.setNeedsLayout();panel.layoutIfNeeded()
         closePaper.setNeedsLayout();closePaper.layoutIfNeeded()
-        // One outer silhouette avoids an internal slab shadow underneath Close.
-        back.layer.shadowPath = panel.shadowOutline.union(closePaper.outline(in:back))
+        CATransaction.begin();CATransaction.setDisableActions(true)
+        // These siblings share a 3D space. Subview order alone lets the
+        // receding face cross the shadow plane during a turn.
+        let shadowDepth = size.width*0.65
+        let projectionCompensation = 1+shadowDepth/NativeManualCardFlip.perspectiveDistance
+        let lowerEdgeOffset = size.height/2 + 19*layoutScale
+        castShadow.zPosition = -shadowDepth
+        castShadow.bounds = CGRect(x:0,y:0,width:size.width*1.19*projectionCompensation,
+                                   height:size.height*0.26*projectionCompensation)
+        castShadow.position = CGPoint(x:size.width/2,y:size.height/2+lowerEdgeOffset*projectionCompensation)
+        CATransaction.commit()
         cta.layer.shadowPath = UIBezierPath(roundedRect:cta.bounds,cornerRadius:32).cgPath
         effects?.layout()
     }
@@ -625,27 +618,9 @@ final class JimiNativeWorldCardView: UIView, UIGestureRecognizerDelegate {
         for target in [closeButton as UIView,closePaper] {
             JimiNativeModalV10.enterClose(target,beginTime:beginTime)
         }
-        // The joined stone tab's shadow follows the same finite sampled pop.
-        guard let group=closePaper.layer.animation(forKey:JimiNativeModalV10.closeEnterKey) as? CAAnimationGroup,
-              let motion=group.animations?.first as? CAKeyframeAnimation,
-              let poses=motion.values as? [NSValue] else{return}
-        let bounds=closePaper.bounds,center=closePaper.center,body=panel.shadowOutline
-        let shadow=CAKeyframeAnimation(keyPath:"shadowPath")
-        shadow.values=poses.map { value -> CGPath in
-            var transform=CATransform3DGetAffineTransform(value.caTransform3DValue)
-            transform.tx += center.x-transform.a*bounds.midX-transform.c*bounds.midY
-            transform.ty += center.y-transform.b*bounds.midX-transform.d*bounds.midY
-            let tab=UIBezierPath(roundedRect:bounds,cornerRadius:bounds.width*16/52).cgPath
-            let outline=CGMutablePath();outline.addPath(body);outline.addPath(tab,transform:transform)
-            return outline
-        }
-        shadow.keyTimes=motion.keyTimes;shadow.duration=group.duration
-        shadow.calculationMode = .linear;shadow.fillMode = .backwards
-        shadow.beginTime=closePaper.layer.convertTime(group.beginTime,to:back.layer)
-        back.layer.add(shadow,forKey:JimiNativeModalV10.closeEnterKey)
     }
     private func retireCloseEnter() {
-        for target in [closeButton as UIView,closePaper,back] {
+        for target in [closeButton as UIView,closePaper] {
             target.layer.removeAnimation(forKey:JimiNativeModalV10.closeEnterKey)
         }
     }
@@ -668,6 +643,49 @@ final class JimiNativeWorldCardView: UIView, UIGestureRecognizerDelegate {
         gameplayPreparation=task;DispatchQueue.main.asyncAfter(deadline:.now()+delay,execute:task)
     }
     private func cancelGameplayPreparation(){gameplayPreparation?.cancel();gameplayPreparation=nil}
+    private func castShadowWidth(at angle:Double) -> Double {
+        0.30 + 0.70*abs(cos(angle))
+    }
+    private func castShadowOpacity(at angle:Double) -> Float {
+        Float(0.23 + 0.47*abs(cos(angle)))
+    }
+    private func settleCastShadow(at angle:Double) {
+        castShadow.removeAnimation(forKey:"card.flip.shadow")
+        castShadow.transform = CATransform3DMakeScale(castShadowWidth(at:angle),1,1)
+        castShadow.opacity = castShadowOpacity(at:angle)
+    }
+    // Keep the soft shadow below the card in the carrier plane. It uses the
+    // rotor's existing clock, narrowing and fading as the face turns edge-on.
+    private func animateCastShadow(with flip:CAKeyframeAnimation,to angle:Double) {
+        guard var angles = flip.values as? [Double] else{return}
+        var times = flip.keyTimes
+        var curves = flip.timingFunctions
+        // The manual flip's first leg is linear. Sample that leg so the
+        // shadow reaches its minimum during the turn, including partial drags.
+        if let originalTimes = times, let originalCurves = curves, angles.count == 4 {
+            let count = 24
+            let fractions = (0..<count).map { Double($0)/Double(count) }
+            let start = angles[0], end = angles[1], endTime = originalTimes[1].doubleValue
+            angles = fractions.map { start+(end-start)*$0 } + angles.dropFirst()
+            times = fractions.map { NSNumber(value:endTime*$0) } + originalTimes.dropFirst()
+            curves = Array(repeating:originalCurves[0],count:count) + originalCurves.dropFirst()
+        }
+        let width = CAKeyframeAnimation(keyPath:"transform.scale.x")
+        width.values = angles.map { castShadowWidth(at:$0) }
+        let opacity = CAKeyframeAnimation(keyPath:"opacity")
+        opacity.values = angles.map { castShadowOpacity(at:$0) }
+        for track in [width,opacity] {
+            track.duration = flip.duration
+            track.keyTimes = times
+            track.timingFunctions = curves
+        }
+        let group = CAAnimationGroup()
+        group.animations = [width,opacity]
+        group.duration = flip.duration
+        group.fillMode = .backwards
+        settleCastShadow(at:angle)
+        castShadow.add(group,forKey:"card.flip.shadow")
+    }
     private func rotate(from:Double,to:Double,duration:Double,flight:Bool = false,onStart:(()->Void)? = nil) {
         let animation = CAKeyframeAnimation(keyPath:"transform.rotation.y")
         animation.values = (0...128).map { index in
@@ -686,7 +704,7 @@ final class JimiNativeWorldCardView: UIView, UIGestureRecognizerDelegate {
         entryFlipReceipt=onStart.map {JimiWorldAnimationStart($0)}
         animation.delegate=entryFlipReceipt
         rotor.add(animation,forKey:"card.flip")
-        CATransaction.begin(); CATransaction.setDisableActions(true); rotor.transform = CATransform3DMakeRotation(to,0,1,0); CATransaction.commit()
+        CATransaction.begin(); CATransaction.setDisableActions(true); rotor.transform = CATransform3DMakeRotation(to,0,1,0); animateCastShadow(with:animation,to:to); CATransaction.commit()
     }
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
         guard active,!disposed,!closing,(!animating || (gestureRecognizer is UIPanGestureRecognizer && manualFlipInFlight)) else {return false}
@@ -1022,7 +1040,7 @@ final class JimiNativeWorldCardView: UIView, UIGestureRecognizerDelegate {
         animateFaceTilt(canonical < 0 ? backTilt : tilt)
         let animation=NativeManualCardFlip.animation(from:from,to:to)
         CATransaction.begin();CATransaction.setCompletionBlock{[weak self] in guard let self,self.flipGeneration == token,!self.disposed,!self.closing else{return};self.rotor.removeAnimation(forKey:"card.flip");self.angle = canonical;CATransaction.begin();CATransaction.setDisableActions(true);self.rotor.transform = CATransform3DMakeRotation(canonical,0,1,0);CATransaction.commit();self.animating = false;self.manualFlipInFlight = false;self.refreshCTAAdmission();self.effects?.present(frontFacing:!self.isBackFacing);if self.active && !self.isBackFacing && !self.didSpeakRarity {self.didSpeakRarity=true;self.onFeedback?("scene-speech:journey-card-"+self.cardRarity)};if !self.isBackFacing {self.settleInfoRevealForReturn()};self.playInfoMotion();self.playSettledInfoBounce()}
-        CATransaction.setDisableActions(true);rotor.transform = CATransform3DMakeRotation(to,0,1,0);rotor.add(animation,forKey:"card.flip");CATransaction.commit()
+        CATransaction.setDisableActions(true);rotor.transform = CATransform3DMakeRotation(to,0,1,0);rotor.add(animation,forKey:"card.flip");animateCastShadow(with:animation,to:to);CATransaction.commit()
     }
     private func animateFaceTilt(_ target:CGFloat) {
         let from = carrier.layer.presentation()?.transform ?? carrier.layer.transform
@@ -1057,7 +1075,7 @@ final class JimiNativeWorldCardView: UIView, UIGestureRecognizerDelegate {
                 setDrag(limit > 0 ? (delta.y < 0 ? -1 : 1)*limit*resisted/(limit+resisted) : 0)
             } else if dragAxis == "horizontal" {
                 let scrub = NativeManualCardFlip.scrub(from:dragStartAngle,translation:delta.x,width:bounds.width)
-                CATransaction.begin();CATransaction.setDisableActions(true);rotor.transform = CATransform3DMakeRotation(scrub,0,1,0);CATransaction.commit();effects?.dragReflection(angle:scrub*180 / .pi)
+                CATransaction.begin();CATransaction.setDisableActions(true);rotor.transform = CATransform3DMakeRotation(scrub,0,1,0);settleCastShadow(at:scrub);CATransaction.commit();effects?.dragReflection(angle:scrub*180 / .pi)
             }
         case .ended,.cancelled:
             let delta = pan.translation(in:self)
@@ -1083,7 +1101,7 @@ final class JimiNativeWorldCardView: UIView, UIGestureRecognizerDelegate {
         flipGeneration += 1;manualFlipInFlight=false;animating=false
         angle=sampled+((angle-sampled)/(2 * .pi)).rounded()*2 * .pi
         CATransaction.begin();CATransaction.setDisableActions(true)
-        rotor.transform=CATransform3DMakeRotation(angle,0,1,0);rotor.removeAnimation(forKey:"card.flip")
+        rotor.transform=CATransform3DMakeRotation(angle,0,1,0);settleCastShadow(at:angle);rotor.removeAnimation(forKey:"card.flip")
         CATransaction.commit();refreshCTAAdmission()
     }
     @objc private func pinched(_ pinch:UIPinchGestureRecognizer) {

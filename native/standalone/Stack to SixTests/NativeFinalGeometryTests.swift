@@ -18,4 +18,40 @@ final class NativeFinalGeometryTests:XCTestCase {
             }}
         }
     }
+
+    func testArcadePhoneLaneCentersTheGridAndOnlyShrinksOnShortScreens() {
+        let artwork = JimiV9Artwork(resourceRoot: NativeTestResources.root)
+        let indicator = NativeRoundIndicator(font: artwork.font(size: 18, weight: "SemiBold"), artwork: artwork)
+        let phones: [(CGSize, CGFloat, CGFloat, Bool)] = [
+            (CGSize(width: 320, height: 568), 20, 0, true),
+            (CGSize(width: 375, height: 667), 20, 0, true),
+            (CGSize(width: 375, height: 812), 50, 34, false),
+            (CGSize(width: 390, height: 844), 47, 34, false),
+            (CGSize(width: 430, height: 932), 59, 34, false)
+        ]
+        for (size, safeTop, safeBottom, needsShrink) in phones {
+            let insets = UIEdgeInsets(top: safeTop, left: 0, bottom: safeBottom, right: 0)
+            let baseline = NativeBoardGeometry(columns: 5, rows: 9, viewport: size, safeInsets: insets)
+            let divider = size.height - NativePreloadBarPresentation.phoneDividerBottom(viewportWidth: size.width)
+            let chrome = NativeGameplayChromePlan.make(viewport: size, safeTop: safeTop)
+            let footer = indicator.restCenter(chrome.roundCenter, viewport: size, arcade: true).y
+                + indicator.paperHeight(viewport: size) / 2
+            let geometry = baseline.fittingArcadePhoneLane(dividerBottom: divider, footerTop: footer)
+            let boardTop = geometry.origin.y + (9 * NativeBoardGeometry.tile + 8 * NativeBoardGeometry.gap) * geometry.scale
+            let footerGap = geometry.origin.y - footer
+            let dividerGap = divider - boardTop
+            XCTAssertGreaterThanOrEqual(footerGap, 12 - 0.001)
+            XCTAssertEqual(footerGap, dividerGap, accuracy: 0.001)
+            if needsShrink {
+                XCTAssertLessThan(geometry.scale, baseline.scale)
+            } else {
+                XCTAssertEqual(geometry.scale, baseline.scale, accuracy: 0.001)
+            }
+            for row in 0..<geometry.rows { for column in 0..<geometry.columns {
+                let hit = geometry.cell(at: geometry.center(row: row, column: column))
+                XCTAssertEqual(hit?.row, row)
+                XCTAssertEqual(hit?.column, column)
+            }}
+        }
+    }
 }

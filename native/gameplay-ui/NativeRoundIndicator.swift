@@ -39,6 +39,10 @@ final class NativeRoundIndicator:SKNode {
         addChild(painted);painted.addChild(lines);painted.addChild(content);content.addChild(paper);content.addChild(label)
     }
     required init?(coder:NSCoder){fatalError("Use preserved source font")}
+    func paperHeight(viewport: CGSize) -> CGFloat {
+        (lineHeight+10) * (NativeTabletLayout.applies(viewport) ? Self.tabletScale : 1)
+    }
+
     /// Preserve the phone's visible bottom gap when the complete pill grows.
     func restCenter(_ base:CGPoint,viewport:CGSize,arcade:Bool)->CGPoint {
         guard arcade,NativeTabletLayout.applies(viewport) else{return base}
@@ -56,7 +60,7 @@ final class NativeRoundIndicator:SKNode {
             copy.addAttribute(.foregroundColor,value:UIColor(red:231/255,green:116/255,blue:73/255,alpha:1),range:NSRange(location:(prefix as NSString).length,length:(text as NSString).length-(prefix as NSString).length))
             label.attributedText=copy
         }
-        let width=label.frame.width+122*scale,height=(lineHeight+10)*scale
+        let width=label.frame.width+122*scale,height=paperHeight(viewport:viewport)
         updatePaper(size:CGSize(width:width,height:height),scale:scale)
         let path=CGMutablePath(),edge=viewport.width/2-23
         if edge>width/2+24*scale {
@@ -94,47 +98,9 @@ final class NativeRoundIndicator:SKNode {
         let format=UIGraphicsImageRendererFormat();format.scale=UIScreen.main.scale;format.opaque=false
         let image=UIGraphicsImageRenderer(bounds:surface.bounds,format:format).image{renderer in
             surface.layer.render(in:renderer.cgContext)
-            renderer.cgContext.saveGState()
-            renderer.cgContext.addPath(surface.outline);renderer.cgContext.clip()
-            drawPaperFolds(in:renderer.cgContext,size:size)
-            renderer.cgContext.restoreGState()
         }
         paper.texture=SKTexture(image:image);paper.texture?.filteringMode = .linear
     }
-    /// Soft tapered light/shade ridges are baked into the one cached paper still.
-    /// Keep the central caption quiet; stronger folds sit near the paper edges.
-    private func drawPaperFolds(in context:CGContext,size:CGSize) {
-        let folds:[(CGPoint,CGPoint,CGFloat)]=[
-            (.init(x:0,y:0.8),.init(x:0.17,y:0.3),1),
-            (.init(x:0.08,y:0.05),.init(x:0.18,y:0.58),0.8),
-            (.init(x:0.16,y:0.9),.init(x:0.32,y:0.15),0.5),
-            (.init(x:0.43,y:0),.init(x:0.49,y:0.4),0.3),
-            (.init(x:0.58,y:0.65),.init(x:0.70,y:1),0.4),
-            (.init(x:0.80,y:0.1),.init(x:0.91,y:0.85),0.8),
-            (.init(x:0.87,y:0.8),.init(x:1,y:0.4),1)
-        ]
-        let space=CGColorSpaceCreateDeviceRGB()
-        let fadeColors=[UIColor(white:1,alpha:0).cgColor,UIColor.white.cgColor,UIColor.white.cgColor,UIColor(white:1,alpha:0).cgColor]
-        guard let fade=CGGradient(colorsSpace:space,colors:fadeColors as CFArray,locations:[0,0.25,0.7,1]) else{return}
-        for (from,to,strength) in folds {
-            let start=CGPoint(x:from.x*size.width,y:from.y*size.height)
-            let dx=(to.x-from.x)*size.width,dy=(to.y-from.y)*size.height
-            let length=hypot(dx,dy),spread=size.height*0.14
-            let colors=[UIColor(white:1,alpha:0).cgColor,
-                UIColor(red:0.57,green:0.39,blue:0.26,alpha:0.14*strength).cgColor,
-                UIColor(white:1,alpha:0.25*strength).cgColor,UIColor(white:1,alpha:0).cgColor]
-            guard let gradient=CGGradient(colorsSpace:space,colors:colors as CFArray,locations:[0,0.43,0.62,1]) else{continue}
-            context.saveGState();context.translateBy(x:start.x,y:start.y);context.rotate(by:atan2(dy,dx))
-            context.clip(to:CGRect(x:0,y:-spread,width:length,height:spread*2))
-            // Isolate the ridge so its feathered ends never erase source paper.
-            context.beginTransparencyLayer(auxiliaryInfo:nil)
-            context.drawLinearGradient(gradient,start:.init(x:0,y:-spread),end:.init(x:0,y:spread),options:[])
-            context.setBlendMode(.destinationIn)
-            context.drawLinearGradient(fade,start:.zero,end:.init(x:length,y:0),options:[.drawsBeforeStartLocation,.drawsAfterEndLocation])
-            context.endTransparencyLayer();context.restoreGState()
-        }
-    }
-
     func primeEntry(){painted.removeAllActions();painted.position.y = -72;painted.alpha=0}
     func enter(animated:Bool) {
         guard !isHidden else{return}

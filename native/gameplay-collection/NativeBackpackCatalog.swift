@@ -6,12 +6,14 @@ import StackToSixNativeState
 struct NativeBackpackCatalog {
     struct Die:Equatable {
         let id:String,title:String,copy:String,board:Int
+        #if canImport(UIKit)
         var artwork:NativeDiceArtwork {
             if id=="barell" {return NativeDiceArtwork(path:"assets/shop/barell/barell.png")}
             let source=NativeDiceArtwork.definition(kind:id,variant:NativeSpecialDiceRegistry.variants[id] == nil ? nil:id)
             if id=="kanta" {return NativeDiceArtwork(path:"assets/shop/kanta/kanta.png",size:source.size,anchor:source.anchor,idleSheet:source.idleSheet)}
             return source
         }
+        #endif
     }
     struct Section {
         let title:String,dice:[Die],unlocked:Set<String>

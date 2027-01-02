@@ -1,3 +1,2664 @@
+## 2027-01-02 · Android and iOS final v1 source checkpoints
+
+The user designated the current Android and iOS builds as the final v1
+source checkpoints. The annotated Git tags are `stack-to-six-android-v1`
+and `stack-to-six-ios-v1` on one commit with the shared Swift gameplay and
+original assets. The earlier `stack-to-six-v1` release remains at its
+existing commit. The iOS Simulator Debug build, Native target audit, and
+Android assembleDebug and lintDebug passed for this source snapshot. Git
+checkpoint validation logs are under `review-archives/final-v1-git` on
+Transformer. Earlier emulator and Simulator evidence is recorded below.
+
+## 2027-01-02 · Android Exit modal and Arcade board departure
+
+The shared Android Exit modal now samples opacity and scale together on the
+iOS 340 ms CTA spring, with the original 180 ms button stagger. The card paints
+at full opacity during entry and the backdrop follows its own fade.
+
+Confirmed Arcade Exit now uses the existing Android cell and chrome departure
+tracks after the modal closes. Dice and ghosts collapse individually, HUD and
+meter/divider leave independently, and the round footer moves down. The route
+waits for the last track before mounting the Arcade hub. The Android painter
+samples settled cell geometry, while the iOS source owns individual SpriteKit
+targets. iOS served as the motion reference.
+
+Android assembleDebug, lintDebug and fast/full deterministic QA passed. The signed
+`Stack-to-Six-Android-Arcade-Exit-Motion-review.apk` was installed in place on
+emulator-5556. Both save files matched across installation and confirmed Exit.
+Before/after recordings show Endurance Round 04 and the Arcade hub return.
+Continue returned to the same round and closing the modal with X returned to
+the board. With animations disabled, Exit also returned to the hub. Deleting
+the temporary animation-scale override left the effective scale at zero in
+this running emulator. Setting its animator duration scale to 1x explicitly
+restored the full 650 ms paper entrance and staggered buttons. The instant
+and animated openings were recorded on the same APK and board.
+Evidence is under `review-archives/arcade-exit-motion` on Transformer.
+Physical acceptance remains open.
+
+## 2027-01-02 · Arcade footer paper on iOS and Android
+
+The shared iOS Arcade round footer now uses its original paper crop at 63%
+opacity with the added diagonal folds removed. Android uses the matching
+centered original paper texture at 63% opacity through its existing rounded
+drawable. The paper is independent of the round caption in both renderers.
+
+Fast and full deterministic QA and the iOS target audit passed. The three
+focused iOS footer tests passed. The iPhone 13 and tablet footer
+renders were exported for comparison. The normal iOS Debug build was installed
+in place and launched on the retained iPhone 13 Simulator with Silent Mode on.
+Both canonical save hashes matched across installation. Android assembleDebug
+and lintDebug passed. The signed review APK was installed in place on the
+retained Android emulator, both save hashes matched across installation, and
+Endurance 04 was opened to verify the footer on the board. The iOS visual
+check used the mounted footer render. Physical acceptance remains open.
+
+The review APK and captures are under `builds` and
+`review-archives/arcade-footer-paper` on Transformer. The temporary iOS build
+was removed and older temporary captures were moved to Transformer with their
+original paths linked to the archive.
+
+## 2027-01-02 · Android Special delivery sizing
+
+Special deliveries in the backpack and Arcade crate now share the board
+artwork’s sizing and anchors. The review found separate delivery and
+settled geometry for Coconut, Bloob, Kite, Wee Bee, Fish, Beach Ball,
+Honey, Cubero and plain Magnet. Delivery keeps the existing flight and
+impact clock. Sprite sheets that were static in flight use their
+resting frame. Coconut uses its held frame on the flight and starts its
+idle phase at the first visible board frame. Its original PNG fallback
+matches the painted bounds and lift of that atlas frame. The existing
+selected artwork owner retains the incoming reward during the flight.
+
+Android assembleDebug, lintDebug and full deterministic QA passed with
+Native bundle sync disabled. The signed
+`Stack-to-Six-Android-Wild-Drop-Size-review.apk` was installed in place
+on emulator-5556. APK hash and both save slots matched across installation.
+The visible app resumed Arcade Endurance Round 04. A seeded Beach Stage
+06 replay reproduced the Coconut jump and verified the fix at the same
+destination. In the sampled comparison crop, the old body width grew
+from 16 to 23 pixels while the updated body stayed at 20 pixels.
+All 22 entries in the shared drop artwork registry were reviewed. A seeded
+Area 55 Stage 07 replay also verified Bloob’s flight-to-board handoff.
+The isolated replays restored their canonical save slots byte-for-byte.
+Evidence is under `review-archives/coconut-drop-size` on Transformer.
+
+## 2027-01-02 · Android Arcade meter carryover
+
+The live Arcade successor now primes its HUD from the outgoing meter’s
+painted width before swapping boards. After the new board’s first-paint
+admission, it adds only the carried gain using iOS’s 1.15-second
+smoothstep. A carried Wild delivery waits for that fill to settle. The
+bridge projects whether the existing pending-round receipt carries a meter.
+Endurance and Slow Burn retain that receipt, and One Lucky Drop keeps its
+round reset. The change uses the current save format and leaves the iOS
+implementation as the comparison reference.
+
+Android assembleDebug, lintDebug and full deterministic QA passed. The
+signed `Stack-to-Six-Android-Arcade-Meter-Carryover-review.apk` was installed
+in place on emulator-5556 with the exact installed hash and both save
+slots verified across replacement. The visible app resumed Endurance
+Round 03. Seeded Endurance and Slow Burn Round 01 → 02 runs held the
+177 px orange fill across the handoff and then increased toward saved
+targets 0.613 and 0.4865. Baseline Endurance’s measured width fell to 1 px
+during the handoff. The One Lucky Drop replay retained its empty successor
+meter policy. Evidence is under `review-archives/arcade-meter-carryover`
+on Transformer.
+
+## 2027-01-02 · Bloob pickup size on Android and iPhone
+
+Both board renderers retain Bloob’s enlarged artwork through pickup and
+drag, so the shared pickup lift scales the settled face. iOS keeps the
+landing scale blend through release while retaining the existing drag
+anchor. The Android replay measured a held-to-settled width ratio of 0.81
+before and 1.16 after. The mounted iOS test covers the actual SpriteKit
+artwork at pickup, held tick and release, and passed.
+
+Full deterministic QA, the iOS target audit, Android assembleDebug and
+lintDebug, and the normal iOS Debug build passed. Installed
+`Stack-to-Six-Android-Bloob-Pickup-review.apk` on emulator-5556 and the
+normal Native app on the retained iPhone 13 Simulator. Both apps launched
+for review. Save hashes matched across the Android installation and the
+final iOS installation and launch. The earlier iOS hashes changed before
+the focused test began. SpringBoard Silent Mode was on after the final
+iOS launch. Evidence is under `review-archives/bloob-pickup-size` on
+Transformer. Physical iPhone and Android acceptance remain open.
+
+## 2027-01-02 · Android board departure audio and CLANK exit
+
+Arcade CLEARED and confirmed No Moves now share one result-owned departure
+receipt for the original iOS three-layer boardExit cue. It uses the actual
+dice and ghost departure window, retains the catalog’s 100 ms delay and
+50 ms release, and is omitted when animations are disabled. The result
+uses the existing selected-contact preparation and retires it with the
+view. Generic modal whooshes can reuse the existing prepared contact.
+Transient cues whose preparation completes after their requested start now
+dispatch directly from that callback.
+
+Kanta’s moving artwork starts each frame at full opacity, independent of
+the CLANK caption paint, so the piles travel offscreen as on iOS. The
+caption retains its authored exit and the existing audio fade remains
+owned by the Kanta finale. Runtime timing traces measure the Android app’s
+dispatch, before emulator output buffering and physical speaker playback.
+
+The final build passed Android assembleDebug, lintDebug, the audio
+ownership audit and full deterministic QA with Native bundle sync
+disabled. Isolated Arcade replays verified exactly three departure starts
+at 101–103 ms after No Moves and 102–106 ms after CLEARED. The replay's
+summary sax and applause improved from 217–221 ms late to 1 ms late at
+app dispatch. The slider moved from 351 ms late to immediate dispatch on
+the matched reached fixture. Some cold Special and character voices
+remain late, including Kanta's walking and repeat pickup cues. The CLANK
+recording shows opaque piles during exit. The signed
+`Stack-to-Six-Android-Departure-Audio-and-Clank-review.apk` was installed
+in place on emulator-5556 with both save slots verified across replacement.
+Cold launch returned to Arcade Endurance Round 02. Evidence is under
+`review-archives/arcade-no-moves-clank-audio` on Transformer. Physical
+Android speaker timing remains open.
+
+## 2027-01-02 · Android Gas idle float
+
+Gas (Bloob Ball) now applies the iOS 2.844-second float and rotation track
+to the original composited sprite sheet. The board uses the authored
+larger offsets and steady scale. Drag and collection use the original
+source pose. The existing artwork readiness and board clock own repainting
+and lifecycle. The pose probe matched 721 iOS samples with maximum
+component error below 0.000002. Android assembleDebug and lintDebug passed. The
+signed `Stack-to-Six-Android-Gas-Idle-Float-review.apk` was installed on the
+retained Android emulator. Its APK hash and both save slots were verified
+across installation. Cold launch returned to Arcade Endurance. Evidence is
+under `review-archives/gas-idle-float` on Transformer. Arcade frame
+sampling measured 0.19 px of baseline and 15.28 px of updated vertical
+travel at 540 px capture width. Full deterministic QA passed with Native
+bundle sync disabled. Physical Android review remains open.
+
+For the user’s retest, rebooted emulator-5556 and verified both canonical
+save hashes across the reboot. Cold-launched the same app and reopened
+Arcade Endurance. Sounds and Music were enabled, Android reported active
+playback, and the emulator speaker’s media volume was raised from 5 to
+10 of 15.
+
+## 2027-01-02 · Android Special artwork during stacks and Merge 6
+
+Android’s board feedback had stopped the shared clock for visible Special
+artwork. Native iOS lets direct artwork continue through its regular
+handoff and Merge 6 frame pressure. Android now advances visible Special
+artwork on the existing board frame clock during both actions. Honey’s
+chase mode is scoped to the held Honey die, and board focus, terminal,
+visibility and reduced-motion admission still govern the clock.
+
+Beach Ball now paints after its settled neighbors using a stable board paint
+order. Each face keeps its original snapshot index for focus and movement.
+Native's settled Wild depth reference is above ordinary faces.
+
+Android assembleDebug, lintDebug and full deterministic QA passed with Native
+bundle sync disabled. The signed `Stack-to-Six-Android-Live-Specials-and-Ball-review.apk`
+was installed on emulator-5556. The installed APK hash matched and both
+save slots matched across replacement. The cold launch returned to Arcade
+Endurance. Evidence is under `review-archives/special-idle-during-merges`. A seeded
+Endurance replay accepted both the stack and Merge 6 before and after the
+fix. The baseline Wee Bee patch repeated for 12 sampled transitions during
+the stack, while the updated artwork changed through both contact windows.
+Captured Beach Ball frames show its bounce above the overlapping wooden
+die. Physical Android review remains open.
+
+## 2027-01-02 · Android Arcade round clouds on the board
+
+The Round announcement after CLEARED anchors its clouds to the measured
+dice grid, from the first row's upper edge to the last row's lower edge.
+Cloud centers account for the sprite height during entry overshoot and
+exit, keeping the whole cloud below the HUD. The first Arcade entry
+announcement continues to use its full-screen composition.
+
+Android assembleDebug, lintDebug and full deterministic QA passed with
+Native bundle sync disabled. Seeded One Lucky Drop replays
+reached Round 02 with normal motion and with Android animations disabled.
+The normal replay confirms the clouds stay below the HUD. The signed
+`Stack-to-Six-Android-Arcade-Board-Clouds-review.apk` was installed in place
+on emulator-5556. APK hash and both save slots were verified across
+replacement, and a cold launch returned to Arcade Endurance. Captures are
+on Transformer under `review-archives/arcade-cloud-board`. Physical
+Android review remains open.
+
+## 2027-01-02 · Android Magnet, Barrel and TNT finale rendering
+
+Magnet composites the original SWOOP bolt sprites on a transparent layer
+before drawing them over the board. The prior direct Screen blend washed
+out the artwork. All eight sprites in the APK match the iOS NativeAssets
+bytes. Barrel now uses the iOS smoke baseline, phone and tablet scale
+factors, and the authored POOOF viewport and origin. Standard TNT uses
+the corresponding iOS smoke size and vertical offset. Both effects keep
+their existing clocks and original assets.
+
+Android assembleDebug and lintDebug passed. The refill probe passed.
+Full deterministic QA passed with Native bundle sync disabled, including
+4,011 suite tests and 330 Gameplay KING tests. Android fixture frames
+confirmed the SWOOP artwork, the larger Barrel smoke, and TNT’s projected
+smoke. Captures are under `review-archives/magnet-swoop-artwork` on
+Transformer. Archived two Gradle intermediate directories on Transformer to free
+2.6 GiB in Android Tooling. Expanded the retained Capture AVD volume
+from 12 GiB to 20 GiB after it ran out of free space during an install. The final
+signed APK was installed in place on the retained emulator-5556. Its
+installed hash matched the build, both save slots matched across the
+replacement, and normal cold launch opened Arcade Endurance Round 02.
+The live Arcade save advanced after launch with all 18 Journey discoveries
+still present. Physical Android review remains open.
+
+## 2027-01-02 · Android parity pass for all 22 Wild and Special dice
+
+Compared the 4 core dice and 18 Special identities to the Native iOS
+presentation and audio owners in four parallel family lanes. Restored
+missing Balloon, Kite and Bloob finale draw paths and added authored idle,
+contact, particle, staged pull, impact, title and audio details. The
+per-identity changes and open comparisons are in `native/android/PARITY.md`.
+Sound continues to use the original assets. Selected contact audio uses
+bounded board-scoped preparations, with separate ready instances for the
+Magnet family's overlapping main and convergence layers. Coconut's loops
+and Kanta's fade use the existing effects transport.
+
+The Android bridge passed all 22 identities in both drag directions and
+both widths, including phased impacts and cancellation. The Android
+developer fixture produced four sampled frames per die and 480 logged
+audio starts in the all-identity replay. Later targeted runs cover the
+final shipping-review deltas. AssembleDebug, lintDebug, the refill probe,
+and audio runtime admission passed. Full QA passed the 4,011-test suite
+and the 330 Gameplay KING tests. Its production build initially ran out
+of disk space, then passed on retry along with both built bundle audits,
+with Native Web.bundle sync skipped. All 534 packaged sound files matched
+the original iOS NativeAssets bytes. The iOS SDK recorded all 44
+contact routes and passed the two selected audio tests. The broad test
+also exposed four obsolete Kite assertions expecting the prior 324 pt
+hero and prior layering. Restored a missing World test binding required
+to compile the SDK suite, then updated the Kite assertions to the
+current 390 pt hero and caption order. The focused mounted and actual
+merge Kite tests both passed. The dedicated iPhone 13 Simulator
+re-launched the Native app normally after SDK testing and both canonical
+iOS save hashes matched. The iOS gameplay and presentation owners remain
+the reference. Physical visual timing and speaker parity remain open.
+
+The signed `Stack-to-Six-Android-22-Wild-Parity-review.apk` was installed
+in place on emulator-5556. Both canonical save hashes matched before
+install, after install and after a normal cold launch. The visible app
+is on Arcade Endurance Round 01 with the existing 22-die profile. The
+final targeted recording shows the full ZAPED OUT caption and final-pair
+Laser fake-out. Prepared Magnet convergence audio reported 1–6 ms of
+software start lateness for the sample, and the focused Juice layers
+reported 0–3 ms. Those receipts do not measure physical speaker onset.
+
+Discarded inactive generated build intermediates on the Mac and external
+tooling volume while preserving saved profiles, release APKs, recordings
+and source assets. APK, recordings, cue timing logs and paired motion
+probes are under `builds` and `review-archives/special-dice-parity` on
+Transformer.
+
+## 2027-01-02 · Android Arcade No Moves and failure CTAs
+
+The Android terminal view had faded, scaled and translated the gameplay
+layers together during No Moves. After the text clears, failure now uses
+the iOS board-exit structure shared with Journey. The upper HUD exits in
+staggered groups, the bottom Arcade footer drops, and the dice and empty
+cells pop out individually over the stationary paper. The result waits for
+the exit tracks to finish. Play again and Exit center their visible glyphs
+on the raised button faces.
+
+Android assembleDebug, lintDebug and full deterministic QA passed (4,011
+tests and 330 Gameplay KING tests). Installed the signed
+`Stack-to-Six-Android-Arcade-No-Moves-review.apk` in place on emulator-5556
+and verified cold launch and both canonical save slots. A seeded One Lucky
+Drop Round 01 recording shows the independent departures and the settled
+failure CTAs. Restored both retained save slots byte-for-byte after replay.
+The APK and evidence are on Transformer under `builds` and
+`review-archives/arcade-no-moves`. Physical Android, tablet and reduced-motion
+visual acceptance remain open.
+
+## 2027-01-02 · Android emulator Arcade practice profile
+
+Rebooted the visible Pixel emulator, emulator-5556. Both prior save slots
+contained error text in place of a readable profile. Archived their original
+bytes on Transformer and initialized an emulator-only profile with all 18
+Journey dice discoveries admitted to the Arcade pool alongside the four
+base dice. Confirmed 22 / 22 in the Arcade Box and left the emulator on
+the playable Endurance Round 01 board. Screenshots and profile receipts
+are under `review-archives/arcade-unlock-20270102`.
+
+## 2027-01-01 · Android shared Merge 6 refill after Specials
+
+The Android board had two presentation paths that could weaken or bunch
+replacement entries. Board-entry opacity described the original cell
+occupant, and the tutorial focus animator retained its start and target
+arrays by index across board reorders. Ordinary refill deadlines also
+allowed several entries to start on one paint after a long frame. iOS
+gives each freshly opened face full opacity and its own zero-scale bounce,
+with locked openings scheduled 100 ms apart. Android now uses live tile
+opacity after normal board admission, carries tutorial focus poses by tile
+identity, and spaces ordinary refill starts from the previous die's
+rendered start. The existing per-die bounce and Swift transaction paths
+are reused across Specials.
+
+Seeded Arcade Endurance replays on the isolated Android emulator recorded
+Wee Bee followed by three ordinary Merge 6s and Cubero followed by two.
+Sampled frames show each opening pair growing in sequence while the Wild
+presentation can still be active. Android assembleDebug, lintDebug, the
+refill paint probe and full QA passed (4,011 tests and 330 Gameplay KING
+tests). The signed Merge Six Refill review APK is on Transformer under
+`builds`. The current visible emulator has the concurrent TNT/Barrel APK
+with the refill changes included, and both of its canonical save hashes
+matched. Evidence is under `review-archives/merge-six-refill`. iOS was
+compared in source. Physical Android timing remains open.
+
+## 2027-01-01 · Android core TNT and Barrel iOS bonus impacts
+
+Core TNT and Barrel now use the same iOS regular Merge 6 smoke and wood
+shard recipe as Flower at their committed bonus contacts. Core TNT starts
+after the finale's frame-six board return. Barrel starts one second into
+its authored finale and continues across every eligible die. Both schedule
+target slots 200 ms apart and retain the engine's per-die coin, meter and
+replacement receipts. Barrel prepares the existing fourth sample for
+overlapping repeats in the board's bounded SoundPool.
+
+Emulator captures show four TNT hits and twelve Barrel hits, each with a
+coin launch. All logged mini-impact starts had zero scheduled lateness.
+The signed `Stack-to-Six-Android-TNT-Barrel-iOS-Impacts-review.apk` was
+installed in place on emulator-5556. APK checksum, normal cold launch and
+both canonical save files were verified. Android assembleDebug, lintDebug,
+the Wild refill probe and full QA passed (4,011 tests and 330 Gameplay KING
+tests, no Native bundle sync). The first full run exhausted internal disk
+space; the retry passed using temporary storage on Transformer. Evidence is under
+`review-archives/tnt-barrel-ios-impacts` on Transformer. Physical Samsung
+review remains open.
+
+## 2027-01-01 · Android Flower iOS bonus impacts
+
+Flower's normal-motion board blast now returns from the finale's frame-six
+boundary before the bonus sequence. The first hit waits 700 ms after the
+return, followed by three 200 ms slots on the same board clock. Each
+accepted target uses the iOS regular Merge 6 organic smoke and rotating
+selection of three wood-shard patterns. Flower effects paint above the
+canopy and below the existing coin flight layer. Four selected impact
+samples prepare at activation through the existing board-scoped transport.
+
+The matched-seed comparison passed across 48 iOS and Android recipes
+(3,453 shard, puff and count records). The final Android Developer drag
+recording shows four separate effects and coin launches. Hit-audio gaps
+were 183, 207 and 223 ms, with 0 ms reported cue-start lateness. Android
+assembleDebug, lintDebug, the refill probe and full QA passed (4,011 tests
+plus 330 Gameplay KING tests; no Native bundle sync). The signed
+`Stack-to-Six-Android-Flower-iOS-Impacts-review.apk` was installed in place
+on emulator-5556. Installed APK checksum, normal cold launch and both
+canonical saves were verified. Evidence is under
+`review-archives/flower-ios-impacts/delivery` on Transformer. Physical
+Samsung and live iOS visual comparison remain open.
+
+## 2027-01-01 · Android CLEARED residual dice audio
+
+The animated Journey and Arcade CLEARED result now admits the Native iOS
+boardExit cue as its background cell departure begins. The original
+setting up boards, plump and setting up2 layers retain their catalog
+gains, 100 ms delay and 50 ms fade. The last departing cell plus 30 ms
+sets the playback limit. The result view and existing Android effects
+transport retain Settings, focus and disposal ownership. Reduced motion
+skips this animation-bound cue.
+
+Gradle assembleDebug and lintDebug passed. The original audio packaging
+audit and full deterministic QA passed with 4,011 tests and no Native
+bundle sync. Isolated Forest Stage 04 and One Lucky Drop final merges each
+recorded exactly one start for all three layers. The Forest reduced-motion
+fixture recorded no departure layers. The signed Cleared Dice Audio review
+APK installed and cold-launched on the Samsung SM-G780G. Both save-slot
+receipts matched after install and launch. Evidence is under Transformer
+`review-archives/cleared-audio`. Physical speaker mix remains open.
+
+## 2027-01-01 · Flower bonus impact timing audit
+
+The iOS source and the Android Flower schedule both target 700, 900,
+1100 and 1300 ms after activation. In a recorded Android Wild & Special
+Drag run, all four mini-impact sounds and four coin-launch cues fired.
+The coin-launch gaps were 285, 288 and 253 ms. The mini-impact samples
+started 93–135 ms after their scheduled cues. Android schedules each
+following hit from the previous committed hit and caps the elapsed
+step in the tail at 33 ms. The board uses circular flashes beneath
+the Flower overlay. iOS calls its shared Merge 6 smoke and shard
+presentation at each contact. This audit used iOS source and an Android
+emulator capture. Live iOS and Samsung timing were not measured.
+The Android fixture preserved both canonical saves and returned to a
+normal cold launch. Evidence is under
+`review-archives/flower-four-impacts` on Transformer.
+
+## 2027-01-01 · Android Honey Merge 6 contact
+
+The Android magnet-pull renderer had released the donor overlay at contact
+while the pre-merge board still contained the donor. Honey could reappear
+in its original cell until the reserved pulls converged. The board now
+holds the donor cell empty through that interval and paints a regular
+receiver as a six at contact, following the iOS magnet main continuation.
+The shared resolver still owns convergence, commit and refill.
+
+The signed `Stack-to-Six-Android-Honey-Contact-review.apk` was installed on
+emulator-5556. Wild & Special Drag captures show the Honey-to-two contact,
+the six during the swarm, and the empty donor cell throughout the pull.
+The isolated fixture preserved both canonical saves. An earlier navigation
+attempt changed the emulator save hashes before the isolated measurement.
+Normal MainActivity cold launch was verified. Android assembleDebug,
+lintDebug, the Wild refill probe and full QA passed (4,011 tests, plus
+330 Gameplay KING tests; no Native bundle sync). APK and evidence are on
+Transformer under `builds` and `review-archives/honey-contact`.
+Physical Samsung verification remains open.
+
+## 2027-01-01 · Android Forest Continue paper continuity
+
+Forest Stage 04 → 05 had one near-white frame in the original emulator
+recording, with near-white pixels across 99.5% of the sampled viewport.
+The outgoing Stage view fades as a whole before the next Forest cover is
+ready, exposing the Activity window. The Android route host now keeps a
+canonical AppPaperSurface below its mounted and prepared routes, matching
+the persistent underlay in the iOS app controller. The base Android window
+and the fullscreen Developer reward dialog also use the paper base color
+while their views attach. The Android 12+ orange splash and the existing
+route and cover animation clocks remain in use.
+
+Android assembleDebug, lintDebug and full deterministic QA passed with
+4,011 tests and no Native bundle sync. The Stage 04 → 05 replay reached
+Stage 05 with no near-white frames in 456 decoded samples, compared with
+one in 503 baseline samples. The final APK cold launch, Home, Settings,
+Arcade hub and Journey hub recording had no near-white frames in 1,504
+decoded samples. The final signed No White Frames review APK was installed
+in place on the Samsung SM-G780G. Cold launch and matching preinstall,
+postinstall and postlaunch save receipts were verified. Videos and device
+logs are under Transformer `review-archives/forest-continue`. The timing
+was recorded on the emulator, and no Samsung gameplay fixture was run.
+
+## 2027-01-01 · Samsung Forest Continue APK update
+
+Installed the signed `Stack-to-Six-Android-Forest-Continue-review.apk` in
+place over the existing Android app on Samsung SM-G780G. Streamed install
+succeeded, the installed APK SHA-256 matched the review artifact, and
+MainActivity cold-launched successfully. Both canonical save slots matched
+byte for byte before installation, after installation and after launch.
+The package still reports version 0.1.0 (version code 1). Device gameplay
+acceptance remains open. Receipts are under
+`review-archives/forest-continue/samsung/20270101-232820` on Transformer.
+
+## 2027-01-01 · Android Wild and Special board size parity
+
+The Android board renderer applies the iOS artwork multipliers by identity.
+Beach Ball is 90%, Honey and Cubero are 95%, and Fishy and Wee Bee are
+110%. Bloob uses the iOS 144% settled sheet scale. Kite uses 116% on
+Android to match the measured iPhone 17 outline across idle frames.
+Plain Magnet uses 90% on the board, including its shimmer.
+Bloob, Kite and plain Magnet use their base scale on pickup. Coconut
+retains its existing board multiplier and animated lift. These factors
+apply to board artwork, independently of cell geometry and contact rules.
+
+Android assembleDebug and lintDebug passed. Full deterministic QA passed
+with 4,011 tests and no Native bundle sync. The signed review APK
+`Stack-to-Six-Android-Dice-Size-Parity-review.apk` was installed on the active
+Transformer emulator-5556. Wild & Special Drag captures cover the full
+board, Magnet/Bloob/Kite during pickup, and animator scale zero. Both
+canonical save slots retained their original contents or absence. Before,
+after and iPhone 17 captures were compared at matching tile scale. Evidence
+is in `/Volumes/Transformer/Stack To Six Android/review-archives/dice-size-parity`.
+Physical visual acceptance remains open.
+The user then requested an emulator restart. Emulator-5556 completed a cold
+boot, the same signed APK was refreshed in place with a streamed install,
+and the Android MainActivity was verified in the foreground. On user request,
+the same signed APK was then installed in place on the USB-connected Samsung
+SM-G780G. Cold launch and foreground MainActivity were verified. Both
+canonical save slots matched their preinstall receipts after install and launch.
+Delivery logs are under `review-archives/dice-size-parity/samsung` on Transformer.
+
+## 2027-01-01 · Wild & Special Drag screenshot comparison
+
+Captured the actual developer board on the Android emulator and on the
+user-selected iPhone 17 Simulator (iOS 26.5). The iPhone 13 Simulator was
+shut down. The iPhone 17 used the existing Native Debug app from the iPhone 13
+review device. The user opened the developer board and the screenshot was
+taken with simctl. The temporary XCTest capture attempt was interrupted after
+the direct capture and its source was restored byte for byte. The iPhone 17
+normal app was relaunched. The Android emulator used a separate APFS copy of
+the existing AVD and the signed Arcade Cloud Onset review APK.
+
+The board comparison and all 22 identity crops normalize to the board tile
+spacing while retaining the photographed idle pose. Original captures and
+both comparisons are under `/Volumes/Transformer/Stack To Six Android/review-archives/board-size-captures`.
+The Native target audit passed. Gameplay and artwork source stayed unchanged.
+
+## 2027-01-01 · Android Arcade cloud onset
+
+The iOS `NativeArcadeRoundPresentation` clocks clouds from `roundStart`.
+Android `ArcadeRoundCue` now takes its first animation sample when the new
+round digits start. The CLEARED announcement no longer advances cloud time.
+The 45 ms entrance delay and 14 ms cascade remain measured from the new
+round, and cloud wind travel uses elapsed time from that round. The existing
+result commit, board handoff, audio cues and reduced-motion bypass are reused.
+
+Gradle assembleDebug, lintDebug and full deterministic QA passed (4,011 tests,
+no Native bundle sync). The signed Arcade Cloud Onset review APK was installed
+in place on emulator-5554. Sampled One Lucky Drop footage shows a cloud-free
+CLEARED exit and cloud entry during Round 02. The animation-disabled fixture
+also reached Round 02. Each fixture restored both canonical saves byte for byte
+and relaunched the normal app. Review evidence is under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/arcade-cloud-onset`.
+Physical animation acceptance remains open.
+
+## 2027-01-01 · Android Coconut sizing
+
+The animated board Coconut uses the iOS outer scale of 0.95 and sprite scale
+of 1.56, with the 10-unit lift and first frame held during drag. The flying
+Coconuts use the iOS visible width ratio of `166.4 / 128 * 371 / 640` against
+the actual Android board tile side, with the existing per-flight variation.
+Flight bounds, culling padding, timing and audio retain their existing owners.
+
+Android assembleDebug and lintDebug passed. The signed Coconut Size review APK
+was installed over the existing app on emulator-5554. The Developer Wild &
+Special Drag fixture captured the board Coconut and the finale. Both canonical
+saves matched byte for byte after the fixture and normal relaunch. Logs and
+captures are under the Transformer tooling build directory
+`android-parity-round/coconut-size-parity`. Full deterministic QA passed with
+4,011 tests and no Native bundle sync.
+
+## 2027-01-01 · Android audio tails across modal and Arcade handoffs
+
+The Activity owns admitted collection and navigation speech so dismissal of
+a Backpack or Box detail can release the paper without truncating its line.
+Arcade mode-paper previews and studio intro speech keep their local teardown.
+Tutorial narration uses the same finite human playback lane and a bounded
+distinct-scene queue. Optional speech yields to an active lesson. Reward
+reveal and narration survive collect, and one unlock line can wait for the
+interim line to finish. Board effects, counters, result headings and stage-card
+rotor effects keep their mounted scopes.
+
+A confirmed ordinary Arcade clear starts the original victory sax and applause
+together. The automatic next round retains the package through the board
+handoff. Explicit Arcade exit, restart and replacement retire it. Sound
+disable, audio focus loss, Activity background and disposal clear all pending
+and active playback. The original PCM and cue catalog are reused. In-game Wee
+Bee detail speech uses the same gain policy as the fullscreen collection.
+
+The signed Transformer review APK was installed on emulator-5554. In the actual
+Endurance Box, Magnet's selected line finished 1.68 seconds after detail close.
+The One Lucky Drop final fixture reached Round 02 while applause was still
+playing and recorded natural completion of both victory files. The focused
+owner probe passed local preview cancellation, navigation retention, tutorial
+and reward queue policies, explicit Arcade cancellation and foreground hard
+stop. Both canonical saves and settings matched byte for byte after restoring
+the isolated profile and launching the normal app.
+
+Gradle assembly and lint, original audio and tutorial packaging checks, and
+repository QA evidence are under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/audio-tail-parity`.
+Physical mix and playback interruption acceptance remain open. The APK is
+`/Volumes/Transformer/Stack To Six Android/builds/Stack-to-Six-Android-Audio-Tail-review.apk`.
+
+## 2027-01-01 · Android in-game Box scroll arch
+
+The embedded Arcade Box clips its scrolling tiles to the iOS quadratic top
+arch and rounded lower edge. The warm top-edge shadow uses the same center
+fade and increases over the first 12 points of scroll displacement. The mask
+also rejects initial touches in clipped regions. The viewport caches one
+shadow raster per size and uses the existing ScrollView callbacks.
+
+The Android viewport probe passed at phone and tablet widths. It verified
+the two curved edges, shadow fade and reset, and touch admission on both sides
+of the arch. The signed Transformer review APK was installed on emulator-5554.
+Captures of the actual Endurance Round 02 Box show the at-rest and scrolled
+states. The test reopened the existing Continue, then restored both canonical
+saves byte for byte and relaunched the normal app. Gradle assembly, lint and
+full repository QA passed. Physical visual acceptance remains open.
+
+Evidence is under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/box-arch`.
+The APK is
+`/Volumes/Transformer/Stack To Six Android/builds/Stack-to-Six-Android-Box-Arch-review.apk`.
+
+## 2027-01-01 · Android Backpack and Box detail geometry
+
+Backpack and Box detail cards now share visible artwork sizing and a grounded
+shadow renderer in navigation and gameplay. The layout uses the selected iOS
+detail's visible-body height, centered content slot, per-die scale and vertical
+offsets. The Beach Ball reserves its original atlas motion envelope, and tablet
+paper uses the projected phone composition. Each authored floor and footprint
+has a cached warm radial shadow raster. The selected preview clock drives its
+bounded float and shadow response. Kanta uses the selected single-can rendering.
+The detail tap feedback pivots on the artwork above its floor shadow.
+
+The signed Transformer APK was installed in place and launched on
+emulator-5554. The attached Android renderer probe passed all 22 identities at
+320×568, 390×844 and 768×1024 logical sizes. Real navigation showed Honey and
+Juice in Backpack and Honey in Box. The Box detail closed and reopened in both
+normal and reduced motion. Both canonical saves matched byte for byte after the
+review. The emulator is left on the Box Honey detail.
+Transformer assembleDebug and lintDebug, feature-runtime admission and full
+repository QA passed with native bundle sync disabled. Exact live iOS/Android
+motion matching and physical acceptance remain open.
+
+Review captures and logs are under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/collection-detail-parity`.
+The APK is
+`/Volumes/Transformer/Stack To Six Android/builds/Stack-to-Six-Android-Collection-Detail-review.apk`.
+
+## 2027-01-01 · Android Wild, fail cue and World card spacing review
+
+Core TNT now moves the live board dice outward and begins their elastic return at the
+sixth smoke frame. Bonus reservation waits for that return, then four eligible
+targets in the emulator fixture replaced their old faces in sequence. The Android
+presentation takes the archetype and variant from the Swift move reservation, including
+direct terminal merges and normalized legacy identities. TNT impact feedback uses
+the existing first and final impact contacts. The shared engine remains authoritative
+for replacement values, meter receipts, coins and settlement.
+
+NO Moves plays its original prepared wah-wah once at the first glyph, including
+Arcade reached summaries. Reduced motion plays it at the direct handoff. Journey
+normal and reduced-motion probes each traced the original .42 cue with zero
+scheduling lateness and played the Fail sax and Oops voice afterward. The final APK also traced
+one wah-wah at zero scheduling lateness on the Arcade Round 02 reached route.
+Bottle and Honey use their iOS force groups. Flower and Coconut leaves and spark,
+Barrel smoke, and Bloob Ball rise and burst use their iOS contact times and clips.
+
+Flower and Kite fill the readable caption width. Coconut emphasizes the original
+C and L and fades its halo with the authored clock. Robo uses
+the iOS divider inset and trailing gap.
+
+Clean Board uses the iOS 40-point Baloo ExtraBold phone headline and the fitted phone
+composition for tablet scaling. A view probe measured the two-line Done & dusted!
+and the single-line Epic! layouts. Beach and Area 55 resident cards move down
+12 points in authored map coordinates across all Units. Phone captures show the
+earned and interim cards closer to their props in both worlds.
+
+The Android parity checklist lists all 22 identities, their archetypes, captions and
+remaining presentation checks. The Android ARM64 probe passed all 22 identities in
+both drag directions on five and seven columns, distinct TNT bonus face changes
+and Laser suspension. The 22-identity Developer drag capture pass sampled the
+board before contact, during the finale and after settlement, with audio starts
+recorded for every identity. Exact choreography,
+speaker mix and haptics still need matched device review.
+
+The signed APK was installed in place on emulator-5554 and launched normally.
+Both canonical saves and the original Sounds setting matched their pre-review
+bytes. The final APK also replayed core TNT, Bloob Ball, Flower and Kite.
+Transformer assembleDebug and lintDebug, the audio packaging audit, the refill
+paint probe and full repository QA passed. Full QA uses the no-Native-sync build.
+
+Review artifacts and QA are under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/wild-result-world-parity`.
+The review APK on Transformer is
+`/Volumes/Transformer/Stack To Six Android/builds/Stack-to-Six-Android-Wild-Result-World-review.apk`.
+
+## 2027-01-01 · Android full-screen paper lower-edge crop
+
+The full-screen Android paper now uses the iOS proportional projection:
+top aligned, horizontally centered, clipped to the viewport, and fitted
+with at least 24 dp of extra height below it. Home, Journey and Arcade hubs,
+World maps, gameplay, Backpack and Box use that geometry with their existing
+paper assets and opacity. Settings, results and rewards share it through
+the canonical paper surface. Studio intro and themed board transitions
+use the same projection helper. The Home footer keeps its separate arch.
+
+Transformer assembleDebug, lintDebug and full QA with native bundle sync
+disabled passed. Emulator coverage inspected the Settings page of the Home carousel before and after the crop and measured
+both texture densities at six phone, tablet and landscape viewport sizes.
+The signed `Stack-to-Six-Android-Paper-Overscan-review.apk` was installed and
+relaunched on emulator-5554 with both canonical save files byte-identical.
+Evidence is under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/paper-overscan`.
+Physical visual review remains open.
+
+## 2027-01-01 · Android played Journey card return flip audio
+
+The existing World reminder for the last played Journey Unit now starts
+the same three-layer flip cue as the iOS reminder. Both deliberate gameplay
+Exit and result-to-World returns reach that one admission path. The cue is
+admitted by the mounted reminder. Retirement cancels its pending and
+transient layers, and the shared prepared menu flip follows the Activity
+contact policy. A World visit without a visible reminder skips this cue.
+
+Transformer assembleDebug, lintDebug, full QA with native bundle sync
+disabled, and the original audio packaging audit passed. An attached
+emulator probe opened the real Forest World with a Forest 04 return receipt, saw that card
+flip, and traced menu flip, flip and flip soft exactly once each. Repeating
+World entry completion produced no duplicate. Opening the World with no
+played Unit produced no flip cues. The signed
+`Stack-to-Six-Android-Played-Card-Flip-review.apk` was installed and relaunched
+on emulator-5554. Both canonical saves matched byte-for-byte. Evidence is
+under `/Volumes/Stack To Six Android Tooling/build/android-parity-round/played-card-flip`.
+Physical speaker mix and contact timing remain open.
+
+## 2027-01-01 · Android trophy history audio and reward card balance
+
+The board trophy uses the original Poping and Wood Click. History entry from
+the board or the stage card starts the prepared menu-flip whoosh at the
+existing entrance receipt. The existing speech selection, iOS gains and
+Sounds gate apply. The previous board trace showed the whoosh starting 71 ms
+after its scheduled time. An attached emulator probe recorded both tap
+layers and the whoosh starting with 0 ms scheduling lateness, followed by
+one original High Score recording.
+
+The reward flow now draws the interim cover at 1.06 scale during entry,
+settled idle and reduced motion. The unlocked card uses 1.10 scale instead of
+1.17 through reveal and collection. Both faces sit 12 dp higher so they share
+a closer footprint and leave room for the collect prompt. Attached renders
+of Honey Splat at 390 dp and 768 dp confirmed the settled scales and title
+and coach clearance.
+
+Transformer assembleDebug, lintDebug, full QA with native bundle sync
+disabled, and the original audio packaging audit passed. The signed
+`Stack-to-Six-Android-Reward-Balance-Trophy-review.apk` was installed and
+relaunched on emulator-5554. Both canonical save files matched byte-for-byte.
+Evidence is under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/reward-balance-trophy`.
+Physical speaker mix and visual acceptance remain open.
+
+## 2027-01-01 · Android Honey detail and Merge 6
+
+The in-board Honey detail now uses the original seven bee poses around the
+pot. The Box and Backpack detail renderers share the reversing orbit and
+directional artwork. The idle orbit uses deterministic midpoint profiles
+from the iOS ranges. Disabled Android animations show a still frame with
+bees. The in-board detail pauses its clock with window focus and releases
+its artwork on detach.
+
+The Honey swarm starts at donor contact while its selected dice are still
+in flight. The pull uses the iOS scale hold and shrink, and its existing
+convergence still decides when refills can begin. The swarm uses the
+original high-density sprites and the iOS portrait-tablet projection.
+
+Transformer assembleDebug and lintDebug, the focused Wild refill probe and
+full repository QA passed. The full QA run includes Gameplay KING
+(330 tests), the main suite (4,011 tests), and the build with Native bundle
+sync disabled. The matched-seed source comparison checked 3,470 visible
+iOS/Android swarm samples over phone and tablet viewports. On emulator-5554
+the Developer Wild & Special Drag recording shows Honey at contact, in
+flight, and after the overlay clears and dice settle. The regular Forest
+04 Backpack detail showed moving bees, and a still frame showed bees with
+Android animations disabled. The separate Arcade Box detail was also
+checked at two times. An older synthetic Arcade Continue fixture failed
+board admission during setup. Physical phone and tablet validation remains
+open.
+
+The signed Transformer build
+`Stack-to-Six-Android-Honey-Parity-review.apk` was installed over the existing
+emulator app and launched. The temporary Arcade fixture was restored before
+the normal Forest and Box review. The emulator was left with Honey detail
+open and the animator duration scale set to 1 for review. Evidence is under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/honey-parity`.
+
+## 2027-01-01 · Android Clean Board result headline line height
+
+The Android Clean Board headline now draws with the iOS 40-point baseline
+spacing. It reserves a 40-point line box for each line in the measured
+Android text layout and centers the ink over those boxes. The measured
+headline height positions the existing score and actions.
+
+Transformer assembleDebug, lintDebug and full QA with native bundle sync
+disabled passed. On emulator-5554, an isolated render of the actual result view confirmed two lines and a 40-point baseline
+advance for Done & dusted! at 390dp and 768dp widths. Epic! remained one line.
+The signed `Stack-to-Six-Android-Result-Title-review.apk` was installed and
+relaunched on emulator-5554 with both canonical save files byte-identical.
+Before/after renders and measured layout are under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/result-title-leading`.
+Physical Android review remains open.
+
+## 2027-01-01 · Android modal close cue coverage
+
+Journey stage cards now admit the original Back click through the prepared
+Activity audio path so its tail survives card retirement, including with
+system animations disabled. The stage card retains its authored turn layers.
+Full-screen Backpack and Box use the same Back click and exit whoosh as
+their in-board counterparts and nested details. The Exit confirmation X
+uses that shared pair, and the Developer reward preview Close also admits it.
+The Sounds preference and Activity audio focus gate the existing source.
+
+Transformer `assembleDebug` and `lintDebug`, all deterministic repository QA
+with native bundle sync disabled, and the packaged audio byte audit passed.
+The signed `Stack-to-Six-Android-All-Modal-Close-review.apk` was installed and
+launched on emulator-5554. Traces show exactly one Back click on each
+observed close for the stage card with animations on and off, stage history,
+Arcade mode, full-screen and in-board Box, dice details, Settings Story and
+Privacy. The tested modal exits also started one whoosh. The final in-game
+Exit, Developer Close and Sounds OFF playback checks were interrupted by
+overlapping emulator use. This run did not establish final save identity or
+leave its APK as the emulator's latest install. Playback evidence is under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/all-modal-close`.
+Physical touch-to-audio and speaker acceptance remain open.
+
+## 2027-01-01 · Android Wild and Special Merge 6 neon captions
+
+Android previously painted a single 7-unit shadow behind each white letter.
+The shared Wild/Special finale now stacks the four halo radii and opacities
+from iOS `NativeSplashGlyphField`. BALOONEY keeps its pink, blue, green and
+orange letter groups. BLOOB and GASSS use the authored cyan ramp. Kanta,
+Flower and Coconut use their paired halo colors. The existing artwork
+decoder prepares only the selected caption and ties its bitmaps to that
+finale's cancellation and retirement. The existing letter clock samples
+both the halo and the crisp face.
+
+Transformer `assembleDebug` and `lintDebug` passed. Full repository QA passed
+with native bundle sync disabled, including Gameplay KING and Special-dice
+admission. Emulator before/after captures cover Balloon, base Star, base
+Juice, Bloob and Flower. A Balloon recording shows entry, the full caption,
+exit and the cleared overlay. The signed
+`Stack-to-Six-Android-Neon-Captions-review.apk` was installed and relaunched
+on emulator-5554. Both canonical Journey save hashes matched before and
+after. Evidence is under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/neon-captions`.
+Physical Android phone and tablet visual acceptance remains open.
+
+## 2027-01-01 · Android result, history, reward and TNT launch audio
+
+Stage-card and board HUD history now select a nonrepeating line from the
+original three High Score and three Best Combo recordings at visible entry.
+Clean and Fail results select the original spoken line from the visible
+headline with the corresponding iOS gain. Fail also adds one original Nala
+cue to the sax. Beach reward playback now has the original opening crumble
+and puff, two reveal layers at the accepted tap, and the incoming card poof
+at first artwork paint. The first active TNT coin in a batch owns its launch
+cue at gain 0.12. Accepted trophy arrivals continue to own their own bling.
+
+Transformer assembleDebug and lintDebug, full deterministic repository QA,
+final audio runtime audit and byte-exact packaging passed. Packaging verifies
+531 original clips, 259 cue groups, 45 recorded speech pools and four PCM
+soundtrack segments. Emulator fixtures confirmed both history screens from
+Stage and HUD, Clean Board title and score, Fail title and Nala, and the
+Beach 01 reward contacts. The Barrel fixture played four TNT launch cues
+before four trophy arrivals. With Sounds OFF both cues stayed silent and
+the score still updated. The fixture saves and Sounds preference were
+restored byte-for-byte before normal relaunch. The review APK is
+`Stack-to-Six-Android-Missing-Board-Audio-review.apk` on Transformer, installed
+over emulator-5554. Evidence is under
+`/Volumes/Stack to Six Android Tooling/build/android-parity-round/missing-board-audio`.
+Physical mix and the remaining Special and reward speech sequence audit are
+open in the Android audio checklist.
+
+## 2027-01-01 · Android ordinary board tone and contact mix
+
+iOS accelerates the wooden stack hit and the primary and crash layers in
+Merge 6 without raising their pitch. Android SoundPool previously raised the
+pitch on those three layers. The board now prepares three pitch-preserving
+MediaPlayers at the authored rates and retains SoundPool for the unity-rate
+layers. A repeated ordinary cue replaces its matching playback voice as on
+iOS. The Bee foundation shares the corrected transport at its authored gain.
+Ordinary contact gains match the iOS catalog with or without the Android
+emulator review marker. The marker was set aside on emulator-5554 for
+an authored-mix review with the player's Sounds and Music preferences.
+
+Transformer assembleDebug and lintDebug, full repository QA, and original
+audio packaging passed. Emulator fixtures exercised ordinary stack, repeat
+stack, Merge 6 and the Bee foundation in Arcade, plus stack and Merge 6 in
+Forest 02. The signed `Stack-to-Six-Android-Board-Mix-review.apk` was installed
+and cold-launched on emulator-5554 with both canonical saves preserved.
+Audio traces and build evidence are under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/board-mix-parity`.
+Physical speaker timbre, relative loudness and touch-to-audio latency remain
+open for side-by-side acceptance.
+
+## 2027-01-01 · Android modal CTA bounce and close audio
+
+Arcade Play and Continue, Journey Stage actions, board exit confirmation,
+result actions and tutorial modal CTAs share the iOS touch-down squash and
+stretch in addition to the existing press and route poses. The shared modal
+close path starts the original Back cue and preloaded flip whoosh when X is
+accepted. Stage cards retain their dedicated prepared close layers.
+
+Android assembleDebug, lintDebug and full deterministic repository QA passed.
+The emulator recording shows the additional bounce on One Lucky Drop Continue
+and the board opened normally. On Arcade Endurance, the in-game Box and Exit
+confirmation, the audio trace reports zero scheduling lateness for both
+cues, with one to two milliseconds between playback calls. Both canonical
+saves were restored byte-for-byte, the original animator setting was restored,
+and the signed APK was left running on emulator-5554. The Transformer review
+APK is `Stack-to-Six-Android-Modal-Contact-review.apk`. Evidence is under
+`/Volumes/Stack to Six Android Tooling/build/android-parity-round/modal-contact`.
+Physical touch and audio acceptance remains open.
+
+## 2027-01-01 · Android Journey Stage CTA contact bounce
+
+Play and Continue use the iOS Stage-card press and rebound on the existing
+button face and live text. Press compresses to 84 percent and moves down
+4 dp over 120 ms. Release springs from the painted pose over 260 ms, with a
+minimum visible pose for a tap within a single frame. Contact paints inside
+the button's existing hit box and continues while the card starts its normal
+gameplay exit. Suspension and retirement reset it. Reduced Motion bypasses it.
+
+Android assembleDebug, lintDebug and full repository QA passed. On emulator-5554, the Forest
+Stage 02 Continue face measured about 270 px at rest, 232 px held and 273 px
+during release in the 540 px recording. The baseline held at its resting
+width. A held press and quick tap both opened the board. The review APK
+was installed and relaunched with both canonical saves restored byte-for-byte. The signed Transformer review APK is
+`Stack-to-Six-Android-Stage-CTA-Bounce-review.apk`. Evidence is in
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/stage-cta-contact`.
+Physical touch and motion acceptance remains open.
+
+## 2027-01-01 · Android CLEARED, Clean Board and studio intro audio
+
+CLEARED plays the original round-won voice and thumb whoosh on the thumb's
+entry, with the original dog layer for a paw. Clean Board plays the original
+final-score cue at the final counter bounce. The original counting layers
+match the base and bonus windows at 1.25x before that contact.
+
+Journey no longer permanently mutes its soundtrack on result entry. The
+actual result sax playback ducks the current deck. Its completion or
+retirement releases the same deck to the iOS recovery level. A route epoch
+rejects stale releases. Music stays independent of Sounds.
+
+The studio intro schedules the original wood, crate, smoke and airy contacts
+at the iOS fall, landing, swing and exit points on the existing plaque
+timeline. Suspension retires pending sounds, and resume schedules only future
+contacts. Original source bytes remain in the signed review APK
+`Stack-to-Six-Android-Result-and-Studio-Audio-review.apk`, installed and
+cold-launched on emulator-5554.
+
+Android assembleDebug, lintDebug, full repository QA and exact audio
+packaging passed. Forest 02 replay emitted one CLEARED voice and one
+final-score cue, with the soundtrack ducking and recovering on the sax
+playback receipt. A cold start emitted the original fall, landing, seven
+swings and exit contacts. Canonical saves were restored byte-for-byte.
+Music was enabled on the review emulator at the user's request.
+Evidence is in
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/result-intro-audio`.
+Physical speaker acceptance remains open.
+
+## 2027-01-01 · Android trophy coin arrival bling
+
+The Android trophy plays the original iOS `hud coin.wav` when Swift
+accepts the coin arrival and the HUD credits its points. The existing
+flight carries its authored width fraction before trophy shrink and uses
+the iOS 0.63–0.75 gain curve. The board SoundPool prepares the sample and
+allows overlapping tails, including a full seven-coin burst alongside
+the ordinary foundation. The cue follows Sounds and board focus.
+
+Android assembleDebug, lintDebug, full repository QA, audio architecture
+and the APK's byte-exact coin sample passed verification. The signed
+`Stack-to-Six-Android-Trophy-Bling-review.apk` is installed on emulator-5554.
+The Wee Bee fixture reached score 136 with exactly one arrival bling in both
+motion settings. Sounds Off reached the same score silently. Both saves
+and the Sounds preference were restored byte-for-byte before the final
+install and launch. Playback logs and checks
+are under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/hud-coin-sound`.
+Physical speaker acceptance remains open.
+
+## 2027-01-01 · Android launch splash with crisp edge
+
+The Android system splash now references the existing adaptive icon so the
+platform draws its circular outline on the retained emulator, replacing
+the feathered export at launch. The orange gradient handoff keeps the same
+time and uses the same masked icon.
+
+The signed `Stack-to-Six-Android-Sharp-Splash-review.apk` built with
+assembleDebug and lintDebug, passed full no-sync QA, and installed over
+emulator-5554. A cold start
+recording shows the defined circular edge on the solid orange frame and
+through the gradient handoff. Both Journey save hashes matched across
+installation and launch. The capture and comparison are in
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/sharp-splash`.
+
+
+## 2027-01-01 · Android ordinary stack and Merge 6 levels
+
+The ordinary SoundPool contacts use byte-identical iOS masters and the
+same authored production gains and rates. The opt-in Ranchu review boost
+was only reaching the MediaPlayer transport. Ordinary stack and Merge 6
+now read the same review setting, with 1.65x and 1.35x impact ceilings.
+Using the full 2.5x review boost would put both modeled sums over 0 dBFS.
+The capped sums peak at approximately -1.43 and -1.37 dBFS and increase
+RMS by 4.35 and 2.61 dB. The Wee Bee foundation retains its original gain.
+
+Android assembleDebug, lintDebug, full repository QA, audio runtime and
+exact packaged audio verification passed. The signed Transformer review APK
+`Stack-to-Six-Android-Stack-Merge-Audio-review.apk` is installed on
+emulator-5554. Seeded ordinary stack, ordinary Merge 6 and Wee Bee Merge 6
+played the expected layers at both canonical and opted-in review levels.
+Both original saves were restored byte-for-byte, and the marker and 1x
+animation setting were restored before relaunch. Measurements,
+playback traces and QA are under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/ordinary-audio-levels`.
+Physical speaker mix acceptance remains open.
+
+## 2027-01-01 · Android board placement sound timing
+
+The original four board placement layers now start on the first update of
+the same animator that samples the first dice poses, like iOS
+`NativeSourceBoardEntryOwner`. They prepare while the board artwork loads
+and use the wave's duration plus its already-authored tail and the 50 ms
+fade. The previous Android cue followed the settled-board input receipt.
+Unused players retire on interruption, and reduced motion skips the cue.
+
+Android assembly, lint, full repository QA, audio runtime and exact
+packaged audio checks passed. The signed
+`Stack-to-Six-Android-Board-Entry-Audio-review.apk` was installed with
+save-preserving replacement on emulator-5554. Endurance Play, One Lucky
+Drop Continue and Forest Stage 01 each started all four layers within 5 ms of the entry animator marker. Reduced-motion
+Endurance emitted no placement layer. The fixture saves matched their
+original bytes after testing. The retained emulator was relaunched with
+Android animator duration scale set to 1x for review.
+Evidence is in
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/board-entry-audio`.
+Physical speaker timing remains open.
+
+## 2027-01-01 · Android Arcade Box previews and board entry
+
+The full-screen Box and gameplay Box use the same iOS crate-cell illustration
+sizes. The base envelope is 120/153 of the holder, with iOS overrides for
+Magnet, TNT, Barrel, Mushroom, Honey, Bloob Pod, Star, Juice, Beach Ball and
+Zapper. Barrel follows its visible alpha bounds. The gameplay Box scrolls
+within a clipped viewport as the catalog grows, preserving readable previews.
+
+Play and Continue from the Arcade Hub show the mode, canonical round and
+animated front and rear clouds before the existing board and HUD entry.
+The announcement uses the shared Arcade cue and authored digit SFX. The
+footer enters with the board. First-play tutorial, reduced motion, restart
+and automatic round advancement retain their existing paths.
+
+Full repository QA and the final Android assembleDebug, lintDebug and signing
+passed. The signed Transformer APK is
+`Stack-to-Six-Android-Arcade-Box-Transition-review.apk`. The isolated Android
+emulator exercised fresh Endurance Play and One Lucky Drop Continue using
+temporary saves, then restored the original files and animation setting.
+The Play capture shows the footer entering with the board. Both Box views
+were exercised with all 22 dice unlocked. The last modal row was fully
+visible at the scroll limit and its Bloob detail opened from one tap. Evidence is in
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/box-preview-review`.
+Physical phone and tablet acceptance remains open.
+
+## 2027-01-01 · Android New Reward alignment, turn edges and preview audio
+
+The Android reveal and Collect use the interim card's vertical anchor.
+Removed the separate 40 dp drop and kept the relative reveal entrance.
+The reward parent permits the yaw projection to paint past the original
+card rectangle. The interim engraving receives one additional display-sized
+prefilter pass before mipmapped drawing. Revealed artwork retains its
+full-resolution source.
+
+The user's two emulator videos showed the Developer New Card dialog.
+Its focused window now participates in the Activity's existing audio
+admission, and the preview starts only after window focus. Background and
+dismissal release that focus. No authored clip or mix setting was edited.
+
+The signed `Stack-to-Six-Android-New-Reward-review.apk` is installed on
+emulator-5554. Captures of both held turns show complete corners. In matching
+preview captures, the interim and revealed artwork bounds had centers at
+1437 and 1438 pixels respectively. The earlier revealed center was 1534.5.
+Playback receipts show the intro, puff, reveal layers and voice starting
+in the dialog. Canonical save hashes matched across the controlled preview.
+An earlier automated pass was interrupted while the emulator changed
+screens and is not the save or rendering acceptance evidence.
+
+Android assembleDebug, lintDebug and signing passed. Full QA passed every
+gate except the built dependency audit, which saw a chunk missing during the
+build. The same audit passed on retry once the chunk was present. The
+captures, alignment composite and logs are under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/reward-render-final`.
+Physical display and audible acceptance remain open.
+
+## 2027-01-01 · Android New Reward card antialiasing
+
+The Android reward renderer now uses antialiased, linearly filtered and
+mipmapped original bitmap art for the cover, revealed front and return face.
+This follows the iOS reward renderer's edge antialiasing and minification
+policy during the live transforms. Reward effect paints request dithering
+and the cover's sparkle rays fade through their visibility threshold.
+
+Android assembleDebug, lintDebug, full no-sync QA and APK signature verification
+passed. The signed `Stack-to-Six-Android-Reward-Antialias-review.apk` was installed
+over emulator-5554. The same renderer was exercised through the Developer
+New Card preview before and after the change. Captures cover the gold
+pattern in several float poses, the Common Wee Bee front, and the turn
+settle. Reveal and collect returned to Developer and both save hashes
+matched across the controlled preview runs. The crop comparison, frame captures
+and five-second float recording are under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/reward-antialias`.
+Physical Android display review remains open.
+
+## 2027-01-01 · Android Box and Backpack first visible die tap
+
+Both the full-screen collection and the in-game paper collection could
+draw unlocked dice before their entrance permitted selection. A visible
+unlocked die now holds one accepted tap through its current entrance and
+opens the matching detail when it settles. A close, focus loss or detach
+clears that selection. The existing detail animation, unread receipt and
+collection return remain owned by the original presentation.
+
+On emulator-5554 the previous build required a second Cubero tap. With the
+signed `Stack-to-Six-Android-Collection-First-Tap-review.apk`, one Cubero
+tap during the visible Box cascade opened its detail. A seeded One Lucky Drop
+board also opened Cubero from one tap during the in-game Box entry. Both
+canonical saves were restored and verified byte-for-byte, and the review
+build was relaunched on the retained emulator. Before and after captures are in
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/collection-first-tap`.
+Android assembly, lint, signature, original audio packaging, Gameplay KING,
+and all other full QA gates passed. The full Jest gate had a macOS temporary
+disk ENOSPC for one suite. The other 529 suites passed and the affected
+four-test audio audit passed when rerun with temporary files on Transformer.
+
+## 2027-01-01 · Android launcher shortcut outline
+
+Pixel Launcher exposed Stack to Six in the dock as a predicted app and drew
+a peach outline. The app drawer showed the regular icon without the outline.
+Dragging the regular app into the same dock slot replaced the prediction.
+The retained emulator screenshot confirms the dock icon has no outline. Its
+round shape follows the Pixel Launcher mask. Captures are under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/launcher-icon-review`.
+
+## 2027-01-01 · Android audio parity audit and HUD contacts
+
+Accepted gameplay HUD taps now use the iOS sources: Back/Close on X and
+Poping plus Wood Click on trophy, combo and Backpack or Box. Three prepared
+contact players remove the decode wait for those short cues. The sheet
+presentation and dismissal own their existing independent sounds. Stage
+speech filters incomplete-stage lines when all three stars are earned and
+uses the iOS 60% hint draw at one star and per-line gain rules.
+
+The reduced-motion Wee Bee test reproduced a partial merge mix. BEE and
+brushing were dropped when their fresh decode exceeded 350 ms, and reduced
+motion bypassed the presentation callback that normally owns happy bee.
+Android now prepares the four Bee clips and two poofs when the board admits
+Wee Bee. The selected merge uses the existing loaded four-layer board
+foundation at the iOS 65% gain. The normal finale fires happy bee at 1.6 s. The no-presentation
+branch schedules it from the committed merge. Board retirement and
+Sounds/focus loss own cleanup.
+
+The audit also wired Laser preparation and beam cues, captured a single
+TNT impact shuffle for each merge, corrected BLOOB splat delay, restored
+Kanta exit variation selection and added the Journey World bed fade and
+Area 55 aggregate ship voice. These paths still need matched device
+playback checks. The action checklist and APK inventory explicitly track
+the remaining coverage.
+
+The signed `Stack-to-Six-Android-Audio-Parity-review.apk` passed Android
+assemble/lint, full repository QA, native identity and an exact original
+audio-byte audit. The isolated One Lucky Drop fixture committed Wee Bee
+merge six at score 136 in both motion settings. Both emitted all ten
+expected clip starts at the authored gains. Journey and Arcade X, trophy,
+combo and Backpack or Box contact and sheet layers were traced. Arcade
+mode-card X, Back, backdrop and vertical drag each produced Back and the
+menu-flip swoosh in the review. The native iOS Endurance close and Android
+interaction outputs were recorded. The isolated Journey save files were
+restored and matched their original hashes. Full interaction parity and
+physical speaker acceptance are still open.
+
+Evidence:
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/audio-parity-audit`.
+
+## 2027-01-01 · Mac-only emulator audio review
+
+Android media volume was confirmed at 15/15 with Sounds and Music enabled.
+The local debug Ranchu install opts into the shared player factory's 2.5×
+gain through its app-private marker. Unity caps the final player gain.
+AudioFlinger confirmed menu playback gain rose from −9.8 dB to −1.8 dB.
+Build, lint, signature verification, full no-sync QA and save hash checks
+passed. The review APK is `Stack-to-Six-Android-Mac-Audio-Review.apk`.
+The user confirmed hearing the macOS test ping and subsequently reported
+hearing the emulator. On the active Native iPhone 13 Simulator the
+mute control was turned off and SpringBoard displayed Silent Mode Off.
+
+## 2027-01-01 · Android settled trophy after Wild merge-six
+
+Android recorded the last coin directly over the trophy and then stopped
+invalidating the hardware display list. A seeded nonterminal One Lucky Drop
+Wee Bee merge reproduced the retained coin on two idle captures while the
+score was already 136. The iOS release removes the sprite at arrival before
+delivering the score receipt. Android now omits completed coins from that
+same arrival frame and invalidates when pending receipts are withdrawn,
+including removal of the final flight. Reduced Motion delivers arrival after
+a clean frame. The existing receipt timing, points, flight assets and HUD
+feedback are preserved.
+
+Android assembleDebug, lintDebug, feature runtime admission, Gameplay KING
+and full no-sync QA passed. The signed
+`Stack-to-Six-Android-HUD-Coin-Arrival-review.apk` is installed and
+running on emulator-5554. In the same Wee Bee fixture, normal motion and
+Reduce Motion both stayed in Round 01 at score 136. Two idle captures per
+run match the original trophy pixels in both fixed runs. The previous
+build differed by 3,739 pixels in that region. Both canonical save files
+were restored and verified byte-for-byte. The comparison and captured HUD
+frames are in
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/coin-idle-fix`.
+Physical Android timing remains open.
+
+## 2027-01-01 · Android modal enter and close audio
+
+Arcade Endurance, One Lucky Drop and Slow Burn use the iOS modal enter
+layer and menu-flip swoosh. X, backdrop, drag and Android Back share the
+accepted close path with the original Back click and exit swoosh. Play and
+Continue pair the exit swoosh with their CTA click. The Activity audio
+surface lets a committed exit cue finish if reduced motion removes its view
+immediately. Sounds, audio focus and background cleanup still gate playback.
+
+The same audit wired missing cues for Board Exit, score and combo sheets
+in Arcade and Journey, result dismissal, Settings Story and Privacy, and
+Developer panel close. Journey front-face swipe and reward collection use
+their corresponding iOS exit or return cues. Gameplay Box and Backpack
+and collection die details already used the authored modal layers. The
+top-level collection route keeps the iOS navigation click and speech.
+Tutorial and result entrances use their authored lesson and result cues.
+
+Android assembleDebug, lintDebug, full no-sync QA, APK signature verification
+and original iOS audio-byte verification passed. The signed
+`Stack-to-Six-Android-Modal-Audio-review.apk` was installed and launched on
+emulator-5554. Playback receipts confirm X on all three Arcade modes with
+Reduce Motion, One Lucky Drop X and CTA with standard motion, Android Back
+on One Lucky Drop, Board Exit entry and X, and Settings Story and Privacy
+entry and close. Both canonical save files matched their pre-test bytes at
+the end of testing. Evidence is under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/modal-audio`.
+Physical Android speaker mix and timing remain open.
+
+## 2027-01-01 · Android Home slider tap bounce
+
+Journey, Arcade and Settings use the iOS 400 ms Cartoon Bounce poses. The
+CTA starts the squash and stretch on touch-down inside its press/release
+shell. The hero plays the same bounce on accepted activation. The contact
+motion continues during Home exit and cancels on slide drag or replacement,
+focus loss and detach. Android reduced motion skips the contact animation.
+
+Android assembleDebug, lintDebug, native identity and full repository QA
+passed. The signed `Stack-to-Six-Android-Home-Tap-Bounce-review.apk` was
+installed on emulator-5554 with the matching review signer. Arcade captures
+show the CTA and hero contact moving through the Home exit. Reduced motion
+opened Arcade directly during the same CTA tap. Journey save hashes matched.
+Evidence is in
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/home-tap-bounce`.
+Physical touch and frame pacing: NEEDS PHYSICAL TEST.
+
+## 2027-01-01 · Android Journey card and collection navigation audio
+
+Accepted Journey stage-card taps now play the same `cardTap` plop as iOS,
+before the existing card entry flip or direct Continue. Backpack and Box
+header contacts use the iOS navigation click pair and collection speech.
+Back and collection-header X use the original Back cue. For both collection
+routes and the equivalent in-board sheets, an unlocked die tap plays the
+navigation click pair, the detail presentation plays modal enter and whoosh
+with the recorded line, and the detail X plays Back and whoosh. Tapping the
+detail artwork requests its recorded line again.
+
+Android assembleDebug, lintDebug, full repository QA, and original APK
+audio verification passed. The signed
+`Stack-to-Six-Android-Journey-and-Collection-Audio-review.apk` was installed
+and launched on emulator-5554. The retained emulator opened Forest Stage 01,
+the Wee Bee detail in Backpack, and the Balloon detail in Box. Entry and
+close playback receipts and captures are in
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/journey-card-nav-audio`.
+An early coordinate check briefly opened Beach Stage 11. Both pre-test
+Journey save files were restored and their final hashes match exactly.
+Physical Android speaker mix remains open.
+
+## 2027-01-01 · Android Journey World idle animation
+
+Forest now renders all nine bees with the iOS directional sprites and gate
+layering. Area 55 uses the two iOS idle ship paths, with new flights planned
+against the scrolled viewport. Beach renders eight bubbles with the iOS rear
+and front depth layers. Android consumes the same finite Swift animation plans
+and original artwork. The World idle animator owns playback and stops drawing
+when the route is covered or backgrounded, or when reduced motion is enabled.
+
+Android build and lint, native identity and feature runtime audits, full
+repository QA, and the engine probe passed. The probe covers all three plans,
+selective renewal, continuous Beach tracks, and Area 55 viewport changes. The
+14 original artwork files in the signed APK matched the iOS source bytes.
+The isolated Android phone emulator showed all three effects during map entry
+and scrolling. Area 55 survived a background/foreground round trip. Forest
+produced identical frames with reduced motion enabled. Both Journey save
+hashes matched before installation and after review.
+
+Signed review APK:
+`/Volumes/Transformer/Stack To Six Android/builds/Stack-to-Six-Android-World-Idle-review.apk`.
+Capture and build evidence:
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/world-ambient-parity`.
+Physical Android review: NEEDS PHYSICAL TEST.
+
+## 2027-01-01 · Android Home slider and CTA audio
+
+The Home slider uses the iOS 650 ms cubic ease-out for the track and its
+existing 380 ms footer selection. Swipe starts from the painted track pose at
+gesture recognition and applies the last finger sample before snap. Short
+drags stay on the selected page, and the original outer edge resistance and
+flick thresholds remain. The hero bounce settles with the iOS cubic segment.
+No changes to the CTA art or layouts.
+
+Android CTA activation now resolves to the same Poping and Wood Click layers
+and catalog gains as the Native iOS route owner. Journey Hub world taps use
+that click pair alongside their recorded speech. Accepted Home swipes use the
+iOS slider swoosh. Arcade and Journey Play/Continue as well as result and
+end-run buttons keep the reveal bounce on its visual entry, with the click or
+Back cue on the accepted action. Android default click sounds are disabled on
+these controls.
+
+AssembleDebug, lintDebug, full repository QA, and the Android release audio byte check passed.
+An iPhone 13 and Android emulator swipe were recorded. Android also passed
+the short-swipe and reduced-motion checks. The audio trace confirms both
+click layers and the voice started together on Forest, Beach, and Area 55 contact. The signed
+`Stack-to-Six-Android-Home-Slider-and-CTA-Audio-review.apk` was installed and
+launched on the retained Android emulator. Journey save hashes matched.
+Evidence is in
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/home-slider-audio`.
+Physical mix and frame pacing remain open.
+
+## 2027-01-01 · Mac and Android tooling space recovery
+
+Two obsolete Desktop APK copies were removed after confirming byte-identical
+copies on Transformer. An inactive temporary Xcode build, old Android staging
+outputs, and downloaded tool installers were moved to the three
+`recovered-*` directories in `/Volumes/Transformer/Stack To Six Android/builds`.
+The active Android build directory, installed apps, and simulator/phone saves
+were untouched. Mac free space rose from 1.9 to 5.9 GiB and Android Tooling
+free space from 2.1 to 7.4 GiB. Transformer still holds the CTA review APK and
+other signed review builds.
+
+## 2027-01-01 · Android combo expiry during idle play
+
+The Android Stage projects the same monotonic combo deadline that governs
+the iOS engine check. Android schedules a single HUD wake at that deadline,
+calls the shared `expireCombo(now:)`, and paints the value and icon at zero.
+Ordinary stacks use 3.5 seconds and Special moves use 5 seconds in the
+production configuration. The tutorial pause suppresses the wake. Covering,
+backgrounding, or replacing the board cancels it, and foreground rechecks
+the current deadline.
+
+The signed `Stack-to-Six-Android-Combo-Expiry-review.apk` installed over the
+isolated Android review app with matching canonical save hashes. The earlier
+build held ×2 with no input. The fix showed ×0 after the same idle interval,
+started the next stack at ×1, and cleared an overdue combo on foreground.
+The isolated profile was restored byte-for-byte and the emulator shut down.
+Android assembleDebug and lintDebug, host engine probe, 39 focused Native
+core tests, fast QA, full QA and the iOS target audit passed. Full QA passed
+with temporary space on Transformer after the first run hit ENOSPC. Evidence is
+in `/Volumes/Stack To Six Android Tooling/build/android-parity-round/combo-expiry-parity`.
+Physical Android verification remains open.
+
+## 2027-01-01 · Android CTA edge antialiasing
+
+The shared Android sculpted CTA samples its existing 2× material with linear
+filtering and paints the outline as an antialiased path at the current animated
+transform. Its shimmer follows the same outline without a hard path clip.
+Home Journey, Arcade and Settings, Journey stage Play/Continue, Arcade mode
+actions, the tutorial action and primary results use this shared renderer.
+Bundled Restart, Exit and secondary result faces use filtered, mipmapped
+sampling of the original iOS artwork.
+
+Compared the retained iPhone 13 CTA and Android Settings before and after the
+change, including the pressed scale. The enlarged Android screenshots show
+smoother upper edges in both poses. Android Journey Play and Arcade Continue
+were also captured on the installed build. The signed
+`Stack-to-Six-Android-CTA-Antialias-review.apk` built with assembleDebug and
+lintDebug, passed full repository QA, and was installed over the retained
+Android preview. Both Journey
+save hashes matched. Evidence lives in
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/cta-antialias`.
+Physical Android verification remains open.
+
+## 2027-01-01 · Android Backpack unread badges
+
+Journey Hub and Worlds show the original iOS animated Backpack exclamation
+for any unread discovery. The gameplay HUD follows iOS and shows the alert
+for its current World. Both collection layouts use the original NEW asset.
+The first column places it in the upper-left corner and the other columns
+place it in the upper-right, with the corresponding tilt and 2.4-second
+bounce. Covered, off-screen and detached badges retire idle motion.
+Reduced Motion presents the resting badge.
+
+An unread receipt is consumed when that die's detail is presented. Entering,
+scrolling and closing the collection leave unread dice pending. The gameplay
+bridge writes the receipt into the live Stage envelope and on disk so later
+checkpoints and relaunch preserve it. This Android rule follows the requested
+open-to-clear behavior rather than the iOS visible-visit receipt path.
+
+The signed `Stack-to-Six-Android-Backpack-Badges-review.apk` installed over
+the isolated Android review app with both canonical save hashes unchanged.
+Android assembleDebug and lintDebug, host engine probe, feature admission,
+fast and full QA, and the iOS target audit passed. The probe covered actual
+Wee Bee landings on both board widths and the per-World HUD scope. The signed
+emulator replay checked unread badges after scrolling, reopening, reading Wee
+Bee while Star stayed unread, relaunching, and reading Star. HUD frame samples
+showed the exclamation bouncing. The fixture profile was restored byte-for-byte
+and the isolated emulator was shut down. Logs and captures are in
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/backpack-unread-parity`.
+Physical Android review remains open.
+
+## 2027-01-01 · Android paper modal and navigation speech
+
+Settings Story now uses the shared Android projection of the iOS
+`JimiNativeModalV10` paper entry and exit, including separate card and flip
+poses, the existing portrait fit, and the shared Close reveal. The Android
+collection and Arcade paper paths already use that shared projection.
+Recorded frames compare Story on the retained iPhone 13 and Android emulators.
+
+Accepted Home and World navigation voices now use the retained Activity
+surface and can finish across a route swap. Forest uses all five authored
+voice choices, matching iOS. The Arcade card art requests its own voice on a
+tap, as on iOS, so card entry doesn't replace the island line. Android
+diagnostics confirmed one speech session kept playing from Journey Hub into
+Forest and then retired. The user confirmed the previous CoreAudio restart
+restored audible music on the emulator.
+
+Android assembleDebug, lintDebug, audio runtime and full QA passed. Story
+was captured with normal motion and passed the reduced-motion Close and Back
+check. The signed `Stack-to-Six-Android-Story-and-Speech-review.apk` was installed
+and launched on emulator-5554. Both Journey save hashes matched. Evidence lives
+under `/Volumes/Stack To Six Android Tooling/build/android-parity-round/modal-speech-review`.
+Physical Android verification remains open.
+
+## 2027-01-01 · Android phone HUD and Journey reward card
+
+Phone gameplay places the trophy and combo values below the outer X and
+Backpack controls. The arc follows the iPhone reference geometry independently
+of the viewport-height adjustment for the board and Special meter. The
+trophy has dedicated drawing clearance for contact and coin pulses, and the
+history paper starts hidden until its entrance pose is ready.
+
+New Reward centers the covered card within the space below the caption and
+gives it the iOS three-second float on its existing effects clock. The
+revealed card retains Legendary!/Common and Unlocked [card name], with the
+Tap to collect caption. The Android card uses the iOS horizontal drag
+sensitivity and 28.8-degree limit with a 1050 dp yaw projection. On release
+it settles in 260 ms. Tap or a deliberate vertical swipe collects the
+reward through the existing result flow. Reduced motion keeps the cover static.
+
+Android assembleDebug and lintDebug, feature admission, fast and full QA, and
+the iOS target audit passed. The signed
+`Stack-to-Six-Android-HUD-and-Reward-review.apk` on Transformer installed over
+the isolated emulator app with both Journey save hashes unchanged. The Beach
+01 fixture exercised both HUD history sheets, the Legendary Fresh Juice
+reveal, left/right drag and settle, background/foreground, tap to collect,
+and static reveal plus vertical-swipe collection with animations disabled.
+Both fixture runs committed the board and restored the isolated profile
+byte-for-byte. The isolated emulator was shut down. Evidence is in
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/reward-card-parity`.
+Physical Android review remains open.
+
+## 2027-01-01 · Android Journey tutorial illustrations and Backpack guide
+
+The Open Backpack lesson uses the original tutorial hand to guide the first
+unlocked die, the die detail X and the Backpack X. Each cue starts when the
+paper admits input. Its finite tap animation pauses when focus is lost and
+retires during the paper exchange. With Android animations off the cue stays
+static. The normal Backpack retains its existing touch controls.
+
+Your Combo uses the existing Jimbo and Nala artwork at the top of the paper.
+The current iOS Your Combo source has no character image. Clear the Board
+uses the iOS illustration, viewport width cap and paper-edge overlap, with
+the separate tablet lift from the iOS layout.
+
+Android assembleDebug and lintDebug, repository fast and full QA, and the
+iOS target audit passed. The signed
+`Stack-to-Six-Android-Tutorial-Art-and-Guide-review.apk` was installed on the
+isolated Android review emulator. The replay reached Wee Bee, both X guides,
+Your Combo, and Clear the Board with normal and disabled animations. All
+three static hand targets were visually checked. The isolated emulator was
+shut down after the replay. Evidence and logs are in
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/tutorial-backpack-guide`.
+The build includes concurrent Android audio work present in the checkout.
+The audio route's local selector was renamed to resolve a Java name collision
+with an existing World view binding. Physical Android review remains open.
+
+## 2027-01-01 · Android iOS audio port
+
+Android now packages the original Native iOS effect catalog and active recorded
+scene speech pools. The menu and gameplay scores use the original 48 kHz PCM
+intro and loop frames. The Android Activity owns audio focus and independently
+routes Music and Sounds. Navigation, Journey world ambience and stage covers,
+board contacts and Wild finales, result/reward presentation, Arcade cards,
+collection details, and the studio intro trigger authored audio. Existing
+Forest tutorial speech and ordinary board contact timing remain in place.
+
+Android assembleDebug, lintDebug and full repository QA passed, including
+4,011 tests and the audio ownership audit. APK inspection confirmed 418 byte-identical source clips, 259 cue groups,
+45 speech pools and four exact soundtrack segments. The APK signed with the
+same certificate as the prior Samsung APK installed and launched over the
+retained Android emulator app. Android audio diagnostics confirmed active
+music, separate settings toggles, background suspension and foreground
+recovery. Journey save hashes matched across the settings and lifecycle checks.
+
+The signed `Stack-to-Six-Android-Audio-Test.apk` is on the Mac Desktop and
+Transformer. Physical Samsung delivery, speaker mix, and a cue-by-cue
+iOS/Android timing comparison remain open. The user reported silence on the
+Android emulator while the Android mixer showed active playback. Media volume
+was raised to 12/15 and the retained emulator restarted with CoreAudio. The
+app relaunched with both Journey save hashes unchanged and active playback
+reported again. The user confirmed audible music after the restart. The included catalog also contains
+variants for scenes whose complete presentation is still tracked in
+`native/android/PARITY.md`.
+
+## 2027-01-01 · Android Arcade Hub spacing
+
+On Android phones the One Lucky Drop grass island sits 12 dp lower and the
+Slow Burn armchair island 24 dp lower. The offsets are applied after fitting
+the Arcade rows, keeping the Endurance anchor and artwork dimensions.
+The scroll extent follows the final row. Tablet positions retain their
+existing layout.
+
+Android assembleDebug, lintDebug and full repository QA passed. The signed
+`Stack-to-Six-Android-Arcade-Hub-Spacing-review.apk` installed over the retained
+emulator app. Before-and-after captures were compared with the current
+iPhone simulator. Both moved islands opened their matching cards and returned
+to the Hub. Journey save hashes matched across installation and launch.
+Evidence is in
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/arcade-hub-spacing`.
+Physical Android review remains open.
+
+## 2027-01-01 · Arcade phone grid lane
+
+Ordinary Arcade portrait-phone boards on iOS and Android center the grid
+between the visible HUD divider and the top of the round label. Each edge
+reserves 12pt/dp minimum clearance. The old die size remains the ceiling,
+with proportional shrink only on shorter viewports. Paint, effects and
+hit testing use the same fitted geometry. Journey, Arcade tutorial and
+tablet layout keep their existing placement.
+
+Full QA passed including Gameplay KING. Focused geometry checks exercised
+five iOS and six Android viewport sizes. The Android emulator rendered
+the One Lucky Drop grid at 1080×2400 and 984×1751. Dragging the resized
+grid's last pair opened Round 02 at the shorter size. Captures are under
+the external tooling build's `arcade-board-lane-review` directory.
+
+Android assembleDebug and lintDebug passed. The signed Transformer
+`Stack-to-Six-Android-Arcade-Board-Lane-review.apk` installed and launched
+on the retained emulator. Its installed APK hash and both save hashes
+matched. The separate Android test emulator was shut down.
+
+The focused iOS geometry XCTest passed. The normal Native Debug build was
+installed over the retained iPhone 13 Simulator and launched with Silent
+Mode on. The installed binary and both canonical save hashes matched.
+
+The visual capture follow-up rendered the actual Native gameplay view at
+375×667, 390×844, and 430×932 pt on the retained iPhone 13 Simulator.
+All nine rows and the round label were visible in each capture. Original
+iOS and Android PNGs and a comparison are in `~/Desktop/Stack to Six Arcade Grid QA`.
+The temporary capture test was removed, normal Debug was reinstalled and
+launched with Silent Mode on, and both canonical save hashes matched again.
+
+## 2027-01-01 · Native and Android core Wild board idle
+
+Stock TNT and Magnet now reuse Bottle’s bottom-pivot 7.32-second idle rock
+on the board. The visual carriers move independently of the contact geometry.
+The existing board/registry clocks own suspension and pickup, and the original
+fuse and shimmer effects keep their existing timing. Balloon board artwork is
+four artwork units lower on both platforms.
+
+Full QA passed including Gameplay KING. Android assembleDebug and lintDebug
+passed. The signed `Stack-to-Six-Android-Core-Wild-Idle-review.apk` was installed
+on the retained emulator, and settled frames from Wild & Special Drag record
+TNT, Magnet and Balloon. The iOS target audit and normal Debug build passed.
+The signed normal app was installed over the retained iPhone 13 Simulator and
+launched with Silent Mode on. Both platforms' retained save hashes matched.
+
+The focused iOS test could not complete. The test target initially failed in
+the unrelated JimiNativeWorldTests rotor fixture, and the isolated retry was
+interrupted when local storage ran low. Installing the verified normal build
+from the external tooling volume then succeeded. Board motion was recorded on
+Android; iOS board motion and physical acceptance remain open. Evidence is in
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/core-wild-rock`.
+
+## 2027-01-01 · Android Arcade CLEARED and Round clouds
+
+One rear cloud bank draws continuously beneath CLEARED and the following
+Round number. Both segments sample the existing finite result clock. The
+handoff keeps the painted cloud pose, and the cloud exit finishes before the
+successor board enters. The iOS cloud artwork and five-band palette are
+reused. Arcade score carry, round commit, and reduced-motion admission use
+their existing paths.
+
+Android assembleDebug, lintDebug and full QA passed. An isolated One Lucky
+Drop fixture cleared Round 01, showed moving clouds behind CLEARED and
+Round 02, and entered the successor with its carried score. The video and
+frame strip are under the external tooling build's `arcade-round-clouds-review`
+directory. The isolated fixture files matched after restoration and the
+test emulator was stopped. Physical-device review remains open.
+
+The signed Transformer `Stack-to-Six-Android-Arcade-Round-Clouds-review.apk`
+installed and launched on the retained emulator. Its installed APK hash and
+both canonical Journey save files matched.
+
+
+## 2027-01-01 · Android Kanta board idle
+
+Kanta now uses the iOS 4.79-second idle poses on the Android board. The
+front and rear cans squash and stretch in opposition around their bottom
+anchors. Up to three cyan bubbles rise and fade per visible tile on a
+deterministic schedule. The board's existing frame callback drives the
+animation. Dragging and reduced motion use a static pose.
+
+Android assembleDebug, lintDebug and full repository QA passed. The signed
+`Stack-to-Six-Android-Kanta-Idle-review.apk` was installed with replacement
+on emulator-5554. The Wild & Special Drag fixture capture shows the idle
+in motion and the save hashes matched before and after the check.
+Evidence is in
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/kanta-idle-review`.
+Physical Android review remains open.
+
+## 2027-01-01 · Android icon and splash continuity
+
+The launcher icon is repackaged from the 1,254 px approved orange master
+`game design/output/icon-orange-2026-10-28/stack-to-six-orange-darker-v2.png`.
+The original wooden six and contact shadow remain inside the Android circle.
+The larger source crop puts the padded bottom join below the visible mask.
+The Android 12+ splash uses a separate feathered export of the same master.
+Its edge blends into the solid system orange and the matching center band
+of the animated gradient.
+
+Android assembleDebug, lintDebug and full repository QA passed. The signed
+`Stack-to-Six-Android-Icon-Continuity-review.apk` was installed on emulator-5554.
+The launcher capture and cold-start recording show the updated crop, with the
+old light strip absent. Installation used replacement mode and kept app data.
+The save hashes changed during the review window, and the emulator was later
+observed in an active Endurance round. This run does not establish byte-for-byte
+save preservation. Evidence and the derivative packaging script are in
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/icon-seam`.
+Physical Android review remains open.
+
+## 2027-01-01 · Android Settings paper shadow seam
+
+Sounds, Music and Vibration use a single translucent sample of the original
+paper. Their soft cast shadow is clipped outside the nicked paper outline.
+The previous Android elevation shadow showed through the paper as straight
+bands near the top and bottom. An iPhone 13 Simulator capture of the existing
+iOS Settings showed a continuous fill. The revised Android capture shows the
+three settled rows without the internal bands.
+
+`Stack-to-Six-Android-Settings-Paper-review.apk` is installed on emulator-5554.
+The installed APK hash matched the signed review artifact. Android build
+and lint passed. The full QA run passed its tests and all gates except the
+built startup audit, which could not find a chunk in the shared output.
+That audit passed against a fresh isolated web build. Both Journey save
+hashes matched across install and relaunch. Screens and receipts are in
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/settings-paper-review`.
+Physical visual review remains open.
+
+## 2027-01-01 · Android Settings paper edge
+
+Settings and its Developer surface now share the existing Android result
+paper renderer. It matches NativeAppPaperSurface's original iPhone texture,
+top-aligned aspect fill, warm gradient and tint. The texture extends at least
+24 dp below the viewport, keeping the decorative lower edge off-screen.
+
+Android assembleDebug and lintDebug passed. The signed
+`Stack-to-Six-Android-Settings-Paper-review.apk` was installed over the retained
+app on emulator-5554. Settings captures at 1080×2400 and 390×844 dp show
+the continuous bottom texture. Both Journey save hashes matched. The full QA
+test suite passed. The web build and built startup audit passed on a
+sequential retry after the first build hit a nonempty output directory. Evidence is
+in `/Volumes/Stack To Six Android Tooling/build/android-parity-round/settings-paper-edge`.
+Physical Android review remains open.
+
+## 2027-01-01 · Android emulator motion restored
+
+The emulator's global Animator duration scale was found at 0×, which
+admitted Android's reduced-motion route across the app. It was restored
+to 1×. The installed app was relaunched and the recorded Home swipe shows
+the Journey and Arcade pages sliding through intermediate frames.
+The Journey save hashes matched. The source of the emulator setting change
+was not established. Evidence is under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/animation-scale-recovery`.
+
+## 2027-01-01 · Android Home footer spacing
+
+The left and right Android Home controls move 8dp inward using the accepted
+Native iOS layout. The fixed center, vertical arch, and icon tilts are
+preserved. The Android emulator's before-and-after accessibility bounds
+confirmed +21px, 0px, and -21px at 420dpi with matching vertical bounds.
+
+Android assembleDebug and lintDebug passed. The signed
+`Stack-to-Six-Android-Home-Footer-Spacing-review.apk` is in the Transformer
+builds folder. It installed and launched on the retained emulator, its
+installed APK hash matched, and both Journey save hashes matched across
+installation. Captures are under the external tooling build's
+`home-footer-spacing-review` directory. Phone emulator review was completed.
+
+## 2027-01-01 · Android launch orange and icon gradient
+
+Android 12 and later use an orange background for the system launch splash.
+On an animated cold launch, the same splash view picks up the icon's sampled
+orange gradient and fades over 240 ms into the existing Tap Tap Design intro.
+With animations disabled, the system's solid orange splash is used.
+
+Android assembleDebug, lintDebug and full repository QA passed. The signed
+`Stack-to-Six-Android-Orange-Splash-review.apk` was installed on emulator-5554.
+Cold-launch recordings confirmed the solid system frame and the gradient
+handoff. Both Journey save hashes matched. The emulator's animator setting
+was restored after testing. Captures are in
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/orange-splash`.
+Physical Android review remains open.
+
+## 2027-01-01 · iOS Home footer spacing
+
+The left and right Home footer controls each move 8pt toward the center on
+the Native phone and tablet layouts. The center control stays at the same
+anchor. The original arch sampling preserves the icon heights and tangents.
+The existing fixed-slot regression now checks the tighter spacing on phone
+and tablet across all selected states.
+
+Full QA, the Native target audit, and the normal Debug build passed. Installed
+over the retained iPhone 13 Simulator app (D16ED543-DA05-42BD-909A-074357208A3D) and
+launched normally as PID 80248. The installed dylib and save hashes matched.
+SpringBoard Silent Mode was on. The Home Arcade slide was selected and
+visually checked against the previous layout. Hosted UIKit and physical
+review were not run.
+
+## 2027-01-01 · Android launcher and Google Play graphics
+
+Android now declares the approved wooden-six artwork as its adaptive
+launcher and round icon. The artwork uses a centered 60dp source square
+on the 108dp adaptive canvas so both ears have room inside the round mask.
+The square Google Play icon is derived from the exact selected iOS icon.
+
+`/Volumes/Transformer/Stack To Six Android/Play Store` contains the verified
+512×512 RGBA icon, 1024×500 RGB feature graphic from the selected Forest
+banner, three 1080×1920 Android listing screenshots, English listing copy
+and an asset ZIP. The Forest gameplay still is from the fullscreen review.
+Forest map and gameplay keep the complete native frame on paper margins.
+The listing has not been submitted to Google Play.
+
+Android assembleDebug, lintDebug and full QA passed. The signed
+`Stack-to-Six-Android-Play-Branding-Final-review.apk` is the Android review
+artifact. The emulator's display override and both Journey saves were
+restored after screenshot capture. Launcher evidence is under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/play-branding-review`.
+
+## 2027-01-01 · Android DEV card tools and LAST MERGE
+
+Show Card and Hide Card open 30-stage multi-select pickers and apply the
+canonical Journey progression and announcement rules on confirmation.
+New Card opens the current Stage reward with the Android reward reveal
+and collect owner. LAST MERGE opens the chosen iOS Wild identity against
+a value-5 die through the regular Stage pipeline. It seeds a separate
+temporary profile and removes it when leaving or replacing the preview.
+
+Android assembleDebug, lintDebug, full QA and the focused host engine
+probe passed. The broader Android engine probe stopped at the existing
+Arcade Box schema mismatch after the new developer probe passed. On an
+isolated Android emulator, Show and Hide updated Forest 01, New Card
+revealed and closed, and LAST MERGE cleared, collected its reward and
+returned to Developer. The preview directory was removed and both
+preview actions left the live save unchanged. The isolated emulator
+was stopped. Captures are under the external tooling build's
+`dev-card-tools-review` directory.
+
+The signed Transformer `Stack-to-Six-Android-DEV-Card-Tools-review.apk`
+installed and launched on emulator-5554 with both retained saves matching.
+A concurrent newer Responsive Home APK superseded that installation.
+Its installed hash matched the newer artifact and its DEX and Swift
+runtime contained the DEV card tools. The newer app was left in place.
+Physical review remains open.
+
+## 2027-01-01 · Android responsive Home
+
+All three Home slides share a measured composition between the display
+cutout and footer. The logo and shards lift as a group. Shards project the
+iOS 59-point frames and centers from the actual painted wordmark, with
+the original mirrored lower-right asset and tablet offsets. The hero and CTA
+compress with the available height. A width-based cap limits vertical spread
+on tall displays, and the footer accounts for bottom cutouts.
+
+Android assembleDebug, lintDebug and full repository QA passed, including
+4,011 tests and Gameplay KING. Fast QA passed after the shard adjustment.
+The signed `Stack-to-Six-Android-Responsive-Home-review.apk` on Transformer
+was installed over the existing app on emulator-5554 and launched on Journey
+Home at the original 1080×2400 profile. Both Journey save hashes matched.
+Final captures were inspected at 1080×2400, 720×1280, 720×1960 and 1600×2560,
+and all three tabs switched on Pixel 7. The Pixel 7 window reported its
+136 px top cutout. The extra synthetic-cutout hierarchy check was inconclusive
+because UiAutomator did not reach idle. Captures and logs are in
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/home-responsive`.
+Physical Android review remains open.
+
+## 2027-01-01 · Android immersive fullscreen
+
+Stack to Six now requests transient immersive fullscreen on Android at
+Activity creation, resume, and window focus. Both status and navigation
+bars are hidden. The Android edge swipe can temporarily show them.
+Rendering reaches the cutout area while the gameplay HUD and navigation
+headers keep a cutout-safe top inset. Layout uses stable system insets so
+transient bars do not move the board or navigation.
+
+The signed Transformer review APK is `Stack-to-Six-Android-Fullscreen-review.apk`.
+Android assembleDebug, lintDebug and full QA passed. On emulator-5554, system
+inset reports confirm both bars are hidden at startup, in Forest gameplay,
+and after app resume. An edge swipe temporarily revealed the bars. The
+Forest frame before and after the reveal matched pixel for pixel. The
+retained Journey saves matched after relaunch.
+Physical Android validation remains open. Captures are in
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/immersive-review`.
+
+## 2027-01-01 · Android Kanta finale bottom anchor
+
+The scene in the user screenshot is Kanta's robot and barrel finale, with
+the CLANK caption. Android now projects its robot, can and pile positions
+from the viewport center through the original iOS bottom-edge anchor.
+Portrait tablets use the iOS 390-point scene projection, 0.85 artwork scale
+and 60-point offset. The caption retains its separate viewport placement.
+
+The signed Transformer `Stack-to-Six-Android-Kanta-Anchor-review.apk` was
+installed on emulator-5554. Before and after captures from the developer
+Wild & Special Drag board show the artwork move from the upper field to the
+bottom edge. Both Journey save hashes matched after normal relaunch.
+Android assembleDebug, lintDebug and full QA, including Gameplay KING and
+Special-dice admission, passed. Physical review remains open.
+Captures are in `/Volumes/Stack To Six Android Tooling/build/android-parity-round/kanta-anchor-review`.
+
+## 2027-01-01 · Android Arcade High Score and terminal handoff
+
+The gameplay history paper remains hidden until its measured projection can
+paint the first authored pose. The paper and row tracks start together and
+relayout reapplies the sampled projection. The Slow Burn before recording
+shows a centered flat paper before the flip. The updated recording shows
+the edge-on entry directly and supports close and reopen.
+
+Ordinary Arcade clears show CLEARED with thumb shadow/contact recoil, then
+commit the existing Swift receipt before the staggered Round caption,
+digits and clouds. The outgoing surface retains its upper chrome while the
+replacement board prepares. The successor plays the board and footer entry
+with the upper chrome already settled. Reached runs keep their failed
+terminal receipt and use the shared Clean Board summary with score bonuses,
+CTA and coin confetti tracks. The summary commits on admission through the
+existing Swift owner and reads its record flag. The coins borrow the board's
+artwork and use a visual-only Android fan. The exact iOS collision dynamics,
+authored audio cues and paired physical review remain open.
+
+Android assembleDebug and lintDebug passed. Full QA passed, including
+4,011 tests, Gameplay KING and feature-runtime admission. On the Pixel 7
+emulator, Slow Burn history opened and reopened, One Lucky Drop cleared
+Round 01 and entered Round 02 carrying the score, and the reached-run
+summary committed with no pending next round and exited to Arcade.
+Retained saves matched across fixture restoration and normal launch.
+The signed `Stack-to-Six-Android-Arcade-Cleared-Parity-review.apk` is on
+Transformer. Clips and frame strips are in
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/arcade-cleared-parity`.
+
+## 2027-01-01 · Android Journey World endings
+
+Forest End of Road, Beach Closed, and Area 55 No Trespassing use the
+same original @2x PNG bytes as iOS. The Android World positions each
+decoration from the left-column Stage spacing and iOS World-specific
+offsets. The final Unit owns the ending and its relocated clouds.
+The ending adds no board or input target. The map scroll range is
+calculated from the final Unit artwork and ending.
+
+Android assembleDebug and lintDebug passed. The signed
+`Stack-to-Six-Android-World-Endings-review.apk` is in the Transformer
+builds folder. It installed and launched on the retained emulator, and
+its installed APK hash matched the review file. The before/after
+Journey save snapshots differed during the install window. No save
+file was written or restored on the retained emulator by this task.
+
+Full QA passed, including 4,011 tests and the 330-test Gameplay KING gate.
+All three ending islands were visually verified at the bottom of their Worlds
+on isolated phone and portrait tablet emulator viewports. Captures are under
+the external Android tooling build's `world-endings-review` directory. The
+isolated emulator was shut down. Physical-device review remains open.
+
+## 2027-01-01 · Android Journey stage-card cast shadow
+
+The Android Stage card draws the revised iOS warm cast shadow underneath
+its lower edge before applying the face perspective. It samples the existing
+rotor angle for width and opacity, so the shadow softens and narrows toward
+edge-on while staying behind both faces. The shared Stage card covers Forest,
+Beach and Area 55.
+
+Android assembleDebug and lintDebug passed. The signed
+`Stack-to-Six-Android-Stage-Shadow-review.apk` is in the Transformer builds
+folder. It matched the existing review signing identity, installed over the
+retained Android app and launched. Both canonical saves matched byte-for-byte
+across install and launch.
+
+Full QA passed on retry with temporary files on the external volume.
+Forest Stage 01 was checked on an isolated Pixel 8 emulator in reduced
+motion and normal motion. Captures show both resting faces, the return
+swipe, and the lighter, narrower shadow under the recorded edge-on frame.
+Evidence is in the external Android tooling build's `stage-shadow-review`
+directory. The isolated emulator was shut down. Physical and tablet review
+remain open.
+
+## 2027-01-01 · Android shared orange CTA face density
+
+Home Journey and Arcade, Arcade mode Play, Journey results and the in-board
+Next action now use the same 2× raster density as Journey Stage Play and
+Continue. The drawable filters the prepared face into its layout bounds.
+Stage cards retain off-main preparation and reuse the same raster function.
+The text, hit geometry, animation tracks and shimmer remain owned by the
+individual surfaces.
+
+The signed Transformer review APK is
+`Stack-to-Six-Android-CTA-2x-review.apk`. Android assembleDebug and lintDebug
+passed. All 4,011 tests passed. The web production build gate hit a full disk
+and passed on retry with native sync disabled. The Pixel 7 captures show the
+higher-density Home Journey,
+Home Arcade and Endurance Play faces, including Home navigation and Endurance
+entry, flip and dismissal. The Area 55 result Continue rendered at 2× and
+opened the destination board. A fixture assertion for the stored unlock
+threshold remained open. Both retained saves matched after restoration and
+relaunch. Physical visual acceptance is open. Captures are in
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/cta-2x-review`.
+
+## 2027-01-01 · Native stage-card shadow depth correction
+
+Moved the cast shadow behind the card's full turn in 3D space. Compensated
+for perspective at that depth and widened and strengthened the warm falloff
+beneath the lower edge. The existing angle-based fade still runs during
+scrub and settlement. Updated the stage-card fixture for the depth and
+strength.
+
+Full QA and the Native target and original asset audit passed. The normal Debug build passed
+and was installed over the retained iPhone 13 Simulator
+(D16ED543-DA05-42BD-909A-074357208A3D). Normal launch PID 64334. Installed dylib
+and both save hashes matched. SpringBoard Silent Mode On. Forest Stage 01
+opened, and the info face was observed at rest and partway through a turn.
+Hosted UIKit fixtures and physical acceptance remain open.
+
+## 2027-01-01 · Native Journey stage-card shadow
+
+The Journey stage card uses a soft warm cast shadow beneath the lower edge.
+The shadow sits outside the face rotor and narrows and fades toward edge-on
+during the manual scrub and existing finite flip tracks. The same card owner
+pauses and retires the shadow. Updated the existing stage-card layout and drag
+fixtures for the new shadow behavior.
+
+Native identity/asset audit, fast QA, full QA (4,011 tests and the
+330-test Gameplay KING gate), and the normal Debug build passed.
+Installed over the existing Native app on the retained iPhone 13 Simulator
+(D16ED543-DA05-42BD-909A-074357208A3D) and launched normally as PID 63198.
+The installed debug dylib matches the build. Both save hashes matched across
+installation and launch. SpringBoard reported Silent Mode On. Forest Stage 01
+opened, and both resting faces were observed. The updated hosted UIKit
+fixtures were not run. Physical motion review is open.
+
+## 2027-01-01 · Android Journey Stage Play CTA
+
+The Stage info card starts the Play or Continue reveal at 98% of the
+flight duration minus 100ms, once its sculpted raster is ready. It uses
+the iOS 340ms back-out transform, local sway and two shimmer sweeps per
+10-second cycle. The button uses the iOS height and cream label ramp
+with a 2× off-main face raster. Manual flips, history, dragging, and
+backgrounding suspend local motion. Reduced motion uses a settled face.
+
+The signed Transformer review APK is
+`Stack-to-Six-Android-Journey-Stage-CTA-review.apk`. Android assembleDebug
+and lintDebug passed. Full QA passed, including Gameplay KING. On
+emulator-5554, Forest Stage 03 before/after recordings
+show the new entrance and both shimmer sweeps. The reduced-motion card
+exposes Play immediately when ready. Play transitions into the Forest
+board entry and both Journey saves matched after restoration and relaunch.
+Captures are in
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/stage-cta-review`.
+Paired physical visual acceptance remains open.
+
+## 2027-01-01 · Android Clean Board paper and result glyphs
+
+Journey Clean Board and the reward use the canonical iOS paper asset,
+three-stop gradient, 40% tint, top-anchored aspect fill and 24pt bottom
+extension. Clean Board score, title and bonus fields use full Baloo glyph
+bounds around the existing line-box centers. The bonus number and copy
+animate as one group, and the two outside star poses carry their iOS tilt.
+The Android Home CTA text uses subpixel positioning and the Arcade hero
+uses the original 855×876 artwork.
+
+The signed Transformer review APK is
+`Stack-to-Six-Android-Clean-Board-Home-review.apk`. Android assembleDebug,
+lintDebug and full QA passed. Captures under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/clean-board-paper-review`
+show the isolated Forest final merge through CLEARED, reward collection,
+the complete score and Efficiency count, and Continue to Forest Stage 02.
+Both saves matched across fixture restoration and review launch. Android
+build, lint and full QA passed. The Arcade Home frame shows the
+higher-density art.
+The full result, effects and timing still need paired visual acceptance.
+The reported iOS Home Journey softness during motion remains open.
+
+## 2027-01-01 · Android rapid stack smoke retirement
+
+An accepted immediate pickup of the last ordinary stack retires that
+contact's smoke before the die leaves its cell. Smoke requires a projected
+contact. The drag trail, Merge 6 and Wild effects, hit admission and the
+Swift gameplay transaction retain their existing owners.
+
+The Pixel 7 developer board reproduced a stationary white cloud after
+an ordinary stack was re-grabbed in the previous APK. The same gesture in
+the signed `Stack-to-Six-Android-Rapid-Stack-Smoke-review.apk` retained the
+contact and drag trail while removing the stationary cloud. Before and
+after recordings and the comparison strip are under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/rapid-stack-smoke-review`.
+Both saves matched across the emulator runs and normal launch. Android
+build and lint, Gameplay KING (330 tests), and full QA (4011 tests)
+passed. Physical Android review is open.
+
+## 2027-01-01 · Android Arcade Box layout
+
+Full-screen Box now shares the Backpack's 24dp close artwork and collection
+section geometry. Its Arcade heading and discovered count occupy the original
+100dp section lane, so the first grid row clears the pinned divider. The
+read-only standalone Box projection supplies the count denominator from the
+shared Arcade catalog. The gameplay Box retains its existing projection.
+
+The signed Transformer review APK is `Stack-to-Six-Android-Box-Layout-review.apk`.
+Pixel 7 emulator captures in
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/box-layout-review`
+show the 9 / 22 sample and a fully visible first row. The Box and Backpack
+close artwork crops match pixel-for-pixel. The pre-install checkpoint was
+retained as the previous save when the app flushed a newer Forest 03 board
+revision during refresh. Progression fields matched. The Box and Cubero Story route and Backpack
+from the Hub and all three Worlds passed on the retained emulator, including
+the Box and Backpack heading-gap check. Both test backups were restored
+byte-for-byte and the signed review app launched normally. Android build,
+lint and full QA passed. Physical review remains open.
+
+## 2027-01-01 · Android CLEARED board and chrome departure
+
+CLEARED now samples three independent tracks on the existing result clock.
+The remaining cells use the iOS randomized stagger, pre-compression,
+overshoot, collapse and fade. The upper chrome holds until the residual
+cells settle and the first CLEARED cue has held for one second. Close,
+Backpack, Combo and Score then exit on their authored stagger, while the
+meter and divider have separate retract and rise samples. Journey scenery
+descends with the iOS 440 ms cubic exit. Automatic Arcade advancement
+retains upper chrome and retires the outgoing round footer. The result
+adapter distinguishes an actual clear from an Arcade reached-round loss.
+
+The signed Transformer review APK is `Stack-to-Six-Android-Cleared-Exit-review.apk`.
+The Forest normal-motion recording and contact sheet show residual cells
+retiring before the top HUD and lower scenery. The isolated final merge
+reached the reward and Clean Board. Normal-motion Arcade fixtures passed
+automatic Round 02 advancement and the reached-round loss path. Both
+Journey saves matched the original hashes after fixture restoration and
+normal launch. Android build and lint, feature-runtime, Gameplay KING,
+and full QA passed. The host pose probe exercised 2,000 phone and tablet plans.
+Logs and captures are under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/cleared-exit-review`.
+Paired physical comparison remains open.
+
+## 2027-01-01 · Android Arcade modal material and shared settled idle
+
+Both Arcade modal faces draw the continuous paper and joined Close holder
+in their shared projected plane. The records face uses the lighter center
+paper crop, warm offset shadows, high-density trophy, left-aligned Best
+Combo, right-aligned values and numeric dates. The isolated Endurance
+fixture uses the reference scores 82,584 and 28,595 and a completed-run
+combo record of 48. A prior incomplete fixture showed 0 because it had
+no completed combo entry. Runtime record projection and save policy are
+unchanged.
+
+The Android shared paper pose now drives both Arcade faces, both Journey
+Stage faces, gameplay and Stage histories, Exit confirmation, in-board
+Backpack and Box paper and detail, collection item details, and Settings
+Story and Privacy. Visible sheets own their clocks, park through focus loss and
+retire on exit or detach. Reduced Motion bypasses idle admission. Arcade
+adds the settled paper and Play bounces on its existing card clock.
+
+Signed review APK: `Stack-to-Six-Android-Modal-Idle-review.apk` in the
+Transformer workspace builds folder. Pixel 7 emulator captures and
+validation logs live under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/arcade-visual-review`.
+Five Endurance records frames show the Close glyph moving about 11 pixels
+vertically at rest. Verified flip, background and resume, reverse flip
+and X. Endurance, One Lucky Drop and Slow Burn passed card, board,
+foreground resume and return smoke checks. Build, lint, feature-runtime
+and full repository QA passed. The signed update was installed over the
+retained emulator app and launched normally. The temporary Endurance
+fixture was restored and both save hashes match the pre-test hashes.
+The other modal idle poses still need paired device review.
+
+## 2027-01-01 · Forest Stage 3 Android review build
+
+Forest World now samples the Backpack float and the earned stump-star bounce
+from its existing idle clock. Forest phone cards and locked labels sit 8
+projected points lower. The Forest phone board reserves additional space
+above lower scenery within the usable viewport. The authored bag-drop cue
+and recoil start at delivery contact. Flower activation starts the TNT
+recoil at the accepted activation boundary. Impact refills use elapsed
+paint time after their first visible frame and exclude paused time. Star
+particles blend within their own field. The HUD stays visible but disabled
+through the terminal departure and the reward uses the iOS perspective
+distance.
+
+Android assembleDebug, lintDebug, the refill probe, five geometry cases,
+Gameplay KING (330 tests), and full QA (530 suites, 4011 tests, audio gate
+passed, web build with native sync skipped) passed. Signed APK
+`Stack-to-Six-Android-Forest-Stage-3-review.apk` is in the Transformer
+workspace's builds folder. Installed in place and launched on
+emulator-5554. Both Journey save hashes matched before delivery and after
+Forest preview. Four normal-motion emulator captures measure a 23.4 pixel
+range in the Backpack's painted vertical center. Logs and captures are in
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/forest-stage-three`.
+
+The exact two-Flower overlap, visual parity, physical impact feel, authored
+stump-star burn/glow and live New Reward SVG remain open in
+[native/android/JOURNEY_ACCEPTANCE.md](../../native/android/JOURNEY_ACCEPTANCE.md).
+No physical device or iOS build was updated.
+
+## 2027-01-01 · Android Wild and Special finales, HUD coins and result motion
+
+The Android board maps the accepted Swift reservation into one finite
+presentation for each of the 22 Wild and Special identities. It prepares
+only the selected artwork on the existing board worker. Added original
+asset renderers and iOS-derived motion for Fish, Bottle, Coconut, Beach
+Ball, Spaceship, BIBI–RIBI, Kanta, Kite, Balloon and Bloob. Barrel and
+Bloob Ball use their own art and choreography. The Laser relay keeps its
+existing per-impact receipts. The HUD uses the first coin's launch cadence
+within each reward batch, preserves the accelerated trophy pull and applies
+feedback for every accepted arrival.
+
+Journey results use the sampled CLEARED and NO Moves lettering, hero
+contact, Clean Board and Fail entry, card turn and collect spring, score
+bounce, and Area 55 flybys. Remaining parity gaps are listed in
+[native/android/PARITY.md](../../native/android/PARITY.md), including exact
+New Reward SVG motion, Legendary interaction, Forest and Arcade celebration
+layers, and original cue and haptic alignment.
+
+Android assembleDebug and lintDebug passed. The ARM64 probe passed all
+22 identities in both drag directions and board widths, plus Journey
+clear, fail and replay, Arcade variants, interrupted Laser, and final coin
+credit before result commit. Wild refill and repository full QA passed
+(530 suites, 4011 tests, Gameplay KING 330, native sync skipped).
+The APK was signed with the installed review key, updated in place on
+emulator-5554 and launched. The canonical and previous Journey save
+hashes matched before and after the install and the review. The two
+normal-motion Wild & Special Drag contact sheets cover all 22 identities.
+Fish, Balloon and Spaceship have separate visual samples, including coin
+travel and Spaceship intake and retirement. Separate Pixel 7 fixtures
+verified Forest Common and Beach
+Legendary reveal, collect and Clean Board, One Lucky Drop round advance and
+round-reached results, and the Journey NO Moves to Fail flow with motion
+enabled and disabled. Both save files were restored byte-for-byte after
+fixture testing. Physical Android phone and tablet comparisons remain open.
+
+Review APK is under /Volumes/Transformer/Stack To Six Android/builds/
+as Stack-to-Six-Android-Gameplay-Finale-review.apk. Captures and logs
+are under /Volumes/Stack To Six Android Tooling/build/android-parity-round/gameplay-finale-review.
+
+## 2027-01-01 · Android Arcade mode sheets and records turn
+
+Endurance, One Lucky Drop and Slow Burn now share the iOS-based paper
+geometry, two-line descriptions, original cloud banks and tall
+Play/Continue CTA. Modal entry samples the authored paper and close
+planes with separate art and CTA phases. Accepted play collapses its CTA
+during the paper exit. The record side shares the same silhouette and
+projects a single physical plane during horizontal drag, reversal and
+landing. It displays the two highest runs, rounds won and Best Combo,
+with Swift as the source for saved records and Continue.
+
+The in-board Arcade score and combo sheets use the actual mode title.
+The High Score sheet displays rounds won under both the current score
+and ranked records. Both record views use the latest date to break score
+ties. Android packaging uses one input owner for the two original sprites
+shared by the Area 55 transition and the Kanta finale, at the same paths.
+
+The three normal-motion cards opened, flipped both ways and dismissed on
+the Pixel 7 emulator. All three Play routes entered their boards and returned
+to Arcade. The seeded One Lucky Drop profile verified Continue, ranked top
+two, rounds, Best Combo, and the in-game High Score, Combo and Exit sheets.
+Arcade Box opened and dismissed the live Cubero detail. Build, lint, full repository QA and the ARM64 engine
+probe passed. The signed update launched on the retained Android emulator
+and both canonical save files matched byte-for-byte. Captures and logs
+are under `/Volumes/Stack To Six Android Tooling/build/android-parity-round/arcade-modal-parity`.
+
+## 2027-01-01 · Android Backpack detail live artwork on entry
+
+The full-screen Backpack prepares only the selected Special's motion artwork
+on the existing decoder. It starts the preview clock and submits a nearly
+transparent artwork frame before revealing the detail paper. Playback keeps
+its phase through entry, focus suspension and the settled modal. The existing
+paper float starts when the entrance ends. Back can cancel a pending detail
+and retire its assets. Reduced Motion keeps the static presentation.
+
+A Pixel 7 emulator before/after recording shows Juice moving while the
+paper is still entering. Juice and Wee Bee both reopened, resumed after
+backgrounding, and dismissed with byte-identical test saves. Android build,
+lint and full QA passed. The signed update was installed over the retained Android
+app and launched with both canonical save files byte-identical.
+Artifacts are under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/backpack-live-entry`.
+
+## 2027-01-01 · Android manual card flip landing
+
+A horizontal flip on a Journey stage card finishes its rotor and carrier
+tilt on the same 460 ms track. It reaches the destination face without
+starting a second scale bounce. The original info bounce still plays on
+initial card opening. An interrupted or rejected drag now restores the
+carrier tilt along with the rotor and positional return.
+
+A Pixel 7 emulator run flipped Forest 01 from stats to artwork and back,
+rejected a short swipe, and closed to the World. Before-and-after frame
+captures show the artwork holding its final pose as soon as the new flip
+ends. Android build, lint and full QA passed. The signed update was installed
+over the retained Android app and launched with both canonical save files
+byte-identical. Captures are under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/card-flip-settle`.
+
+## 2027-01-01 · Android result CTA width and motion
+
+The result button pair now measures its longest Baloo title using the Native
+iOS width rule and retains a common width for both labels. Android samples
+the 340 ms overshoot from zero scale and admits each action at the end of
+its own entrance. The Arcade-reached result uses the earlier iOS CTA cue.
+The tapped action still starts the paired exit, with the other following
+70 ms later. The same result transaction owns the destination handoff.
+
+The Area 55 emulator run measured Continue and Exit at 206.5 dp each
+instead of the previous fixed 249 dp. The video shows Continue leading
+the exit into the Stage 02 introduction. A replay verified that Exit
+leads the departure and returns to Area 55. Evidence is under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/result-cta`.
+
+Android build, lint and full QA passed. The signed update was installed
+over the retained Android app and launched. Both canonical save files matched
+byte-for-byte. The APK is at
+`/Volumes/Transformer/Stack To Six Android/builds/Stack-to-Six-Android-Result-CTA-review.apk`.
+
+## 2027-01-01 · Android Backpack bottom spacing
+
+The full-screen Journey Backpack now scrolls past its last row by 16 dp
+plus a bottom safe-area allowance. Its 34 dp minimum follows the iPhone 13
+reference, and taller Android navigation or display-cutout insets take
+precedence. Grid measurement preserves the bottom inset across viewport
+changes. Arcade Box and the embedded gameplay collection retain their spacing.
+
+On the Pixel 7 emulator, the same final Beach row measured 42 px from the
+screen bottom before and 131 px after, equivalent to 16 dp and 50 dp.
+Android build, lint and full QA passed. The signed update was installed over the
+retained Android app, and both canonical save files matched byte-for-byte.
+The retained emulator is open at the bottom of Backpack for review.
+The comparison and QA logs are under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/backpack-bottom`.
+
+## 2027-01-01 · Android Special artwork during drag
+
+The Android board advances settled Special artwork on its existing draw
+clock while a die is held or returning from a rejected drop. The dragged
+Special still samples its own pickup pose. Accepted contact, terminal,
+window-focus and Reduced Motion policies retain their existing owners.
+No new animation scheduler or save writes are introduced.
+
+An isolated Pixel 7 comparison used the same saved Area 55 board and slow
+drag on both builds. Cubero stayed on one frame in all four in-drag samples
+on the previous build. Its artwork changed between every sample on the fix.
+Evidence is under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/drag-idle`.
+
+Android assembleDebug, lintDebug, qa:fast, and the 330 gameplay-lock tests
+passed. The signed APK was installed over the retained Pixel 7 emulator
+app, launched normally, and both canonical save files matched byte-for-byte.
+The APK is at `/Volumes/Transformer/Stack To Six Android/builds/Stack-to-Six-Android-Drag-Idle-review.apk`.
+
+## 2027-01-01 · Android Journey terminal result and World return
+
+Android now follows the Swift terminal receipt through the CLEARED
+announcement, optional first-clear reward, staggered score, stars and bonus,
+and result actions. The terminal board coin layer is retired before the paper
+appears. Forest leaves, Beach bubbles and Area 55 confetti follow the result
+clock. The first-clear rarity and card artwork use the canonical awarded
+stars. The cover has a pulsing question-mark glow, and the legendary face has
+a foil accent around the original art.
+
+The accepted Exit prepares the destination World behind the result. After
+World entry, the played card makes one 360-degree turn at its retained map
+position, with its original back artwork and a finite smoke landing. Returning
+from a board keeps the previous World scroll offset. Reduced motion skips the
+turn. Prepared artwork and animation work are retired on departure.
+
+The isolated Pixel 7 completed Forest 02 through Exit with normal motion.
+The recording shows the Star Is Out card expose its back and land on the
+same island. Beach 01 revealed and collected Legendary Fresh Juice, then
+saved the clear and returned to Beach. A final reduced-motion capture
+verified the reward headline fits without clipping. The isolated fixture
+saves were restored byte-for-byte.
+
+Android assembleDebug, lintDebug, the ARM64 engine probe and full repository
+QA passed. The signed APK was installed over the retained Pixel 7 emulator
+app and launched successfully. Both canonical save files matched byte-for-byte.
+The APK is at `/Volumes/Transformer/Stack To Six Android/builds/Stack-to-Six-Android-Terminal-review.apk`.
+Terminal captures are under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/terminal-parity`.
+
+The exact authored iOS reward reveal and foil, result audio, card-turn sound
+and physical motion remain open.
+
+## 2027-01-01 · Android Journey Hub flags and island spacing
+
+The Android Journey Hub now joins each progress flag to its island at
+the rope end. Forest, Area 55 and Beach use the Native iOS relative
+attachment offsets and cloth-counter position. Area 55 mirrors the
+artwork and uses the tablet-specific resting angle. Clouds move with
+their respective World rows. Existing island artwork sizes and the
+shared navigation geometry are retained.
+
+The additional 30% reduction applies to the painted gaps from the
+previous Android build. At the Pixel 7 viewport, Forest to Area 55
+measured 46.8 to 32.8 px and Area 55 to Beach measured 29.6 to 20.6 px.
+Phone and portrait tablet viewport captures showed all three flags.
+Forest opened and returned to the compact Hub, and the normal-motion
+recording showed all three flag entrances. Android build, lint and full
+repository QA passed. The signed preview is open on Journey on the
+retained emulator. Both canonical save files matched after opening it.
+
+The APK is at
+`/Volumes/Transformer/Stack To Six Android/builds/Stack-to-Six-Android-Journey-Hub-review.apk`.
+Comparison captures and validation logs are under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/journey-hub-flags`.
+
+## 2027-01-01 · Android Backpack delivery input
+
+Ordinary play stays available while a regular Journey Backpack or Arcade
+Box delivery is queued or in flight. Android delegates pickup to the
+same Swift rule as iOS, which protects the incoming Special through its
+own movement and handoff. The bridge excludes that carrier from drop
+targets until its bookkeeping commits. The guided first-delivery lesson
+keeps its existing input gate. Android still holds the previous coherent
+save through the reserved drop and flushes once the delivery and move
+are both settled.
+
+The macOS and Android ARM64 probes passed the pending, in-flight and
+landing input cases for both modes. ARM64 also verified its suspension
+checkpoint and exercised a drag that stayed held across landing.
+Pixel 7 recorded an ordinary 3 + 1 stack while the Backpack was opening,
+followed by the Special landing. Android assembly, lint and full repository QA passed.
+
+The matching signed preview is running on emulator-5554. Both
+canonical save files matched byte for byte after install and launch.
+The APK is at
+`/Volumes/Transformer/Stack To Six Android/builds/Stack-to-Six-Android-Backpack-Input-review.apk`.
+The recording and validation logs are under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/meter-delivery-input`.
+Physical touch and combined animation pacing remain open.
+
+## 2027-01-01 · Android direct Wild merge effects and Stage card grips
+
+Android now admits the existing Wee Bee flight and leaves after an accepted
+non-final direct Wild contact. Its finite overlay runs independently of the
+board's move handoff. The already-authored Mushroom, Cubero and plain Star
+and Juice presentations use the same path. Visual preparation uses the
+exact Swift reservation and never changes gameplay or save receipts.
+Backgrounding pauses the active overlay. Board exit retires it, and
+a pending result waits for the admitted overlay. The remaining Special
+presentations and authored audio are still tracked in the parity checklist.
+
+Stage card swipes can start on the High score and Best combo tiles. A drag
+cancels the child's tap before it scrubs the card. Plain taps still open
+the corresponding history. Pixel 7 review flipped from both tiles, opened
+both history sheets, and recorded a normal-motion flip from Best combo 33.
+The earlier signed Card Drag preview was installed in place and both
+save files matched byte for byte.
+
+The combined signed preview ran on the retained Android emulator. Both
+canonical save files matched byte for byte after install and launch.
+Android assembly, lint, full repository QA, and the ARM64 engine probe
+passed. Pixel 7 recordings show the non-final tutorial Wee Bee flight
+and leaves, and an ordinary 2 + 1 stack while the same effect was still
+active in the developer fixture. The preview is at
+`/Volumes/Transformer/Stack To Six Android/builds/Stack-to-Six-Android-Wild-Finale-review.apk`.
+
+## 2027-01-01 · Android Backpack Story paper and artwork
+
+Backpack Story uses the shared perspective paper entry and exit, independent
+scrim and Close tracks, and the original paper texture. The 32sp Baloo ExtraBold
+title and 18sp Baloo Medium subtitle follow iOS. Juice displays in sentence
+case. The first word of two-word names such as Wee Bee carries the iOS orange
+accent. The Backpack header and Story X artwork are smaller inside their
+existing hit areas. The gameplay Backpack uses the same Story typography
+and smaller close mark.
+
+Visible unlocked collection icons have a gentle idle pose. The selected
+Story uses the existing Android Wild artwork renderer with a soft floor
+shadow and tap feedback. Hidden content stops animating. Story close and
+detach retire the selected artwork and its clock. Reduced Motion paints
+the settled layout and shadow directly.
+
+Android assembly, lint and full repository QA passed. Pixel 7 review
+covered Juice and Wee Bee opening, the normal paper animation, Android Back
+and Reduced Motion close. Physical motion, device frame pacing and the
+iOS Story speech cue remain open.
+
+The signed APK is running on emulator-5554. Both canonical save files
+matched byte for byte after install and launch. The APK is at
+`/Volumes/Transformer/Stack To Six Android/builds/Stack-to-Six-Android-Story-review.apk`.
+Captures are under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/story-modal-parity`.
+
+## 2027-01-01 · Android Backpack layout and Journey handoff
+
+The Journey Hub or originating World finishes its standard exit before
+Backpack enters. Backpack uses separate navigation, section caption and
+visible card tracks. Close reverses the handoff to the retained origin.
+Backgrounding pauses the active owner and preserves the remaining
+animation. The grid now starts at the shared navigation row instead of
+the end of its painted shadow. Journey section typography, card gutters,
+and spacing follow the Native iOS layout.
+
+Android assembly, lint and full repository QA passed. Pixel 7 review
+covered Backpack from Journey and all three Worlds, Arcade Box and Story
+with reduced motion, and a recorded normal-motion Journey handoff
+interrupted by backgrounding. The Pixel 7 bounds check verified the
+Forest section inset and header spacing. At a portrait tablet viewport,
+closing Backpack restored the scrolled Forest map to the same stage
+bounds.
+
+The signed APK is running on emulator-5554. Both canonical save files
+matched byte for byte after install and launch.
+The APK is at
+`/Volumes/Transformer/Stack To Six Android/builds/Stack-to-Six-Android-Backpack-review.apk`.
+Captures are under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/backpack-parity`.
+Physical motion and touch acceptance remain open.
+
+## 2027-01-01 · Android coin artwork and HUD feedback
+
+Android coin flights now sample the original six iOS spin atlases at
+60 Hz on the existing board clock. The fan retains viewport clearance
+and accelerates into the exact trophy target. TNT-family coins use the
+gentler launch profile. The arrival pulses the trophy and the score
+number independently. Reduced Motion bypasses the travel and pulse
+while retaining the paint-before-credit handoff.
+
+Android assembly, lint, full repository QA, feature-runtime ownership and
+the ARM64 engine probe passed. The six APK sheets are byte-identical to
+their source files. Pixel 7 review recorded the Forest Wee Bee flight.
+An isolated Arcade final stack advanced to Round 02 with both normal
+and reduced motion. The final Wild fixture carried the credited coin
+into Round 02, where the score was 136.
+The matching signed preview is running on emulator-5554. Both save files
+matched byte for byte before and after the install and launch.
+The APK is at
+`/Volumes/Transformer/Stack To Six Android/builds/Stack-to-Six-Android-Coins-review.apk`.
+Review artifacts are under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/coin-fidelity`.
+Physical frame pacing and authored coin audio parity remain open.
+
+## 2027-01-01 · Android Wild and Special impact parity
+
+TNT-family moves now reserve targets and resolve hits through the shared iOS
+engine. Each hit owns its target face, coin origin and delayed meter charge.
+Laser uses the original gun and beam artwork, shared aim geometry and
+same-die face changes at beam contact.
+
+Android assembly, lint and full repository QA passed. macOS and Android
+ARM64 probes passed all 22 Wild and Special identities in both drag
+directions on five and seven columns, including Laser suspension with
+a byte-identical checkpoint and a restored board. Pixel 7 review showed
+the sequence with motion enabled, the same final faces with reduced motion,
+and an ordinary stack after the relay.
+
+The build is installed and running on emulator-5554. Both canonical save
+files matched byte for byte before and after the install and launch.
+The APK is at
+`/Volumes/Transformer/Stack To Six Android/builds/Stack-to-Six-Android-Gameplay-review.apk`.
+The recording and validation logs are under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/gameplay-impact-review`
+and its parent directory. Remaining gameplay parity work includes the
+Magnet cascade, ordinary input during released Wild tails, and exact
+Laser glow, audio and haptics. Physical timing needs device review.
+
+## 2027-01-01 · Android Beach and Area 55 stage covers
+
+Beach and Area 55 now use the same finite Android stage-cover and
+painted-board handoff as Forest. The Android worker samples the shared
+iOS geometry, cloud, digit, and combat plans. Beach alternates the
+ball and bottle arrangement. Area 55 renders the authored fighter and
+mirrored beam paths. The selected theme supplies the digit haptic
+timings. Reduced Motion follows the direct stage entrance.
+
+Android assembly, lint and full repository QA passed with native sync
+disabled. The phone and tablet projection probe passed for both
+variations. Pixel 7 recordings show all three Stage 01 covers through
+board reveal and map return. In the tablet viewport, Beach finished after
+backgrounding during the cover, and Area 55 entered and returned with
+Reduce Motion enabled.
+
+The matching signed APK was installed in place on emulator-5554 and
+launched. Both canonical save files matched across installation and
+launch. The APK is at
+`/Volumes/Transformer/Stack To Six Android/builds/Stack-to-Six-Android-Journey-review.apk`.
+Recordings and QA logs are in
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round/journey-world-review`
+and its parent directory. Authored Beach and Area 55 audio, soundtrack
+ducking and physical motion acceptance remain on the Android parity checklist.
+
+## 2026-12-31 · Android merge handoff and playable Arcade
+
+The Android Pixel 7 baseline reproduced a held die snapping to the previous
+stack's receiver during a second drag. The outgoing donor animation now
+owns only its own pose. The receiving face keeps its painted transform at
+contact, recoil has a separate finite lifecycle, and refill readiness
+follows painted arrivals. Modal coverage and board removal suspend the
+relevant motion. Ordinary pickup, return, stack and Merge 6 use the
+existing release cue layers and the Android Sounds preference.
+
+Home now opens Arcade with Endurance, One Lucky Drop and Slow Burn. The
+shared Swift rules own the selected variant, round carry, separate saves,
+completed-run records, and first-play reward choice. The Android tutorial
+can advance when its accepted TNT or Magnet transaction commits. The
+existing default keeps the iOS fourth-step presentation in charge.
+Android delivers Wild/Special score coins at the HUD arrival receipt and
+holds the terminal commit until eligible flights settle. Board admission
+starts the coin and ordinary cue owners even when Android mounts the board
+inside an Activity that already has window focus.
+
+Journey Hub and all three Worlds now open Backpack. Arcade Hub opens Box.
+The retained route owns its scroll and navigation state. The visible
+Journey read receipt serializes with gameplay saves before returning
+input to the route. System Back on active gameplay uses the board's Exit
+confirmation after any open sheet closes.
+
+Android assembleDebug and lintDebug passed. The matching debug APK was
+installed over `com.taptapdesign.stacktosix` on emulator-5554 and launched
+normally. Both canonical save files matched byte-for-byte across the
+upgrade. Full repository QA passed with native sync disabled, along with
+582 shared Swift core tests. The Android ARM64 bridge probe covered both
+board widths, all 30 Journey openings, all three Arcade variants, all 22
+Wild identities in both drag directions, the assisted Arcade clear and
+idempotent HUD coin receipts. iOS remains the release reference.
+
+The normal-motion Pixel 7 replay captured ordinary 5+1, the continuous
+second drag after a stack, and the Wee Bee delivery and merge. It passed
+through Backpack Story, combo and completion. Emulator UI checks opened
+all three Arcade cards and boards, verified app foreground return, tested
+Box and the four Journey Backpack origins, and exercised One Lucky Drop
+through an automatic Round 02 and its reached-round result. The tablet
+viewport check exercised the Arcade footer and the system Back confirmation.
+The compact phone viewport retained equal Home CTA widths. The storage
+disconnect interrupted its Settings Story check before the result was
+recorded.
+The final Wee Bee recording shows the coin leaving the impact cell, reaching
+the trophy and retiring. Both saves and the checked preferences matched
+across the Developer replay, and the retained preview returned to Journey
+Home.
+
+The APK, logs and motion captures are under
+`/Volumes/Stack To Six Android Tooling/build/android-parity-round`.
+The tooling volume was remounted after the disconnect. A byte-verified
+copy of the installed APK is also at
+`/Volumes/Transformer/Stack To Six Android/builds/Stack-to-Six-Android-parity-review.apk`.
+The open authored effects and physical acceptance are tracked in
+`native/android/PARITY.md`.
+
+## 2026-12-31 · Android navigation taps during entry
+
+Home, Journey Hub, Worlds and Settings accept taps while the mounted screen
+is entering. Tapping a route starts its existing exit from the painted pose.
+The World Stage target follows the moving Unit and opens when the card is
+visible. Outgoing surfaces and gameplay readiness still gate input. A touch
+that begins on a blocked surface does not transfer to the incoming screen.
+
+On emulator-5554, injected touch events opened Forest from the entering
+Hub, returned through World and Hub Back, selected Settings during Home
+entry and opened Developer during Settings entry. A normal-speed tap opened
+the visible Forest Stage 01 card before the World entrance finished.
+Android assembleDebug and lintDebug passed. The Debug APK was installed in
+place and launched normally. Both canonical save files matched. Full
+repository QA passed after retrying the no-sync build and Native audit
+contract on external storage following local ENOSPC. Review receipts are in
+/Volumes/Stack To Six Android Tooling/build/early-tap-review.
+
+## 2026-12-31 · Android Merge 6 recoil and closed-die entry
+
+Android samples the iOS NativeSixSourceShakeGraph profiles from the existing
+Merge 6 contact clock for ordinary dice and each Wild archetype. Magnet
+recoils at its initial contact and again when the pulled dice converge. The
+board and Journey decor move on separate iOS-derived offsets. TNT finale art
+follows the board. The visual RNG is independent of the shared Swift engine.
+
+The board projects the Swift tile opacity on every draw, including refills
+and restored locked-zero holders, with the iOS 25% legacy ceiling. Ordinary
+and Wild refill tracks share the zero-scale first-paint and bounded-frame
+clock. Numbered faces use the iOS 560 ms bounce and locked bonus holders
+use the iOS 480 ms bounce. Existing Journey progression and saves use the
+same Swift engine.
+
+Android assembleDebug and lintDebug, the refill and recoil probe, and
+full repository QA without native sync passed. The Android bridge probe
+passed both board widths, all 30 Journey openings and all 22 Wild identities
+in either drag direction. The final Debug APK was installed in place on
+emulator-5554 and launched. Both canonical save files matched across that
+install and launch. Pixel 7 recordings show recoil, zero-scale entry and
+recovery for ordinary 5+1 and Wee Bee. The isolated tutorial replay reached
+the completion lesson through Backpack Story and the combo lesson. The
+primary save differed at other checkpoints during the review. The compared
+copies and both recordings are under
+/Volumes/Stack To Six Android Tooling/build/merge-six-review.
+Arcade route admission, variant-specific presentation gaps and physical
+timing remain open in native/android/PARITY.md.
+
+## 2026-12-31 · Android Journey terminal results
+
+Journey's tutorial footer previously presented ordinary failure and clean
+results. The stage now hands the engine's settled terminal decision to
+JourneyResultView. NO Moves leaves the board before the full-screen fail
+result. A clear shows CLEARED, first-clear reveal and collect when eligible,
+then the full-screen stars, score, combo bonus and efficiency count-up.
+Journey failure offers Play again and Exit, first clear offers Continue,
+replay offers Play again, and world completion prioritizes Back to World.
+The first tutorial clear retains its farewell acknowledgment before the
+result, with Continue returning to the world.
+
+Canonical Swift progression and award math remain the result authority.
+The Android host bridge passed fail, first clear, replay and idempotent
+receipt cases in addition to the existing Journey and Wild checks.
+Android assembleDebug and lintDebug passed. Full no-sync QA passed,
+including feature runtime and Gameplay KING. Result audio, exact
+world-specific effects, rarity foil and physical motion remain open.
+
+The isolated Pixel 7 emulator recorded the fail/replay route, the
+clean-score/Exit route and the first-clear reward handoff. Reduce Motion
+confirmed that Continue opens Stage 02. The current APK
+is installed and launched on the regular Pixel 7 emulator. Its canonical
+save matched byte-for-byte, and its secondary recovery copy was refreshed
+from that save to remove temporary review fixtures. The isolated emulator
+used a separate save profile. Recordings and APK are under
+/Volumes/Stack To Six Android Tooling/build/journey-terminal-review.
+
+## 2026-12-31 · Android gameplay and Home motion review
+
+On the Android Pixel 7 emulator, verified Backpack opens the HUD bag, fades
+its backdrop and recoils the board underneath it. Gameplay paper backdrops
+use 500 ms entry and 200 ms exit. Backpack recoil starts at 357.5 ms and
+settles over 480 ms. Collection and detail exchange a single visible paper
+at the iOS-derived 195 ms and 260 ms handoffs over one shared backdrop.
+The gameplay idle prompt uses the shared eligibility rule with a 10-second
+initial delay, 3-second display and 5-second repeat gap.
+
+Home has Journey leaves and petals, Arcade balloons, Settings dice, a
+softened selected-icon shadow and the two-sweep CTA shimmer. Recording
+artifacts are under native/android/app/build/detailed-parity-review.
+Android assembleDebug, lintDebug and full no-sync QA passed. The
+collection/detail round trip also passed with Reduce Motion. The APK was installed
+in place and the retained save matched byte-for-byte before and after the
+Backpack detail round trip. Physical pacing and tablet layout need review.
+The repository parity skill and native/android/PARITY.md record the
+comparison procedure and coverage.
+
 ## 2026-12-31 · Stack to Six Native v1 release checkpoint
 
 The annotated v1 release includes the Native Arcade records flip and Journey
@@ -5,6 +2666,15 @@ drag/hand coaching, empty-state dashes, cleared-round record qualification,
 and Journey score date captions. Release and Archive configurations disable
 DEV Mode in Settings and its action admissions at compile time. The shipping
 bundle targets iPhone and iPad. Android work is outside this checkpoint.
+
+Published GitHub release v1 and verified its annotated tag and main both
+resolve to the release payload 0bedfe732ae0d2ed27341c1b3fc03ce780774340.
+Signed Release was built from a detached checkout of that exact commit,
+passed the compiled Native audit, and installed over the existing bundle
+on the wired iPhone 13 blue. Normal launch PID 2511 was verified. Both
+canonical save files matched byte-for-byte before install, after install
+and after launch. No App Store upload or physical iPad install.
+Delivery receipts and backups are under /Volumes/Transformer/Stack to Six Native v1.
 
 ## 2026-12-31 · iOS Arcade records require a cleared round
 
@@ -122,6 +2792,409 @@ Actual SpringBoard Silent Mode is On. Live Endurance drag revealed the saved
 Continue. Captures and logs are under /tmp/sts-arcade-flip-*. Physical
 touch, motion, and performance acceptance remain NEEDS PHYSICAL TEST.
 
+## 2026-12-31 · Android icon tap contact
+
+The Android gameplay HUD uses the iOS 400 ms Cartoon Bounce on Close,
+trophy, lightning, and Backpack. The score and combo digits remain anchored.
+The same finite contact drives the actionable top navigation icons, all
+three Home footer selections, Stage card stats, Settings creator artwork,
+and Backpack artwork and Close controls. Modal Close paper uses the same
+motion samples through its existing joined-paper owner. Contact composes
+under layout and route transforms. It adds no action delay, save operation,
+new media, or idle loop. The platform animation setting suppresses contact.
+The Exit sheet's Restart and Exit labels use the iOS optical placement,
+2.8pt above the full sculpted button's midpoint.
+
+Android assembly, lint and full repository QA passed. Pixel 7 captured all
+four HUD contacts and verified return from each sheet to the same board,
+with a byte-identical save across the sheet visits. The trophy capture shows
+the squash and rebound behind the presenting sheet while its amount holds
+position. Review `hud-icon-cartoon-bounce.mp4` and `bounce-exit.png` under
+`native/android/app/build/forest-transition-review/`. Physical motion and
+tablet acceptance remain open.
+
+## 2026-12-31 · Android Exit and Backpack reference corrections
+
+The Journey Exit sheet uses the original orange Restart and raised white
+Exit artwork from the iOS paired buttons, with their 180 ms entry stagger
+and joined Close control. Restart prepares a fresh attempt of the same
+Stage and clears its old checkpoint only when the replacement activates.
+The host bridge probe exercised Restart on isolated five- and seven-column
+profiles and verified that Stage records were preserved. Android uses its
+normal board entry for Restart. The retained-HUD motion remains open.
+
+Gameplay Backpack uses the shared iOS catalog to show all six slots for
+the current World, with original earned holders, torn locked holders,
+padlocks, and unlocked item details. The phone has two columns and the
+tablet layout has three. The host fixture verified the Forest two-earned
+case and Beach World scoping. The live Android save displayed Wee Bee and
+its actual locked slots. Unread badges remain open.
+
+Android assembly, lint and full repository QA passed with native bundle
+sync skipped. The emulator checked both Exit
+button faces, Close, Backpack grid and Wee Bee detail, and restored the
+original board after Back without a save rewrite. Review captures
+`exit-ios-pair.png` and `backpack-ios-grid.png` are under
+`native/android/app/build/forest-transition-review/`.
+**NEEDS PHYSICAL TEST** for visual motion and touch.
+
+## 2026-12-31 · Android Journey gameplay history
+
+The gameplay trophy and combo HUD counters now open their own paper sheets.
+High Score projects the live score and the three most recent completed Journey
+results through the shared progression API. Combo shows the live combo and the
+best two saved values for the active Stage. The Swift bridge projection is
+read-only and respects the tutorial HUD gate. Stage-card history continues to
+use its stage-specific records.
+
+The board remains visible and suspended while gameplay history is mounted.
+X, Android Back, outside tap, and vertical swipe dismiss through the shared
+paper clock and restore board focus and accessibility. The paper and icons
+reuse existing assets. Authored gameplay modal audio and one-to-one
+drag-follow and landing feedback remain pending, alongside tablet and
+physical checks.
+
+**PASS** Android debug assembly, lint and full repository QA with native
+bundle sync skipped. The updated APK was installed in place on Pixel 7.
+Gameplay High Score and Combo were opened on the saved Forest 01 board and
+closed using X, Back, the backdrop, and swipe. Repeated sheet visits on the
+settled board left the save byte-identical. Review captures are
+`hud-high-score.png` and `hud-best-combo.png` under
+`native/android/app/build/forest-transition-review/`.
+
+## 2026-12-31 · Android Journey Hub island and cloud motion
+
+The Hub primes Forest, Area 55 and Beach before attachment and runs the
+iOS 560 ms spring at 80, 170 and 260 ms. The route spring owns each island
+and flag together, with a separate flag reveal. Cloud tracks follow their
+own island's entrance and two-leg exit with the cloud delay. The selected
+island gets the stronger exit and its own contact bounce. Back can interrupt
+the Hub entrance. Inside each World, clouds carry their painted position,
+scale and opacity into the gentle exit, including Back during entrance.
+Home already uses its own cloud motion. Android still gates island selection
+until the Hub entrance settles. Full Home and World animation parity remains
+tracked in the Android roadmap.
+
+**PASS** Android debug assembly and lint and full repository QA with native
+bundle sync skipped. The Pixel 7 emulator recording shows Home into Journey,
+the Forest selection and return, and Back to Home. Early Back was checked
+separately.
+Area 55 and Beach also opened and returned to the Hub on the emulator.
+The installed build preserved the Journey save byte for byte.
+Review video: `native/android/app/build/journey-hub-review/enter-select-return-back.mp4`.
+**NEEDS PHYSICAL TEST** for pacing and motion on phone and tablet.
+
+## 2026-12-31 · Android Wild Merge 6 replacement dice
+
+The previous Android Wild path faded the whole refill in together from
+70% scale. Compared the Android Wee Bee contact with the iOS release
+gameplay source and the existing iPhone Wee Bee capture. Numbered
+replacements now use the iOS zero-scale first paint and 560 ms bounce.
+Direct Wild starts with the primary die and admits the next wave from its
+painted completion. Newly locked holders use their own 480 ms pop. Magnet
+replacements stagger at 150 ms, and TNT replacements retain the previous
+face until their individual impact. Laser switches the face on the same
+full-size body. A picked-up or targeted growing die keeps its painted
+scale. Full native staged assignment parity and Laser's authored beam
+contact remain open. The Swift engine and save formats were untouched.
+
+**PASS** Android debug assembly and lint, the isolated
+`native/android/scripts/check-wild-refill.py` paint-clock probe, and
+`qa:full` with native bundle sync skipped, including 330 gameplay lock
+checks. Pixel 7 developer fixture recordings cover Wee Bee, TNT, Magnet
+and Laser. The final APK was installed in place and the production save
+was byte-identical across installation and fixture runs. The emulator
+returned to normal Home with the platform animator scale restored.
+Review recordings `sts-old-bee.mp4` and `sts-final-bee.mp4` are under
+`native/android/app/build/forest-transition-review/`.
+**NEEDS PHYSICAL TEST** for pacing and input on phone and tablet.
+
+## 2026-12-31 · Android Forest entry, board contacts and parity review
+
+The [Android parity roadmap](../../native/android/PARITY.md) covers Home,
+Journey Hub and the three Worlds, board motion and HUD, results and rewards,
+and Arcade as a dedicated workstream. Arcade still needs its Hub and three
+playable variant routes.
+
+Forest Stage NN samples the shared iOS scenery, clouds, light, shake,
+initial bee routes and digit motion. The opaque paper stays until the Canvas
+reports a painted board underneath. The digit cues and short bee loop follow
+the cover clock. The release free-flight bee sequence, ambience and music
+ducking remain pending, along with the Beach and Area 55 scene covers.
+
+The magnetic edge now follows the painted receiver. The shared carry and
+reject-return paths no longer draw an extra oval. Refill starts each die at
+zero scale and retains the current painted scale when an early pickup
+interrupts it. Ordinary Journey delivery enters from the lower-right with
+the engine-reserved die and slot. The guided tutorial retains its authored
+center placement. The HUD X opens the Exit sheet and pauses board
+presentation. Confirm uses the existing save-and-return route. Restart
+remains pending.
+
+**PASS** Android debug assembly and lint, Forest transition sampler on phone
+and tablet geometry, feature and audio runtime gates, and full repository QA
+with native bundle sync skipped (530 suites, 4011 tests, plus 330 gameplay
+lock checks). The combined APK was installed in place on the
+Pixel 7 emulator. Its existing save matched byte for byte immediately after
+installation. Forest 01 played into the saved board and survived backgrounding
+during the cover. The Exit sheet passed cancellation by X and Android Back, confirmed exit to the map and
+Continue. The reopened board's tiles and score matched the saved session.
+Only normal session metadata and serialized set ordering changed.
+
+The Wild & Special Drag fixture captured carried Juice without the extra oval
+and captured Merge 6 before and after the refill settled. The isolated guided
+replay passed delivery, Wee Bee merge, Backpack Story, dismissal, combo and
+tutorial completion.
+Review captures are under
+`native/android/app/build/forest-transition-review/`, including
+`forest-01.mp4` and `exit-sheet.png`. **NEEDS PHYSICAL TEST** for touch feel,
+frame pacing, audio and haptics, and side-by-side acceptance at both board
+widths.
+
+## 2026-12-31 · Android Home intro and logo motion
+
+The Home cloud panorama now starts at the selected page's horizontal offset
+on the first layout and before the route entrance. The idle clock starts at
+the same offset, preventing the lateral jump after the studio-intro handoff.
+The logo and all four shards now share the iOS 650ms entrance and 460ms exit.
+Exit starts from their painted pose, preserving the mirrored shard and
+giving the Home artwork and Journey CTA the same route behavior.
+
+The final Debug APK was installed in place on Pixel 7 emulator-5554.
+Normal-speed before and after recordings cover the cold intro handoff and
+the Home artwork exit. The after recording also covers the Journey CTA
+exit. Android assembly, lint and full repository QA passed. The canonical
+Journey save matched byte-for-byte across the update and Home review. The
+emulator is open on Home at animation scale 1. Physical motion acceptance
+remains **NEEDS PHYSICAL TEST**.
+
+[Before](../../native/android/app/build/home-motion-review/before.mp4) ·
+[After](../../native/android/app/build/home-motion-review/after.mp4)
+
+## 2026-12-31 · Android Forest board entry preparation
+
+The Android parity checklist now orders Forest entry first, then board
+interaction, the first reward and result, the rest of Journey, Wild and
+Arcade, and hardware review.
+
+The mounted board decodes the original Wood atlas, holder, ghost and hand
+off the UI thread. The reveal waits for those rasters, the selected
+foreground scenery and the first visible face of any live Wild. Full Wild
+idle media retains its existing board decoder. The objective and touch
+admission still follow the final board frame. The animated iOS Forest
+Stage NN cover is the next visual step.
+
+Android assembly, lint and full repository QA passed. The isolated
+emulator suite checked background return, restored the guide after process
+recreation, reopened the tutorial, and mounted the Wild fixture with its
+original faces visible. The Debug APK installed in place on Pixel 7
+emulator-5554 with a byte-identical Journey save. The normal-speed
+Continue reopened the same board, score and Wild. The saved run advanced
+the existing resume metadata and reset the live timed combo as on iOS.
+
+[Isolated board check](../../native/android/app/build/forest-entry-review/stack-to-six-android-board-entry-objective.png) ·
+[Wild fixture](../../native/android/app/build/forest-entry-review/stack-to-six-android-board-entry-wild-fixture.png) ·
+[Continue recording](../../native/android/app/build/forest-entry-review/prepared-forest-entry.mp4)
+
+## 2026-12-31 · Android Home and Journey navigation
+
+The shared Android header lowers its decorative arc and shadow by 12dp across
+Journey, World and Settings. Back, the title and Backpack retain their painted
+row positions. Home paints the original paper and iOS shadow together inside
+the curved tray. The three fixed tab slots animate the active and retiring icon
+over the iOS 380ms size and position curves, starting from the painted pose if
+another tab interrupts. Tapping the current tab plays its contact bounce.
+
+The Forest card landing clock now paints the original white puff shapes and
+halo under the resident card. They start 430ms into the return spring and retire
+with it. The original flip layers play for card opening, committed swipes and
+return. The mounted card gates these cues with Sounds.
+
+The Debug APK installed in place on Pixel 7 emulator-5554 and the saved Journey
+profile stayed byte-identical across the update and emulator review.
+Android assembly, lint,
+feature and audio admission, and full repository QA passed. The isolated
+seeded Forest replay reached Wee Bee delivery, Backpack Story, combo and
+the completion lesson. The three tabs and paper
+geometry were reviewed on the phone and a tablet-size viewport on the same
+emulator. The phone preview is open on Journey at animation scale 1.
+Physical touch, motion and sound remain **NEEDS PHYSICAL TEST**.
+
+[Home selection](../../native/android/app/build/navigation-parity-review/home-tab-selection.mp4) ·
+[Journey header](../../native/android/app/build/navigation-parity-review/journey-header.png) ·
+[Tablet-size header](../../native/android/app/build/navigation-parity-review/tablet-journey-header.png) ·
+[Forest landing](../../native/android/app/build/navigation-parity-review/forest-landing-smoke.mp4)
+
+## 2026-12-31 · Android Forest card landing and Stage statistics
+
+The earned card retains the iOS 531ms flight and middle rotor, follows its
+live map wave on return, and settles each face with the iOS 570ms spring.
+The map and header recoil 318ms after opening and 549ms after X. The original
+700ms opening and 500ms return tracks use separate strengths and offsets.
+Play starts its return recoil at flight contact. The resident card paints
+at the handoff position before its 790ms return spring.
+
+High Score and Best Combo use the original paper, joined Close tab, trophy or
+lightning artwork, date divider and saved Stage history. Both sheets share the
+iOS 650ms paper flight with the Stage info face. X uses the original finite
+press poses and close cue. The Stage tile numbers use Baloo Bold, with their
+Android optical size reduced from 34 to 26 to match the supplied iPhone capture.
+
+Debug assembly, Android lint, the finite motion sample check, the reduced-motion
+history and X smoke test, and full repository QA passed. The Debug APK installed
+in place on Pixel 7 emulator-5554 and launched normally. A normal-speed
+recording verifies opening, horizontal flips in both directions, both
+history X taps, and return to the same Forest island. Stage 01 is open for
+review at animation scale 1. The canonical Journey save matched
+byte-for-byte across the update and the review. Android physical motion and
+touch acceptance remain **NEEDS PHYSICAL TEST**.
+
+[Stage 01](../../native/android/app/build/history-motion-review/stack-to-six-android-stage-01.png) ·
+[High Score](../../native/android/app/build/history-motion-review/stack-to-six-android-journey-high-score.png) ·
+[Best Combo](../../native/android/app/build/history-motion-review/stack-to-six-android-journey-best-combo.png) ·
+[Forest motion](../../native/android/app/build/history-motion-review/stack-to-six-android-stage-motion.mp4)
+
+## 2026-12-31 · Android board input, HUD, startup and Journey cards
+
+The Pixel 7 baseline rejected a rapid pickup of the new 5 after stacking
+3 + 2. Android now releases ordinary input at the accepted Swift contact
+and lets the previous squash and neighbor accents settle decoratively.
+A separate 100ms receipt debits a stack once. The repeated normal-motion
+gesture completed both moves, with moves 47 → 45 and score 28 → 69.
+World preparation waits for Stage exit persistence. A stopped, already-played
+Journey run retains the accepted face without inventing a cancelled debit.
+The canonical first regular opening is resumable after its first debit.
+
+The board projects the iOS phone and tablet safe-area geometry, with
+original HUD art, the divider and Special ribbon entry, and the original
+foreground scenery. Ordinary refills start at zero scale in canonical
+arrival order and use the 560ms iOS fresh-face scale and tilt. The cold
+launch presents the original 4.33s studio composition and opens Home from
+real media readiness.
+
+Earned Journey cards use one centered iOS-derived 1050pt camera projection
+for both faces. The card retains the same projected edge during a turn.
+Artwork and info-side swipes hold the pointer through the face change,
+and stat, Continue and Close taps use the settled button transforms.
+The Pixel 7 replay verified the flight, both swipe directions, two earned
+stars, saved High Scores history and the return to the same Forest Unit.
+The card CTA prepares its existing sculpted raster off the first flight.
+
+[Input before](../../native/android/app/build/board-parity-review/rapid-stack-before.mp4) ·
+[Input after](../../native/android/app/build/board-parity-review/rapid-stack-after.mp4) ·
+[Forest 02 board](../../native/android/app/build/board-parity-review/forest-02-before-chain.png) ·
+[Cold launch](../../native/android/app/build/board-parity-review/studio-intro.mp4) ·
+[Corrected card flip](../../native/android/app/build/board-parity-review/forest-01-card.mp4).
+
+The final Debug APK was installed in place on emulator-5554 and the Forest
+Stage 01 card was left open at normal animation scale. Debug assembly, lint,
+full repository QA, and the matching macOS and Android ARM64 engine probes
+passed. The generated web build was refreshed with native sync disabled.
+Physical motion and interruption remain **NEEDS PHYSICAL TEST**.
+Arcade, the full Journey result and Backpack, the remaining Special finales,
+and some card, HUD and scenery effects remain open in the Android parity list.
+
+## 2026-12-31 · Android Journey boards, Continue and Wild finales
+
+World maps now route each of the 30 Units into its canonical Swift board.
+Locked and replayable Units, earned card artwork, World completion counts and
+return position are projected from the same progression used by gameplay.
+Clear Forest 01 to unlock 02. Continue resumes the saved cell identities,
+moves and score, and the shared first-play checkpoint can carry the next
+lesson into another World. A clean result writes the attempt and unlock once.
+The Stage owns the settled save boundary and Developer uses an isolated
+session. The Android profile lives in the app's `files/journey` directory.
+
+The regular board uses the existing iOS-derived holder entry, Wood and stack
+faces, pickup, drag trail, contact and Merge 6 fragments. The animated
+Backpack draws the actual reserved Wild at reveal and landing. Flower, Honey,
+Mushroom and Cubero have dedicated final-Wild tracks with original artwork.
+Their motion checks matched 25,566 seeded iOS samples. Full-screen treatment
+for 13 remaining variant finales, the full Journey result and collection
+presentations, and playable Arcade remain open.
+
+Android Debug assembly, lint and full repository QA **PASS**. The macOS and
+Android ARM64 probes returned byte-identical engine traces and exercised
+all 30 openings, 5- and 7-column Forest 01 clears, Forest 02 Continue,
+cross-World first-play transfer, and all 22 Wilds in both drag directions.
+The Pixel 7 emulator played the normal tutorial through the Backpack,
+Wee Bee Story, combo lesson and free play. An in-place update preserved the
+checkpoint byte for byte. Continue then restored the board, score and moves
+after a process restart. The UI replay cleared Forest 01, opened Forest 02
+from its result, and verified the earned card and Journey count.
+The final APK was installed in place and left on Forest 02 at animator scale
+1×. A normal-motion replay verified rejected return, the 3 + 2 stack and
+5 + 1 clear, including the drag trail, Merge 6 multiplier and refill.
+[Backpack capture](../../native/android/app/build/journey-review/stack-to-six-android-forest-backpack.png) ·
+[Wee Bee Story capture](../../native/android/app/build/journey-review/stack-to-six-android-forest-weebee-story.png) ·
+[Forest 02 board](../../native/android/app/build/journey-review/stack-to-six-android-forest-stage-two.png) ·
+[Forest 02 motion](../../native/android/app/build/journey-review/forest-02-drag-stack-merge.mp4).
+Physical phone and tablet motion **NEEDS PHYSICAL TEST**.
+
+## 2026-12-31 · Android sculpted CTAs and Settings Story
+
+The Android Home carousel and Forest tutorial CTAs use the iOS primary
+contour, warm shoulder and underside from the shared size-cached Android
+face. Home projects the iOS 390-point CTA sizing across the Android content
+lane. The carousel track, idle shell and button contact compose without
+clipping. The installed Pixel 7 capture shows the rounded Arcade face at
+rest, at roughly 84% press scale, and after the spring returns.
+
+Settings Story uses an in-place, edge-to-edge 50% warm backdrop, original
+Jimi and Nala artwork above the paper, centered Baloo copy and the Star fact
+inset. The upper-right Close tab joins the paper texture and follows the
+finite Story entrance. X, outside touch and Android Back use the same exit.
+The opened Story obscures Settings accessibility until it closes. Privacy
+retains its own scrollable dialog.
+
+Android Debug assembly, lint and full repository QA passed. The APK was installed in place
+and cold-launched on emulator-5554. Normal-motion visual checks and the
+focused CTA/Story smoke passed, including Close and Android Back. The 50%
+tint was measured at the top, content and bottom edges. The emulator was
+left on Story with Android animator scale 1×. Review
+[Home](../../native/android/app/build/cta-story-review/home-journey.png),
+[held CTA](../../native/android/app/build/cta-story-review/home-arcade-pressed.png)
+and [Story](../../native/android/app/build/cta-story-review/settings-story.png).
+Physical Android acceptance is pending.
+
+## 2026-12-31 · Android Forest tutorial, Backpack and board motion
+
+Forest 01 now accepts the Wee Bee Special merge and continues through the
+Backpack collection and Wee Bee Story, combo lesson, completion lesson and
+shared-engine result. The Stage bridge settles direct Wild, Magnet and TNT
+receipts and claims the canonical late-tutorial meter or final chance when
+the board is waiting. Android packages 13 original, seekable tutorial and
+Wee Bee recordings. The debug Wild & Special Drag fixture derives the four
+base Wilds and 18 variant identities from the shared registry.
+
+The tutorial Backpack uses the original 20-frame sequence and a foreground
+Canvas pass for the 1.26s jump, opening, Wee Bee flight and landing. The first
+normal-motion recording caught the old delivery sprites failing to paint
+while the clock ran. Collection and detail use narrower iOS-sized paper and
+an animated upper-right Close tab sharing the same paper grain. Closing the
+detail exposes the retained collection before returning to the board.
+
+The board uses original Wild faces and eligible idle/drag art, ordinary
+idle and contact poses, distance-based trail, Merge 6 fragments, Star/Juice
+board waves, captured Magnet pulls and TNT impacts. Canonical final-Wild
+transactions drive the four base lanes and the authored Wee Bee flight.
+Remaining Android parity includes some variant-specific fullscreen finales,
+secondary effects, durable Continue, Journey progression beyond Stage 1 and
+board/audio performance on physical Android hardware.
+
+QA PASS for full repository checks with native sync skipped, Gameplay KING
+(330 assertions), Android Debug assembly/lint and exact APK speech assets.
+The host and Android ARM64 probes both cleared and acknowledged Forest 01
+on 5- and 7-column boards and exercised both drag orientations and cancellation
+across all 22 Wild identities. Pixel 7 UI replay passed Wee Bee delivery and
+merge, Story, Close and Back, combo and completion lessons. The recording
+shows the Backpack visibly jumping, opening and delivering Wee Bee.
+[Delivery recording](../../native/android/app/build/final-weebee-review/backpack-delivery.mp4)
+and [Wee Bee Story](../../native/android/app/build/final-weebee-review/stack-to-six-android-forest-weebee-story.png).
+Installed the final Debug APK with install -r and cold-launched
+com.taptapdesign.stacktosix on emulator-5554 with animator scale restored to 1x.
+Physical Android acceptance is pending.
+
 ## 2026-12-31 · iOS Journey High Score dates
 
 Journey gameplay High Score uses “Recent scores” and a single date or time
@@ -143,6 +3216,439 @@ canonical save hash matched across the update and SpringBoard reported Silent
 Mode On. Build and QA receipts are under `/tmp/sts-journey-dates-*.log`. The
 stale local Native Xcode index, temporary Simulator staging copy and scratch
 build products were cleared. The Release app and test result were retained.
+
+## 2026-12-31 · Android Settings card contact and secondary sheets
+
+Settings uses the iOS preference feedback order. A tap on either the
+card body or the switch commits one value; the paper and its contents
+bounce with 35% strength on a separate transform from the route shell.
+The icon and status play full contact, and the icon fades to half
+opacity when off after the 80ms lead and 140ms fade. The switch keeps
+its 300ms slide and independent 400ms bounce. A single foreground
+Settings clock owns the gentle row drift and heart sway. It stops
+when a sheet opens, focus leaves or the route is retired.
+
+The creator block opens The story with the original Jimi and Nala art.
+Privacy opens a local paper sheet, with the original policy link inside.
+Both sheets scroll when needed and use the original close icon. They
+have a finite open and close and dismiss on Back or outside touch.
+Navigation icons have independent artwork feedback. Preferences, safe
+area and card geometry remain at the previously reviewed values.
+
+Android assembleDebug/lintDebug and full repository QA passed. The
+final Debug APK was installed on the retained Android emulator. A
+normal-motion recording shows the card body tap toggling Sounds off,
+the switch tap toggling it back on, and both applying the same card
+contact. Story and Privacy were opened and closed with Back and their
+opaque paper surfaces were captured. The focused Settings smoke passed,
+including persistence after tapping the card body in Reduced Motion,
+both paper sheets, Developer and return. The emulator was left on
+Settings with normal motion. Review files are in
+`native/android/app/build/settings-contact/`.
+
+## 2026-12-31 · Android Settings card and toggle parity
+
+Settings cards occupy 81% of their content lane, with revised card
+height, spacing and original paper crop opacity. Status and preference
+labels now align by visible glyph bounds, with the original Baloo fonts.
+The creator mark and Version / Privacy Policy row sit at the safe-area
+bottom when the viewport fits and remain scrollable on small screens.
+The privacy action reuses the official URL already present in native iOS;
+the version reads the Android build metadata.
+
+The Settings and Developer header drop the painted divider and its
+shadow by 12dp without moving the shared 66dp content row, title or Back
+hit target. Journey and World headers retain their existing geometry.
+The toggle uses the iOS 51×31 pill, 27dp gradient knob and soft shadows.
+A 300ms knob slide and the simultaneous 400ms shared squash/stretch
+run on one finite clock. The control uses normal Android checkable
+accessibility, commits the preference once, and snaps to the saved
+pose on focus loss or detach. Reduced Motion applies the final pose
+immediately.
+
+Gradle assembleDebug/lintDebug, full repository QA, and the focused
+Settings/Developer emulator smoke passed. The smoke checked the
+checkable preference after reopening, the actionable Privacy link, and
+existing developer routes. Normal-motion ON→OFF→ON was recorded and
+checked by frame, and the latest APK is installed on emulator-5554 with
+Settings open. Captures: `native/android/app/build/settings-parity/`.
+
+## 2026-12-31 · Android Journey spacing and Developer grid
+
+Journey Hub preserves the size and horizontal positions of its three
+island illustrations. Each painted vertical gap is reduced by 30%, and
+the island, flag and cloud layout starts 24dp lower. Idle island motion
+is a 3dp float shared by the corresponding flag, with no perspective
+wobble. Route entry and exit use matched, shallow scale and lift for the
+island and its flag. Cloud cascade and shared navigation retain their
+existing timing owners.
+
+Developer uses the iOS three-column command order and original creator
+heart. Reset Stage and the First Time Run flag use the Android tutorial.
+3D Wood Preview reuses the release wood fixture layout; End Game opens
+an isolated ordinary 4+2 fixture. Classic dice changes only the debug
+preview rendering. The Swift engine owns input, contact and completion
+for both fixtures, which never write progression. Controls for missing
+Card, result, studio Intro and Wild/Special presentations remain visible
+but disabled. Android replay and map shortcuts remain available below
+the grid. There are no changes to iOS sources or production save schemas.
+
+Settings now crops the original natively packaged wrinkled paper at three
+vertical positions. The cards use a lightly irregular antialiased edge,
+a subtle static tilt and warm Android outline shadows. The page uses the
+existing paper background at stronger opacity. Preference keys and touch
+controls retain their existing owners.
+
+Android assembleDebug/lintDebug, Gameplay KING and full repository QA
+passed. The emulator accepted End Game 4+2 through Board cleared,
+opened the 3D Wood Preview, returned from the tutorial to Developer
+and passed the existing Journey and guided stack/merge flow. The final
+paper-card build is installed and left on Developer. Normal-motion
+Journey and final Settings/Developer captures are under
+`native/android/app/build/islands-dev-review/`.
+
+## 2026-12-31 · Android Settings and Developer
+
+The Settings slide CTA and hero open a native screen using the shared
+upper navigation, paper layout and original iOS preference artwork.
+Sounds, Music and Vibration store local Android preferences. Vibration
+gates physical feedback at committed Forest contacts. The Android
+soundtrack and sound-effects runtimes are still pending, so their two
+switches currently store preferences only.
+
+The debug build exposes Developer from the Settings gear. Replay tutorial
+opens a fresh Stage 1 session and returns to Developer. Fixed tutorial
+seed affects only explicit debug replays. Forest, Area 55 and Beach open
+the existing maps and return to Developer. Release builds exclude the
+entry affordance and reject the Developer route. The remaining iOS
+developer actions and Settings story/privacy sheets are pending.
+
+Android Debug assembly and lint, unsigned Release assembly and full
+repository QA passed. The emulator checked the Vibration setting after
+reopen, Developer admission, tutorial replay and Back, and the Forest
+shortcut's return to Developer. Home swipes, three World routes and the
+guided stack/merge regression passed in the same run. The updated debug
+APK was installed in place and left on Developer with normal animation
+enabled. Review captures are under `native/android/app/build/settings-review/`.
+Physical haptics remain unverified.
+
+## 2026-12-31 · Android World entry readiness
+
+Forest, Beach and Area 55 start preparing behind the outgoing route. Both
+the World map and its upper navigation remain hidden through preparation.
+The existing World generation gates the first laid-out scene. The Activity
+primes both entry tracks before revealing their views, with the header
+respecting the first island start and the existing top-to-top deadline.
+Reduced motion and restored World routes reveal the complete laid-out
+scene directly. Detach and Back retire outstanding preparation and layout
+receipts. The retained route host requests fresh window insets when
+attaching or promoting a World so the shared 66pt header stays below the
+status bar. Android does not change the iOS or PWA targets.
+
+Gradle assembleDebug/lintDebug and repository fast QA passed. The emulator
+smoke passed the reduced-motion readiness change across all three maps and
+Forest Stage 1. The final APK with parallel preparation and inset refresh
+was installed over the existing Android app. Normal-motion cold entry,
+Back, and re-entry were recorded and checked with Forest left open.
+Recording: `native/android/app/build/forest-entry-review/forest-entry.mp4`.
+
+## 2026-12-31 · Android board drop targeting
+
+Android Forest Stage 1 now gets candidate legality from the same Swift
+resolver and tutorial rules as iOS. The Android grid ranks legal receivers
+by face overlap and uses the iOS 26% pointer padding and 68% radial grace
+only on release. The pointer still controls the held face while the
+receiver artwork follows with the iOS 14/128 offset cap and 4% lift. An
+antialiased dark wood outline follows the receiver pose and clears on
+release, cancellation and detach. Geometry stays at the original grid
+cell for picking. The outline sits outside the wooden silhouette so
+its stroke stays visible behind the held die. No save schema, board seed
+or merge rules changed.
+
+Android Debug build and lint, full repository QA and the gameplay lock
+passed. The emulator accepted the guided 3+2 stack using release-only
+pointer grace, cleared 5+1, and rejected the unrelated drop. Normal-motion
+review captured both outlines and verified cancellation clears the frame.
+The latest APK is installed on emulator-5554, left on the Merge and clear
+board with animations enabled. Review capture:
+`native/android/app/build/drop-review/drop-targets.png`.
+
+## 2026-12-31 · Android Home contact, carousel and route rendering
+
+The Home CTA uses the Native release's 120ms press to 84% and 260ms
+overshoot on release. The CTA contact target is inside a separate idle and
+route wrapper. The three slide illustrations and CTA labels move together.
+The carousel follows touch, uses the Native edge resistance and fling
+thresholds, then settles with the 650ms power-out curve. The selected hero
+and CTA run their staggered selection bounce. The navigation die uses the
+active Arcade idle profile and the shared finite contact poses.
+
+The Home and Journey Hub cloud cascades use 100ms plus 14ms per cloud on
+the existing route transaction. World clouds sample a per-layer stagger
+on their Unit clock. Moving bitmap artwork uses filtered sampling. The
+curved Home footer and top header use antialiased alpha masks.
+
+Validation PASS for Android assembleDebug and lintDebug, full repository
+QA, and reduced-motion emulator smoke for the Home tabs and swipes, three
+Journey worlds and Forest Stage 1. Smoke also verified rejected drop,
+3+2 stack, 5+1 clear, Special bar and free-play input. The final debug APK
+was installed over the existing emulator app. Normal-motion review
+covered Home, Hub and Forest with a recording in
+`native/android/app/build/motion-review/preview.mp4`.
+Physical Android motion quality and exact frame-by-frame iOS parity
+remain unverified. Arcade and Settings still expose their slides and
+button feedback without destination screens.
+
+## 2026-12-31 · Android iOS-derived idle motion
+
+Home Journey, Arcade and Settings use their release hero periods, lifts,
+tilts and scale samples. CTA drift and the five-second half-strength cartoon
+bounce share one property owner. Tab profiles switch with the slide, while
+the logo, shards and clouds keep their existing clocks. Journey Hub uses
+the 13 original cloud slots with their motion profiles, island float and
+perspective, independent flags, and the Backpack hover. World maps move
+visible artwork and its hit target with the source wave and neutral ramp.
+
+Route exits retire the decoration and backgrounding pauses the active clocks.
+Android system reduced motion disables idle tracks. The separate iOS ambient
+particle families and full card, collection and gameplay polish remain on
+the [Android parity checklist](../../native/android/PARITY.md).
+
+Installed the final APK over the existing Pixel 7 emulator. Compared
+successive frames on all three Home pages, including their CTA areas,
+Journey Hub and the Forest map. The reduced-motion navigation and guided
+merge smoke passed. Android assembly, lint and full repository QA passed.
+The animator scale is back at 1× and Home is open for review.
+[Android idle recording](../../native/android/app/build/idle-review/android-idle.mp4).
+
+## 2026-12-31 · Android Forest tutorial Special delivery
+
+Forest 01 now reaches the original Special delivery sheet at full charge.
+Open Backpack requests the shared Swift meter-open reservation with the
+Forest release reward. The Android carrier and Bee flight use original
+art, then engine landing and handoff receipts activate the Bee and
+advance the tutorial. The complete iOS carrier choreography, Special
+merge, later HUD and collection lesson remain open.
+
+The host engine probe charged the meter through real merges on 5 × 9 and
+7 × 9 boards. It verified that the reserved Bee stayed hidden before
+landing and became the active Special after the landing receipts.
+
+## 2026-12-31 · Android empty-cell artwork
+
+Android uses the same original 3× `ghost-placeholder` texture as the
+iPhone board. The texture's built-in alpha and outline are drawn at
+the full die footprint, centered in each vacant grid cell. This removes
+the thicker Android-generated stroke. Stage and input ownership are
+unchanged.
+
+Verified the packaged artwork byte-for-byte against the release tag. The
+Pixel 7 APK installed successfully and replayed the guided stack, Merge 6,
+Special bar and a free-play drag. Left the board open with cleared cells
+visible in the [emulator capture](../../native/android/app/build/ghost-review/stack-to-six-android-after-free-play.png).
+
+## 2026-12-31 · Paired board playback and Android staged moves
+
+Two agents compared the release in live play and ported the next Android
+board milestones. The retained iPhone 13 Simulator played a real 3 + 2
+then 5 + 1 in its existing later tutorial run. Android replayed the same
+die-value pairs from its first lesson. Both comparison recordings are
+linked in the [Journey comparison](../../native/android/JOURNEY_ACCEPTANCE.md).
+
+Android now reserves ordinary moves in the Swift engine, delivers actual
+stack or Merge 6 receipts at the 80 ms contact boundary, and settles the
+postcheck and arrival receipts through finite presentation. Refill faces
+grow from 70%, Merge 6 paints the source-timed combined-depth badge, and
+Special meter gain uses the iOS width curve with bounded bubble paint.
+The live 3D Wood contact and complete refill choreography, later score
+and combo HUD, Special delivery, Backpack and completion remain open.
+
+Installed the final APK over the Pixel 7 emulator. Both guided moves, an
+illegal drop, Special bar and a free-play drag passed with animation enabled
+and disabled. The staged Swift probe passed both 5- and 7-column boards.
+The final Android recording includes the visible ×3 badge and meter gain.
+Android assembly, lint and full repository QA passed. Restored Android
+animator scale to 1× and reopened “Let’s stack!” for review.
+
+## 2026-12-31 · Android rendered Wood faces and Merge 6 fragments
+
+Android now consumes an atlas exported by the tagged iOS Wood renderer.
+All six values have six grain variants and matching lower stack faces.
+The Android board uses the release tile-ID grain hash, face dimensions and
+resting stack offsets. Regenerate the atlas with
+`native/android/scripts/export-release-wood.py` and an already-booted iOS
+Simulator. No iOS app installation is involved.
+
+Forest tutorial scenery is suppressed while the tutorial HUD is locked,
+matching the iOS decor admission. Merge 6 adds a bounded wood fragment
+burst using the first authored iOS shard template alongside the existing
+smoke. Exact live 3D contact, later tutorial HUD and Special delivery stay
+on the [Journey comparison](../../native/android/JOURNEY_ACCEPTANCE.md).
+
+Verified the atlas regenerates byte-for-byte, assembled and linted the APK,
+and installed it over the Pixel 7 emulator build. Replayed both guided
+moves and Special bar, inspected the shard and smoke frames, then reopened
+the first guided pair.
+
+## 2026-12-31 · Android Wood Dice and playable tutorial merges
+
+The working tree is based on the final iOS release tag `stack-to-six-v1`
+at `9d78cf42914e8de52d11a96f0882832037054d3d`. Android packages the
+six tagged Honey Brown Wood face rasters used by the iOS Release renderer.
+The Android face compositor ports stack layers and leaves the remaining
+iOS wood-material and render treatment on the comparison checklist.
+
+Forest Stage 01 has more space below the curved Special ribbon and uses
+one geometry for paint and touch hit testing. The Swift engine owns pickup,
+invalid drops, 3 + 2, 5 + 1 and ordinary moves after Special bar. The Android
+presentation owns the original hand cue, animated pickup, return, contact,
+stack, Merge 6 smoke and the receipt-based Special bar lesson. The staged
+Backpack carrier and Special landing, late tutorial HUD, completion and
+durable progression remain in the [parity checklist](../../native/android/PARITY.md).
+
+Installed the final APK over the Pixel 7 emulator. Verified the guided stack,
+failed drop return, Merge 6 smoke and Special bar lesson followed by a
+free-play stack. The packaged Swift probe confirmed the engine receipts and
+meter gains. The emulator is open on the fresh guided pair for user review.
+
+## 2026-12-31 · Android tutorial HUD and Home spacing
+
+The opening Journey tutorial now follows the iOS HUD admission sequence.
+The objective opens without a Stage 01 title, Close or meter. An accepted
+Swift acknowledgement drives the finite objective exit and first guide
+entrance, then reveals the paper divider, shadow and empty Special bar.
+Android system Back still returns to Forest. The guided drag and later
+score, combo and Backpack reveal remain open in the
+[parity checklist](../../native/android/PARITY.md).
+
+Journey, Arcade and Settings share a revised vertical Home layout. The
+wordmark and hero sit lower, and the CTA moved closer to the curved footer.
+Expanded tutorial viewports center one complete grid inside the usable band
+above the original scenery. Compact phone, tall phone and large viewport
+geometries use the same release dice proportions.
+
+Installed the final APK over the Pixel 7 emulator. Reduced-motion navigation
+and normal tutorial HUD reveal passed, as did Android assembly, lint and
+full repository QA. Checked the seven-column board in a 691dp-wide emulator
+viewport, then restored the emulator's 420dpi density. Left the tutorial
+board open on the original phone viewport.
+
+## 2026-12-31 · Android Home and Journey presentation
+
+Home carries three fixed footer icons, a soft selected-icon shadow and the
+bundled sculpted CTA face. Journey uses a 40dp backpack artwork slot. Home
+and Hub cloud drift and artwork idle run on the settled foreground route
+and retire during transitions, backgrounding and detachment. Android's
+disabled animator setting suppresses decoration. Exact iOS compositing,
+the remaining idle tracks and physical-device acceptance stay on the
+[Android checklist](../../native/android/PARITY.md).
+
+Installed over the Pixel 7 emulator build. Verified Home and Journey
+screens with motion enabled, captured their transition, then left Home
+open for review. Reduced-motion navigation and Forest tutorial smoke
+passed. Debug assembly, lint and full repository QA passed. The emulator
+animator duration scale was set to 1× for review.
+
+## 2026-12-31 · Android Forest 01 tutorial opening
+
+Forest’s available interim card opens the release tutorial via JNI. Android
+uses the shared Swift initial board recipe, board entry plan and sampled poses.
+The objective waits for the final board frame. It shows the original man and
+dog, then the first acknowledgement reveals “Let’s stack!” and highlights the
+specific 3 and 2. Android system bars clear the X and the CTA. The opening
+covers 5 × 9 and 7 × 9 boards. Drag/merge, the full HUD, results, progression
+and durable save/Continue remain in the [ordered Android checklist](../../native/android/PARITY.md).
+The iOS build continues to import CoreGraphics on supported platforms.
+
+The three World maps animate their individual Units. All 66 entry-delay
+samples matched their Swift reference. World Back can interrupt loading or
+entry while stage selection remains gated. The three Hub counters sit on
+the correct side of the flag cloth, retaining the approved vertical spacing.
+
+Installed over the retained Pixel 7 emulator. Verified the carousel, all three
+maps, entering Stage 01, background and resume at the objective, guide
+acknowledgement and Back to Forest. Both grid sizes passed the packaged
+ARM64 bridge checks. The [iOS comparison](../../native/android/JOURNEY_ACCEPTANCE.md)
+tracks the remaining presentation and physical checks.
+
+The final APK passed early hardware Back and header Back during World entry.
+Android process recreation restored the acknowledged objective and first guide
+in a new process. The Pixel 7 emulator is open on that guide. The lab check
+covers Activity state restoration. Persistent Continue across new launches
+remains open. Debug assembly and lint passed (five lint warnings); full
+repository QA passed with native sync skipped (330 gameplay lock tests and
+4,011 full-suite tests).
+
+## 2026-12-31 · Android release-based Home, Journey and navigation motion
+
+The current ARM64 Android app uses the `stack-to-six-v1` source checkpoint
+and approved iPhone/iPad captures. The temporary practice board and its
+separate Java rules were retired. Home uses the original Journey, Arcade,
+and Settings art, paper, clouds, wordmark, navigation icons and Baloo 2.
+Journey opens the actual Hub and all three World maps, which use shared
+Swift layout projection through JNI and the original source images.
+Stage actions, Arcade and Settings destinations, production save wiring,
+and remaining authored animations are tracked in the
+[Android parity checklist](../../native/android/PARITY.md).
+
+The Hub now gives Forest, Area 55 and Beach more vertical separation.
+Hub and Worlds use one shared rounded paper header with the 66pt content
+baseline, 14.112pt arc and original shadow asset. The Android Activity
+owns finite Home, Hub and World route transitions with pause/retirement,
+matching the release timings where ported. Individual World Unit motion,
+modal motion and paired movement acceptance remain open.
+
+The Android ARM64 probe and macOS produced byte-identical traces for the
+canonical merge, seeded Journey Stage 1 opening, Forest geometry admission
+and save/reload. The shared state package passed 131 macOS tests. The Apple
+WebKit SQLite import reader is excluded on Android; the Apple path is
+preserved. Android debug assembly and lint ran successfully. Repository
+`qa:full` passed with native bundle sync disabled, including 330 Gameplay
+KING tests and 4,011 full-suite tests.
+
+Installed the latest APK over the retained Pixel 7 Android 15 emulator.
+Smoke-tested Home tabs and swipes, Journey entry, all three World maps, and
+Back. Inspected the new Hub screenshot for the curve, shadow and vertical
+gaps. Left the emulator on Journey Hub. Physical motion and tablet
+acceptance remain pending.
+
+## 2026-12-31 · Android playable practice board
+
+The Android Activity opens a fixed four-dice practice board using the
+original Wood face images. Drag or tap source and destination to merge.
+The exercise begins with a total of six and completes at the final six.
+Restart restores the opening board. Activity recreation restores the
+practice snapshot. Full board state, refill, score, meter, progression,
+Journey and Arcade remain future parity work.
+
+Built the debug APK, ran four Android unit tests and Android lint, and
+installed over the previous preview on the Android 15 Pixel 7 emulator.
+Verified three real swipe drops, the final six and Board cleared status,
+then verified Restart restored all four dice. Left the emulator on the
+fresh board. Android physical acceptance remains pending.
+
+## 2026-12-31 · Android port kickoff
+
+Android starts from `stack-to-six-v1` at `9d78cf429`. The separate Gradle app
+lives in [native/android](../../native/android/README.md) with package
+`com.taptapdesign.stacktosix`. Its initial Activity opens a branded
+development preview using the checked-in iOS wordmark and approved icon.
+The first ported gameplay component is the ordinary numbered-face drop
+predicate. Its test fixture matches the actual Swift resolver across all
+36 face pairs. The playable board, saves, modes and presentation parity are
+tracked in the Android checklist.
+
+Verified the debug APK package and debug signature. Gradle assembly, two
+Android unit tests and Android lint passed. Lint reports two warnings for
+launcher icon shape and Android 12+ backup configuration. Repository
+`qa:full` passed with native bundle sync disabled, including Gameplay KING
+(330 tests) and the full 4,011-test suite.
+
+Installed the APK with `adb install -r` on the Pixel 7 Android 15/API 35
+AVD `StackToSix_Android_API35` (`emulator-5554`). The latest cold start
+returned `Status: ok` and MainActivity was resumed. The emulator remains
+open on the preview. The screenshot and APK are in Android's ignored
+`app/build` directory. Physical Android acceptance is pending.
 
 ## 2026-12-31 · Stack To Six v1 final source and listing checkpoint
 

@@ -4765,6 +4765,29 @@ final class NativeStarPresentationTests: XCTestCase {
         XCTAssertEqual(art.xScale, 0.9, accuracy: 0.001)
         XCTAssertEqual(f.scene.engine.state,before);XCTAssertFalse(f.node.sourcePhysicalMarkersCovered,"skin does not invent constructor marker admission")
     }
+    func testBoardCoreWildRockSamplesBottleWithoutMovingContactOrDrag() throws {
+        for (archetype, name) in [(NativeWildArchetype.tnt, "board-tnt-art"), (.magnet, "board-magnet-art")] {
+            let f = try SourceWildSkinFixture(root:root,archetype:archetype,deferred:false)
+            defer {f.dispose()}
+            f.view.isPaused = true
+            let art = try XCTUnwrap(f.node.visual.childNode(withName:name))
+            let contact = f.node.dragContactBounds, dropBounds = f.node.developerWoodDropBounds()
+            f.node.tick(1.8,suspended:false,viewportCenter:195)
+            let pose = NativeBottleIdleMotion.sample(seconds:1.8)
+            XCTAssertEqual(art.zRotation,-pose.rotation,accuracy:0.0001)
+            XCTAssertGreaterThan(art.position.y,0)
+            XCTAssertEqual(f.node.dragContactBounds,contact)
+            XCTAssertEqual(f.node.developerWoodDropBounds(),dropBounds)
+            let parked = art.position
+            f.node.tick(1.8,suspended:true,viewportCenter:195)
+            XCTAssertEqual(art.position,parked)
+            f.node.setDragging(true,sourceOuterTransform:true)
+            f.node.tick(1.8,suspended:false,viewportCenter:195)
+            XCTAssertEqual(art.position,.zero)
+            XCTAssertEqual(art.zRotation,0)
+        }
+    }
+
     func testActualSceneRepeatedWildSkinReceiptsCannotInflateFaceOrStartDeferredIdle()async throws {
         let f=try SourceWildSkinFixture(root:root);defer{f.dispose()}
         let done=expectation(description:"two actual skin reactions");done.expectedFulfillmentCount=2

@@ -363,7 +363,7 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
                 if self.variant != nil {self.sourceRestoredWildFaceHit=CGRect(x:-64,y:-64,width:128,height:128)}
                 self.face.texture=texture;self.face.setScale(1);self.face.size=requested.size
                 self.face.anchorPoint=requested.anchor;self.face.alpha=1;self.face.isHidden=false;self.face.colorBlendFactor=0
-                self.updateBoardMagnetArtScale()
+                self.updateBoardCoreWildArt()
                 self.paintBloobRotation()
                 if self.variant=="cubero" {self.paintArtwork()}
                 self.onResourceReady?()
@@ -443,7 +443,7 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
                 self.face.alpha=1;self.face.isHidden=false;self.face.colorBlendFactor=0
                 if self.variant != nil {self.sourceOpenedWildFaceHit=CGRect(x:-64,y:-64,width:128,height:128)}
                 self.sourceOpenedWildTexture=texture
-                self.updateBoardMagnetArtScale()
+                self.updateBoardCoreWildArt()
                 if self.variant=="cubero" {self.paintArtwork()}
                 self.onResourceReady?()
                 if !valid(){onCancelled()}
@@ -1197,13 +1197,19 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
         if let developerWoodDice {
             return developerWoodDice.measureWithoutDragPull { calculateAccumulatedFrame() }
         }
-        // Regular-to-Special drops use the whole visible branch, including
-        // authored animation. Ignore only the added cosmetic size transform.
-        let artworkScale = boardMagnetArt ?? boardSpecialSizeSurface
-        guard let artworkScale, artworkScale.xScale != 1 else { return calculateAccumulatedFrame() }
+        // Regular-to-Special drops keep their existing contact geometry.
+        // The core Wild idle carrier is a paint-only transform.
+        let artworkScale = boardCoreWildArt ?? boardSpecialSizeSurface
+        guard let artworkScale else { return calculateAccumulatedFrame() }
         let scale = artworkScale.xScale
+        let position = artworkScale.position, rotation = artworkScale.zRotation
+        guard scale != 1 || position != .zero || rotation != 0 else { return calculateAccumulatedFrame() }
         artworkScale.setScale(1)
-        defer { artworkScale.setScale(scale) }
+        artworkScale.position = .zero; artworkScale.zRotation = 0
+        defer {
+            artworkScale.setScale(scale)
+            artworkScale.position = position; artworkScale.zRotation = rotation
+        }
         return calculateAccumulatedFrame()
     }
 
@@ -1529,7 +1535,7 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
         guard let pixels=textures.sourceRasterPixelSize(for:texture),let logicalMaskWidth=textures.sourceRasterLogicalWidth(for:texture),
               let renderer=NativeSourceWildShimmerRenderer(texture:texture,size:size,anchor:face.anchorPoint,pixelSize:pixels,logicalMaskWidth:logicalMaskWidth,
             cache:textures.sourceWildShimmerGradients) else{sourceWildShimmerID=nil;return false}
-        let shimmerHost = boardMagnetArt ?? visual
+        let shimmerHost = boardCoreWildArt ?? visual
         renderer.mount(in:shimmerHost,position:face.position,rotation:face.zRotation,zPosition:face.zPosition+1)
         let clock=NativeSourceWildShimmerClock(service:service,width:Double(size.width),height:Double(size.height),
             current:{[weak self] in
@@ -1575,9 +1581,8 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
         let body:SKNode = variant == "cubero" ? face:!flowerCanvas.isHidden ? flowerArt:
             !artwork.isHidden && artwork.size.width>0 ? artwork:face
         guard let artworkParent=body.parent else {return .zero}
-        // Contact uses the original face geometry. The Magnet's board-only
-        // wrapper scales the painted artwork independently of gameplay.
-        let bodyParent = artworkParent === boardMagnetArt ? visual : artworkParent
+        // The core Wild board wrapper is strictly a paint transform.
+        let bodyParent = artworkParent === boardCoreWildArt ? visual : artworkParent
         let frame=body.frame
         let corners=[CGPoint(x:frame.minX,y:frame.minY),CGPoint(x:frame.maxX,y:frame.minY),
                      CGPoint(x:frame.maxX,y:frame.maxY),CGPoint(x:frame.minX,y:frame.maxY)]
@@ -1861,7 +1866,7 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
     private var bottleElapsed:TimeInterval = 0
     private var spaceshipElapsed:TimeInterval = 0
     private var elapsed: TimeInterval = 0
-    private var boardMagnetArt: SKNode?
+    private var boardCoreWildArt: SKNode?
     private var dragging = false
     private var sourceRegistryPending=false,sourceRegistryPaused=false
     private weak var sourceSpecialIdle:NativeSourceSpecialIdleScope?
@@ -1937,9 +1942,10 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
     }
     func synchronizeSourceGeometry(_ scale:CGFloat) {
         updateBoardSpecialSize()
-        if kind == "wild-magnet", variant == nil, boardMagnetArt == nil {
-            updateBoardMagnetArtScale()
+        if usesBoardCoreWildRock, boardCoreWildArt == nil {
+            updateBoardCoreWildArt()
         }
+        if variant == "baloon", scene is NativeBoardScene {paintBaloonIdle()}
         guard sourceOuterDriven else{sourceNativeGeometryScale=scale;setScale(scale);return}
         let local=sourceLocalScale;sourceNativeGeometryScale=scale;paintSourceOuterScale(local)
     }
@@ -2165,7 +2171,7 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
             guard let cohort=sourceBeeFrames,cohort.generation==sourceGeneration,cohort.handles.count>=2,
                   cohort.handles.allSatisfy({textures.isSourceTextureHandleCurrent($0)}) else{return false}
         }
-        return !disposed && !sourceWildStateCleared && (!sourceRegistryPaused || keepsDirectArtworkDuringRegistryPressure) && !sourceIdleDeferred && !sourceRegistryPending && ((!frames.isEmpty && definition.idleSheet != nil) || variant == "bee" || variant == "flower" || variant == "cubero" || variant == "kite" || variant == "bottle" || variant == "baloon" || variant == "spaceship" || variant == "laser-gun" && scene is NativeBoardScene || variant == "fish" && artworkPhaseID != nil && !artworkRunning || honeyIdle?.hasActiveMotion==true || idleFizz?.isRunning==true || mushroomSmoke != nil || kantaIdle?.assetReady == true)
+        return !disposed && !sourceWildStateCleared && (!sourceRegistryPaused || keepsDirectArtworkDuringRegistryPressure) && !sourceIdleDeferred && !sourceRegistryPending && ((!frames.isEmpty && definition.idleSheet != nil) || variant == "bee" || variant == "flower" || variant == "cubero" || variant == "kite" || variant == "bottle" || variant == "baloon" || usesBoardCoreWildRock || variant == "spaceship" || variant == "laser-gun" && scene is NativeBoardScene || variant == "fish" && artworkPhaseID != nil && !artworkRunning || honeyIdle?.hasActiveMotion==true || idleFizz?.isRunning==true || mushroomSmoke != nil || kantaIdle?.assetReady == true)
     }
     var authoredArtworkReceipt:(frame:Int,elapsed:Double,running:Bool,pending:Bool,paused:Bool) {(paintedFrame,artworkElapsed,artworkRunning,sourceRegistryPending,sourceRegistryPaused)}
     var hasPresentationActions: Bool {
@@ -2247,7 +2253,7 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
             face.size = definition.size; face.anchorPoint = definition.anchor
         }
         let faceHost=variant == "spaceship" ? spaceshipRoot:visual
-        if face.parent !== faceHost && (boardMagnetArt == nil || face.parent !== boardMagnetArt) {
+        if face.parent !== faceHost && (boardCoreWildArt == nil || face.parent !== boardCoreWildArt) {
             face.removeFromParent()
             faceHost.addChild(face)
         }
@@ -2286,6 +2292,7 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
         }
         if sourceSkinHitArea == nil {face.alpha = locked ? 0.18 : 1}
         paintBottle()
+        if variant == "baloon", scene is NativeBoardScene {paintBaloonIdle()}
         sourceStackRevision &+= 1
         pips.removeAllChildren(); stack.removeAllChildren()
         if !isSpecial && !locked && value > 0 {
@@ -2464,6 +2471,7 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
             elapsed=0;bottleElapsed=0;spaceshipElapsed=0
             spaceshipRoot.position = .zero;spaceshipRoot.zRotation=0
             face.position = .zero;face.zRotation=0
+            boardCoreWildArt?.position = .zero; boardCoreWildArt?.zRotation = 0
             if sourceSkinHitArea == nil {face.xScale=1;face.yScale=1}
         }
         rebuild()
@@ -2700,6 +2708,11 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
             motion.lastPaint=nil;sourceBeeHostMotion=motion
         }
         dragging = active
+        if usesBoardCoreWildRock {
+            bottleElapsed = 0
+            boardCoreWildArt?.position = .zero
+            boardCoreWildArt?.zRotation = 0
+        }
         if active {retireTutorialSpecialBurn()}
         if variant == "laser-gun",scene is NativeBoardScene {
             face.position = .zero;face.zRotation=0;face.setScale(1)
@@ -2804,6 +2817,8 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
             paintBaloonIdle()
         } else if variant == "cubero" {
             paintArtwork()
+        } else if usesBoardCoreWildRock {
+            paintBoardCoreWildRock(delta)
         } else if variant == "bottle" {
             if !dragging,sourceBottleIdle==nil {bottleElapsed+=delta};paintBottle()
         } else if variant == "laser-gun",scene is NativeBoardScene {
@@ -2866,36 +2881,54 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
         if !ready {if let id=artworkPhaseID {textures.releaseIdlePhase(id)};artworkPhaseID=nil;artworkRunning=false;artworkElapsed=0}
         paintOwnedArtworkVisibility();onResourceReady?()
     }
-    private func updateBoardMagnetArtScale() {
-        guard kind == "wild-magnet", variant == nil, scene is NativeBoardScene else {
-            if let host = boardMagnetArt {
+    private var usesBoardCoreWildRock:Bool {
+        variant == nil && (kind == "wild-tnt" || kind == "wild-magnet") && scene is NativeBoardScene
+    }
+
+    private func paintBoardCoreWildRock(_ delta:TimeInterval) {
+        guard let host = boardCoreWildArt else {return}
+        guard !dragging, !UIAccessibility.isReduceMotionEnabled else {
+            host.position = .zero; host.zRotation = 0
+            return
+        }
+        bottleElapsed += delta
+        let pose = NativeBottleIdleMotion.sample(seconds:bottleElapsed)
+        let radius = (face.size.height * face.anchorPoint.y - face.position.y) * host.yScale
+        host.position = CGPoint(x:radius * sin(pose.rotation),
+                                y:-pose.y - radius * (1 - cos(pose.rotation)))
+        host.zRotation = -pose.rotation
+    }
+
+    private func updateBoardCoreWildArt() {
+        guard usesBoardCoreWildRock else {
+            if let host = boardCoreWildArt {
                 if face.parent === host {
                     face.removeFromParent()
                     (variant == "spaceship" ? spaceshipRoot : visual).addChild(face)
                 }
                 host.removeFromParent()
-                boardMagnetArt = nil
+                boardCoreWildArt = nil
             }
             return
         }
         let host: SKNode
-        if let existing = boardMagnetArt {
+        if let existing = boardCoreWildArt {
             host = existing
         } else {
             host = SKNode()
-            host.name = "board-magnet-art"
+            host.name = kind == "wild-magnet" ? "board-magnet-art" : "board-tnt-art"
             visual.addChild(host)
-            boardMagnetArt = host
+            boardCoreWildArt = host
         }
         if face.parent !== host {
             face.removeFromParent()
             host.addChild(face)
         }
-        host.setScale(dragging ? 1 : 0.9)
+        host.setScale(kind == "wild-magnet" && !dragging ? 0.9 : 1)
     }
 
     private func paintOwnedArtworkVisibility() {
-        updateBoardMagnetArtScale()
+        updateBoardCoreWildArt()
         // A late static Source upload cannot uncover a second base beneath
         // the already prepared animated bucket. Its owner keeps the fallback
         // visible until the complete front/rear artwork is ready.
@@ -2925,12 +2958,13 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
 
     private func paintBaloonIdle() {
         guard variant=="baloon" else{return}
+        let boardOffset:CGFloat = scene is NativeBoardScene ? -4 : 0
         let active = !dragging && !sourceIdleDeferred && !sourceRegistryPending && !sourceWildStateCleared
-        guard active else {face.position = .zero;face.zRotation=0;face.setScale(1);return}
+        guard active else {face.position = CGPoint(x:0,y:boardOffset);face.zRotation=0;face.setScale(1);return}
         let idleTime=elapsed*(1.3*1.4*1.2)
         let pose=NativeBottleIdleMotion.sample(seconds:idleTime)
         let lift=sin(idleTime*2 * .pi/3)*4
-        face.position=CGPoint(x:0,y:7-pose.y+lift);face.zRotation = -pose.rotation
+        face.position=CGPoint(x:0,y:7+boardOffset-pose.y+lift);face.zRotation = -pose.rotation
         // Absolute, area-preserving breathing on the existing board idle clock.
         // Pointer/deferral reset this inner face; outer hit/drag scale stays owned above.
         let stretch=1 + sin(idleTime*2 * .pi/3)*0.03042
@@ -3008,8 +3042,7 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
         }
         if variant == "bloob" {
             let pose=NativeBloobArt.idlePose(seconds:elapsed)
-            let boardIdle = !dragging && scene is NativeBoardScene
-            if boardIdle {
+            if scene is NativeBoardScene {
                 // Static drop face lands at zero offset/128px. Start the blend
                 // only when the actual SVG is visible, including delayed loading.
                 if bloobBoardEntryStart==nil {bloobBoardEntryStart=elapsed}
@@ -3017,7 +3050,7 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
                 let size=1+(NativeBloobArt.boardScale-1)*blend
                 artwork.size=CGSize(width:artwork.size.width*size,height:artwork.size.height*size)
                 // Ten logical die units are about four points on the phone board.
-                artwork.position=CGPoint(x:pose.x*blend,y:(pose.y-10)*blend)
+                artwork.position=dragging ? .zero : CGPoint(x:pose.x*blend,y:(pose.y-10)*blend)
             } else {bloobBoardEntryStart=nil;artwork.position = .zero}
         }
         if variant == "bloob-ball" {

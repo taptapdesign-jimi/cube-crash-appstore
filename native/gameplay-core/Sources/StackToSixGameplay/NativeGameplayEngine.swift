@@ -528,6 +528,9 @@ public final class NativeGameplayEngine {
     public private(set) var sourceHUDStarJobs:[NativeSourceHUDStarJob]=[]
     private var sourceHUDStarJobSequence:UInt64=0
     public private(set) var pendingMeterRewards: [NativeMeterRewardReceipt] = []
+    /// A staged renderer without an external fourth-step presentation can
+    /// let the accepted Special transaction complete its guided lesson.
+    public var completesTutorialAtStagedSpecialCommit = false
     public var stagedTntActivation = false
     public var stagedDirectWildMoves = false
     public private(set) var pendingWildSpawnPresentations:[NativeWildSpawnPresentation] = []
@@ -881,9 +884,20 @@ public final class NativeGameplayEngine {
             tutorialComboPauseStarted=nil
         }
     }
+    private var comboLifetime: Double {
+        comboWindow + max(0, comboWindow == 4 ? (wildComboWindowExtension ?? comboWindowExtension) : comboWindowExtension)
+    }
+
+    /// Monotonic deadline for hosts whose board renderer can sleep between moves.
+    public var comboExpirationDeadline: Double? {
+        guard state.combo > 0, state.terminal == nil, !tutorialComboPaused,
+              let last = comboLastMutationTime else { return nil }
+        return last + comboLifetime
+    }
+
     public func expireCombo(now: Double) {
         guard !tutorialComboPaused else{return}
-        guard let last = comboLastMutationTime, now - last >= comboWindow+max(0,comboWindow == 4 ? (wildComboWindowExtension ?? comboWindowExtension):comboWindowExtension) else { return }
+        guard let last = comboLastMutationTime, now - last >= comboLifetime else { return }
         state.combo = 0; comboLastMutationTime = nil; comboLastAcceptedMoveTime=nil
     }
     private func comboElapsed(now:Double)->Double? {
@@ -1848,6 +1862,9 @@ public final class NativeGameplayEngine {
         }
         events.append(NativeGameplayEvent(.comboChanged,value:state.combo))
         events.append(NativeGameplayEvent(.specialBoardCommitted,archetype:plan.archetype,reason:plan.id,variant:plan.variant))
+        if completesTutorialAtStagedSpecialCommit, state.tutorial?.step == .special {
+            advanceTutorialAfterMerge(source:plan.source,destination:plan.destination,events:&events)
+        }
         if state.wildMeter >= 1-0.000001 && rewardPicker != nil { _ = spawnMeterReward(events:&events) }
         let resolution = settleDeferredFinalMerge(events:&events)
         if resolution.kind == .fail { noMovesSignature = state.signature; events.append(NativeGameplayEvent(.noMovesCandidate,reason:resolution.reason)) }

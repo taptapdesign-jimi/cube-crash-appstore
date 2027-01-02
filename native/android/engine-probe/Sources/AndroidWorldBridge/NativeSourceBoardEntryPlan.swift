@@ -1,0 +1,1 @@
+../../../../gameplay-ui/NativeSourceBoardEntryPlan.swift

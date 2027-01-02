@@ -1,0 +1,479 @@
+plugins {
+    id 'com.android.application' version '8.9.2'
+}
+
+android {
+    namespace 'com.taptapdesign.stacktosix'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.taptapdesign.stacktosix'
+        minSdk 28
+        targetSdk 35
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
+        versionCode 1
+        versionName '0.1.0'
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+def nativeAssets = rootProject.file('../standalone/Stack to Six/NativeAssets.bundle')
+def approvedIcon = rootProject.file('../../app store materials/app-icon/AppIcon-512@2x.png')
+def homeArtwork = [
+    stack_to_six_wordmark: 'logo-stacktosix.png',
+    hero_journey: 'journey@2x.png',
+    hero_arcade: 'crash-cubes-homepage@3x.png',
+    hero_settings: 'settings-slider@2x.png',
+    paper: 'paper-bg@2x.png',
+    result_canonical_paper: 'paper-bg.png',
+    result_star: 'modals/star@2x.png',
+    result_star_empty: 'modals/star-empty@2x.png',
+    result_thumb: 'thumbs-up@2x.png',
+    result_paw: 'puppy thumbs up@2x.png',
+    result_reward_cover: 'colelctibles/interim@2x.png',
+    result_reward_back: 'colelctibles/cardflip@22.png',
+    result_area_ship: 'journey assets/robo/ship1@2x.png',
+    ordinary_tile: 'tile@2x.png',
+    board_ghost: 'ghost-placeholder@3x.png',
+    board_hud_coin: 'hud/coin-hud@3x.png',
+    board_hud_score: 'hud/score-hud@3x.png',
+    board_hud_combo: 'hud/combo-hud@3x.png',
+    board_hud_combo_extra: 'hud/extra-combo-hud@3x.png',
+    board_hud_combo_mega: 'hud/mega-combo-hud@3x.png',
+    tutorial_objective: 'tutorial/clean board@2x.png',
+    tutorial_drag_hand: 'hand-pointer.png',
+    tutorial_delivery_art: 'tutorial/ekipa backpack@2x.png',
+    tutorial_bag_closed: 'animations/backpack/backpack-1@2x.png',
+    tutorial_combo_art: 'tutorial/jimiinala@2x.png',
+    tutorial_completion_art: 'tutorial/clear board@2x.png',
+    tutorial_farewell_art: 'tutorial/hi five@2x.png',
+    tutorial_bee: 'shop/bee/bee1@2x.png',
+    tutorial_special_art: 'tutorial/special dice@2x.png',
+    tutorial_paper: 'modals/paper@2x.png',
+    tutorial_navigation_paper: 'hud/preload-navigation-paper.png',
+    home_footer: 'nav/nav-bg@2x.png',
+    navigation_shadow: 'home-shadow.png',
+
+    navigation_back: 'chevron-back.png',
+    forest_island: 'journey assets/forest/forest world/1Forest main.png',
+    area55_island: 'journey assets/robo/robo world/robo-main.png',
+    beach_island: 'journey assets/beach/Beacj world/beach-main.png',
+    world_flag: 'journey assets/natpis.png',
+    nav_journey: 'nav/stats-nav@2x.png',
+    nav_backpack_open: 'nav/stats-nav-open@2x.png',
+    backpack_unread: 'nav/alsert@2x.png',
+    backpack_new_die: 'nav/new@2x.png',
+    nav_arcade: 'nav/cube-nav@3x.png',
+    nav_settings: 'nav/settings-nav@2x.png',
+    settings_sounds: 'nav/zvucnik@2x.png',
+    settings_music: 'nav/gitara@2x.png',
+    settings_vibration: 'nav/telefon@2x.png',
+    settings_creator_art: 'ui/creator-story/jimi-nala.png',
+    settings_story_art: 'tutorial/aboutus@3x.png',
+    settings_story_paper: 'modals/paper.png',
+    settings_story_star: 'wild.png',
+    settings_dismiss: 'close-icon@2x.png',
+    logo_shard_top_left: 'logo addons/gore ljevo shards.png',
+    logo_shard_top_right: 'logo addons/shards gore desno.png',
+    logo_shard_bottom: 'logo addons/dole ljevi shards.png',
+    hub_cloud_forest_one: 'board transition/oblak-forest1.png',
+    hub_cloud_forest_two: 'board transition/oblak-forest2.png',
+    hub_cloud_small_left: 'board transition/oblak mali ljevo.png',
+    cloud_left: 'board transition/oblak veliki ljevo dole.png',
+    cloud_middle: 'board transition/oblak+srednji.png',
+    cloud_small: 'board transition/oblak mali desno.png'
+]
+(1..10).each { frame ->
+    homeArtwork["arcade_box_frame_${frame}"] = "animations/crate/box-${frame}.png"
+}
+(1..20).each { frame ->
+    homeArtwork["tutorial_bag_frame_${frame}"] = "animations/backpack/backpack-${frame}.png"
+}
+(1..6).each { index ->
+    homeArtwork["home_ambient_leaf_${index}"] = "shop/bee/leaf${index}.png"
+}
+(1..3).each { index ->
+    homeArtwork["home_ambient_flower_${index}"] = "shop/bush/flowr${index}@2x.png"
+}
+['yellow', 'orange', 'green', 'pink'].each { color ->
+    homeArtwork["home_ambient_balloon_${color}"] = "shop/baloon/${color}@2x.png"
+}
+def balooMedium = new File(nativeAssets, 'assets/fonts/Baloo2-Medium.ttf')
+def balooSemiBold = new File(nativeAssets, 'assets/fonts/Baloo2-SemiBold.ttf')
+def balooBold = new File(nativeAssets, 'assets/fonts/Baloo2-Bold.ttf')
+def baloo = new File(nativeAssets, 'assets/fonts/Baloo2-ExtraBold.ttf')
+def releaseAudio = layout.buildDirectory.dir('generated/release-audio')
+def prepareReleaseAudio = tasks.register('prepareReleaseAudio', Exec) {
+    def repo = rootProject.file('../..')
+    def generator = rootProject.file('scripts/prepare-release-audio.py')
+    inputs.files(generator, new File(repo, 'native/gameplay-state/NativeAudioCatalog.json'),
+            new File(repo, 'native/gameplay-app/NativeRecordedSceneSpeech.swift'),
+            new File(repo, 'native/gameplay-ambient/NativeJourneyAmbientOwner.swift'),
+            new File(repo, 'native/gameplay-results/NativeCleanBoardTitleVoice.swift'),
+            new File(repo, 'native/gameplay-results/NativeFailBoardTitleVoice.swift'),
+            new File(repo, 'native/gameplay-app/NativeBloobAudio.swift'),
+            new File(repo, 'native/gameplay-app/NativeBloobBallAudio.swift'),
+            new File(repo, 'native/gameplay-app/NativeCoconutContactAudio.swift'))
+    inputs.dir(new File(nativeAssets, 'assets/sound'))
+    outputs.dir(releaseAudio)
+    commandLine 'python3', generator, repo, nativeAssets, releaseAudio.get().asFile
+}
+android.sourceSets.main.assets.srcDir(releaseAudio)
+tasks.named('preBuild').configure { dependsOn(prepareReleaseAudio) }
+
+def generatedResources = layout.buildDirectory.dir('generated/branding')
+def prepareBranding = tasks.register('prepareBranding', Sync) {
+    into generatedResources
+    ['end_run_restart':'restart', 'end_run_exit':'exit'].each { name, role ->
+        from(new File(nativeAssets, "assets/ui/native-paired-cta-shallow-v3/${role}-216p2-4x.png")) {
+            into 'drawable-nodpi'
+            rename { "${name}.png" }
+        }
+    }
+    [
+        arcade_endurance_island: 'arcade/endourance@2x.png',
+        arcade_lucky_island: 'arcade/pure dice@2x.png',
+        arcade_slow_island: 'arcade/slow burn@2x.png',
+        arcade_endurance_card: 'arcade/endourance2@2x.png',
+        arcade_lucky_card: 'arcade/pure dice2@2x.png',
+        arcade_slow_card: 'arcade/slow burn2@2x.png',
+        arcade_box: 'hud/crate - hud@2x.png',
+        arcade_box_open: 'hud/crate-open@2x.png',
+        arcade_score: 'highscore-icon@2x.png',
+        arcade_combo: 'combo-icon@2x.png'
+    ].each { name, path ->
+        from(new File(nativeAssets, "assets/${path}")) {
+            into 'drawable-nodpi'
+            rename { "${name}.png" }
+        }
+    }
+    homeArtwork.each { name, path ->
+        from(new File(nativeAssets, "assets/${path}")) {
+            into 'drawable-nodpi'
+            rename { "${name}.png" }
+        }
+    }
+    from(new File(nativeAssets, 'assets/sound/UI /tap effect back i close.wav')) {
+        into 'raw'
+        rename { 'journey_close_click.wav' }
+    }
+    from(new File(nativeAssets, 'assets/sound/cjelina flip/menu flip.wav')) {
+        into 'raw'
+        rename { 'journey_close_whoosh.wav' }
+    }
+    from(new File(nativeAssets, 'assets/sound/cjelina flip/flip.wav')) {
+        into 'raw'
+        rename { 'journey_card_flip.wav' }
+    }
+    from(new File(nativeAssets, 'assets/sound/cjelina flip/flip soft.wav')) {
+        into 'raw'
+        rename { 'journey_card_flip_soft.wav' }
+    }
+    [
+        board_wood_woosh: 'woosh.mp3',
+        board_wood_contact: 'wood.wav',
+        board_wood_stack: 'stack.mp3',
+        board_six_primary: 'merge six obicna.mp3',
+        board_six_crash: 'merge6 crash.mp3',
+        board_six_boom: 'merge6 boom.mp3'
+    ].each { name, filename ->
+        from(new File(nativeAssets, "assets/sound/merge 6/${filename}")) {
+            into 'raw'
+            rename { "${name}.${filename.substring(filename.lastIndexOf('.') + 1)}" }
+        }
+    }
+    from(new File(nativeAssets, 'assets/sound/coins/tnt coin.wav')) {
+        into 'raw'
+        rename { 'board_tnt_coin_sound.wav' }
+    }
+    from(new File(nativeAssets, 'assets/sound/coins/hud coin.wav')) {
+        into 'raw'
+        rename { 'board_hud_coin_sound.wav' }
+    }
+    from(new File(nativeAssets, 'assets/sound/sfx/bag drop.wav')) {
+        into 'raw'
+        rename { 'board_wild_landing.wav' }
+    }
+    [
+        forest_stage_bees: 'Board transitions/Forest/bees small.wav',
+        forest_stage_first: 'NN tranzicije/bum bum zvuk.wav',
+        forest_stage_second: 'NN tranzicije/bum bum 2.wav',
+        forest_stage_exit: 'NN tranzicije/exit.wav'
+    ].each { name, path ->
+        from(new File(nativeAssets, "assets/sound/${path}")) {
+            into 'raw'
+            rename { "${name}.wav" }
+        }
+    }
+    from(approvedIcon) {
+        into 'drawable-nodpi'
+        rename { 'stack_to_six_icon.png' }
+    }
+    from(balooMedium) {
+        into 'font'
+        rename { 'baloo_medium.ttf' }
+    }
+    from(balooSemiBold) {
+        into 'font'
+        rename { 'baloo_semi_bold.ttf' }
+    }
+    from(balooBold) {
+        into 'font'
+        rename { 'baloo_bold.ttf' }
+    }
+    from(baloo) {
+        into 'font'
+        rename { 'baloo_extra_bold.ttf' }
+    }
+    doFirst {
+        def missing = homeArtwork.values().findAll { !new File(nativeAssets, "assets/${it}").isFile() }
+        if (!missing.empty || !approvedIcon.isFile() || !baloo.isFile() || !balooMedium.isFile() || !balooBold.isFile()) {
+            throw new GradleException("Stack to Six release artwork is incomplete: ${missing}")
+        }
+    }
+}
+def studioArtwork = layout.buildDirectory.dir('generated/studio-artwork')
+def prepareStudioArtwork = tasks.register('prepareStudioArtwork', Sync) {
+    into studioArtwork
+    def keys = ['lik-kauc', 'lik-gitara', 'lik-slikanje', 'lik-cvijet', 'lik-board', 'lik-game',
+                'lik-laptop', 'lik-speceraj', 'pas-novine']
+    def paths = ['logo drop.svg', 'taplogo.png'] +
+            keys.collect { "optimized/${it}-mobile.webp" } +
+            keys.findAll { it != 'pas-novine' }.collect { "${it == 'lik-slikanje' ? 'lik slikanje' : it}.png" }
+    paths.each { path ->
+        from(new File(nativeAssets, "assets/logo addons/${path}")) {
+            int slash = path.lastIndexOf('/')
+            into slash < 0 ? 'assets/logo addons' : "assets/logo addons/${path.substring(0, slash)}"
+        }
+    }
+    doFirst {
+        def missing = paths.findAll { !new File(nativeAssets, "assets/logo addons/${it}").isFile() }
+        if (!missing.empty) throw new GradleException("Missing release studio artwork: ${missing}")
+    }
+}
+
+def nativeWorldLayout = rootProject.file('../gameplay-state/Sources/StackToSixNativeState/Resources/NativeWorldLayouts.json')
+def worldAssets = layout.buildDirectory.dir('generated/world-assets')
+def prepareWorldAssets = tasks.register('prepareWorldAssets', Sync) {
+    into worldAssets
+    from(nativeWorldLayout) { rename { 'world-layout.json' } }
+    def referenced = (nativeWorldLayout.text =~ /"\.\/(assets\/[^"]+?\.png)"/)
+            .collect { it[1] } as Set
+    referenced.remove('assets/journey assets/orange-ribbon.png')
+    referenced.removeAll {
+        it.startsWith('assets/journey assets/level stars/') ||
+                it ==~ /assets\/colelctibles\/[^\/]+\/(?:common\/[^\/@]+|legendary\/[^\/@]+-gold)(?:@2x)?\.png/
+    }
+    referenced.add('assets/colelctibles/interim.png')
+    (1..6).each { index -> referenced.add("assets/shop/bottle/bottle animation pack/bubble${index}.png".toString()) }
+    referenced.add('assets/journey assets/robo/ship1@2x.png')
+    referenced.addAll([
+        'assets/colelctibles/cardflip.png',
+        'assets/journey assets/forest/forest world/end of road carved@2x.png',
+        'assets/journey assets/beach/Beacj world/beach closed@2x.png',
+        'assets/journey assets/robo/robo world/no trespassing@2x.png',
+        'assets/ui/stage-info-card-01.png', 'assets/ui/stage-info-card-02.png', 'assets/ui/stage-info-card-03.png',
+        'assets/ui/right score card@2x.png', 'assets/ui/left score card@2x.png',
+        'assets/highscore-icon@2x.png', 'assets/combo-icon@2x.png',
+        'assets/modals/star@2x.png', 'assets/modals/star-empty@2x.png'
+    ])
+    referenced.each { path ->
+        from(new File(nativeAssets, path)) {
+            into path.substring(0, path.lastIndexOf('/'))
+        }
+    }
+    from(nativeAssets) {
+        include 'assets/colelctibles/*/common/*.png'
+        include 'assets/colelctibles/*/legendary/*-gold.png'
+        include 'assets/colelctibles/*/legendary/*-gold@2x.png'
+    }
+    from(nativeAssets) {
+        include 'assets/journey assets/level stars/*.png'
+        exclude '**/*@2x*'
+    }
+    doFirst {
+        def missing = referenced.findAll { !new File(nativeAssets, it).isFile() }
+        if (!missing.empty) {
+            throw new GradleException("Stack to Six world artwork is incomplete: ${missing}")
+        }
+    }
+}
+
+def specialRegistry = rootProject.file('../gameplay-core/Sources/StackToSixGameplay/NativeSpecialDiceRegistry.swift')
+def boardArtwork = layout.buildDirectory.dir('generated/board-artwork')
+def prepareBoardArtwork = tasks.register('prepareBoardArtwork', Sync) {
+    into boardArtwork
+    def faces = (specialRegistry.text =~ /Variant\("[^"]+", \.[a-z]+, "(assets\/[^"]+?\.png)"/)
+            .collect { it[1] }
+    def paths = faces + [
+        'assets/hud/native-coin-animation/coin-upright-0.webp',
+        'assets/hud/native-coin-animation/coin-left-35.webp',
+        'assets/hud/native-coin-animation/coin-right-35.webp',
+        'assets/hud/native-coin-animation/coin-back-forth-diagonal-15.webp',
+        'assets/hud/native-coin-animation/coin-back-forth-left-50.webp',
+        'assets/hud/native-coin-animation/coin-back-forth-right-50.webp',
+        'assets/backpack/dice holder@2x.png', 'assets/backpack/dice holder desno@2x.png',
+        'assets/backpack/dice holder locked@2x.png', 'assets/backpack/dice holder middle@2x.png',
+        'assets/backpack/lokot@2x.png',
+        'assets/shop/barell/barell.png', 'assets/shop/kanta/kanta.png',
+        'assets/wild.png', 'assets/wild-juice.png', 'assets/wild-magnet.png',
+        'assets/shop/explosion pack/tnt.png',
+        'assets/shop/star/star-pixi-sheet.webp', 'assets/shop/juice/juice-pixi-sheet.webp',
+        'assets/shop/mushroom/mushroom-pixi-sheet.webp', 'assets/shop/robo/robo-pixi-sheet.webp',
+        'assets/shop/ball/ball-pixi-sheet.webp', 'assets/shop/barell/barell-pixi-sheet.webp',
+        'assets/shop/cubero/cubero.svg', 'assets/shop/bloob/bloob.svg', 'assets/shop/bloob/bloob reverse.svg',
+        'assets/shop/bloog ball/bloob ball.svg', 'assets/shop/kite/green kite 2.svg',
+        'assets/shop/bush/flower-pixi-source.png', 'assets/shop/coconut/coconut.svg',
+        'assets/shop/fish/fish.svg', 'assets/shop/fish/bubbly-fast.svg', 'assets/shop/kanta/02.png',
+        'assets/shop/kanta/01.png', 'assets/shop/kanta/03.png',
+        'assets/shop/kanta/kante-ljevo.png', 'assets/shop/kanta/kante-sredina.png', 'assets/shop/kanta/kante-desno.png',
+        'assets/journey assets/robo/robo1.png', 'assets/journey assets/robo/robo frontalni.png',
+        'assets/small-star.png', 'assets/small-star@3x.png', 'assets/shop/juice/bubbles pack/bubble1.png',
+        'assets/shop/juice/casa.png', 'assets/shop/juice/poklopac.png', 'assets/shop/juice/slamka.png',
+        'assets/shop/gun/left laser@2x.png', 'assets/shop/gun/right laser@2x.png'
+    ] + (1..7).collect { index -> "assets/shop/honey/bee${index}.png" } +
+            (1..6).collect { index -> "assets/shop/gun/lasergun${index}@2x.png" } +
+            (1..6).collectMany { index -> [
+                "assets/shop/bee/leaf${index}.png", "assets/shop/bee/leaf${index}@2x.png",
+                "assets/shop/bottle/bottle animation pack/bubble${index}@2x.png"
+            ] } +
+            ['assets/shop/kite/kite2.svg', 'assets/shop/baloon/blue baloon pop.svg'] +
+            (1..4).collect { index -> "assets/shop/kite/zastavica${index}.png" } +
+            ['green', 'orange', 'pink', 'purple', 'yellow'].collect { color -> "assets/shop/baloon/${color}@2x.png" } +
+            (1..3).collect { index -> "assets/shop/bottle/bottle animation pack/botle${index}@2x.png" } +
+            ['assets/shop/spaceship/leftbeam@2x.png', 'assets/shop/spaceship/rightbeam@2x.png'] +
+            (1..4).collect { index -> "assets/shop/spaceship/saucer${index}@2x.png" } +
+            (1..7).collect { index -> "assets/shop/spaceship/rock${index}@2x.png" } +
+            (1..5).collect { index -> "assets/shop/spaceship/kanta${index}@2x.png" } +
+            (1..12).collect { index -> "assets/shop/robo/robo${index}@2x.png" } +
+            (1..4).collect { index -> "assets/shop/robo/neon${index}@2x.png" } +
+            (1..6).collect { index -> "assets/shop/ball/ball${index}.png" } +
+            (1..6).collect { index -> "assets/shop/ball/ball${index}@2x.png" } +
+            (1..8).collect { index -> "assets/shop/coconut/palm${index}@2x.png" } +
+            (1..12).collect { index -> "assets/shop/bloog ball/gas animation/gas${index}@2x.png" } +
+            (1..6).collect { index -> "assets/shop/barell/wood${index}.png" } +
+            (1..9).collect { index -> "assets/shop/bush/bush${index}@2x.png" } +
+            (1..6).collect { index -> "assets/shop/bush/flowr${index}@2x.png" } +
+            (1..5).collect { index -> "assets/shop/mushroom/mushroom${index}@2x.png" } +
+            (1..7).collect { index -> "assets/shop/cubero/krpa${index}.png" } +
+            ['assets/shop/mushroom/mushroom@2x.png'] +
+            (1..8).collect { index -> "assets/animations/bolt${index}.png" } +
+            (1..8).collect { index -> "assets/animations/bubble${index}.png" } +
+            (2..8).collect { index -> "assets/shop/juice/bubbles pack/bubble ${index}.png" } +
+            (1..12).collect { index -> "assets/shop/explosion pack/animation/tnt${index}@2x.png" } +
+            (1..4).collectMany { index ->
+        ["assets/shop/bee/bee${index}@2x.png", "assets/shop/spaceship/spaceship-idle${index}.png"]
+    }
+    paths.unique().each { path ->
+        from(new File(nativeAssets, path)) {
+            into path.substring(0, path.lastIndexOf('/'))
+        }
+    }
+    doFirst {
+        def missing = paths.findAll { !new File(nativeAssets, it).isFile() }
+        if (!missing.empty) throw new GradleException("Missing release board artwork: ${missing}")
+    }
+}
+
+def journeyScenery = layout.buildDirectory.dir('generated/journey-scenery')
+def prepareJourneyScenery = tasks.register('prepareJourneyScenery', Sync) {
+    into journeyScenery
+    def forest = (1..12).collectMany { ["bottom${it}.png", "bottom${it}@2x.png"] }
+    def beach = (1..10).collectMany { unit ->
+        def prefix = "beach/beach hud/beach-hud${unit}"
+        def highs = unit == 9 ? [] : ["${prefix}${unit == 3 ? '@3x' : '@2x'}.png"]
+        ["${prefix}.png"] + highs
+    }
+    def area = (1..10).collectMany { ["robo/robo hud/area${it}.png", "robo/robo hud/area${it}@2x.png"] }
+    def paths = (forest + beach + area).collect { "assets/journey assets/${it}" }
+    paths.each { path ->
+        from(new File(nativeAssets, path)) {
+            into path.substring(0, path.lastIndexOf('/'))
+        }
+    }
+    doFirst {
+        def missing = paths.findAll { !new File(nativeAssets, it).isFile() }
+        if (!missing.empty) throw new GradleException("Missing release Journey scenery: ${missing}")
+    }
+}
+
+// Read the release's generated 128 pose samples as data. The authored SVG stays byte-exact.
+def coconutPlan = rootProject.file('../gameplay-ui/NativeCoconutAtlasPlan.swift')
+def boardMotionData = layout.buildDirectory.dir('generated/board-motion')
+def prepareBoardMotion = tasks.register('prepareBoardMotion') {
+    inputs.file(coconutPlan)
+    outputs.dir(boardMotionData)
+    doLast {
+        def frames = (coconutPlan.text =~ /(?m)^  (\[\[.*\]\]),?$/).collect { it[1] }
+        if (frames.size() != 128) throw new GradleException('Release Coconut motion has an unexpected frame count')
+        def target = new File(boardMotionData.get().asFile, 'coconut-poses.json')
+        target.parentFile.mkdirs()
+        target.text = '[' + frames.join(',') + ']'
+    }
+}
+
+def nativeLibraries = layout.buildDirectory.dir('generated/native-libs')
+def swiftRuntimeScratch = layout.buildDirectory.dir('swift-runtime')
+def buildWorldRuntime = tasks.register('buildWorldRuntime', Exec) {
+    inputs.file(rootProject.file('scripts/build-world-runtime.py'))
+    inputs.file(rootProject.file('engine-probe/Package.swift'))
+    inputs.dir(rootProject.file('engine-probe/Sources'))
+    inputs.dir(rootProject.file('../gameplay-core/Sources'))
+    inputs.dir(rootProject.file('../gameplay-state/Sources'))
+    inputs.dir(rootProject.file('../gameplay-transitions'))
+    ['ANDROID_NDK_HOME', 'SWIFT_ANDROID_SDK', 'SWIFT_ANDROID_TOOLCHAIN'].each { key ->
+        inputs.property(key, providers.environmentVariable(key).orElse(''))
+    }
+    outputs.dir(nativeLibraries)
+    localState.register(swiftRuntimeScratch)
+    commandLine 'python3', rootProject.file('scripts/build-world-runtime.py'),
+            nativeLibraries.get().asFile, swiftRuntimeScratch.get().asFile
+}
+android.sourceSets.main.assets.srcDir(worldAssets)
+android.sourceSets.main.assets.srcDir(studioArtwork)
+android.sourceSets.main.assets.srcDir(boardArtwork)
+android.sourceSets.main.assets.srcDir(journeyScenery)
+android.sourceSets.main.assets.srcDir(boardMotionData)
+def transitionLayers = rootProject.file('../gameplay-transitions/NativeTransitionThemeLayers.swift')
+def transitionArtwork = layout.buildDirectory.dir('generated/forest-transition')
+def prepareJourneyTransition = tasks.register('prepareJourneyTransition', Sync) {
+    into transitionArtwork
+    from(nativeAssets) {
+        include 'assets/paper-bg.png'
+        include 'assets/shop/honey/bee?@2x.png'
+        // Board artwork packages these shared Kanta and transition sprites at the same runtime paths.
+        exclude 'assets/journey assets/robo/robo1.png', 'assets/journey assets/robo/robo frontalni.png'
+        include((transitionLayers.text =~ /asset:"\.\/(assets\/[^"]+)"/).collect { it[1] }.unique())
+    }
+}
+android.sourceSets.main.assets.srcDir(transitionArtwork)
+android.sourceSets.main.jniLibs.srcDir(nativeLibraries)
+android.sourceSets.main.res.srcDir(generatedResources)
+tasks.named('preBuild').configure { dependsOn(prepareBranding, prepareWorldAssets, prepareStudioArtwork, prepareBoardArtwork, prepareJourneyScenery, prepareBoardMotion, prepareJourneyTransition, buildWorldRuntime) }
+
+
+def tutorialSpeech = layout.buildDirectory.dir('generated/tutorial-speech')
+def prepareTutorialSpeech = tasks.register('prepareTutorialSpeech', Sync) {
+    into tutorialSpeech
+    into('tutorial-speech') {
+        from(new File(nativeAssets, 'assets/sound/SPEECH/tutorial-voices-plus3db-v1')) {
+            include 'tutorial-*.wav'
+        }
+        from(new File(nativeAssets, 'assets/sound/SPEECH/tutorial-farewell-v1/tutorial-farewell.wav'))
+        from(new File(nativeAssets, 'assets/sound/SPEECH/Jimbo voice compilation/seperated jjimbo voices')) {
+            include '0068-dice-detail-01.wav', '0069-dice-detail-02.wav', '0070-dice-detail-03.wav'
+        }
+    }
+}
+android.sourceSets.main.assets.srcDir(tutorialSpeech)
+tasks.named('preBuild').configure { dependsOn(prepareTutorialSpeech) }

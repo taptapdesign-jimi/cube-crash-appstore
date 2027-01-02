@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(CoreGraphics)
 import CoreGraphics
+#endif
 
 /// Original spatial scheduler. Optional draws refuse a retired APP stream;
 /// they never fabricate a fallback number or rewind consumed Source Math.

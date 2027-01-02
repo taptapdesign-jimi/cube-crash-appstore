@@ -1,0 +1,5 @@
+<resources>
+    <item name="release_studio_intro" type="id" />
+    <item name="arcade_flip_card" type="id" />
+
+</resources>

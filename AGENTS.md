@@ -25,6 +25,9 @@ When building or installing on iPhone, also read [`docs/engineering/dev-producti
 
 When changing, debugging, or discussing Journey animations, first read and follow [`docs/engineering/JOURNEY_ANIMATION_CONTRACT.md`](docs/engineering/JOURNEY_ANIMATION_CONTRACT.md).
 
+For Android work that ports or compares Stack to Six against iOS, use
+[`.agents/skills/stack-to-six-ios-android-parity/SKILL.md`](.agents/skills/stack-to-six-ios-android-parity/SKILL.md).
+
 When validating changes, investigating regressions, preparing a commit/release, or performing QA, read and follow [`.agents/skills/stack-to-six-qa/SKILL.md`](.agents/skills/stack-to-six-qa/SKILL.md). Use its deterministic gates and explicit `PASS`, `FAIL`, or `NEEDS PHYSICAL TEST` verdict.
 
 When auditing, designing, generating, naming, mixing, or integrating sound effects, read and follow [`.agents/skills/stack-to-six-sound-design/SKILL.md`](.agents/skills/stack-to-six-sound-design/SKILL.md). Keep Gameplay, Navigation/CTA, Journey, Settings, Wild/Special and Board Transition sound families modular; do not let a generic tap or impact replace an authored feature-specific cue.

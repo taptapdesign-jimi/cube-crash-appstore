@@ -868,9 +868,7 @@ final class JimiNativeWorldTests: XCTestCase {
             let infoBack=try XCTUnwrap(panel.superview)
             XCTAssertEqual(panel.frame.minY,0)
             XCTAssertEqual(panel.bounds.height,infoBack.bounds.height+24,accuracy:0.001)
-            XCTAssertEqual(infoBack.layer.shadowOpacity,0.86,accuracy:0.001)
-            XCTAssertEqual(infoBack.layer.shadowRadius,18)
-            XCTAssertEqual(infoBack.layer.shadowOffset,CGSize(width:0,height:14))
+            XCTAssertEqual(infoBack.layer.shadowOpacity,0)
             XCTAssertEqual(title.text,String(format:"Stage %02d",(board-1)%10+1))
             XCTAssertEqual(title.font.fontName,art.font(size:28,weight:"ExtraBold").fontName)
             let left=try XCTUnwrap(descendant(card,"native.world.card.title-divider.0"))
@@ -925,7 +923,13 @@ final class JimiNativeWorldTests: XCTestCase {
             let slab=try XCTUnwrap(infoPanel as? UIImageView)
             XCTAssertTrue(slab.image === resources.image(card.infoPanelAssetPath,owner:board))
             XCTAssertEqual(slab.layer.sublayers?.compactMap{$0 as? CAShapeLayer}.count ?? 0,0,"No border strokes over the slab artwork")
-            XCTAssertNotNil(infoPanel.superview?.layer.shadowPath)
+            let shadow = try XCTUnwrap(rotor.layer.superlayer?.sublayers?.first {
+                $0.name == "native.world.card.cast-shadow"
+            } as? CAGradientLayer)
+            XCTAssertEqual(shadow.type,.radial)
+            XCTAssertEqual(shadow.opacity,0.70,accuracy:0.001)
+            XCTAssertLessThan(shadow.zPosition,-rotor.bounds.width/2)
+            XCTAssertGreaterThan(shadow.position.y,rotor.bounds.maxY)
             XCTAssertEqual(first.bounds.width,138,accuracy:0.001)
             XCTAssertEqual(first.bounds.height,176,accuracy:0.001)
             let surface0=try XCTUnwrap(descendant(card,"native.world.card.stat.0.wood-surface") as? UIImageView)
@@ -1675,7 +1679,7 @@ final class JimiNativeWorldTests: XCTestCase {
                 let back=try XCTUnwrap(panel.superview)
                 XCTAssertEqual(panel.frame.minY,0)
                 XCTAssertEqual(panel.frame.maxY-back.bounds.maxY,24*min(back.bounds.width/326,back.bounds.height/481.76),accuracy:0.001)
-                XCTAssertEqual(back.layer.shadowOpacity,0.86,accuracy:0.001)
+                XCTAssertEqual(back.layer.shadowOpacity,0)
             }
             card.setNeedsLayout();card.layoutIfNeeded()
             XCTAssertEqual(card.infoPanelAssetPath,path,"Layout must never reroll a visible card")
@@ -2110,6 +2114,19 @@ final class JimiNativeWorldTests: XCTestCase {
             pan.phase=phase;pan.offset=offset
             card.perform(NSSelectorFromString("drag:"),with:pan)
         }
+        let shadow = try XCTUnwrap(rotor.superlayer?.sublayers?.first {
+            $0.name == "native.world.card.cast-shadow"
+        })
+        send(.began,.zero)
+        send(.changed,CGPoint(x:195,y:0))
+        XCTAssertEqual(shadow.transform.m11,0.30,accuracy:0.001)
+        XCTAssertEqual(shadow.opacity,0.23,accuracy:0.001)
+        send(.changed,CGPoint(x:24,y:0))
+        XCTAssertGreaterThan(shadow.opacity,0.68)
+        send(.cancelled,CGPoint(x:24,y:0))
+        let returnShadow = try XCTUnwrap(shadow.animation(forKey:"card.flip.shadow"))
+        let returnFlip = try XCTUnwrap(rotor.animation(forKey:"card.flip"))
+        XCTAssertEqual(returnShadow.duration,returnFlip.duration)
         for face in 0..<2 {
             let stable=card.stableFaceAngle
             for delta in [CGPoint(x:0,y:30),CGPoint(x:0,y:-30),CGPoint(x:28,y:30),CGPoint(x:-28,y:-30),CGPoint(x:0,y:5),CGPoint(x:30,y:0)] {

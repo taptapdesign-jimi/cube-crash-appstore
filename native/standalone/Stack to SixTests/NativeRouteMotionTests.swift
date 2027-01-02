@@ -576,6 +576,9 @@ final class NativeRouteMotionTests:XCTestCase {
             let home=JimiV9HomeView(frame:CGRect(origin:.zero,size:size),assets:JimiV9Artwork(resourceRoot:NativeTestResources.root))
             home.layoutIfNeeded()
             let anchors=home.navigationButtonViews.map{$0.center.x}
+            let previousStep: CGFloat = size.width == 390 ? 123.365 : 216
+            XCTAssertEqual(anchors[1]-anchors[0],previousStep-8,accuracy:0.001)
+            XCTAssertEqual(anchors[2]-anchors[1],previousStep-8,accuracy:0.001)
             for selected in 0..<3 {
                 home.selectSlide(selected,animated:false);home.layoutIfNeeded()
                 for (index,button) in home.navigationButtonViews.enumerated() {

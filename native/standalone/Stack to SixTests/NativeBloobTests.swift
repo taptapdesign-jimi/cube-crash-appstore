@@ -505,6 +505,14 @@ import StackToSixNativeState
         let held=art.position,heldTime=die.authoredArtworkReceipt.elapsed
         die.tick(1,suspended:true,viewportCenter:195);XCTAssertEqual(art.position,held);XCTAssertEqual(art.zRotation,heldAngle)
         XCTAssertEqual(die.authoredArtworkReceipt.elapsed,heldTime)
+        let settledWidth=art.size.width
+        die.setDragging(true)
+        XCTAssertEqual(art.size.width,settledWidth,accuracy:0.01)
+        XCTAssertGreaterThan(art.size.width*die.visual.xScale,settledWidth)
+        die.tick(1.0/60,suspended:false,viewportCenter:195)
+        XCTAssertEqual(art.size.width,settledWidth,accuracy:0.01)
+        die.setDragging(false)
+        XCTAssertEqual(art.size.width,settledWidth,accuracy:0.01)
     }
     func testOriginalSplashTracksMoveCharactersFluidAndRespectTransformOrder()throws {
         let scene=try XCTUnwrap(NativeBloobSplashScene.decode(NativeTestResources.root.appendingPathComponent(NativeBloobArt.splashPath)))

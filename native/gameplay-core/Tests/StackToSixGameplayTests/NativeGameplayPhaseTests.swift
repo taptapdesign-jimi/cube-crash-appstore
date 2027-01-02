@@ -237,4 +237,31 @@ final class NativeGameplayPhaseTests: XCTestCase {
         XCTAssertTrue(engine.state.validationIssues().isEmpty)
     }
 
+    func testGuidedSpecialCommitCanOwnTutorialCompletionWithoutSourceCaller() throws {
+        for archetype: NativeWildArchetype in [.tnt, .magnet] {
+            for ownsCompletion in [false, true] {
+                var tutorial = NativeTutorialState()
+                tutorial.step = .special
+                tutorial.wildTileID = "guided"
+                tutorial.specialBarAcknowledged = true
+                let tiles = [die("guided",6,0,wild:archetype),die("receiver",2,1),die("a",1,2),die("b",2,3)]
+                let board = NativeBoardState(tiles:tiles, mode:.arcade, tutorial:tutorial)
+                let engine = NativeGameplayEngine(state:board)
+                engine.completesTutorialAtStagedSpecialCommit = ownsCompletion
+                XCTAssertTrue(engine.beginDrag(tileID:"guided"))
+                XCTAssertTrue(engine.drop(target:tiles[1].cell).accepted)
+                _ = try XCTUnwrap(engine.pendingSpecial)
+                XCTAssertEqual(engine.state.tutorial?.guideCompleted, false)
+
+                // Lifecycle settlement uses the same canonical Special commit.
+                engine.cancelForBackground()
+
+                XCTAssertNil(engine.pendingSpecial)
+                XCTAssertEqual(engine.state.tutorial?.guideCompleted, ownsCompletion)
+                XCTAssertEqual(engine.state.tutorial?.active, !ownsCompletion)
+                if ownsCompletion { XCTAssertEqual(engine.state.wildMeter, 0) }
+            }
+        }
+    }
+
 }

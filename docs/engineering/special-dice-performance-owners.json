@@ -36,6 +36,7 @@
     "archetype": "wild-star",
     "idleOwner": "src/modules/kanta-dice-idle.ts",
     "idleAdmissionPolicy": "Every live copy is owned by the all-live idle registry; no recency winner or variant exemption; exact interaction suspension, visibility and terminal cleanup remain authoritative.",
+    "androidIdlePolicy": "BoardWildArtwork samples both prepared can images and at most three cyan bubble emissions per visible live die, using DiceGrid's existing clock. Drag and reduced motion use a settled pair without bubbles. No per-die animator or extra asset load.",
     "finaleOwner": "src/modules/kanta-finale-scene.ts",
     "warmupPolicy": "Use actual reward eligibility plus restored live tiles; generation-owned preparation; reuse pending/ready resources.",
     "cleanupPolicy": "Stop through special-dice-idle and finale owner on completion, interruption, tile destruction and board exit; preserve shared live resources.",

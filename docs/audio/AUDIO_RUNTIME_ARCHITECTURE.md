@@ -308,3 +308,61 @@ or intro-specific audio conditions in the Native runtime. Original files stay
 preserved and packaged. The nine active registry entries and explicit football
 diagnostic fixture remain unchanged. Shared Nala admission and cleanup tests
 use the retained `pas-novine` scene. No transport, gain or lifecycle change.
+
+### Native Android audio
+
+`prepareReleaseAudio` stages audio from the Native iOS asset bundle and consumes
+`NativeAudioCatalog.json` and the active recorded scene source pools. The
+soundtrack build splits the original PCM into the intro and loop frame ranges
+used by the iOS route owner. `check-release-audio.py` compares packaged source
+bytes and PCM frames. Audio clips are stored uncompressed so Android can play
+them directly through seekable asset descriptors.
+
+The Activity owns audio focus. Music controls the menu and gameplay soundtrack
+decks. Sounds controls finite authored effects and speech, and Journey ambient
+layers. The feature view or board receipt admits each effect at its existing
+presentation boundary. Playback requests carry the mounted scope so a retired
+view cannot start a pending cue. Physical timing and mix are tracked separately.
+
+Accepted modal closes use the Activity navigation surface for the authored
+Back click and the modal exit whoosh. The dismissal can remove its own view
+immediately while the accepted cue finishes. Journey stage cards use the
+same Back click and retain their route-scoped rotor layers.
+
+Debug review can opt into a 2.5× player gain on the Android emulator through
+the app-private `emulator-audio-boost` marker. The shared player factory
+applies it only on Ranchu in a debug build and caps player gains at unity.
+The marker belongs to the local emulator install and is independent of the
+game's saved preferences. The authored catalog and Android release gain
+policy continue to supply the normal playback levels.
+
+Board contact owns its own mix. Ordinary stack and Merge 6 always use the
+iOS gains. Three fixed, asynchronously prepared MediaPlayers speed up
+wood, primary and crash with unity pitch. The other contact layers use
+SoundPool at their authored rate. Repeated contacts replace the matching
+logical voice, and board focus loss releases both transports.
+
+### Android finite navigation and result tails
+
+Admitted die details, collection and stage narration, history speech and other
+navigation lines use the mounted Activity surface. Closing a paper releases its
+view-owned effects while the selected voice can end naturally. Intro and
+arena-paper previews retain their local cutoff. Tutorial narration shares the
+single human lane and consumes a bounded queue of distinct lesson IDs on file
+completion. Optional speech yields during a tutorial sentence.
+
+One Arcade victory package owns the original sax and applause across the
+accepted round handoff. Explicit Arcade exit, restart or a replacement victory
+retire the package. Round Won speech and the selected Arcade character cue have
+independent finite lifetimes. Reward reveal and speech survive collection.
+A rapid reveal can queue one unlock line behind the interim line. Result
+counter and heading cues, board effects and card rotor effects remain scoped
+to their view. Sounds OFF, background, audio focus loss and disposal clear
+all active and pending cues without replay.
+
+On Android the animated CLEARED result admits the original three-layer
+`boardExit` package when the background dice begin their exit. The catalog
+owns the 100 ms cue delay and 50 ms fade. The last departing cell plus 30 ms
+sets the playback limit. The result view and existing effects transport own
+retirement, including Sounds OFF, focus loss and disposal. Reduced motion
+skips this animation-bound cue.

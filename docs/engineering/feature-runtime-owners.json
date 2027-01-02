@@ -2,6 +2,391 @@
   "version": 1,
   "features": [
     {
+      "id": "android-tnt-impact-relay",
+      "surfaces": [
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/BoardLaserRelay.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ForestStageView.java",
+        "native/android/engine-probe/Sources/AndroidWorldBridge/StageBridge.swift"
+      ],
+      "entryOwner": "The Android board projects the accepted TNT main contact, then reserves targets through the existing Swift transaction when the variant's impact window begins.",
+      "exitOwner": "The captured impact and meter receipts settle before the presentation handoff. Focus loss parks callbacks. Route removal retires the captured generation through the existing bridge lifecycle.",
+      "resourcePolicy": "The existing board decoder prepares the six Laser frames and two beam assets only when a Laser die is live. The active relay retains the prepared bitmaps through its last painted shot.",
+      "animationPolicy": "The board's finite move clock admits one TNT impact per frame and schedules the remaining eligible receipts if a frame overruns the tail. The Laser relay paints existing artwork using Swift crossfire order and measured poses. Reduce Motion applies the same receipts without the visual clock.",
+      "visibilityPolicy": "Only the attached foreground board advances the phase. Pending hit and charge receipts prevent a partial result or save.",
+      "audioPolicy": "The relay adds no audio transport. Authored Laser cue parity remains open.",
+      "hapticPolicy": "The existing Android move contact owns haptics in this pass.",
+      "savePolicy": "The shared engine owns moves, target identity, coin and charge receipts. Android persists a coherent checkpoint only after gameplay handoff.",
+      "tests": [
+        "native/android/engine-probe/Sources/AndroidEngineProbe/StageSmoke.swift",
+        "native/android/scripts/check-wild-refill.py"
+      ],
+      "physicalAcceptance": "Verify Laser contact, target appearance, touch admission and dense Barrel impact pacing on Android phone and tablet."
+    },
+    {
+      "id": "android-world-ambient-flights",
+      "surfaces": [
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/WorldAmbient.java"
+      ],
+      "entryOwner": "ReleaseWorldView loads the shared Swift World snapshot and prepares only the current World's original ambient sprites on its existing preparation worker. The settled map admits the ambient layer.",
+      "exitOwner": "World replacement, size changes and detach retire the planner session and discard stale worker delivery. Forest's last visible frame joins the existing World exit fade.",
+      "resourcePolicy": "One retained Swift planner per mounted map. The original Forest bee, Area 55 ship or Beach bubble assets are density sampled once on the current map's worker and reused across renewals.",
+      "animationPolicy": "Two depth planes consume finite Swift plans from the existing World idle clock. The same worker renews only finished or reassigned tracks. Both direction artwork and rear/front transitions follow the iOS plan samples.",
+      "visibilityPolicy": "Only visible map lanes advance, with the original viewport margins. Covered, background, or reduced-motion maps park the planes; retired replies cannot publish.",
+      "audioPolicy": "The ambient layers are visual and use the existing World audio route.",
+      "hapticPolicy": "Decorative layers do not take touch or haptics.",
+      "savePolicy": "The ambient planner reads layout geometry and keeps no save state.",
+      "tests": ["native/android/engine-probe/Sources/AndroidEngineProbe/StageSmoke.swift"],
+      "physicalAcceptance": "Compare flight depth, frame pacing, Wave and map scrolling across all three Android Worlds."
+    },
+    {
+      "id": "android-navigation-collections",
+      "surfaces": [
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ReleaseCollectionView.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/CollectionDetailArtwork.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/CollectionGroundShadow.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/BoxScrollViewport.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/BoxPreviewLayout.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/BackpackAlertView.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/BoardWildArtwork.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/MainActivity.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/JourneyHubView.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ReleaseWorldView.java",
+        "native/android/engine-probe/Sources/AndroidWorldBridge/StageBridge.swift"
+      ],
+      "entryOwner": "MainActivity completes the retained Journey Hub, World or Arcade Hub standard exit before making the collection visible. The collection loads the shared catalog, primes laid-out header, caption and card tracks and holds the first visible unlocked selection until the grid entry completes. Closing or losing focus clears that selection.",
+      "exitOwner": "Back first closes the active detail and then the collection. MainActivity keeps the origin mounted with its scroll offset, then plays its standard enter before restoring accessibility and idle. Detach cancels finite motion and stops catalog and image preparation.",
+      "resourcePolicy": "One collection worker reads the canonical projection and prepares visible artwork. The selected Story owns one existing board-artwork decoder and waits for its selected motion assets to finish preparing, and retires it at dismissal. Reuse shared holders, navigation and modal paper. Both Arcade Box grids share the iOS illustration envelopes, including cached Barrel alpha bounds. The in-game Box scrolls growing collections inside the iOS curved viewport. The viewport masks drawing and initial touch admission and caches one top-edge shadow per size. The existing scroll position controls shadow opacity. Backpack and Box detail routes share visible body geometry and one current-size blurred ground raster per detail. The mounted gameplay detail prepares only the selected board artwork and pauses its visible clock on focus loss. Detach cancels its clock and decoder. Stale results cannot publish to a retired view.",
+      "animationPolicy": "The existing Activity transaction owns the origin tracks. A finite collection animator set owns the staggered navigation, section caption and card motion. The Story submits its selected animated artwork in a nearly transparent frame before starting the shared paper flip, backdrop and Close tracks. The same artwork clock continues through the entrance, then admits the settled paper float, depth and landing bounce. One visible-art cadence samples either the selected die preview and paper float or the unlocked visible collection icons. It stops while unfocused, on exit, and under Reduced Motion. Reduced Motion uses the same handoff with simple fades or a direct settle. The parked origin cannot paint idle motion. Attached, focused, visible unread badges sample the iOS 2.4-second alert cycle through the shared idle animator.",
+      "visibilityPolicy": "Only the visible collection surface admits interaction. A detail blocks the parent scroll's interaction. Only the selected die’s admitted detail consumes its unread receipt. Scrolling, entering, and leaving the grid preserve every unread receipt.",
+      "audioPolicy": "Collection navigation uses its existing controls. The collection introduces no playback transport.",
+      "hapticPolicy": "The collection introduces no new haptic.",
+      "savePolicy": "The Swift catalog projects locked and owned items from the existing Journey and Arcade progression. The shared store writes only the selected Journey die’s read receipt once its detail is shown.",
+      "tests": [
+        "native/android/scripts/check-release-home.py",
+        "native/android/engine-probe/Sources/AndroidEngineProbe/StageSmoke.swift"
+      ],
+      "physicalAcceptance": "Compare visible ownership, paper and Story motion, and the back stack from each origin on Android phones and tablets."
+    },
+    {
+      "id": "android-arcade-routes",
+      "surfaces": [
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ArcadeMode.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ArcadeModeCard.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ModalCtaButton.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ReleaseHomeView.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/JourneyHubView.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/MainActivity.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ForestStageView.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/JourneyResultView.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ArcadeRoundCue.java",
+        "native/android/engine-probe/Sources/AndroidWorldBridge/StageBridge.swift"
+      ],
+      "entryOwner": "MainActivity routes the Home hero and CTA to Arcade. The retained Hub admits one card. Play or Continue becomes available after card entry and the saved record projection. The board acquires the selected Swift variant and its actual round before the Arcade announcement. The finite announcement of the mode and round finishes before board and HUD entry can admit input. The first-play tutorial and reduced-motion routes use their existing direct entry.",
+      "exitOwner": "The card retires its motion and read task on detach. Back dismisses the active sheet before leaving its Hub. The shared Stage surface suspends and settles its captured engine session before route replacement.",
+      "resourcePolicy": "Package original mode artwork and reuse the shared Hub, paper, board, HUD and result components. The mode card reads one bounded set of saved rows off the UI thread. A detached card rejects late publication.",
+      "animationPolicy": "One finite card clock drives the shared paper, Close, mode art and cloud entry, and the CTA starts on its separate authored phase. Horizontal scrubs project one two-sided perspective plane and use the shared manual rotor for commit or return. A foreground card idle clock samples the settled paper and depth on both faces, the illustration and clouds, and the finite paper and Play settling bounces. Drag, exit, background and detach retire or park these tracks. The existing Arcade round renderer drives the entry mode letters, digits and 16 front/rear clouds from one route-owned finite animator. The shared modal CTA adds the iOS 400 ms touch-down squash and stretch on a visual-only canvas transform, independent of the press, release and accepted collapse. Journey Stage, board exit, result and lesson CTAs reuse it. Reduced motion settles without a live clock.",
+      "visibilityPolicy": "Card presentation obscures Hub input and accessibility. The Hub suspends its idle motion under the card. Only the current attached route can accept a completed transition. The entry cover gates touch and accessibility, pauses on focus loss and retires with its route.",
+      "audioPolicy": "Shared board pickup, return and ordinary contact cues follow the Android Sounds preference. Arcade-specific route, crate and result cues remain tracked in the parity roadmap.",
+      "hapticPolicy": "Gameplay contacts use the shared Android stage haptic receipt gated by Vibration.",
+      "savePolicy": "Swift NativeSaveStore owns each Arcade variant's run, round advancement, discovery and completed-run records alongside Journey. Selecting a card reads its variant's data without committing gameplay.",
+      "tests": [
+        "native/android/scripts/check-release-home.py",
+        "native/android/engine-probe/Sources/AndroidEngineProbe/StageSmoke.swift"
+      ],
+      "physicalAcceptance": "Compare variant, card, board and result entry and return on Android phones and tablets, including rapid Back and interruption."
+    },
+    {
+      "id": "android-release-home-and-journey",
+      "surfaces": [
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/MainActivity.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ReleaseHomeView.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ReleaseCtaFace.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ReleaseStoryView.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ReleaseSettingsView.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ReleaseSettingsToggle.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/JourneyHubView.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ReleaseWorldView.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/NativeWorldLayout.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ReleaseNavigationHeader.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ReleaseMotion.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/WorldUnitMotion.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ForestStageView.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/MergeSixShake.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ForestBoardGeometry.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ForestBoardHud.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/JourneyBoardDecor.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/JourneyBoardDecorPlan.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ForestTutorialHeader.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ForestDragMotion.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/BoardDragTrail.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/BoardWildArtwork.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/BoardEmbeddedArtwork.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/BoardWildMotion.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/BoardWildFinale.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/BoardFishFinale.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/BoardBottleFinale.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/BoardCoconutFinale.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/BoardBeachBallFinale.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/BoardSpaceshipFinale.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/BoardRoboFinale.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/BoardKantaFinale.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/BoardKiteFinale.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/BoardBalloonFinale.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/BoardBloobFinale.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/BoardBeeFinale.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/BoardFlowerFinale.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/BoardHoneyFinale.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/BoardMushroomFinale.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/BoardCuberoFinale.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/BoardCoreFinaleMotion.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/AndroidGameAudio.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ForestDeliveryMotion.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/BackpackModalPaper.java",
+        "native/android/engine-probe/Sources/AndroidWorldBridge/StageBridge.swift"
+      ],
+      "entryOwner": "MainActivity selects Home, Settings, Developer, Hub and World routes. World scene readiness admits the visible Unit tracks. The World projects allowed actions from the shared progression and opens the selected board in the Swift Stage bridge. A clean result can open the next playable Unit in the same World. Debug-only commands reuse isolated World and Board sessions with no production save directory. Developer instantiates Wood, End Game, and Wild & Special Drag fixtures through the Swift Stage bridge, with its roster derived from the shared registry. First Time Run affects only Developer Reset Stage and Classic dice affects only developer board previews. Unavailable commands do not dispatch.",
+      "exitOwner": "MainActivity owns route input, Back, cancellation and pause/resume. A detached World cancels its scheduled projection, clears its readiness callback and discards stale images. The board releases its Swift session, active speech and presentation work on detach. The Backpack detail consumes Back to return to its collection. The collection consumes Back to resume the same board and advances the tutorial once on its accepted close.",
+      "resourcePolicy": "Gradle packages original Home, Hub, World and Forest board artwork and Baloo typography. Settings shares one decoded original paper texture across its cards and sets its static clipping and crop when card bounds change. One background worker per mounted World projects layout and decodes sampled bitmaps. One finite mounted-board task prepares the original Wood atlas, holder, ghost and hand before the dice wave. The selected foreground scenery and live Wild first faces report on the same entry barrier. Full Wild idle media continues on the existing board decoder, and unavailable optional artwork releases the barrier with the playable board intact. Detached owners discard late preparation.",
+      "animationPolicy": "MainActivity owns the finite route transaction. World preparation starts behind the outgoing route. World headers and maps remain hidden until the generation-checked prepared scene has laid out and the Activity primes the entry poses. Both surfaces reveal together, and the header follows the first map layer and shared navigation handoff timing. Each admitted World Unit animates its artwork and number around the same projected pivot. The main island and card collapse use their separate release timings. Stage entry samples the shared release holder poses on the route clock, then waits for a painted final frame. A finite 420ms lesson animation interpolates each changed tile to its target opacity. ForestBoardGeometry projects the iOS safe-area board for phone and tablet. ForestBoardHud owns the original four top groups, their route entry and the late tutorial rise. ForestStageView owns the objective exit, guide entrance and special ribbon reveal. The ribbon is admitted by the acknowledged Swift objective plus the settled guide presentation. Early Journey has no stage title or interactive top controls. ForestStageView owns one guided drag and finite pickup, rejected return, stack contact and Merge 6 smoke and wood fragments. The accepted move updates the ribbon at contact with one finite width-gain and bubble trail. The logical stack handoff releases the next pointer at painted contact. An independent one-shot callback owns its captured 100ms debit. The absorbed donor releases its pose when contact retires that overlay, and its decorative tail cannot write the next held die's transform. Board recoil owns a separate finite contact track with focus suspension and detach cleanup. Drag hit testing converts into the painted board coordinates while recoil is active. The original destination Six owns the hero scale, while a fresh number first paints at zero and grows on its own staggered clock. Ordinary refill handoff uses the first usable painted frame, and the next pickup carries the actual refill scale and rotation. Stage exit settles the outgoing Swift session before the next World reads it. At full charge the delivery lesson opens the canonical meter reservation. ForestStageView paints the carrier, all 20 original Backpack frames and the reserved Wild flight in one foreground pass, with Swift landing receipts after the painted impact. ForestDeliveryMotion samples the 1.26s jump and 540ms flight. One finite route-owned clock suspends on lost focus and retires on detach. The bridge also delivers canonical direct Wild, Magnet and TNT contact and handoff settlements. A bounded reusable drag trail and board-owned Wild and normal idle paint run only while visible. BoardWildFinale maps the four core Wild identities and eighteen registered Special variants to a finite Canvas renderer. It captures the Swift reservation identity and stages one selected decode on the existing board artwork worker. A finite overlay starts only after accepted contact and ready artwork, pauses with board focus, and survives ordinary input handoff. A newer eligible overlay replaces it. Laser continues to paint its gameplay impacts from the existing receipt-bound relay. Board retirement cancels the pending decode and active overlay. A terminal result waits for the admitted overlay. The same mounted board owns Backpack collection/detail, combo, completion and farewell presentation. Collection paper and its animated Close tab share one original texture. Only the earned Wee Bee detail is admitted on this tutorial route. The shared Swift engine admits pickup, supplies legal targets to the transient drag, and resolves each drop. The Forest grid picks from those targets using artwork overlap and release-only pointer grace. It owns the target outline and bounded wooden-die pull and retires both when the pointer exits the drag lifecycle. Focus loss and detach cancel the Android pointer. Home, Hub and World run decorative property tracks only on settled foreground routes. Home preserves logo and cloud tracks across slider changes. The Home entrance and first idle frame share the same cloud panorama offset, and the logo and shards share their finite route tracks for both Journey entry points. Home owns one finger-tracked carousel and finite snap. Independent CTA contact and tab artwork tracks compose with decorative pose and route motion. Home and Journey Hub keeps the original island scales and fits their painted gaps, with a quiet paired flag/island float. Journey Hub cloud cascades join the Activity route transaction, while World clouds sample their stagger on the Unit track. World waves write only viewport-visible Units and their attached hit targets. Activity pause suspends the clocks and route exit or detach cancels them. System animator settings control motion admission. The Settings toggle uses one finite 400ms contact clock with a 300ms knob slide and snaps to the saved value on focus loss or detach. Each committed preference plays the 35% card bounce on its paper surface and full icon/status bounce with the delayed icon fade. The settled foreground Settings idle clock owns only card shells and the heart, and stops on route exit, sheets, or focus loss. Settings admits one overlay at a time. Privacy uses the existing scrollable dialog. ReleaseStoryView is mounted inside Settings to cover the edge-to-edge viewport, obscures the underlying accessibility subtree, and owns the fitted composition and finite 650ms paper transition with a separately timed joined Close tab. Back and outside touch use the same exit. Window focus pauses the Story clock and detach cancels it. ReleaseCtaFace paints the iOS primary contour and lighting once per size; Home carousel, idle and contact transformations reuse the cached face without clipping.",
+      "visibilityPolicy": "Only the selected Home hero paints. The detached surface performs no work. A world mounts its projected parts only while its route is attached and current. The Stage admits the objective only while visibly focused, pauses lesson animation on focus loss and cancels it on detach.",
+      "audioPolicy": "AndroidGameAudio owns the finite tutorial narration queue and selected Backpack or Box navigation voices. A detail dismissal keeps its admitted narration through completion. Existing board-contact, result and music layers keep their declared scopes. Sounds OFF, Activity background and audio focus loss clear active and pending effects.",
+      "hapticPolicy": "Android Settings gates native haptic feedback on the Stage contact receipt. The Vibration switch previews feedback when enabled.",
+      "savePolicy": "Android Settings stores Sounds, Music and Vibration in SharedPreferences. Production Journey uses the shared NativeSaveStore in the Android app files directory. StageBridge writes settled checkpoints, one terminal attempt receipt and newly unlocked Units. MainActivity keeps route and scroll state, and a World remount reloads the same saved profile for Continue, cards and flags. Developer replays and fixtures use an isolated session with no production save directory.",
+      "tests": [
+        "native/android/scripts/check-release-home.py",
+        "native/android/engine-probe/Sources/AndroidEngineProbe/main.swift",
+        "native/android/engine-probe/Sources/AndroidEngineProbe/StageSmoke.swift",
+        "native/android/scripts/check-wild-refill.py",
+        "native/android/scripts/check-tutorial-speech.py"
+      ],
+      "physicalAcceptance": "Compare phone and tablet spacing, the paper arch and shadow against iOS. Check route interruption, reduced motion and physical touch."
+    },
+    {
+      "id": "android-cold-launch-studio-intro",
+      "surfaces": [
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/StudioIntroView.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/StudioIntroMotion.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/StudioIntroPlaque.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/StudioIntroWebp.java"
+      ],
+      "entryOwner": "MainActivity admits the studio view on the first cold launch and gates underlying route input. The studio view waits for the selected original character media and measured layout before starting its authored clock. Activity recreation and reduced motion admit Home directly.",
+      "exitOwner": "MainActivity removes the intro at the end of the presentation or on Activity stop. Detach and destruction retire media publication, bitmap references and the animation owner.",
+      "resourcePolicy": "A finite worker decodes the chosen character and prepares the original studio plaque. Character animation reuses the loaded frames and their original WebP delays. It releases preparation and frames when the studio view retires.",
+      "animationPolicy": "One 4.33-second composition samples the moving ropes, plaque, ink, glyphs and character. The Home entry uses the normal route transaction after the intro. Window focus pauses the intro clock and Activity stop completes its handoff only once.",
+      "visibilityPolicy": "The studio is visible only during fresh launch. Its Home subtree stays inaccessible until handoff. A retired view cannot publish prepared artwork or resume its clock.",
+      "audioPolicy": "Uses the existing Android audio surface policy. Studio cue parity is pending.",
+      "hapticPolicy": "The launch composition has no touch haptic.",
+      "savePolicy": "MainActivity retains the route and independent Journey save. The intro uses a process-local admission flag.",
+      "tests": [
+        "native/android/scripts/check-release-home.py"
+      ],
+      "physicalAcceptance": "Compare the cold launch, selected artwork resolution, reveal and Home handoff on Android phone and tablet with the iOS release."
+    },
+    {
+      "id": "android-journey-stage-transition",
+      "surfaces": [
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/JourneyStageTransitionView.java",
+        "native/android/engine-probe/Sources/AndroidWorldBridge/JourneyTransitionBridge.swift"
+      ],
+      "entryOwner": "MainActivity admits one themed cover after the outgoing Journey route. Preparation starts on one finite worker and the Stage board independently prepares under the paper. Gameplay input waits for the existing board admission.",
+      "exitOwner": "The finite cover ends on original paper, retires the rendered scene, and fades only after the prepared board paints. Activity destruction and replacement retire callbacks. Asset failure takes the existing ordinary entrance.",
+      "resourcePolicy": "One measured viewport samples the shared release geometry, cloud, digit, bee and Area 55 combat plans. The worker decodes the selected theme's listed textures and publishes to the attached owner. Scenery and frame samples retire at the paper hold.",
+      "animationPolicy": "One route clock samples the backdrop shake, scenery, clouds, theme-specific motion and the stage digits. Beach alternates its prop arrangement on successive covers. Reduced motion uses the existing direct stage entrance. No settled clock remains.",
+      "visibilityPolicy": "The cover blocks interaction and hides the underlying accessibility subtree through handoff. Activity pause stops visible progression and retiring an owner rejects late decoding.",
+      "audioPolicy": "ForestTransitionSound owns the four original Forest cues. Beach and Area 55 cue mixes, the long Forest bed and soundtrack ducking remain pending.",
+      "hapticPolicy": "The four authored digit contacts for the selected theme use the Android Vibration preference and a light platform tick.",
+      "savePolicy": "The cover cannot mutate engine state. The existing mounted stage owns save and restores.",
+      "tests": ["native/android/scripts/check-journey-transition-plan.py", "native/android/scripts/check-release-home.py"],
+      "physicalAcceptance": "Compare all three covers and board release, digit cues and vibration on phone and tablet."
+    },
+    {
+      "id": "android-board-hud-coin-flight",
+      "surfaces": [
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/BoardHudCoinFlight.java",
+        "native/android/engine-probe/Sources/AndroidWorldBridge/StageBridge.swift"
+      ],
+      "entryOwner": "An accepted painted Wild or Special contact binds its existing engine HUD reward receipt to the board trophy target. Arrival alone credits 100 points.",
+      "exitOwner": "The arrival frame omits the completed sprite before its receipt is delivered. The last endpoint releases the finite paint track. Activity and modal visibility park active motion. Board retirement and confirmed no-moves release unarrived receipts without credit.",
+      "resourcePolicy": "The existing board artwork worker decodes the six original 128px iOS atlases and the fallback bitmap. The mounted flight owner samples atlas rectangles directly without per-frame bitmap allocation.",
+      "animationPolicy": "The board-owned Canvas track samples only active flights with bounded frame delta, six 60 Hz loops, viewport clearance, a gentler TNT launch and accelerated trophy pull. Each accepted arrival updates the score and contributes its own pulse to the trophy and number scales. Coins in one reward batch share the first coin’s launch cadence. Reduced Motion acknowledges arrival after painting a clean frame, without drawing a flight sprite or pulsing the HUD.",
+      "visibilityPolicy": "Focus loss and board sheets pause paint and disarm delivery. Detach and replacement retire tracks before releasing the Swift session.",
+      "audioPolicy": "Uses the mounted score's existing visual feedback without a separate cue.",
+      "hapticPolicy": "No new vibration recipe.",
+      "savePolicy": "The canonical engine validates receipt ID and generation. A final result waits for the handoff and all eligible coins before the existing atomic result commit.",
+      "tests": ["native/android/engine-probe/Sources/AndroidEngineProbe/StageSmoke.swift"],
+      "physicalAcceptance": "Compare flight curvature, visibility, arrival and score pacing with iOS in ordinary play, Wild finales, Reduce Motion and interrupted returns."
+    },
+    {
+      "id": "android-journey-board-idle-hint",
+      "surfaces": [
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/BoardIdleHintView.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ForestStageView.java",
+        "native/android/engine-probe/Sources/AndroidWorldBridge/StageBridge.swift"
+      ],
+      "entryOwner": "A settled, uncovered Journey board with the release Swift idle-hint eligibility predicate schedules the ten-second admission.",
+      "exitOwner": "An accepted pickup retires the hint. Modals, foreground loss, an ineligible board and detach clear the presentation and pending wake.",
+      "resourcePolicy": "Borrows four release cloud drawables from the existing board preparation lease and uses the installed Baloo ExtraBold font.",
+      "animationPolicy": "One finite visible canvas track, one cancellable next wake, and the iOS three-second visible and five-second repeat intervals. Reduced motion uses a static prompt.",
+      "visibilityPolicy": "The non-interactive overlay is hidden while waiting and behind other board surfaces. No animation clock runs while covered.",
+      "audioPolicy": "No new cue.",
+      "hapticPolicy": "No new vibration recipe.",
+      "savePolicy": "The projection is read-only. The hint does not alter board, progression, terminal decisions or saved state.",
+      "tests": ["native/android/scripts/check-release-home.py"],
+      "physicalAcceptance": "Check centered type, per-letter bounce, cloud drift, repeat, pickup cancellation, dismissal and focus loss."
+    },
+    {
+      "id": "android-journey-board-exit-confirmation",
+      "surfaces": [
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/BoardExitConfirmationView.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ForestStageView.java"
+      ],
+      "entryOwner": "The mounted ordinary Journey board admits one Exit sheet from its HUD X and freezes the board underneath it.",
+      "exitOwner": "X, backdrop, drag and Android Back cancel through the same finite paper exit. Exit uses the existing board return, and Restart opens a fresh attempt of the same Stage.",
+      "resourcePolicy": "Reuse the board's original paper and the existing shared Close and typography artwork.",
+      "animationPolicy": "The paper uses the existing 650ms modal motion and joined Close spring. The paired actions enter at 0ms and 180ms from the same clock. The settled paper uses the shared rigid float and one landing bounce while the sheet has focus. Drag and departure stop idle, and Reduced Motion suppresses it.",
+      "visibilityPolicy": "Only the sheet subtree is interactive during confirmation. Closing restores the originating board and its accessibility state.",
+      "audioPolicy": "No new cue.",
+      "hapticPolicy": "No new vibration recipe.",
+      "savePolicy": "Cancel leaves the active run in place. Exit uses the existing save and route handoff. Restart replaces only the selected Stage checkpoint when the new board becomes ready, preserving records and unlocks.",
+      "tests": ["native/android/scripts/check-release-home.py", "native/android/engine-probe/Sources/AndroidEngineProbe/StageSmoke.swift"],
+      "physicalAcceptance": "Check open, cancel and confirm with touch and Back during a live Journey run."
+    },
+    {
+      "id": "android-home-ambient-flight",
+      "surfaces": [
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/HomeAmbient.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ReleaseHomeView.java"
+      ],
+      "entryOwner": "Home primes the visible slide's flights, then advances the selected family using its existing cloud idle clock.",
+      "exitOwner": "A selection change drains existing flights and the Home route exit retires all planes and cached thumbnails on detach.",
+      "resourcePolicy": "Original iOS leaves, flowers, four balloon colors, and tile art. One mounted Home caches thumbnails. Slide changes perform no decode.",
+      "animationPolicy": "The finite incoming Home route clock reveals four planes. The existing Home idle clock renews selected flights. Android adds no recurring clock. Departing flights are capped at twelve.",
+      "visibilityPolicy": "The planes are noninteractive and decorative. Background suspension freezes Home idle and route clocks, and Reduced Motion suppresses the flights.",
+      "audioPolicy": "No new cue.",
+      "hapticPolicy": "No new vibration recipe.",
+      "savePolicy": "Ambient flights are visual only and use independent randomness.",
+      "tests": ["native/android/scripts/check-release-home.py"],
+      "physicalAcceptance": "Compare all three Home slides, swipe reversal, return, and reduced motion on phone and tablet."
+    },
+    {
+      "id": "android-icon-tap-feedback",
+      "surfaces": [
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/IconTapFeedback.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ForestBoardHud.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ReleaseNavigationHeader.java"
+      ],
+      "entryOwner": "An existing icon target advances the shared artwork contact on touch-down or accepted gameplay HUD activation.",
+      "exitOwner": "The finite clock settles to identity. Detach, hidden artwork and window focus loss retire its paint.",
+      "resourcePolicy": "Uses the mounted icon and existing motion samples without new assets.",
+      "animationPolicy": "The 400ms iOS keyframes apply inside the icon draw. Layout, route transforms, hit bounds and HUD numbers keep their own owners.",
+      "visibilityPolicy": "Only visible attached artwork can animate. Platform reduced motion suppresses the bounce.",
+      "audioPolicy": "No new cue.",
+      "hapticPolicy": "No new vibration recipe.",
+      "savePolicy": "Icon paint has no gameplay or persistence effects.",
+      "tests": ["native/android/scripts/check-release-home.py"],
+      "physicalAcceptance": "Check HUD, footer, navigation and modal Close contact on phone and tablet, including rapid taps and cancellation."
+    },
+    {
+      "id": "android-journey-gameplay-backpack",
+      "surfaces": [
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ForestStageView.java"
+      ],
+      "entryOwner": "The gameplay HUD admits the current World's collection and keeps the existing tutorial guide. The visible incoming paper holds one unlocked selection through its entrance and opens the retained choice on completion. Dismissal, focus loss and detach clear any held selection.",
+      "exitOwner": "Close, outside tap, and Back return from item detail to the retained collection or from the collection to the board.",
+      "resourcePolicy": "Shares the original collection holders, lock, die artwork and both iOS Backpack badge images. The mounted board caches decoded images.",
+      "animationPolicy": "The existing finite Backpack and Close motion owns each entry and exit. The settled collection and detail reuse the shared paper float and landing bounce, with only the visible plane active. The shared Backpack badge painter follows HUD and die-cell visibility, pauses when covered or off-route, and settles under Reduced Motion. Focus suspends the clock and teardown cancels it.",
+      "visibilityPolicy": "The mounted overlay suspends board presentation and exposes earned cells as actions. Locked cells remain decorative.",
+      "audioPolicy": "Reuse existing tutorial Wee Bee speech. No new cue.",
+      "hapticPolicy": "No new vibration recipe.",
+      "savePolicy": "The Swift catalog projects earned and locked identities. Opening a die detail writes its read receipt into the live Stage envelope and the canonical store together so later checkpoints preserve it.",
+      "tests": ["native/android/scripts/check-release-home.py", "native/android/engine-probe/Sources/AndroidEngineProbe/StageSmoke.swift"],
+      "physicalAcceptance": "Check the phone grid, tablet grid, individual item entry and return on a live board."
+    },
+    {
+      "id": "android-journey-terminal-result",
+      "surfaces": [
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/JourneyResultView.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ClearedBoardDeparture.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ArcadeRoundCue.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/JourneyResultCelebration.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/JourneyRewardCardView.java"
+      ],
+      "entryOwner": "ForestStageView admits a single result after the shared engine projects its terminal decision and the accepted board effect has completed.",
+      "exitOwner": "Result actions lock together, verify the existing commit receipt and transfer to the Stage restart, Continue or world route after the finite component exit. A committed World return prepares the World behind the departing result.",
+      "resourcePolicy": "Original paper, star, thumb, CTA, world particle, Area 55 ship and reward return-face assets. The Stage prepares only the selected canonical reward before mounting the result. The existing celebration loader prepares the single shared Area 55 ship raster.",
+      "animationPolicy": "A finite window-aware clock samples announcement, board departure, stars, score, bonuses, CTA poses and world particles. CLEARED samples per-cell residual departure, staggered HUD, independent meter and divider, and the footer pose on that same clock. Automatic Arcade rounds retain upper chrome and commit before the finite staged Round caption and staggered digits. One rear cloud bank uses the result clock from CLEARED through Round exit without remounting at the caption handoff. The same clock samples the CLEARED thumb shadow and recoil. The mounted terminal board retains upper chrome while the successor prepares its existing entry artwork; the replacement starts the board and footer entry wave with upper chrome already settled. Arcade reached summaries reuse the shared Clean Board layout and borrow the finished board’s coin sheet art for visual-only confetti. The paired CTA width follows the longest label. The tapped CTA leads the shared exit track by 70 ms. The existing result clock drives the depth-separated Area 55 flybys, reward entry spring, contact, return turns, collapse and shake. The cover's existing three-second effects clock also floats and turns the card. The reward cover, front, and return face use filtered mipmapped artwork with antialiased edges during projection. The cover is prefiltered once at display width, the projected card can draw beyond its unturned frame, and the revealed card settles at the cover's center. Sparkle rays ease into visibility on the same clock. Unlocked Common and Legendary cards use finite idle yaw cycles with a rest interval. Horizontal drag takes over that same yaw and settles in 260 ms, with a matching 28.8-degree limit and restrained perspective. Only Legendary reflects the masked gold and diffraction bands. The result view owns one finite collect prompt and cancels it when touch or focus transfers ownership. Focus pauses in-flight animation and detach retires the tracks.",
+      "visibilityPolicy": "Only the terminal layer is accessible. Each result action becomes available when its own entrance bounce settles. Reduced motion presents the settled result.",
+      "audioPolicy": "No added audio owner.",
+      "hapticPolicy": "No added haptic owner.",
+      "savePolicy": "Swift retains terminal, reward math and progression authority. Transition and result paint do not write progression.",
+      "tests": [
+        "native/android/engine-probe/Sources/AndroidEngineProbe/StageSmoke.swift"
+      ],
+      "physicalAcceptance": "Compare Clean Board and No Moves timing, score legibility and touch feedback on Android phone and tablet."
+    },
+    {
+      "id": "android-developer-card-tools",
+      "surfaces": [
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/AndroidDeveloperTools.java"
+      ],
+      "entryOwner": "Debug Settings admits one Android picker or reward dialog. The picker confirms selected values before invoking the Swift developer bridge. LAST MERGE hands the selected pair to the existing Stage route.",
+      "exitOwner": "Native dialog dismissal cancels selected artwork preparation and disposes the reward view. Stage exit and replacement detach gameplay before disposing its temporary profile. Activity recreation returns to DEV Settings.",
+      "resourcePolicy": "One selected reward bitmap, decoded off the UI thread, with a stale dialog check at delivery. The preview owns its temporary profile; no original asset changes.",
+      "animationPolicy": "Reuse JourneyResultView reward reveal, collect and finite tracks. LAST MERGE reuses the ordinary Stage renderer and gameplay clocks.",
+      "visibilityPolicy": "The DEV panel is debug-only. The Android dialog gates focus and pauses the reward owner in the background. Reduced motion uses the existing reward and Stage paths.",
+      "audioPolicy": "New Card uses the existing reward audio while its owned window has focus. LAST MERGE uses the existing Stage event owners.",
+      "hapticPolicy": "Existing Stage event owners only.",
+      "savePolicy": "Show and Hide commit one canonical profile update for the explicitly selected stages. New Card is read-only. LAST MERGE only writes its temporary profile.",
+      "tests": [
+        "native/android/engine-probe/Sources/AndroidEngineProbe/StageSmoke.swift"
+      ],
+      "physicalAcceptance": "Check picker navigation, reward reveal and collect, and the isolated final merge return on a physical Android device."
+    },
+    {
+      "id": "android-journey-gameplay-history",
+      "surfaces": [
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ForestBoardHud.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ForestStageView.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/JourneyHistoryView.java"
+      ],
+      "entryOwner": "The live Journey or Arcade HUD admits a score or combo sheet after the Swift board accepts the read-only history projection.",
+      "exitOwner": "Close, backdrop, and Android Back use the finite paper departure and restore the exact board.",
+      "resourcePolicy": "Shares the prepared board paper and HUD icons with the existing Journey history renderer.",
+      "animationPolicy": "Starts the finite history paper and row tracks after the projection plane has layout bounds. Relayout reapplies the sampled pose before draw. The settled paper runs its own visible idle pose through JourneyPaperMotion. Drag and focus loss park it, and Close and detach retire it.",
+      "visibilityPolicy": "The board stays painted and suspended, with accessibility scoped to the mounted sheet.",
+      "audioPolicy": "No new cue. Authored gameplay modal cues are pending.",
+      "hapticPolicy": "Use the existing history Close feedback.",
+      "savePolicy": "Read current values and committed records without updating gameplay or progression. The Arcade score sheet projects mode subtitle and current and saved rounds from the same Swift receipt.",
+      "tests": ["native/android/scripts/check-release-home.py"],
+      "physicalAcceptance": "Check both HUD entry points, repeated dismissal, and return to ordinary board input."
+    },
+    {
+      "id": "android-journey-earned-card",
+      "surfaces": [
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/JourneyStageCardView.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/JourneyStageCardMotion.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/WorldCardReturnReminder.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/JourneyHistoryView.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/JourneyPaperMotion.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/JourneyCloseControl.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/JourneyLandingSmoke.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/WorldUnitMotion.java",
+        "native/android/engine-probe/Sources/AndroidWorldBridge/WorldBridge.swift"
+      ],
+      "entryOwner": "ReleaseWorldView admits one earned card from the canonical World projection. The resident artwork starts the finite flight from its on-screen position. Interim cards retain direct entry to their gameplay board.",
+      "exitOwner": "The card owns Back, X, Play and Continue until its return completes. The originating World receives the resident artwork and original scroll position. A nested history consumes Back, outside tap or its joined X once. Its return milestone restores the same retained info face.",
+      "resourcePolicy": "The first flight borrows the painted resident card. The World prepares exact-density materials off the route clock. The info-side CTA prepares its shared raster independently and the current attached card admits the matching size.",
+      "animationPolicy": "After World entry the exact played card spins once on the existing World idle clock, in its saved scroll position, then reuses the landing smoke. The Stage card samples the flight and initial info-face bounce. Play and Continue sample the iOS 120 ms press and 260 ms release on a separate visual transform so hit bounds and the gameplay flight stay independent. Manual flips land the rotor and carrier tilt together on the same clock. A separate 7.6-second rigid paper float starts when either face settles and parks during drag, history presentation and suspension. ReleaseWorldView applies the finite iOS impact to the map and header, and the resident card springs after it paints at the end of Close. The High Score and Best Combo paper and the retained info face share the iOS 650ms entrance and exit and the 30% entry and 40% return handoffs. The 400ms close contact animates the joined paper and glyph over a stable hit area. Reduced motion snaps both surfaces.",
+      "visibilityPolicy": "The modal hides the resident card and underlying World accessibility while it owns the surface. It suspends animations on focus loss and retires all pending work on detach or replacement.",
+      "audioPolicy": "The mounted card owns the bounded SoundPool and Sounds gate for the original entry, swipe and return flip layers. The accepted X plays Back and history adds the original modal whoosh. Recorded Stage speech and star cues remain pending.",
+      "hapticPolicy": "An accepted paper close uses Android contact feedback when Vibration is enabled.",
+      "savePolicy": "Stats and histories use the shared NativeSaveStore projection. The card displays saved state and sends Play or Continue to the existing Board route.",
+      "tests": [
+        "native/android/scripts/check-release-home.py"
+      ],
+      "physicalAcceptance": "Compare the flight, scrub, reverse return and stage stats against the iPhone release at phone and tablet sizes."
+    },
+    {
       "id": "native-ipad-portrait-prompt",
       "surfaces": [
         "native/gameplay-app/NativePortraitPromptView.swift",
@@ -121,7 +506,8 @@
       "tabletJourneyFooterPositionPolicy": "Latest user2026-11-03: bottom Journey illustrations/HUD across3Worlds lift10percent rendered artworkheight on iPad. NativeJourneyBottomDecorOwner tabletDrop0.20->0.10;same shared root covers Forest/Beach/Area55. Phone0drop,rendered size,viewport anchor,entry/exit/shake,occlusion/resource/audio/save owners unchanged. No new work/assets.",
       "tabletCloudDragPolicy": "User2026-11-05 both-device override:visible local opposite-finger response relative to each Unit,30percent gain and40screen-point tanh bound. No content-scroll compensation or cross-Unit migration. Release280ms easeOut position.y;regrab preserves painted offset,late resource joins current offset. Existing transform idle unchanged;scroll delegate,weak cloud leases,ReducedMotion,modal/route/background/disposal own finite settling. Forest rear cloud plane perUnit atz-1 now on iPhone+iPad belowEVERYUnit;Beach/Area55 existing rearplanes retained. No new timer/asset/audio/save owner. Existing helper/parent fixtures updated,not executed under standing noQA;mounted drag review and physical acceptance separate. Latest user2026-11-05:Journey World/Unit instances strength2 gives80pt cap/60percent initial response,exact2x same-drag displacement vs40/30percent. Journey Worlds Hub opts into same strength2. Arcade instance strength1 preserves per-visit60..80cap/30percent response. Shared280ms return/depth/lifecycle/idle unchanged on both devices. Immediate latest correction:Journey limit160pt instead80,instance strength4(cap160/initialresponse1.20),on WorldUnits+JourneyHub both devices. Arcade remains strength1/random60..80. Existing rear-depth and lifecycle remain. Final user2026-11-05 returns Journey maximum80pt,strength2/response0.60;160pt trial superseded. Journey Hub+Units,bothdevices;Arcade unchanged. User2026-11-05 Stage/Unit-only override:Forest/Beach/Area55 phone+iPad use individualClouds mode on existing helper,HomeCloudCurve plus existing Home travel/settling profiles. Per-visible-cloud gain/limit0.60..1.0 of current80pt,144..302ms drag lag,1.055..1.505s release;painted position/velocity continuity on reversal/regrab. Position tracks stay separate from idle/route transform. Late resource joins current gesture;weak view/curve receipt bounded to current leases,modal/background/exit stop,cleanup clears. No new clock/resource/audio/save owner. Journey Hub and Arcade default shared mode/strength remain unchanged. Existing focused fixture extended,not executed under standing noQA;ad-hoc UIKit owner probe and Simulator build/delivery separate from rendered/physical acceptance.",
       "journeyCTAPreparationPolicy": "User2026-11-06: selected Journey info-card Play/Continue face opts into existing NativeSculptedCTAFace immutable background paint plan at unchanged displayScale*2 density. Only selected modal owns one cancellable face; no shared image cache/new queue/timer. Original flight/rotor starts without waiting for paint. Face alpha/input gated until prepared and normal back-face/card admission; late or Reduced Motion readiness never restarts motion. Background/history/Close suspend pending preparation while retaining completed pixels;resume uses existing face layout;cleanup clears weak ready callback and retires work/image. Same original material/text/geometry/artwork/save/audio owners. Pixel equivalence and pending-paint/close/resume/release regressions in JimiNativeWorldTests.swift.",
-      "closeMotionPolicy": "User2026-11-08: Journey info Close X and original stone container both reuse JimiNativeModalV10.enterClose with one epoch. The authored spring/counter-tilt/fade is unchanged;the shared track starts at full opening-flight landing,compensating the ordinary-modal delay on the existing CA epoch. Joined back shadowPath samples the same container matrices/keyTimes and local epoch,so no stationary tab shadow appears before the pop. Stat-history return retains the ordinary High Score/Combo paper epoch and shared Close delay,without the initial-flight wait;ordinary card flip does not replay Close. Root compositor pause covers all three finite tracks. History hide and idempotent cleanup remove all owned Close keys;Reduce Motion keeps rest pose. No timer,callback,asset,layout/hit-area,gameplay,audio or save owner added."
+      "stageCardShadowPolicy": "The Journey stage card owns one soft gradient under the lower edge in the pinch shell, outside the face rotor and behind its full turn in 3D depth. Gesture samples and the existing finite flip keyframes narrow and lighten it near edge-on. The card's compositor pause and cleanup cover the shadow. No display link, timer or asset.",
+      "closeMotionPolicy": "User2026-11-08: Journey info Close X and original stone container both reuse JimiNativeModalV10.enterClose with one epoch. The authored spring/counter-tilt/fade is unchanged;the shared track starts at full opening-flight landing,compensating the ordinary-modal delay on the existing CA epoch. Stat-history return retains the ordinary High Score/Combo paper epoch and shared Close delay,without the initial-flight wait;ordinary card flip does not replay Close. Root compositor pause covers both finite tracks. History hide and idempotent cleanup remove all owned Close keys;Reduce Motion keeps rest pose. No timer,callback,asset,layout/hit-area,gameplay,audio or save owner added."
     },
     {
       "id": "jimi-native-home-hub",
@@ -1492,7 +1878,7 @@
     {
       "id": "native-preload-bar",
       "arcadeCarriedLiquidPolicy": "Automatic Arcade successors prime the orange liquid empty with the holder/divider in their settled pose. The existing first-render handoff admits a 1.15s smoothstep fill using the finite Source driver. Gain or consume captures the painted edge and cancels that fill. Exit transfers the current cosmetic pose and cancels the refill receipt. Reduced Motion stays static; canonical charge, save and unrelated chrome remain unchanged.",
-      "arcadeCrumpledPaperPolicy": "User2026-11-14: more crumpled/fun round-label paper. Seven fixed feathered low-opacity light/shade folds are baked during existing size-cached paper raster creation,clipped to original Settings paper outline;stronger near edges,quiet caption centre. Original source bytes,container/alpha0.63 (user clarified another10percent transparency from0.7 on2026-11-14),text/font/colors,dividers and finite lifecycle unchanged. No new image/texture cache,clock,worker or per-frame work;existing footer render/reuse/opacity/motion tests retained.",
+      "arcadeCrumpledPaperPolicy": "User 2027-01-02: remove the added diagonal folds from the iOS Arcade round footer. The cached raster uses the original Settings paper surface at 0.63 opacity.",
       "arcadeTutorialCaptionPolicy": "User2026-11-14 supersedes previous footer style: existing Settings paper container;latest user clarification2026-11-14 reduces existing0.7opacity by10percent to0.63. Reuse tutorial17ExtraBold caption,mode prefix brown modalTitle and round digits tutorial orange E77449;tablet1.4projection retained. Existing original paper source,renderer/cache,divider paths,geometry/lifecycle and saves remain. One current attributed caption updates only when text or scale changes,no new owner or work clock.",
       "arcadeRoundPaperPolicy": "User2026-11-14: NativeRoundIndicator replaces bordered capsule with existing native Settings paper material at paper-only alpha0.5;label uses modalTitle brown and existing SemiBold18. Divider paths,all layout/rest centres,finite motion,mask leases,tutorial visibility and root alpha remain unchanged. Scene injects existing JimiV9Artwork;only visible Arcade synchronizations prepare one current-size static SpriteKit texture via existing paper surface,12pt scaled corners and0.4edge detail. Repeated same-size paint reuses texture;relayout replaces it,no history cache,worker,clock,audio or save owner. NativeArcadeFooterTests verifies texture reuse,independent alpha,phone/tablet relayout,divider leases and hidden Journey;existing HUD transition/microtask regressions retained.",
       "tabletBubblePolicy": "Tablet visuals use a1.3x primary radius and one1.1x companion per logical particle,with alpha0.6 and deterministic local flight spread. Phone geometry/count/color remain original. Companion shares the existing pose,fade,emission lifetime,canvas compensation and disposal;no extra random draws,logical emission,clock or resource assets.",

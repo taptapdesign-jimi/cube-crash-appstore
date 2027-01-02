@@ -1577,15 +1577,17 @@ final class JimiV9HomeView: UIView, UIGestureRecognizerDelegate {
             let size = sizes[i]
             navButtons[i].bounds = CGRect(x: 0, y: 0, width: size, height: size)
             // Fixed slots: selecting a larger icon cannot push its neighbours sideways.
-            navButtons[i].center = CGPoint(x:left+inactiveSize/2+CGFloat(i)*centreStep,y:92-size/2+(i == 1 ? 0:4))
+            let archAnchorX = left+inactiveSize/2+CGFloat(i)*centreStep
+            let inwardOffset = CGFloat(1-i)*8
+            navButtons[i].center = CGPoint(x:archAnchorX+inwardOffset,y:92-size/2+(i == 1 ? 0:4))
             navIdleShells[i].bounds=navButtons[i].bounds;navIdleShells[i].center=CGPoint(x:size/2,y:size/2)
             navImages[i].frame = CGRect(x: paintedCenterCorrections[i]*size, y: i == selectedSlide ? -12 : 0, width: size, height: size)
             navShadows[i].frame = CGRect(x: (size-60)/2, y: size-19, width: 60, height: 15)
             navShadows[i].layer.shadowPath = UIBezierPath(ovalIn: navShadows[i].bounds).cgPath
             navShadows[i].isHidden = i != selectedSlide
-            let fraction=navButtons[i].center.x/max(1,width)
+            let fraction=archAnchorX/max(1,width)
             let shift=JimiV9BottomNavigationSurface.topEdge(at:fraction)
-            let angle=JimiV9NavigationHeader.tangentAngle(at:navButtons[i].center.x,width:width,bottom:true)
+            let angle=JimiV9NavigationHeader.tangentAngle(at:archAnchorX,width:width,bottom:true)
             navButtons[i].layer.sublayerTransform=CATransform3DRotate(CATransform3DMakeTranslation(0,shift,0),angle,0,0,1)
         }
     }

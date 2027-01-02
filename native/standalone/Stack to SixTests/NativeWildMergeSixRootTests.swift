@@ -1036,7 +1036,9 @@ final class NativeWildMergeSixRootTests:XCTestCase {
             let kite=try XCTUnwrap(gameplay.view.subviews.first{$0.accessibilityIdentifier=="native-kite-finale"} as? NativeBeeFinalePresentation,"Actual Kite merge mounts its selected SVG finale")
             XCTAssertTrue(kite.assetReady);XCTAssertTrue(kite.hasActiveClock)
             let hero=try XCTUnwrap(kite.subviews.first{$0.accessibilityIdentifier=="native-kite-hero"})
-            XCTAssertEqual(hero.bounds.size,CGSize(width:324,height:324));XCTAssertTrue(kite.subviews.last === hero)
+            XCTAssertEqual(hero.bounds.size,CGSize(width:390,height:390))
+            let glyphs=try XCTUnwrap(kite.subviews.last as? NativeSplashGlyphField)
+            XCTAssertGreaterThan(glyphs.layer.zPosition,hero.layer.zPosition,"FLY AWAY paints above the hero")
         }
         weak var mountedBaloon:NativeBaloonFinalePresentation?
         if variant=="baloon" {

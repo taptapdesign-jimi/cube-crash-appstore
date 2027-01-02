@@ -1,4 +1,7 @@
+import Foundation
+#if canImport(UIKit)
 import UIKit
+#endif
 
 /// Source NN bees use captured arc-length routes, warped knot speeds and live
 /// mountain occlusion; the themed transition owns their single external clock.
@@ -146,6 +149,7 @@ struct NativeForestTransitionBeeMotion {
     }
 }
 
+#if canImport(UIKit)
 @MainActor
 final class NativeForestTransitionBees: UIView {
     let needsNativeParityReady:Bool
@@ -458,3 +462,4 @@ final class NativeResultForestBees {
         sprites=[];flights=[];facing=[];images=[:]
     }
 }
+#endif

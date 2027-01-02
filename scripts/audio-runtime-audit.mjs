@@ -148,7 +148,7 @@ try {
     }
   }
 
-  // Native route owners have Swift full-stop methods and their own lifecycle tests.
+  // Native route owners have platform-specific full-stop methods and their own lifecycle tests.
   // They must not be registered in the preserved web Sounds-OFF registry.
   for (const record of manifest.nativeOwners ?? []) {
     for (const key of ['id','ownerFile','family','eventOwner','transport','voicePolicy','preloadPolicy','settingsPolicy','interruptionPolicy','stopExport','physicalAcceptance']) textField(record,key,errors);
@@ -159,7 +159,8 @@ try {
     if (typeof file !== 'string' || !file.startsWith('native/') || file.split('/').includes('..') || !fs.existsSync(path.join(root,file))) errors.push(`${record.id}: missing native owner`);
     else {
       const source = fs.readFileSync(path.join(root,file),'utf8');
-      if (!source.includes(`func ${record.stopExport}(`)) errors.push(`${record.id}: missing Swift full stop`);
+      const nativeStop = file.endsWith('.java') ? 'void' : 'func';
+      if (!source.includes(`${nativeStop} ${record.stopExport}(`)) errors.push(`${record.id}: missing native full stop`);
     }
     if (!Array.isArray(record.tests) || !record.tests.length) errors.push(`${record.id}: missing native tests`);
     for (const test of record.tests ?? []) if (typeof test !== 'string' || !test.startsWith('native/') || test.split('/').includes('..') || !fs.existsSync(path.join(root,test))) errors.push(`${record.id}: missing native test ${test}`);

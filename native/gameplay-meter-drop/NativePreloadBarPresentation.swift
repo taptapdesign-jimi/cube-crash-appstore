@@ -101,6 +101,18 @@ import UIKit
         holderShader.uniforms=["u_span","u_height","u_pad","u_center","u_feather","u_reveal","u_reveal_on","u_width","u_arch","u_radius"].map{SKUniform(name:$0,float:0)}
         liquidHolderArt.shader=holderShader
     }
+    private static let dividerBaseline = 91.104
+    private static let dividerDrop = 20.316499474725255
+    private static let dividerShift = 4.785687021114455
+    private static let dividerScale = 0.86
+    private static let dividerEdgeHeight = 2.0
+
+    /// Lower edge of the painted arch in top-left phone coordinates. The
+    /// diffuse shadow extends farther, but doesn't define the grid lane.
+    static func phoneDividerBottom(viewportWidth: CGFloat) -> CGFloat {
+        CGFloat(dividerBaseline + dividerShift + dividerScale * (dividerDrop + dividerEdgeHeight)) * viewportWidth / 390
+    }
+
     private static var dividerCache:(root:URL,width:CGFloat,density:CGFloat,texture:SKTexture)?
     private var dividerFactor:Double {
         let fitted=maximum/(390*0.88)
@@ -119,9 +131,9 @@ import UIKit
             let output=UIGraphicsImageRenderer(size:CGSize(width:width,height:180*factor),format:format).image { renderer in
                 let c=renderer.cgContext;c.scaleBy(x:factor,y:factor)
                 // Exact editor layer transforms; original PNG edge and lower fade stay separate.
-                for (w,depth,dy,alpha,shadow,bg) in [(585.0,20.316499474725255,4.785687021114455,1.0,0.63,0.17)] {
-                    let left=(390-w)/2.0,baseline=91.104
-                    c.saveGState();c.translateBy(x:196.08730046562923,y:dy+baseline);c.scaleBy(x:0.86,y:0.86);c.translateBy(x:-195,y:-baseline)
+                for (w,depth,dy,alpha,shadow,bg) in [(585.0,Self.dividerDrop,Self.dividerShift,1.0,0.63,0.17)] {
+                    let left=(390-w)/2.0,baseline=Self.dividerBaseline
+                    c.saveGState();c.translateBy(x:196.08730046562923,y:dy+baseline);c.scaleBy(x:Self.dividerScale,y:Self.dividerScale);c.translateBy(x:-195,y:-baseline)
                     if bg>0,let paper {
                         c.saveGState();let path=UIBezierPath();path.move(to:CGPoint(x:left,y:0));path.addLine(to:CGPoint(x:left+w,y:0));path.addLine(to:CGPoint(x:left+w,y:baseline));path.addQuadCurve(to:CGPoint(x:left,y:baseline),controlPoint:CGPoint(x:195,y:baseline+2*depth));path.close();path.addClip()
                         paper.draw(in:CGRect(x:left,y:0,width:w,height:baseline+depth),blendMode:.normal,alpha:bg);c.restoreGState()
@@ -132,7 +144,7 @@ import UIKit
                         let y0=drop(x0),slope=(drop(x1)-y0)/(x1-x0)
                         c.saveGState();c.clip(to:CGRect(x:left+x0,y:baseline,width:x1-x0,height:49+depth))
                         c.translateBy(x:left,y:baseline);c.concatenate(CGAffineTransform(a:1,b:slope,c:0,d:1,tx:0,ty:y0-slope*x0))
-                        for (top,h,a) in [(0.0,2.0,alpha),(2.0,47.0,alpha*shadow)] {
+                        for (top,h,a) in [(0.0,Self.dividerEdgeHeight,alpha),(Self.dividerEdgeHeight,49-Self.dividerEdgeHeight,alpha*shadow)] {
                             c.saveGState();c.clip(to:CGRect(x:0,y:top,width:w,height:h));source.draw(in:CGRect(x:w*0.1,y:0,width:w*0.8,height:49),blendMode:.normal,alpha:a);c.restoreGState()
                         }
                         c.restoreGState()

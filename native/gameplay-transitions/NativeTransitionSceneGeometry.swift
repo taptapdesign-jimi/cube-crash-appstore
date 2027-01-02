@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(CoreGraphics)
 import CoreGraphics
+#endif
 
 /// Authored CSS lengths have been resolved into typed native geometry at build
 /// time. Runtime layout uses viewport and original image ratios, never WebKit.

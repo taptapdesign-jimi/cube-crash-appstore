@@ -222,8 +222,10 @@ final class NativeGameplayTests: XCTestCase {
             engine.comboWindowExtension=1.5;engine.wildComboWindowExtension=1
             XCTAssertTrue(move(engine,"a",b,now:10).accepted)
             let deadline=10+(wild ? 5:3.5)
+            XCTAssertEqual(engine.comboExpirationDeadline,deadline)
             engine.expireCombo(now:deadline-0.001);XCTAssertGreaterThan(engine.state.combo,0)
             engine.expireCombo(now:deadline);XCTAssertEqual(engine.state.combo,0)
+            XCTAssertNil(engine.comboExpirationDeadline)
         }
     }
     func testEnhancedEfficiencyUsesLargerFloorThenFastShare() {

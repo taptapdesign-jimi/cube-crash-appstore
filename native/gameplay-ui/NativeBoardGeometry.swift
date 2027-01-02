@@ -79,6 +79,31 @@ struct NativeBoardGeometry: Equatable {
         origin=CGPoint(x:left+(NativeTabletLayout.applies(viewport) ? 0:1.4),y:viewport.height-top-renderedHeight-(NativeTabletLayout.applies(viewport) ? 8:7.5))
     }
 
+    private init(columns: Int, rows: Int, bounds: CGRect, scale: CGFloat, origin: CGPoint) {
+        self.columns = columns
+        self.rows = rows
+        self.bounds = bounds
+        self.scale = scale
+        self.origin = origin
+    }
+
+    /// SpriteKit coordinates: the divider is above the footer. Center within
+    /// an equally inset lane and cap dice at their existing fitted size.
+    func fittingArcadePhoneLane(dividerBottom: CGFloat, footerTop: CGFloat) -> Self {
+        let clearance: CGFloat = 12
+        let minY = footerTop + clearance
+        let maxY = dividerBottom - clearance
+        guard maxY > minY else { return self }
+        let logicalWidth = CGFloat(columns) * Self.tile + CGFloat(columns - 1) * Self.gap
+        let logicalHeight = CGFloat(rows) * Self.tile + CGFloat(rows - 1) * Self.gap
+        let lane = CGRect(x: bounds.minX, y: minY, width: bounds.width, height: maxY - minY)
+        let fittedScale = min(scale, lane.height / logicalHeight)
+        let centerX = origin.x + logicalWidth * scale / 2
+        let fittedOrigin = CGPoint(x: centerX - logicalWidth * fittedScale / 2,
+                                   y: lane.midY - logicalHeight * fittedScale / 2)
+        return Self(columns: columns, rows: rows, bounds: lane, scale: fittedScale, origin: fittedOrigin)
+    }
+
     var tileSize: CGFloat { Self.tile * scale }
     var stride: CGFloat { (Self.tile + Self.gap) * scale }
 

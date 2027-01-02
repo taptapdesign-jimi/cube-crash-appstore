@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(CoreGraphics)
 import CoreGraphics
+#endif
 
 /// Immutable source-authored airborne combat. The transition's parent clock owns
 /// visibility, cues and disposal; sampling never schedules work or reads layout.

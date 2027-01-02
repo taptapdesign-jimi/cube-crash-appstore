@@ -1,3 +1,5 @@
+// The Android app has no Apple WebKit profile to import.
+#if !os(Android)
 import Foundation
 import SQLite3
 
@@ -193,3 +195,4 @@ public enum NativeLegacyStorageReader {
     }
 
 }
+#endif
