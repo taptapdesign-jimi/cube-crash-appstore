@@ -77,8 +77,8 @@ final class OrdinaryBoardSound {
     void contact(boolean six) {
         if (pool == null || !enabled()) return;
         if (!six) {
-            wood.play(.2304f);
             playContact(Voice.STACK, Clip.STACK, "stack.mp3", .48f, 1);
+            wood.play(.2304f);
             return;
         }
         playMergeSix(1);
@@ -93,11 +93,12 @@ final class OrdinaryBoardSound {
 
     private void playMergeSix(float level) {
         tails.removeCallbacksAndMessages(null);
+        // Dispatch the decoded attack before the tempo layers make MediaPlayer calls.
+        playContact(Voice.SIX_BOOM, Clip.BOOM, "merge6 boom.mp3", .36f * level, 1);
+        playContact(Voice.SIX_STACK, Clip.STACK, "stack.mp3", .48f * level, 1);
         primary.play(.3f * level);
         float crashGain = .1632f * level;
         boolean crashStarted = crash.play(crashGain);
-        playContact(Voice.SIX_BOOM, Clip.BOOM, "merge6 boom.mp3", .36f * level, 1);
-        playContact(Voice.SIX_STACK, Clip.STACK, "stack.mp3", .48f * level, 1);
         if (!crashStarted) return;
         // The iOS crash layer stops at 892 ms with a 120 ms fade.
         for (int step = 1; step <= 5; step++) {

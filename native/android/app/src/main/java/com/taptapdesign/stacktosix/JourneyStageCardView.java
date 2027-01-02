@@ -44,7 +44,7 @@ final class JourneyStageCardView extends FrameLayout {
     record HistoryPoint(String value, Long timestampMillis, Integer roundsWon) {
         HistoryPoint(String value, Long timestampMillis) { this(value, timestampMillis, null); }
     }
-    record Stage(String number, int stars, String highScore, String bestCombo, boolean resume,
+    record Stage(String number, int stars, String highScore, String bestCombo, boolean resume, boolean legendary,
                  List<HistoryPoint> scores, List<HistoryPoint> combos) {}
     record Materials(Bitmap panel, Bitmap highScoreTile, Bitmap comboTile, Bitmap highScoreIcon,
                      Bitmap comboIcon, Bitmap earnedStar, Bitmap emptyStar, Bitmap paper) {}
@@ -59,6 +59,7 @@ final class JourneyStageCardView extends FrameLayout {
     private final float[] cardTouch = new float[2];
     private final float[] controlTouch = new float[2];
     private final ImageView front;
+    private final JourneyLegendaryCardFace legendaryFace;
     private final FrameLayout info;
     private final View backdrop;
     private final ImageView panel;
@@ -120,6 +121,9 @@ final class JourneyStageCardView extends FrameLayout {
     private final JourneyPaperMotion.Idle paperIdle = new JourneyPaperMotion.Idle();
     private float currentTilt;
     private int pointer = -1;
+    private int pinchPointer = -1;
+    private boolean pinchOwnsStream;
+    private float pinchStartSpan, pinchScale = 1;
     private int axis;
     private float downX, downY, dragStartRotor;
     private boolean dragStartedOnArtwork, statTapPending;
@@ -164,7 +168,8 @@ final class JourneyStageCardView extends FrameLayout {
         carrier.setClickable(true);
         carrier.setVisibility(INVISIBLE);
         addView(carrier, new LayoutParams(1, 1, Gravity.CENTER));
-        front = image(artwork);
+        legendaryFace = stage.legendary() ? new JourneyLegendaryCardFace(context) : null;
+        front = legendaryFace == null ? image(artwork) : configureImage(legendaryFace, artwork);
         front.setContentDescription(getResources().getString(R.string.journey_card_artwork, stage.number()));
         front.setFocusable(true);
         carrier.addView(front, new LayoutParams(-1, -1));
@@ -309,7 +314,10 @@ final class JourneyStageCardView extends FrameLayout {
     }
 
     private ImageView image(Bitmap bitmap) {
-        ImageView view = new ImageView(getContext());
+        return configureImage(new ImageView(getContext()), bitmap);
+    }
+
+    private ImageView configureImage(ImageView view, Bitmap bitmap) {
         view.setImageBitmap(bitmap);
         view.setScaleType(ImageView.ScaleType.FIT_CENTER);
         view.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -652,6 +660,8 @@ final class JourneyStageCardView extends FrameLayout {
     }
 
     private void settle(float angle) {
+        paintPinchScale(1);
+        if (legendaryFace != null) legendaryFace.clearFoil();
         stableRotor = isInfo(angle) ? -180 : 0;
         paintRotor(stableRotor);
         carrier.setTranslationY(0);
@@ -663,8 +673,21 @@ final class JourneyStageCardView extends FrameLayout {
     }
 
     private void startPaperIdle() {
-        paperIdle.start(carrier, 7600, 3 * density, true, false);
+        paperIdle.start(carrier, 7600, 3 * density, true, false,
+                legendaryFace != null && !isInfo(stableRotor) ? legendaryFace::sampleIdle : null);
         paperIdle.setForeground(!ctaSuspended && hasWindowFocus());
+    }
+
+    private void stopPaperIdle() {
+        paperIdle.stop();
+        if (legendaryFace != null) legendaryFace.clearFoil();
+    }
+
+    private void paintDraggedRotor(float angle) {
+        paintRotor(angle);
+        if (legendaryFace != null && ValueAnimator.areAnimatorsEnabled() && !ctaSuspended) {
+            legendaryFace.sampleDrag(angle);
+        }
     }
 
     private void bounceInitialInfo() {
@@ -717,7 +740,7 @@ final class JourneyStageCardView extends FrameLayout {
 
     private void animateFlip(float direction) {
         AndroidHaptics.contact(this);
-        paperIdle.stop();
+        stopPaperIdle();
         stopCoach();
         entryDecorating = false;
         finishEntryOrnaments();
@@ -752,7 +775,7 @@ final class JourneyStageCardView extends FrameLayout {
         setControls(false);
         startClock(RETURN_SETTLE_MS, elapsed -> {
             float p = smooth(elapsed / RETURN_SETTLE_MS);
-            paintRotor(mix(from, stableRotor, p));
+            paintDraggedRotor(mix(from, stableRotor, p));
             currentTilt = mix(tilt, nextTilt, p);
             carrier.setRotation(currentTilt);
             carrier.setTranslationY(mix(y, 0, p));
@@ -771,7 +794,8 @@ final class JourneyStageCardView extends FrameLayout {
     private void finish(boolean play, boolean frontDrag) {
         if (closing || retired) return;
         closing = true;
-        paperIdle.stop();
+        resetPinch();
+        stopPaperIdle();
         if (!play) {
             primary.resetContact();
             if (!frontDrag) close.accepted();
@@ -849,6 +873,7 @@ final class JourneyStageCardView extends FrameLayout {
         if (history != null) return super.dispatchTouchEvent(event);
         int action = event.getActionMasked();
         if (action == MotionEvent.ACTION_DOWN) {
+            pinchOwnsStream = false;
             stopCoach();
             pointer = -1;
             axis = 0;
@@ -867,8 +892,13 @@ final class JourneyStageCardView extends FrameLayout {
             getParent().requestDisallowInterceptTouchEvent(true);
             return true;
         }
+        if (pinchOwnsStream) {
+            handlePinch(event);
+            return true;
+        }
         if (pointer < 0) return super.dispatchTouchEvent(event);
         int index = event.findPointerIndex(pointer);
+        if (index >= 0 && action == MotionEvent.ACTION_POINTER_DOWN && beginPinch(event, index)) return true;
         if (index < 0 || action == MotionEvent.ACTION_CANCEL || action == MotionEvent.ACTION_POINTER_DOWN) {
             clearDrag();
             return true;
@@ -888,7 +918,7 @@ final class JourneyStageCardView extends FrameLayout {
             return true;
         }
         if (action == MotionEvent.ACTION_MOVE) {
-            if (axis == 1) paintRotor(dragStartRotor + scrubHorizontal(dx, getWidth()));
+            if (axis == 1) paintDraggedRotor(dragStartRotor + scrubHorizontal(dx, getWidth()));
             if (axis == 2) carrier.setTranslationY(resistedVertical(dy,
                     dy < 0 ? destination.top : getHeight() - destination.bottom));
         } else if (action == MotionEvent.ACTION_UP) {
@@ -898,15 +928,88 @@ final class JourneyStageCardView extends FrameLayout {
             if (capturedAxis == 2 && dismissesVertical(dy, destination.height(), density)) {
                 finish(false, dragStartedOnArtwork);
             } else if (capturedAxis == 1 && commitsHorizontal(dx, dy, getWidth())) {
-                paintRotor(dragStartRotor + scrubHorizontal(dx, getWidth()));
+                paintDraggedRotor(dragStartRotor + scrubHorizontal(dx, getWidth()));
                 animateFlip(Math.copySign(1, dx));
             } else if (capturedAxis != 0) settleDrag();
         }
         return true;
     }
 
+    private boolean beginPinch(MotionEvent event, int first) {
+        int second = event.getActionIndex();
+        if (axis != 0 || manuallyFlipping || ctaSuspended || !canStartDrag()
+                || !hitsCard(event.getX(second), event.getY(second))) return false;
+        float span = pinchSpan(event, first, second);
+        if (span <= 0) return false;
+
+        cancelStatTap(event.getEventTime());
+        stopPaperIdle();
+        stopFaceBounce();
+        stopCoach();
+        if (entryDecorating) {
+            stopClock();
+            entryDecorating = false;
+            finishEntryOrnaments();
+        }
+        pinchStartSpan = span;
+        pinchPointer = event.getPointerId(second);
+        pinchOwnsStream = true;
+        setControls(false);
+        return true;
+    }
+
+    private static float pinchSpan(MotionEvent event, int first, int second) {
+        return (float) Math.hypot(event.getX(first) - event.getX(second),
+                event.getY(first) - event.getY(second));
+    }
+
+    private void handlePinch(MotionEvent event) {
+        int action = event.getActionMasked();
+        if (pinchPointer >= 0) {
+            int first = event.findPointerIndex(pointer);
+            int second = event.findPointerIndex(pinchPointer);
+            int lifted = action == MotionEvent.ACTION_POINTER_UP
+                    ? event.getPointerId(event.getActionIndex()) : -1;
+            if (first < 0 || second < 0 || action == MotionEvent.ACTION_UP
+                    || action == MotionEvent.ACTION_CANCEL || lifted == pointer || lifted == pinchPointer) {
+                finishPinch();
+            } else if (action == MotionEvent.ACTION_MOVE) {
+                paintPinchScale(pinchScale(pinchSpan(event, first, second) / pinchStartSpan));
+            }
+        }
+        // The finger left on the glass never becomes a new flip, CTA or Back gesture.
+        if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) pinchOwnsStream = false;
+    }
+
+    private void finishPinch() {
+        pinchPointer = -1;
+        pointer = -1;
+        float from = pinchScale;
+        float y = carrier.getTranslationY();
+        if (!ValueAnimator.areAnimatorsEnabled() || from == 1) {
+            settle(stableRotor);
+            return;
+        }
+        startClock(PINCH_RETURN_MS, elapsed -> {
+            float pose = FACE_TILT_EASE.getInterpolation(clamp(elapsed / PINCH_RETURN_MS));
+            paintPinchScale(mix(from, 1, pose));
+            carrier.setTranslationY(mix(y, 0, pose));
+        }, () -> settle(stableRotor));
+    }
+
+    private void paintPinchScale(float scale) {
+        pinchScale = scale;
+        carrier.invalidate();
+    }
+
+    private void resetPinch() {
+        pinchPointer = -1;
+        pinchOwnsStream = false;
+        paintPinchScale(1);
+    }
+
     private void captureDrag(float dx, float dy) {
-        paperIdle.stop();
+        stopPaperIdle();
         stopFaceBounce();
         if (manuallyFlipping) {
             stopClock();
@@ -965,6 +1068,7 @@ final class JourneyStageCardView extends FrameLayout {
             if (history != null && !historyProjection.visible()) return;
             int saved = canvas.save();
             if (history != null) canvas.concat(historyProjection.transform());
+            canvas.scale(pinchScale, pinchScale, getWidth() / 2f, getHeight() / 2f);
             drawCastShadow(canvas);
             if (projectCorners(rotor, getWidth(), getHeight(), density, getScaleX(), projectedCorners)
                     && perspective.setPolyToPoly(sourceCorners, 0, projectedCorners, 0, 4)) {
@@ -990,8 +1094,9 @@ final class JourneyStageCardView extends FrameLayout {
 
     private void openHistory(boolean combo) {
         if (!isSettledInfo() || history != null) return;
+        AndroidGameAudio.cue(this, "cta");
         AndroidHaptics.contact(this);
-        paperIdle.stop();
+        stopPaperIdle();
         stopMapImpact.run();
         stopFaceBounce();
         stopClock();
@@ -1044,6 +1149,7 @@ final class JourneyStageCardView extends FrameLayout {
 
     void pauseMotion() {
         paperIdle.setForeground(false);
+        if (legendaryFace != null) legendaryFace.clearFoil();
         ctaSuspended = true;
         primary.resetContact();
         stopCtaMotion();
@@ -1051,7 +1157,11 @@ final class JourneyStageCardView extends FrameLayout {
         closeSound.stop();
         close.suspendFeedback();
         if (history != null) history.pauseMotion();
-        if (pointer >= 0) clearDrag();
+        if (pinchPointer >= 0) {
+            pointer = -1;
+            resetPinch();
+            settle(stableRotor);
+        } else if (pointer >= 0) clearDrag();
         if (clock != null) clock.pause();
         if (faceBounce != null) faceBounce.pause();
         if (coachMotion != null) coachMotion.pause();
@@ -1072,9 +1182,10 @@ final class JourneyStageCardView extends FrameLayout {
 
     void retire() {
         retired = true;
+        resetPinch();
         primary.resetContact();
         stopCtaMotion();
-        paperIdle.stop();
+        stopPaperIdle();
         closeSound.stop();
         cancelCtaPreparation();
         stopClock();

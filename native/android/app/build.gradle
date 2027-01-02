@@ -4,17 +4,17 @@ plugins {
 
 android {
     namespace 'com.taptapdesign.stacktosix'
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         applicationId 'com.taptapdesign.stacktosix'
         minSdk 28
-        targetSdk 35
+        targetSdk 36
         ndk {
             abiFilters 'arm64-v8a'
         }
         versionCode 1
-        versionName '0.1.0'
+        versionName '1.0'
     }
 
     buildFeatures {
@@ -276,6 +276,7 @@ def prepareWorldAssets = tasks.register('prepareWorldAssets', Sync) {
                 it ==~ /assets\/colelctibles\/[^\/]+\/(?:common\/[^\/@]+|legendary\/[^\/@]+-gold)(?:@2x)?\.png/
     }
     referenced.add('assets/colelctibles/interim.png')
+    referenced.add('assets/animations/sand/magic-card-reveal.svg')
     (1..6).each { index -> referenced.add("assets/shop/bottle/bottle animation pack/bubble${index}.png".toString()) }
     referenced.add('assets/journey assets/robo/ship1@2x.png')
     referenced.addAll([
@@ -332,7 +333,7 @@ def prepareBoardArtwork = tasks.register('prepareBoardArtwork', Sync) {
         'assets/shop/star/star-pixi-sheet.webp', 'assets/shop/juice/juice-pixi-sheet.webp',
         'assets/shop/mushroom/mushroom-pixi-sheet.webp', 'assets/shop/robo/robo-pixi-sheet.webp',
         'assets/shop/ball/ball-pixi-sheet.webp', 'assets/shop/barell/barell-pixi-sheet.webp',
-        'assets/shop/cubero/cubero.svg', 'assets/shop/bloob/bloob.svg', 'assets/shop/bloob/bloob reverse.svg',
+        'assets/shop/cubero/cubero.svg', 'assets/shop/cubero/cubero-animation.svg', 'assets/shop/bloob/bloob.svg', 'assets/shop/bloob/bloob reverse.svg',
         'assets/shop/bloog ball/bloob ball.svg', 'assets/shop/kite/green kite 2.svg',
         'assets/shop/bush/flower-pixi-source.png', 'assets/shop/coconut/coconut.svg',
         'assets/shop/fish/fish.svg', 'assets/shop/fish/bubbly-fast.svg', 'assets/shop/kanta/02.png',

@@ -34,6 +34,9 @@ final class JimiNativeWorldCardEffects {
     private var idleReceipt:IdleReceipt?
     private let coachSession:JimiNativeWorldCardCoachPolicy
     private var originalGold: [CGColor] = [], originalRainbow: [CGColor] = []
+    private var idleFoil = false
+    private static let foilDuration = 6.8
+    private static let idleBandWidth:CGFloat = 0.62
 
     init(front: UIImageView? = nil, impact: UIView, overlay: UIView, assets: JimiV9Artwork,
          resources: JimiNativeWorldResources? = nil, boardID: Int = 0, rarity: String = "common",flip:CALayer?=nil,
@@ -41,7 +44,10 @@ final class JimiNativeWorldCardEffects {
         self.coachSession=coachSession ?? .shared
         self.front = front; self.impact = impact; self.overlay = overlay;self.flip=flip
         self.assets = assets; self.rarity = rarity
-        if let front {idleShine=NativeCardIdleShine(front:front)}
+        if let front {
+            idleShine=NativeCardIdleShine(front:front, opacity:rarity == "legendary" ? 0.24 : 0.72,
+                                        fadeInFraction:rarity == "legendary" ? 0.40 : 0.12)
+        }
         foil.name = "modal.legendary.foil";rainbow.name = "modal.legendary.rainbow";gold.name = "modal.legendary.gold"
         foil.opacity = 0; foil.masksToBounds = true; foil.isDoubleSided = false
         foil.transform = CATransform3DMakeTranslation(0, 0, 1.2)
@@ -154,22 +160,49 @@ final class JimiNativeWorldCardEffects {
         func channel(_ value:CGFloat)->CGFloat {min(1,max(0,(luminance+1.72*(value-luminance)-0.5)*1.06+0.5))}
         return UIColor(red:channel(r),green:channel(g),blue:channel(b),alpha:a).cgColor
     }
+    private func layoutFoilBands(in bounds:CGRect) {
+        let w=bounds.width,h=bounds.height
+        let ratio=idleFoil ? Self.idleBandWidth:1
+        gold.bounds=CGRect(x:0,y:0,width:w*2.8,height:h)
+        rainbow.bounds=CGRect(x:0,y:0,width:w*2.2,height:h*1.45)
+        for layer in [gold,rainbow] {
+            layer.position=CGPoint(x:bounds.midX,y:bounds.midY)
+            layer.setValue(ratio,forKeyPath:"transform.scale.x")
+        }
+    }
+
     private func holo() {
         guard let front else {return}
+        let epoch=CACurrentMediaTime(),duration=Self.foilDuration
+        CATransaction.begin();CATransaction.setDisableActions(true)
+        idleFoil=true;layoutFoilBands(in:front.bounds)
         gold.colors = originalGold.map(strengthen);rainbow.colors = originalRainbow.map(strengthen)
+        CATransaction.commit()
         let angles = [0.0,-21.6,0,21.6,0],times = [0.0,0.25,0.5,0.75,1]
         let states = angles.map{reflection($0)}
         let alphas = zip(angles,states).map{angle,state in max(0.13,state.0*0.68)*(angle<0 ? 1.12 : 1)}
-        animate(foil,key:"modal.holo.alpha",values:alphas,times:times,duration:6.8,path:"opacity")
-        animate(gold,key:"modal.holo.gold",values:states.map{-(($0.1-50)/100)*front.bounds.width*1.8},times:times,duration:6.8,path:"transform.translation.x")
-        animate(rainbow,key:"modal.holo.rainbow",values:states.map{-(($0.2-50)/100)*front.bounds.width*1.2},times:times,duration:6.8,path:"transform.translation.x")
-        // The canonical 6.8s automatic foil pass keeps the physical rotor neutral.
+        let fadeSamples=(0...136).map { Double($0)/136 }
+        let ease=JimiV9Motion.Ease.cubicBezier(0.22,1,0.36,1)
+        let opacity=CAKeyframeAnimation(keyPath:"opacity")
+        opacity.values=fadeSamples.map { phase -> Double in
+            let segment=min(3,Int(phase*4))
+            let progress=ease.value(phase*4-Double(segment))
+            let strength=alphas[segment]+(alphas[segment+1]-alphas[segment])*progress
+            let elapsed=phase*duration
+            return strength*0.54*smooth(elapsed/0.74)*smooth((duration-elapsed)/0.54)
+        }
+        opacity.keyTimes=fadeSamples.map(NSNumber.init(value:))
+        opacity.duration=duration;opacity.beginTime=foil.convertTime(epoch,from:nil)
+        opacity.calculationMode = .linear
+        foil.add(opacity,forKey:"modal.holo.alpha")
+        animate(gold,key:"modal.holo.gold",values:states.map{-(($0.1-50)/100)*front.bounds.width*1.8},times:times,duration:duration,beginTime:epoch,path:"transform.translation.x")
+        animate(rainbow,key:"modal.holo.rainbow",values:states.map{-(($0.2-50)/100)*front.bounds.width*1.2},times:times,duration:duration,beginTime:epoch,path:"transform.translation.x")
     }
     func dragReflection(angle:Double) {
         guard active,!ended,rarity == "legendary",!UIAccessibility.isReduceMotionEnabled,let front else {return}
         foil.removeAllAnimations();gold.removeAllAnimations();rainbow.removeAllAnimations();gold.colors = originalGold;rainbow.colors = originalRainbow
         let state = reflection(angle)
-        CATransaction.begin();CATransaction.setDisableActions(true);foil.opacity = Float(state.0)
+        CATransaction.begin();CATransaction.setDisableActions(true);idleFoil=false;layoutFoilBands(in:front.bounds);foil.opacity = Float(state.0)
         gold.setValue(-((state.1-50)/100)*front.bounds.width*1.8,forKeyPath:"transform.translation.x")
         rainbow.setValue(-((state.2-50)/100)*front.bounds.width*1.2,forKeyPath:"transform.translation.x");CATransaction.commit()
     }
@@ -219,7 +252,7 @@ final class JimiNativeWorldCardEffects {
         }
         for layer in [foil,gold,rainbow,hand.layer] {layer.removeAllAnimations()}
         copy.layer.removeAnimation(forKey:"modal.coach.copy");copy.layer.opacity=0
-        CATransaction.begin();CATransaction.setDisableActions(true);foil.opacity = 0;gold.colors = originalGold;rainbow.colors = originalRainbow;gold.transform = CATransform3DIdentity;rainbow.transform = CATransform3DIdentity;CATransaction.commit()
+        CATransaction.begin();CATransaction.setDisableActions(true);foil.opacity = 0;idleFoil=false;gold.colors = originalGold;rainbow.colors = originalRainbow;gold.transform = CATransform3DIdentity;rainbow.transform = CATransform3DIdentity;CATransaction.commit()
     }
     func setActive(_ value:Bool) {
         guard active != value,!ended else{return};let wasPermitted = permitted;active = value

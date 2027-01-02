@@ -347,7 +347,7 @@ open. Evidence is under `review-archives/special-dice-parity` on Transformer.
   committed result exit. The played card turns once in its retained
   scroll position after World entry, with the original card back,
   three-layer flip cue and landing smoke.
-- [ ] Finish exact parity for the original New Reward SVG, Legendary shimmer
+- [ ] Finish exact parity for the New Reward SVG exit, Legendary shimmer
   and drag, Forest bees, Arcade victory clouds, and authored result audio.
   The Android result now follows the sampled CLEARED and NO Moves glyph
   clocks, Clean Board and Fail entry, Common and Legendary card turn and

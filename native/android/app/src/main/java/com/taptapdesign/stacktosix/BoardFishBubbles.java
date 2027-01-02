@@ -116,12 +116,15 @@ final class BoardFishBubbles {
         double progress = time / DURATION;
         if (progress < 0 || progress >= .98) return;
         int saved = canvas.save();
-        double shift = Math.max(520, height) * (.37875 + (.25 - .37875) * progress);
-        canvas.translate((float) (width / 2), (float) (height / 2 + shift));
+        // The SVG already births the bubbles near its vertical midpoint.
+        // Anchor that point to the viewport center and retain the upward drift.
+        double drift = Math.max(520, height) * (.25 - .37875) * progress;
+        double fit = Math.max(width / 450, height / 800);
+        double sourceOriginInset = (410 - 400) * fit * 1.7;
+        canvas.translate((float) (width / 2), (float) (height / 2 + drift - sourceOriginInset));
         canvas.scale(1.7f, 1.7f);
         canvas.clipRect((float) -width / 2, (float) -height / 2, (float) width / 2, (float) height / 2);
-        float fit = (float) Math.max(width / 450, height / 800);
-        canvas.scale(fit, fit);
+        canvas.scale((float) fit, (float) fit);
         canvas.translate(-225, -400);
         for (Bubble bubble : bubbles) {
             float alpha = bubble.bodyAlpha.sample(time, 0), flash = bubble.popAlpha.sample(time, 0);

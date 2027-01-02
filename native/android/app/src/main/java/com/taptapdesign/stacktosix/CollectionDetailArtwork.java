@@ -3,6 +3,7 @@ package com.taptapdesign.stacktosix;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.drawable.BitmapDrawable;
@@ -23,6 +24,9 @@ class CollectionDetailArtwork extends ImageView {
 
     record Layout(int top, int height, int cardHeight) { }
 
+    private static final float KITE_WIDTH_FACTOR = .92f;
+    static final double KITE_GLIDE_PERIOD = 3.6;
+
     private final String identity;
     private final String artworkId;
     private final Drawable fallback;
@@ -37,10 +41,16 @@ class CollectionDetailArtwork extends ImageView {
     private Bitmap shadowRaster;
     private int rasterWidth, rasterHeight;
     private final RectF shadowDestination = new RectF();
+    private final RectF projectedBody = new RectF();
+    private final Matrix bodyProjection = new Matrix();
+    private final CollectionGroundShadow.Response shadowResponse;
+    private CollectionGroundShadow.Pose shadowPose;
+    private double shadowTime;
 
     CollectionDetailArtwork(Context context, String identity, Drawable fallback) {
         super(context);
         this.identity = identity;
+        shadowResponse = CollectionGroundShadow.Response.forIdentity(identity);
         this.artworkId = switch (identity) {
             case "wild-star" -> "wild";
             case "tnt" -> "wild-tnt";
@@ -74,6 +84,8 @@ class CollectionDetailArtwork extends ImageView {
         };
         float bottom = 96 * paper.unit();
         float gap = 48 * paper.unit();
+        float oldProjection = projection;
+        float oldEnvelopeHeight = envelopeHeight;
         projection = paper.unit() / density;
         float space = Math.max(1, viewportHeight - safeInsets - 40 * paper.unit() - copyBottom - gap - bottom);
         // Alpha union of all 84 original Ball sheet cells (rows 4…205 vs. rest rows 17…145).
@@ -82,6 +94,7 @@ class CollectionDetailArtwork extends ImageView {
         bodyHeight = Math.min(Math.min(180 * paper.unit() * artScale, space / envelopeRatio),
                 widthCap * fallbackInk.height());
         envelopeHeight = bodyHeight * envelopeRatio;
+        if (projection != oldProjection || envelopeHeight != oldEnvelopeHeight) shadowPose = null;
         int top = Math.round(copyBottom + gap + offset * paper.unit());
         int height = Math.round(envelopeHeight + bottom);
         return new Layout(top, height, top + height);
@@ -98,24 +111,45 @@ class CollectionDetailArtwork extends ImageView {
         float floor = envelopeHeight;
         float bodyCenter = identity.equals("beach-ball") ? bodyHeight * (13f / 129 + .5f) : bodyHeight / 2;
         float lift = animated && live ? selectedLift(seconds) * density * projection : 0;
-        float shift = animated && live && identity.equals("bloob-ball")
-                ? (float) (2.4 * Math.sin(seconds * 2 * Math.PI / 3.8)) * density * projection : 0;
+        boolean kite = identity.equals("kite");
+        float widthFactor = kite ? KITE_WIDTH_FACTOR : 1;
+        float shift = animated && live ? selectedShift(seconds) * density * projection : 0;
         float scale = live ? bodyHeight / liveInk.height() : 1;
         float bodyWidth = live ? liveInk.width() * scale
                 : bodyHeight * aspect * fallbackInk.width() / fallbackInk.height();
-        paintShadow(canvas, center + shift, floor, bodyWidth, lift, animated ? seconds : 6);
+        float shadowLift = 0, shadowCenter = center, footprint = 1;
+        if (live && animated && identity.equals("bloob-ball")) {
+            shadowLift = lift;
+            shadowCenter += shift;
+        } else if (live && animated && identity.equals("flower")) {
+            shadowLift = lift - artwork.collectionVerticalOffset(artworkId, seconds) * scale;
+        } else if (live && animated && !kite) {
+            bodyProjection.setTranslate(center + shift, bodyCenter - lift);
+            bodyProjection.preRotate(selectedTilt(seconds));
+            bodyProjection.preTranslate(-liveInk.centerX() * scale, -liveInk.centerY() * scale);
+            bodyProjection.preScale(scale, scale);
+            if (artwork.collectionBodyBounds(artworkId, seconds, true, bodyProjection, projectedBody)) {
+                shadowLift = floor - projectedBody.bottom;
+                shadowCenter = projectedBody.centerX();
+                footprint = Math.max(.7f, Math.min(1.25f, projectedBody.width() / Math.max(1, bodyWidth)));
+            }
+        }
+        updateShadow(center, shadowCenter, shadowLift, footprint, animated ? seconds : 6);
+        boolean shadowBelow = identity.equals("honey") || identity.equals("coconut");
+        if (shadowBelow) paintShadow(canvas, floor, bodyWidth);
         int artworkCanvas = canvas.save();
         transformArtwork(canvas, center + shift, bodyCenter - lift);
         if (live) {
             int saved = canvas.save();
             canvas.translate(center + shift, bodyCenter - lift);
             canvas.rotate(animated ? selectedTilt(seconds) : 0);
+            canvas.scale(widthFactor, 1);
             canvas.translate(-liveInk.centerX() * scale, -liveInk.centerY() * scale);
             artwork.drawCollection(canvas, imagePaint, artworkId, 128 * scale, seconds, animated);
             canvas.restoreToCount(saved);
         } else if (fallback != null) {
             float height = bodyHeight / fallbackInk.height();
-            float width = height * aspect;
+            float width = height * aspect * widthFactor;
             int saved = canvas.save();
             canvas.translate(center - fallbackInk.centerX() * width, bodyCenter - fallbackInk.centerY() * height);
             fallback.setBounds(0, 0, Math.round(width), Math.round(height));
@@ -123,28 +157,29 @@ class CollectionDetailArtwork extends ImageView {
             canvas.restoreToCount(saved);
         }
         canvas.restoreToCount(artworkCanvas);
+        if (!shadowBelow) paintShadow(canvas, floor, bodyWidth);
     }
 
     protected void transformArtwork(Canvas canvas, float x, float y) {}
 
     private RectF measureLiveArtwork(BoardWildArtwork artwork) {
-        Bitmap sample = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888);
-        try {
-            Canvas canvas = new Canvas(sample);
-            canvas.translate(128, 128);
-            boolean includesIdleFrame = !identity.equals("honey") && !identity.equals("kanta");
-            if (!artwork.drawCollection(canvas, imagePaint, artworkId, 128, 0, includesIdleFrame)) return null;
-            RectF ink = BoxPreviewLayout.measureVisibleBounds(sample);
-            return new RectF(ink.left * 256 - 128, ink.top * 256 - 128,
-                    ink.right * 256 - 128, ink.bottom * 256 - 128);
-        } finally {
-            sample.recycle();
-        }
+        RectF ink = new RectF();
+        boolean includesIdleFrame = !identity.equals("honey") && !identity.equals("kanta");
+        return artwork.collectionBodyBounds(artworkId, 0, includesIdleFrame, null, ink) ? ink : null;
+    }
+
+    private float selectedShift(double seconds) {
+        return switch (identity) {
+            case "kite" -> (float) (6 * Math.sin(seconds * 2 * Math.PI / KITE_GLIDE_PERIOD));
+            case "bloob-ball" -> (float) (2.4 * Math.sin(seconds * 2 * Math.PI / 3.8));
+            default -> 0;
+        };
     }
 
     private float selectedLift(double seconds) {
         return switch (identity) {
-            case "laser-gun", "kanta", "tnt", "wild-magnet", "bottle", "kite" ->
+            case "kite" -> (float) (6 * (1 - Math.cos(seconds * 2 * Math.PI / KITE_GLIDE_PERIOD)));
+            case "laser-gun", "kanta", "tnt", "wild-magnet", "bottle" ->
                     (float) (10 * (1 - Math.cos(seconds * 2 * Math.PI / 3.6)));
             case "bloob-ball" -> (float) (12 * (1 - Math.cos(seconds * 2 * Math.PI / 3.8)));
             case "honey", "spaceship" -> (float) (8 * Math.pow(
@@ -157,13 +192,25 @@ class CollectionDetailArtwork extends ImageView {
         float sway = (float) Math.sin(seconds * 2 * Math.PI / 3.6);
         return switch (identity) {
             case "laser-gun" -> -20 - 3.15f * sway - 1.05f * sway * sway;
-            case "kanta", "tnt", "wild-magnet", "bottle", "kite" -> -14 * sway;
+            case "kite" -> (float) (-8 * Math.sin(seconds * 2 * Math.PI / KITE_GLIDE_PERIOD));
+            case "kanta", "tnt", "wild-magnet", "bottle" -> -14 * sway;
             case "bloob-ball" -> (float) (-5 * Math.sin(seconds * 2 * Math.PI / 3.8));
             default -> 0;
         };
     }
 
-    private void paintShadow(Canvas canvas, float x, float floor, float bodyWidth, float lift, double seconds) {
+    private void updateShadow(float center, float bodyCenter, float lift, float footprint, double seconds) {
+        CollectionGroundShadow.Pose target = shadowResponse.target(identity, center, bodyCenter,
+                lift / (density * projection), footprint, seconds);
+        if (shadowResponse.lag() > 0 && shadowPose != null && seconds >= shadowTime) {
+            float amount = (float) (1 - Math.exp(-(seconds - shadowTime) / shadowResponse.lag()));
+            target = shadowPose.approaching(target, amount);
+        }
+        shadowPose = target;
+        shadowTime = seconds;
+    }
+
+    private void paintShadow(Canvas canvas, float floor, float bodyWidth) {
         float width = 228f * getWidth() / 342;
         float height = width / 1.11f * .15f;
         float footprint = switch (identity) {
@@ -182,31 +229,6 @@ class CollectionDetailArtwork extends ImageView {
             case "bloob-ball" -> 16 * unit;
             default -> 0;
         };
-        float proximity = Math.max(.4f, 32 * unit / (32 * unit + lift));
-        float motion = switch (identity) {
-            case "kanta" -> .5f;
-            case "bloob-ball" -> .7f;
-            case "laser-gun" -> .9f;
-            default -> 1;
-        };
-        float strength = switch (identity) {
-            case "kanta" -> .5f;
-            case "bloob-ball", "laser-gun" -> .65f;
-            default -> 1;
-        };
-        float shrink = 1 + (proximity - 1) * motion;
-        float alpha = 1 + (.5f + (proximity - .4f) / .7f * .5f - 1) * strength;
-        float scaleX = shrink, scaleY = shrink;
-        if (identity.equals("wild-juice") || identity.equals("barell")) {
-            float contact = Math.max(0, Math.min(1, (proximity - .4f) / .6f));
-            scaleX *= 1 - .2f * contact * contact * (3 - 2 * contact);
-        }
-        if (identity.equals("kite")) {
-            float pulse = seconds < 6 ? (float) Math.pow(Math.sin(Math.PI * seconds / 3), 2) : 0;
-            scaleX = 1 + .04f * pulse;
-            scaleY = 1 + .03f * pulse;
-            alpha = .92f + .06f * pulse;
-        }
         int shadowWidth = Math.max(1, Math.round(footprint / unit));
         int shadowHeight = Math.max(1, Math.round(height / unit));
         if (shadowRaster == null || rasterWidth != shadowWidth || rasterHeight != shadowHeight) {
@@ -214,10 +236,11 @@ class CollectionDetailArtwork extends ImageView {
             rasterHeight = shadowHeight;
             shadowRaster = CollectionGroundShadow.raster(shadowWidth, shadowHeight);
         }
-        float rx = shadowRaster.getWidth() * unit * scaleX / 2;
-        float ry = shadowRaster.getHeight() * unit * scaleY / 2;
+        float rx = shadowRaster.getWidth() * unit * shadowPose.scaleX() / 2;
+        float ry = shadowRaster.getHeight() * unit * shadowPose.scaleY() / 2;
+        float x = shadowPose.x();
         shadowDestination.set(x - rx, floor - ry, x + rx, floor + ry);
-        shadowPaint.setAlpha(Math.round(255 * alpha));
+        shadowPaint.setAlpha(Math.round(255 * shadowPose.alpha()));
         canvas.drawBitmap(shadowRaster, null, shadowDestination, shadowPaint);
     }
 }

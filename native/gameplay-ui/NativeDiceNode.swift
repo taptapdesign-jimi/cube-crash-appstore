@@ -1830,6 +1830,8 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
     private var spaceshipEngine:NativeSpaceshipDiceIdle?
     /// Selected collection presentation only; normal board owners keep authored defaults.
     private var collectionBubbleStyle=false
+    private var collectionKiteOwnsOuterMotion=false
+    func configureCollectionKite() {collectionKiteOwnsOuterMotion=true}
     func configureCollectionBubbles() {collectionBubbleStyle=true;idleFizz?.useCollectionStyle()}
     func configureCollectionHoney() {
         guard variant == "honey" else{return}
@@ -2806,6 +2808,8 @@ final class NativeDiceNode: SKNode, NativeTileOuterPoseHost, NativeDragShadowHos
             } else { face.position = .zero; face.zRotation = 0; face.yScale = 1 }
         } else if variant == "kite" {
             paintArtwork()
+            // The selected preview moves the complete kite while the authored atlas advances here.
+            if collectionKiteOwnsOuterMotion {return}
             if !dragging {bottleElapsed+=delta}
             let pose=NativeBottleIdleMotion.sample(seconds:bottleElapsed)
             let boardIdle=scene is NativeBoardScene

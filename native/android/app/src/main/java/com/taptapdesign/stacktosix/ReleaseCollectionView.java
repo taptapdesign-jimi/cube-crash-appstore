@@ -341,7 +341,7 @@ final class ReleaseCollectionView extends FrameLayout {
             storyEntered = true;
             if ("honey".equals(die.id())) {
                 storyArtwork.seconds = .55;
-                storyPreview = new BoardWildArtwork(getContext().getAssets(), storyArtwork::invalidate);
+                storyPreview = new BoardWildArtwork(getContext().getAssets(), storyArtwork::invalidate, true);
                 storyPreview.retain(Set.of("honey"));
             }
             return;
@@ -365,7 +365,7 @@ final class ReleaseCollectionView extends FrameLayout {
             storyArtwork.setEnabled(true);
             updateArtworkClock();
         });
-        storyPreview = new BoardWildArtwork(getContext().getAssets(), this::primeStoryIfReady);
+        storyPreview = new BoardWildArtwork(getContext().getAssets(), this::primeStoryIfReady, true);
         storyPreview.retain(Set.of(storyArtwork.id));
         primeStoryIfReady();
     }
@@ -543,7 +543,7 @@ final class ReleaseCollectionView extends FrameLayout {
         }
 
         @Override protected void onDraw(Canvas canvas) {
-            paintArtwork(canvas, storyPreview, seconds * (id.equals("bee") ? .4356 : 1),
+            paintArtwork(canvas, storyPreview, seconds,
                     storyPrimed || id.equals("honey"));
             if (storyPrimed && pendingStoryEntrance != null && !frameReceiptPending) {
                 frameReceiptPending = true;

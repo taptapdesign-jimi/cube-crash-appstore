@@ -8,6 +8,7 @@ import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.media.PlaybackParams;
+import android.media.SoundPool;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
@@ -20,6 +21,7 @@ import org.json.JSONObject;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
@@ -39,7 +41,15 @@ final class AndroidGameAudio {
     private final AudioManager manager;
     private final AudioFocusRequest focus;
     private final Handler clock = new Handler(Looper.getMainLooper());
-    private static final String[] CONTACT_GROUPS = {"tab", "back", "modalWhoosh", "noMoves", "swipe"};
+    private static final String[] CONTACT_GROUPS = {
+            "tab", "back", "cardTap", "modalWhoosh", "exitModal", "swipe", "cleanCTA0", "noMoves"
+    };
+    private static final int MAX_CONTACT_STREAMS = 12;
+    private final Map<String, Integer> contactSamples = new LinkedHashMap<>();
+    private final HashSet<Integer> readyContactSamples = new HashSet<>();
+    private final Map<Integer, View> contactStreams = new LinkedHashMap<>();
+    private SoundPool contactPool;
+    private float contactReviewGain = 1;
     private static final String[] BEE_GROUPS = {"poof", "bee", "beeFinale"};
     private static final String BEE_AUDIO = "assets/sound/Wild and special kockice/bee/";
     private static final class Contact {
@@ -62,7 +72,6 @@ final class AndroidGameAudio {
     private final Map<String, Contact> tntBonusContacts = new LinkedHashMap<>();
     private final Map<String, Contact> boardEntryContacts = new LinkedHashMap<>();
     private View boardEntryOwner;
-    private boolean contactsRequested;
     private View beeBoard;
     private final Map<MediaPlayer, Object> voices = new LinkedHashMap<>();
     private final Map<MediaPlayer, StudioIntroView> studioVoices = new LinkedHashMap<>();
@@ -333,27 +342,62 @@ final class AndroidGameAudio {
     }
 
     private void prepareContacts(boolean afterStartup) {
-        if (contactsRequested || startupContactPreparationDeferred) return;
-        contactsRequested = true;
+        if (contactPool != null || startupContactPreparationDeferred) return;
+        SoundPool pool = new SoundPool.Builder().setMaxStreams(MAX_CONTACT_STREAMS)
+                .setAudioAttributes(EFFECTS).build();
+        contactPool = pool;
+        contactReviewGain = reviewOutputGain(context);
+        pool.setOnLoadCompleteListener((loadedPool, sample, status) -> {
+            if (loadedPool == contactPool && status == 0) readyContactSamples.add(sample);
+        });
         long next = android.os.SystemClock.uptimeMillis();
+        var sources = new java.util.LinkedHashSet<String>();
         for (String group : CONTACT_GROUPS) {
             JSONArray cues = groups.optJSONArray(group);
             if (cues == null) continue;
             for (int index = 0; index < cues.length(); index++) {
                 JSONObject cue = cues.optJSONObject(index);
-                if (cue == null) continue;
-                String source = cue.optString("source");
-                float gain = (float) cue.optDouble("gain", 1);
-                if (afterStartup) {
-                    next += 70;
-                    clock.postAtTime(() -> {
-                        if (soundsEnabled()) prepareContact(source, gain, null);
-                    }, preparedContacts, next);
-                } else {
-                    prepareContact(source, gain, null);
-                }
+                if (cue != null) sources.add(cue.optString("source"));
             }
         }
+        for (String source : sources) {
+            if (afterStartup) {
+                clock.postAtTime(() -> {
+                    if (pool == contactPool && soundsEnabled()) loadContactSample(pool, source);
+                }, pool, next);
+                next += 35;
+            } else {
+                loadContactSample(pool, source);
+            }
+        }
+    }
+
+    private void loadContactSample(SoundPool pool, String source) {
+        try (AssetFileDescriptor file = context.getAssets().openFd(ROOT + source)) {
+            int sample = pool.load(file, 1);
+            if (sample != 0) contactSamples.put(source, sample);
+        } catch (IOException | RuntimeException failure) {
+            Log.w(TAG, "Cannot preload contact cue: " + source, failure);
+        }
+    }
+
+    private boolean playContactSample(View owner, String source, float gain) {
+        Integer sample = contactSamples.get(source);
+        if (contactPool == null || sample == null || !readyContactSamples.contains(sample)
+                || !owner.isAttachedToWindow()) return false;
+        float volume = Math.min(1, gain * contactReviewGain);
+        long requested = android.os.SystemClock.uptimeMillis();
+        int stream = contactPool.play(sample, volume, volume, 1, 0, 1);
+        if (stream == 0) return false;
+        // Keep every potentially active stream represented in the bounded ownership map.
+        if (contactStreams.size() == MAX_CONTACT_STREAMS) {
+            var oldest = contactStreams.keySet().iterator();
+            contactPool.stop(oldest.next());
+            oldest.remove();
+        }
+        contactStreams.put(stream, owner);
+        traceStart(source, gain, 1, android.os.SystemClock.uptimeMillis() - requested);
+        return true;
     }
 
     void selectBeeAudio(View board) {
@@ -564,6 +608,7 @@ final class AndroidGameAudio {
     }
 
     private boolean playPreparedContact(View owner, String source, float gain) {
+        if (playContactSample(owner, source, gain)) return true;
         Contact contact = preparedContacts.get(source);
         if (contact == null) contact = tntBonusContacts.get(source);
         if (contact == null || !contact.ready || gain != contact.gain || !owner.isAttachedToWindow()
@@ -1062,6 +1107,16 @@ final class AndroidGameAudio {
         if (owner == beeBoard) releaseBeeAudio(beeBoard);
         if (owner == boardEntryOwner) releaseBoardEntry(boardEntryOwner);
         clock.removeCallbacksAndMessages(owner);
+        if (contactPool != null) {
+            var streams = contactStreams.entrySet().iterator();
+            while (streams.hasNext()) {
+                var stream = streams.next();
+                if (stream.getValue() == owner) {
+                    contactPool.stop(stream.getKey());
+                    streams.remove();
+                }
+            }
+        }
         for (var entry : new ArrayList<>(voices.entrySet())) {
             if (entry.getValue() == owner) retire(entry.getKey());
         }
@@ -1094,12 +1149,17 @@ final class AndroidGameAudio {
         interimRewardSpeaking = false;
         speechOwner = null;
         clock.removeCallbacksAndMessages(null);
+        SoundPool retiredContacts = contactPool;
+        contactPool = null;
+        contactSamples.clear();
+        readyContactSamples.clear();
+        contactStreams.clear();
+        if (retiredContacts != null) retiredContacts.release();
         for (MediaPlayer player : new ArrayList<>(voices.keySet())) retire(player);
         for (var entry : new ArrayList<>(preparedContacts.entrySet())) retireContact(entry.getKey(), entry.getValue());
         for (var entry : new ArrayList<>(boardEntryContacts.entrySet())) {
             retireContact(boardEntryContacts, entry.getKey(), entry.getValue());
         }
-        contactsRequested = false;
     }
 
     void close() {

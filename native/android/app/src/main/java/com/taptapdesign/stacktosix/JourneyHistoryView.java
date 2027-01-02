@@ -358,6 +358,10 @@ final class JourneyHistoryView extends FrameLayout {
         paintRows(ms, true);
     }
 
+    boolean acceptsReturningHudTouch() {
+        return gameplay && closing && !retired;
+    }
+
     private void paintExit(float ms) {
         float t = clamp(ms / FLIGHT);
         if (gameplay) tint.setAlpha(GameplayModalMotion.backdropExit(ms));

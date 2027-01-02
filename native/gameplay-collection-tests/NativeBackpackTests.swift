@@ -2405,10 +2405,10 @@ final class NativeBackpackTests:XCTestCase {
         }
     }
 
-    func testSelectedKantaTNTMagnetBottleKiteFloatIsContinuousAndBounded() async throws {
+    func testSelectedKantaTNTMagnetBottleFloatIsContinuousAndBounded() async throws {
         let all=NativeBackpackCatalog.forest+NativeBackpackCatalog.area+NativeBackpackCatalog.beach+NativeBackpackCatalog.arcade
-        let dice=all.filter{["kanta","tnt","wild-magnet","bottle","kite"].contains($0.id)}
-        XCTAssertEqual(dice.count,5)
+        let dice=all.filter{["kanta","tnt","wild-magnet","bottle"].contains($0.id)}
+        XCTAssertEqual(dice.count,4)
         for die in dice {
             let preview=NativeBackpackDicePreview(die:die,root:NativeTestResources.root)
             defer{preview.dispose()}
@@ -2442,7 +2442,7 @@ final class NativeBackpackTests:XCTestCase {
             preview.paintSelectedBounce(seconds:2.7);XCTAssertEqual(node.zRotation,-14*CGFloat.pi/180,accuracy:0.000001)
             preview.paintSelectedBounce(seconds:1.8);preview.paintGroundShadow(seconds:1.8)
             XCTAssertEqual(node.position.y-base.y,20,accuracy:0.000001)
-            if die.id != "kite" {XCTAssertLessThan(shadow.transform.d,rest.d,die.id)}
+            XCTAssertLessThan(shadow.transform.d,rest.d,die.id)
             preview.paintSelectedBounce(seconds:3.6);XCTAssertEqual(node.position,base)
             preview.dispose();XCTAssertNil(preview.scene);XCTAssertNil(shadow.superview)
         }
@@ -2532,7 +2532,7 @@ final class NativeBackpackTests:XCTestCase {
         XCTAssertGreaterThan(highWidth,lowWidth*0.65)
         preview.dispose();XCTAssertNil(preview.scene);XCTAssertNil(shadow.superview)
     }
-    func testKiteModalUsesGreenSVGWithBottleFloatAndTwoShadowPulses() async throws {
+    func testKiteModalUsesGreenSVGWithGlideAndContinuousShadow() async throws {
         let die=try XCTUnwrap(NativeBackpackCatalog.beach.first{$0.id=="kite"})
         let host=UIViewController(),window=UIWindow(frame:CGRect(x:0,y:0,width:390,height:844))
         window.rootViewController=host;window.makeKeyAndVisible()
@@ -2553,19 +2553,37 @@ final class NativeBackpackTests:XCTestCase {
         node.tick(0.2,suspended:false,viewportCenter:171)
         XCTAssertNotEqual(node.authoredArtworkReceipt.frame,frame,"Green SVG atlas must animate rather than remain the board PNG")
         preview.paintSelectedBounce(seconds:0);let resting=node.position
+        var previous=resting
+        for frame in 1...432 {
+            let seconds=Double(frame)/120
+            preview.paintSelectedBounce(seconds:seconds)
+            XCTAssertLessThanOrEqual(abs(node.position.x-resting.x),6.00001)
+            XCTAssertLessThanOrEqual(node.position.y-resting.y,12.00001)
+            XCTAssertGreaterThanOrEqual(node.position.y-resting.y,-0.00001)
+            XCTAssertLessThan(abs(node.position.y-previous.y),0.2)
+            XCTAssertLessThan(abs(node.position.x-previous.x),0.2)
+            XCTAssertEqual(node.xScale/node.yScale,0.92,accuracy:0.000001)
+            previous=node.position
+        }
+        XCTAssertEqual(node.position,resting)
         preview.paintSelectedBounce(seconds:0.9)
-        XCTAssertEqual(node.zRotation,14*CGFloat.pi/180,accuracy:0.000001)
+        XCTAssertEqual(node.zRotation,8*CGFloat.pi/180,accuracy:0.000001)
+        XCTAssertEqual(node.position.x-resting.x,6,accuracy:0.000001)
         preview.paintSelectedBounce(seconds:1.8)
-        XCTAssertEqual(node.position.y-resting.y,20,accuracy:0.000001)
-        preview.paintGroundShadow(seconds:0);let base=shadow.transform,baseAlpha=shadow.layer.opacity,floor=shadow.center
-        preview.paintGroundShadow(seconds:1.5);let first=shadow.transform,firstAlpha=shadow.layer.opacity
-        XCTAssertEqual(first.a,1.04,accuracy:0.0001)
-        node.position.x+=40;node.position.y+=35;node.zRotation+=0.2
-        preview.paintGroundShadow(seconds:1.5)
-        XCTAssertEqual(shadow.transform,first);XCTAssertEqual(shadow.center,floor);XCTAssertEqual(shadow.layer.opacity,firstAlpha)
-        preview.paintGroundShadow(seconds:3);XCTAssertEqual(shadow.transform,base)
-        preview.paintGroundShadow(seconds:4.5);XCTAssertEqual(shadow.transform,first)
-        for t in [6.0,8,12,30] {preview.paintGroundShadow(seconds:t);XCTAssertEqual(shadow.transform,base);XCTAssertEqual(shadow.layer.opacity,baseAlpha);XCTAssertEqual(shadow.center,floor)}
+        XCTAssertEqual(node.position.y-resting.y,12,accuracy:0.000001)
+        preview.paintGroundShadow(seconds: 0)
+        let floor = shadow.center
+        for start in [0.0, 7.2, 28.8] {
+            preview.paintGroundShadow(seconds: start + 0.9)
+            XCTAssertEqual(shadow.center.x, floor.x + 4, accuracy: 0.0001)
+            XCTAssertEqual(shadow.center.y, floor.y, accuracy: 0.0001)
+            preview.paintGroundShadow(seconds: start + 1.8)
+            XCTAssertEqual(shadow.transform.a, 0.82, accuracy: 0.0001)
+            XCTAssertEqual(shadow.layer.opacity, 0.64, accuracy: 0.0001)
+            preview.paintGroundShadow(seconds: start + 3.6)
+            XCTAssertEqual(shadow.transform.a, 1, accuracy: 0.0001)
+            XCTAssertEqual(shadow.layer.opacity, 0.96, accuracy: 0.0001)
+        }
         let elapsed=preview.playbackElapsed
         try await Task.sleep(for:.milliseconds(80));XCTAssertEqual(preview.playbackElapsed,elapsed)
         preview.dispose();XCTAssertNil(shadow.superview);XCTAssertNil(preview.scene)

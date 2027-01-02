@@ -210,6 +210,8 @@ struct NativeScoreModalModel {
 final class NativeScoreModal:UIViewController,CAAnimationDelegate {
     private let restTiltDegrees=JimiNativeModalV10.restTiltDegrees()
     var onClosed:(()->Void)?,onCloseRequested:(()->Void)?,onCloseReturnReady:(()->Void)?
+    var onReturningHUDTouch:((CGPoint,UIView)->Bool)?
+    private let returningHUD=NativeHistoryReturnTouchView()
     private let closeProgressLayer=CALayer()
     private var closeReturnDelivered=false
     private let foreground=NativeScoreForegroundView()
@@ -361,33 +363,58 @@ final class NativeScoreModal:UIViewController,CAAnimationDelegate {
         CATransaction.begin();CATransaction.setCompletionBlock{[weak self] in self?.finishClose()};animateStats(enter:false)
         // Finite compositor milestone on the SAME paused parent clock as exit.
         // Empty layer has no pixels and does not compete for the card transform.
-        if onCloseReturnReady != nil {
-            let milestone=CABasicAnimation(keyPath:"opacity");milestone.fromValue=1;milestone.toValue=1
-            milestone.duration=0.65*0.4;milestone.delegate=self
-            milestone.setValue(true,forKey:"score.close-return")
-            closeProgressLayer.add(milestone,forKey:"score.close-return")
-        }
+        if onCloseReturnReady != nil {addCloseMilestone("score.close-return",fraction:0.4)}
+        installReturningHUDTouch()
         JimiNativeModalV10.exit(card,flip:false,releaseY:card.layer.presentation()?.transform.m42 ?? 0,key:"score.exit")
         JimiNativeModalV10.exit(flip,flip:true,key:"score.exit")
         let fade=CAKeyframeAnimation(keyPath:"opacity");fade.values=[1,1,0];fade.keyTimes=[0,0.18,1];fade.duration=0.65;card.layer.opacity=0;card.layer.add(fade,forKey:"score.fade")
         CATransaction.commit();UIView.animate(withDuration:0.2){self.backdrop.alpha=0}
     }
+    private func addCloseMilestone(_ key:String,fraction:Double) {
+        let milestone=CABasicAnimation(keyPath:"opacity");milestone.fromValue=1;milestone.toValue=1
+        milestone.duration=0.65*fraction;milestone.delegate=self
+        milestone.setValue(key,forKey:"score.close-milestone")
+        closeProgressLayer.add(milestone,forKey:key)
+    }
+
     func animationDidStop(_ animation:CAAnimation,finished:Bool) {
-        guard finished,animation.value(forKey:"score.close-return") as? Bool == true else{return}
+        guard finished,animation.value(forKey:"score.close-milestone") as? String == "score.close-return" else{return}
         deliverCloseReturn()
     }
+
+    private func installReturningHUDTouch() {
+        guard onReturningHUDTouch != nil else{return}
+        returningHUD.frame=view.bounds
+        returningHUD.autoresizingMask=[.flexibleWidth,.flexibleHeight]
+        returningHUD.onTouch = {[weak self] point,source in
+            guard let self,!self.disposed,self.onReturningHUDTouch?(point,source) == true else{return}
+            self.finishClose()
+        }
+        view.addSubview(returningHUD)
+        view.isUserInteractionEnabled=view.layer.speed != 0
+    }
+
     private func deliverCloseReturn(){
         guard closing,!disposed,!closeReturnDelivered else{return}
         closeReturnDelivered=true;onCloseReturnReady?()
     }
-    private func finishClose() {guard !disposed else{return};deliverCloseReturn();let callback=onClosed;dispose();dismiss(animated:false,completion:callback)}
+    private func finishClose() {guard !disposed else{return};NativeHistoryTransitionTrace.event("score.close-finish");deliverCloseReturn();let callback=onClosed;dispose();dismiss(animated:false,completion:callback)}
     func setSuspended(_ value:Bool) {
         let layer=view.layer
         if value,layer.speed != 0 {drag?.cancel(preservePose:true);layer.timeOffset=layer.convertTime(CACurrentMediaTime(),from:nil);layer.speed=0;view.isUserInteractionEnabled=false}
-        else if !value,layer.speed==0,!disposed {let t=layer.timeOffset;layer.speed=1;layer.timeOffset=0;layer.beginTime=0;layer.beginTime=layer.convertTime(CACurrentMediaTime(),from:nil)-t;view.isUserInteractionEnabled=ready && !closing}
+        else if !value,layer.speed==0,!disposed {let t=layer.timeOffset;layer.speed=1;layer.timeOffset=0;layer.beginTime=0;layer.beginTime=layer.convertTime(CACurrentMediaTime(),from:nil)-t;view.isUserInteractionEnabled=ready && (!closing || returningHUD.superview != nil)}
     }
-    func dispose() {guard !disposed else{return};disposed=true;onClosed=nil;onCloseRequested=nil;onCloseReturnReady=nil;closeProgressLayer.removeAllAnimations();closeProgressLayer.removeFromSuperlayer();drag?.dispose();drag=nil;for target in [card,flip,tilt,idle,close]+statTracks {target.layer.removeAllAnimations()};viewIfLoaded?.layer.removeAllAnimations()}
+    func dispose() {guard !disposed else{return};disposed=true;onClosed=nil;onCloseRequested=nil;onCloseReturnReady=nil;onReturningHUDTouch=nil;returningHUD.onTouch=nil;returningHUD.removeFromSuperview();closeProgressLayer.removeAllAnimations();closeProgressLayer.removeFromSuperlayer();drag?.dispose();drag=nil;for target in [card,flip,tilt,idle,close]+statTracks {target.layer.removeAllAnimations()};viewIfLoaded?.layer.removeAllAnimations()}
     override func viewDidDisappear(_ animated:Bool) {super.viewDidDisappear(animated);dispose()}
+}
+
+/// Retain the pointer contact if the paper is removed before finger-up.
+@MainActor private final class NativeHistoryReturnTouchView:UIView {
+    var onTouch:((CGPoint,UIView)->Void)?
+    override func touchesBegan(_ touches:Set<UITouch>,with event:UIEvent?) {
+        guard let touch=touches.first else{return}
+        onTouch?(touch.location(in:self),self)
+    }
 }
 
 /// Blank foreground space must continue to dismiss through the dimmer.

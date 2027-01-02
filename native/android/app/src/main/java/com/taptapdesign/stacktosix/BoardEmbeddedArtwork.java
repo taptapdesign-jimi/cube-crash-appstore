@@ -4,6 +4,7 @@ import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Rect;
@@ -40,7 +41,8 @@ final class BoardEmbeddedArtwork {
             if ((path.equals(BoardKiteFinale.HERO) || path.equals(BoardKiteFinale.BACKGROUND)
                     || path.equals(BoardBalloonFinale.HERO)) && images.size() == 1) return images.get(0).bitmap();
             if (path.endsWith("coconut.svg")) return coconut(assets, images);
-            if (path.endsWith("cubero.svg")) return cubero(images);
+            if (path.endsWith("cubero-animation.svg")) return cubero(images, true);
+            if (path.endsWith("cubero.svg")) return cubero(images, false);
             if (path.endsWith("fish.svg")) return fish(images);
             return bloob(images, path.endsWith("bloob ball.svg"));
         } catch (IOException | XmlPullParserException | JSONException | IllegalArgumentException ignored) {
@@ -85,12 +87,21 @@ final class BoardEmbeddedArtwork {
         return result;
     }
 
-    private static Bitmap cubero(List<Image> images) {
+    private static Bitmap cubero(List<Image> images, boolean collection) {
         if (images.size() != CUBERO_IDS.length) return null;
         Map<String, Image> ids = byID(images);
         Bitmap atlas = Bitmap.createBitmap(3360, 540, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(atlas);
         Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
+        if (collection) {
+            // Color calibration authored in the selected original Cubero SVG.
+            paint.setColorFilter(new ColorMatrixColorFilter(new float[] {
+                    1.04f, 0, 0, 0, .008f * 255,
+                    0, 1.008f, 0, 0, .002f * 255,
+                    0, 0, .94f, 0, 0,
+                    0, 0, 0, 1, 0
+            }));
+        }
         RectF bounds = new RectF();
         for (int i = 0; i < CUBERO_IDS.length; i++) {
             Image item = ids.get(CUBERO_IDS[i]);

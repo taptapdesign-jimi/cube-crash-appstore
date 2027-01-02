@@ -20,12 +20,12 @@ nonisolated enum NativeCardSheenRecipe {
         band.bounds=CGRect(x:0,y:0,width:size.width*1.12,height:size.height)
         band.position=CGPoint(x:-size.width*0.26,y:size.height/2);band.opacity=0
     }
-    @MainActor static func animation(width:CGFloat)->CAAnimationGroup {
+    @MainActor static func animation(width:CGFloat,fadeInFraction:Double=0.12)->CAAnimationGroup {
         let sweep=CABasicAnimation(keyPath:"position.x")
         sweep.fromValue = -width*0.26;sweep.toValue=width*1.26;sweep.duration=1.05
         sweep.timingFunction=CAMediaTimingFunction(name:.easeInEaseOut)
         let glow=CAKeyframeAnimation(keyPath:"opacity")
-        glow.values=[0,1,1,0];glow.keyTimes=[0,0.12,0.86,1];glow.duration=1.05
+        glow.values=[0,1,1,0];glow.keyTimes=[0,NSNumber(value:fadeInFraction),0.86,1];glow.duration=1.05
         let pass=CAAnimationGroup();pass.animations=[sweep,glow];pass.duration=3;pass.repeatCount = .infinity
         pass.fillMode = .backwards
         return pass
@@ -58,8 +58,11 @@ nonisolated enum NativeCardShinePreparation {
     private let prepare:Prepare
     private let reducedMotion:@MainActor ()->Bool
     private(set) var decodedBytes=0
-    init(front:UIImageView,prepare:@escaping Prepare=NativeCardShinePreparation.prepare,reducedMotion:@escaping @MainActor ()->Bool={UIAccessibility.isReduceMotionEnabled}) {
+    private let opacity:Float
+    private let fadeInFraction:Double
+    init(front:UIImageView,opacity:Float=0.72,fadeInFraction:Double=0.12,prepare:@escaping Prepare=NativeCardShinePreparation.prepare,reducedMotion:@escaping @MainActor ()->Bool={UIAccessibility.isReduceMotionEnabled}) {
         self.front=front;self.prepare=prepare;self.reducedMotion=reducedMotion
+        self.opacity=opacity;self.fadeInFraction=fadeInFraction
         layer.name="modal.card.idle-shine";band.name="modal.card.idle-shine.band"
         layer.contentsGravity = .resizeAspect;layer.opacity=0;layer.isDoubleSided=false
         layer.allowsEdgeAntialiasing=true;layer.shouldRasterize=false;layer.minificationFilter = .trilinear
@@ -85,8 +88,8 @@ nonisolated enum NativeCardShinePreparation {
             guard let self,!self.disposed,self.visible,self.lease === token,!token.cancelled,
                   self.front?.image?.cgImage === image,!self.reducedMotion(),let pixels else{return}
             CATransaction.begin();CATransaction.setDisableActions(true)
-            self.layer.contents=pixels;self.decodedBytes=pixels.bytesPerRow*pixels.height;self.layer.opacity=0.72
-            let pass=NativeCardSheenRecipe.animation(width:self.layer.bounds.width)
+            self.layer.contents=pixels;self.decodedBytes=pixels.bytesPerRow*pixels.height;self.layer.opacity=self.opacity
+            let pass=NativeCardSheenRecipe.animation(width:self.layer.bounds.width,fadeInFraction:self.fadeInFraction)
             pass.beginTime=self.band.convertTime(CACurrentMediaTime(),from:nil)
             self.band.add(pass,forKey:"modal.card.idle-shine")
             CATransaction.commit()

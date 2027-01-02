@@ -8,6 +8,7 @@ final class NativeScoreOwner {
     private weak var gameplay:NativeGameplayViewController?
     private let root:URL,progression:()->NativeProgressionState
     private var sheet:NativeScoreModal?,lease=0
+    private var pendingHistoryHUDPoint:CGPoint?
     private var backpack:NativeGameplayBackpackController?
     private var observers:[NSObjectProtocol]=[]
     var onTutorialCollectionAdmitted:(()->Void)?
@@ -20,7 +21,7 @@ final class NativeScoreOwner {
         gameplay.onCombo = { [weak self] in self?.present(combo:true) }
         for (name,suspended) in [(UIApplication.willResignActiveNotification,true),(UIApplication.didBecomeActiveNotification,false)] {
             observers.append(NotificationCenter.default.addObserver(forName:name,object:nil,queue:.main) {[weak self] _ in MainActor.assumeIsolated {
-                if suspended {self?.stopCollectionLandingImpact()}
+                if suspended {self?.stopCollectionLandingImpact();self?.pendingHistoryHUDPoint=nil}
                 self?.sheet?.setSuspended(suspended);self?.backpack?.setForeground(!suspended)
             }})
         }
@@ -99,10 +100,27 @@ final class NativeScoreOwner {
         let modal=NativeScoreModal(model:.init(state:gameplay.engine.state,progression:progression(),combo:combo),root:root)
         sheet=modal;onFeedback?("hud-modal-open");onFeedback?(combo ? "combo-modal-speech":"high-score-modal-speech")
         modal.onCloseRequested = { [weak self] in guard let self,self.lease==token else{return};self.onFeedback?("modal-close") }
-        modal.onClosed = { [weak self] in guard let self,self.lease==token else{return};self.sheet=nil;self.gameplay?.setSuspended(false) }
+        let scene=gameplay.boardScene,generation=gameplay.engine.state.generation
+        modal.onReturningHUDTouch = { [weak self,weak scene] point,source in
+            guard let self,let scene,self.lease==token,self.gameplay?.boardScene === scene,
+                  let hit=scene.historyReturnHUDPoint(point,from:source) else{return false}
+            NativeHistoryTransitionTrace.event("score.exit-hud-captured")
+            self.pendingHistoryHUDPoint=hit
+            return true
+        }
+        modal.onClosed = { [weak self,weak scene] in
+            guard let self,self.lease==token else{return}
+            let point=self.pendingHistoryHUDPoint
+            self.pendingHistoryHUDPoint=nil;self.sheet=nil
+            self.gameplay?.setSuspended(false)
+            if let point,let scene,self.gameplay?.boardScene === scene,
+               self.gameplay?.engine.state.generation==generation,UIApplication.shared.applicationState == .active {
+                scene.handleHUDContact(at:point)
+            }
+        }
         gameplay.present(modal,animated:false)
     }
-    func dispose() {lease += 1;stopCollectionLandingImpact();backpack?.dispose();backpack?.dismiss(animated:false);backpack=nil;sheet?.dispose();sheet?.dismiss(animated:false);sheet=nil;for token in observers {NotificationCenter.default.removeObserver(token)};observers.removeAll();gameplay?.onHelp=nil;gameplay?.onScore=nil;gameplay?.onCombo=nil;gameplay=nil;onFeedback=nil;onReadDie=nil;onTutorialCollectionAdmitted=nil}
+    func dispose() {lease += 1;pendingHistoryHUDPoint=nil;stopCollectionLandingImpact();backpack?.dispose();backpack?.dismiss(animated:false);backpack=nil;sheet?.dispose();sheet?.dismiss(animated:false);sheet=nil;for token in observers {NotificationCenter.default.removeObserver(token)};observers.removeAll();gameplay?.onHelp=nil;gameplay?.onScore=nil;gameplay?.onCombo=nil;gameplay=nil;onFeedback=nil;onReadDie=nil;onTutorialCollectionAdmitted=nil}
 }
 
 /// Gameplay retains its exact paused generation while the scoped collection modal is visible.

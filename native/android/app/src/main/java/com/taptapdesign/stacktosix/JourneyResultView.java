@@ -50,6 +50,7 @@ final class JourneyResultView extends FrameLayout {
     private static final int COLLECT_CONTACT = 400;
     private static final int COLLECT_TURN = 155;
     private static final int COLLECT_COLLAPSE = 464;
+    private static final float[] CLEAN_EXIT_SCALE = {0, .08f, -.04f, .05f, -.02f};
     private static final PathInterpolator CLEAN_ENTER = new PathInterpolator(.68f, -.8f, .265f, 1.8f);
     private static final PathInterpolator FAIL_ENTER = new PathInterpolator(.68f, -.6f, .32f, 1.4f);
     private static final PathInterpolator PAPER_EASE = new PathInterpolator(.25f, .1f, .25f, 1);
@@ -85,16 +86,22 @@ final class JourneyResultView extends FrameLayout {
     private final boolean showClearAnnouncement;
     private final IntConsumer boardDeparture;
     private final double boardDiceDepartureDuration;
-    private final FrameLayout paper, bonusGroup;
+    private final FrameLayout paper, resultContent, bonusGroup;
     private final FrameLayout announcement;
     private final FrameLayout reward;
     private final JourneyRewardCardView rewardCard;
-    private final TextView rewardTitle, rewardCopy, rewardCoach;
+    private final RewardHeading introRewardTitle, rewardTitle;
+    private final JourneyMagicCard magicCard;
+    private final TextView introRewardCopy, rewardCopy, rewardCoach;
     private final Runnable showRewardCoach = this::showCollectCoach;
     private float dragX, dragY, dragStartAngle;
     private enum RewardDrag { UNDECIDED, HORIZONTAL, VERTICAL, CANCELLED }
     private RewardDrag dragAxis;
     private boolean trackingReward;
+    private boolean rewardPinchStream, rewardPinchReturning;
+    private int rewardFirstPointer, rewardSecondPointer = -1;
+    private float rewardPinchStart, rewardZoom = 1;
+    private static final PathInterpolator PINCH_RETURN_EASE = new PathInterpolator(.22f, 1, .36f, 1);
     private final android.graphics.Bitmap rewardArt;
     private final String rewardName;
     private boolean revealed, rewardAnimating;
@@ -205,28 +212,37 @@ final class JourneyResultView extends FrameLayout {
         if (celebration != null && !arcade) paper.addView(celebration, new LayoutParams(-1, -1));
         addView(paper, new LayoutParams(-1, -1));
         paper.setAccessibilityPaneTitle(arcade ? "Arcade result" : clean ? "Clean Board" : "Stage result");
+        if (this.clean) {
+            resultContent = new FrameLayout(context);
+            resultContent.setClipChildren(false);
+            resultContent.setClipToPadding(false);
+            paper.addView(resultContent, new LayoutParams(-1, -1));
+        } else {
+            resultContent = paper;
+        }
         for (int i = 0; i < stars.length; i++) {
-            stars[i] = image(paper, R.drawable.result_star_empty);
-            filled[i] = image(paper, R.drawable.result_star);
+            stars[i] = image(resultContent, R.drawable.result_star_empty);
+            filled[i] = image(resultContent, R.drawable.result_star);
             filled[i].setVisibility(i < earned ? VISIBLE : INVISIBLE);
             stars[i].setRotation(i == 0 ? -8 : i == 2 ? 8 : 0);
             filled[i].setRotation(stars[i].getRotation());
         }
-        title = text(paper, cleanSummary ? JourneyResultHeadline.clean()
+        title = text(resultContent, cleanSummary ? JourneyResultHeadline.clean()
                 : this.clean ? "Clean board!" : "Oops!", ORANGE, true);
-        label = text(paper, highScore ? "NEW High score" : "Your score", BROWN, false);
+        label = text(resultContent, highScore ? "NEW High score" : "Your score", BROWN, false);
         if (cleanSummary && highScore) setAccent(label, "NEW High score", 0, 3);
-        score = text(paper, "0", ORANGE, true);
+        score = text(resultContent, "0", ORANGE, true);
         String world = board > 20 ? "Area 55" : board > 10 ? "Beach" : "Forest";
         String location = arcade ? (tutorial ? getResources().getString(R.string.arcade_tutorial)
                 : getResources().getString(R.string.arcade_round_number, board))
                 : String.format(Locale.ROOT, "%s %02d", world, (board - 1) % 10 + 1);
-        status = text(paper, location + (arcadeReached ? " reached" : clean ? " cleared" : " not cleared"), BROWN, false);
+        status = text(resultContent, location + (arcadeReached ? " reached" : clean ? " cleared" : " not cleared"), BROWN, false);
+        if (!this.clean) status.setTypeface(getResources().getFont(R.font.baloo_semi_bold));
         bonusGroup = new FrameLayout(context);
         bonusGroup.setClipChildren(false);
         bonusGroup.setClipToPadding(false);
-        if (cleanSummary) paper.addView(bonusGroup, new LayoutParams(1, 1));
-        FrameLayout bonusParent = cleanSummary ? bonusGroup : paper;
+        if (cleanSummary) resultContent.addView(bonusGroup, new LayoutParams(1, 1));
+        FrameLayout bonusParent = cleanSummary ? bonusGroup : resultContent;
         bonus = text(bonusParent, "", ORANGE, true);
         bonusLabel = text(bonusParent, "", BROWN, false);
         if (cleanSummary) {
@@ -251,8 +267,15 @@ final class JourneyResultView extends FrameLayout {
         addPaperSurface(reward);
         reward.setVisibility(INVISIBLE);
         addView(reward, new LayoutParams(-1, -1));
-        rewardTitle = text(reward, "New Reward", ORANGE, true);
-        rewardCopy = text(reward, "Tap the card to reveal", BROWN, false);
+        introRewardTitle = configureText(reward, new RewardHeading(context), "New Reward", ORANGE, true);
+        introRewardCopy = text(reward, "Tap the card to reveal", BROWN, false);
+        rewardTitle = configureText(reward, new RewardHeading(context),
+                legendaryReward ? "Legendary!" : "Common", ORANGE, true);
+        rewardCopy = text(reward, "", BROWN, false);
+        rewardTitle.setVisibility(INVISIBLE);
+        rewardCopy.setVisibility(INVISIBLE);
+        magicCard = new JourneyMagicCard(context);
+        reward.addView(magicCard, new LayoutParams(-1, -1));
         rewardCard = new JourneyRewardCardView(context);
         rewardCard.setCoverArtwork();
         rewardCard.setScaleType(ImageView.ScaleType.FIT_CENTER);
@@ -275,8 +298,13 @@ final class JourneyResultView extends FrameLayout {
         setControls(false);
     }
 
+    void setInterimArtwork(JourneyMagicCard.Source source) {
+        magicCard.setSource(source);
+    }
+
     void setRewardRarity(boolean legendary) {
         legendaryReward = legendary;
+        rewardTitle.setText(legendary ? "Legendary!" : "Common");
     }
 
     void setPrepareWorldReturn(Runnable action) {
@@ -296,7 +324,10 @@ final class JourneyResultView extends FrameLayout {
     }
 
     private TextView text(FrameLayout parent, String copy, int color, boolean heavy) {
-        TextView view = new TextView(getContext());
+        return configureText(parent, new TextView(getContext()), copy, color, heavy);
+    }
+
+    private <T extends TextView> T configureText(FrameLayout parent, T view, String copy, int color, boolean heavy) {
         view.setText(copy);
         view.setGravity(Gravity.CENTER);
         view.setIncludeFontPadding(false);
@@ -350,25 +381,25 @@ final class JourneyResultView extends FrameLayout {
     }
 
     private void configureGeometry(int width, int height) {
-        float u = Math.min(density * 1.12f, Math.min(width / 370f, height / (clean ? 610f : 483f)));
         float center = width * .5f;
-        float star = 78 * u;
-        float groupTop = (height - (clean ? 596 : 472) * u) / 2;
-        for (int i = 0; i < 3; i++) {
-            float x = center + (i - 1) * (star + 16 * u);
-            float y = groupTop + (clean ? 56 : 40) * u - (i == 1 ? 16 * u : 0);
-            place(stars[i], x, y, star, star);
-            place(filled[i], x, y, star, star);
+        if (!clean) {
+            configureFailurePaper(width, height);
+        } else if (cleanSummary) {
+            configureJourneyPaper(width, height);
+        } else {
+            float u = Math.min(density * 1.12f, Math.min(width / 370f, height / 610f));
+            float groupTop = (height - 596 * u) / 2;
+            resultContent.setPivotX(center);
+            resultContent.setPivotY(groupTop + 211 * u);
+            layoutResultStars(center, groupTop + 56 * u, 78 * u, u);
+            line(title, center, groupTop + 172 * u, 340 * u, 64 * u, 40 * u);
+            line(label, center, groupTop + 238 * u, 300 * u, 28 * u, 18 * u);
+            line(score, center, groupTop + 268 * u, 345 * u, 94 * u, 80 * u);
+            line(status, center, groupTop + 376 * u, 320 * u, 36 * u, 18 * u);
+            line(bonus, center, groupTop + 353 * u, 300 * u, 42 * u, 36 * u);
+            line(bonusLabel, center, groupTop + 394 * u, 300 * u, 25 * u, 18 * u);
+            layoutActions(width, center, groupTop + 440 * u, u);
         }
-        line(title, center, groupTop + (clean ? 172 : 182) * u, 340 * u, 64 * u, (clean ? 40 : 56) * u);
-        line(label, center, groupTop + 238 * u, 300 * u, 28 * u, 18 * u);
-        line(score, center, groupTop + 268 * u, 345 * u, 94 * u, 80 * u);
-        line(status, center, groupTop + (clean ? 376 : 253) * u, 320 * u, 36 * u, 18 * u);
-        line(bonus, center, groupTop + 353 * u, 300 * u, 42 * u, 36 * u);
-        line(bonusLabel, center, groupTop + 394 * u, 300 * u, 25 * u, 18 * u);
-        layoutActions(width, center, groupTop + (clean ? 440 : 316) * u, u);
-
-        if (cleanSummary) configureJourneyPaper(width, height);
 
         float w = width / density, h = height / density;
         boolean tablet = w >= 600 && h >= 850 && h > w;
@@ -426,15 +457,58 @@ final class JourneyResultView extends FrameLayout {
                 fittedHeight / aspect);
         float cardHeight = cardWidth * aspect;
         place(rewardCard, center, centerY - cardHeight / 2, cardWidth, cardHeight);
+        magicCard.setCardGeometry(center, centerY, cardHeight * COVER_SCALE);
         line(rewardCoach, center, cardFloor - 48 * density, Math.min(184 * density, width - 32 * density),
                 48 * density, 17 * density);
         rewardTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, rewardTitleSize);
         android.graphics.Paint.FontMetrics titleMetrics = rewardTitle.getPaint().getFontMetrics();
         float unclippedTitleHeight = Math.max(rewardTitleHeight,
                 (float) Math.ceil(titleMetrics.descent - titleMetrics.ascent) + 2f);
-        place(rewardTitle, center, margin - 16 * density - (unclippedTitleHeight - rewardTitleHeight) / 2f,
-                width, unclippedTitleHeight);
+        float titleTop = margin - 16 * density - (unclippedTitleHeight - rewardTitleHeight) / 2f;
+        introRewardTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, rewardTitleSize);
+        place(introRewardTitle, center, titleTop, width, unclippedTitleHeight);
+        place(rewardTitle, center, titleTop, width, unclippedTitleHeight);
+        line(introRewardCopy, center, rewardSubtitleTop, width, rewardCopyHeight, rewardCopySize);
         line(rewardCopy, center, rewardSubtitleTop, width, rewardCopyHeight, rewardCopySize);
+    }
+
+    private void configureFailurePaper(int width, int height) {
+        float viewportWidth = width / density, viewportHeight = height / density;
+        boolean tablet = viewportWidth >= 600 && viewportHeight >= 850 && viewportHeight > viewportWidth;
+        float referenceWidth = tablet ? 390 : viewportWidth;
+        float starSize = Math.min(90, Math.max(60, referenceWidth * .2f));
+        float contentWidth = Math.min(340, referenceWidth * .88f) - 64;
+        float cardHeight = starSize + 180 + 56;
+        float outerHeight = cardHeight + 18 + 2 * 80.64f + 12;
+        float unit = Math.min(density, Math.min(width / 320f, height / outerHeight));
+        float center = width / 2f, centerY = height / 2f;
+        if (tablet) {
+            WindowInsets insets = getRootWindowInsets();
+            int safeTop = insets == null ? 0 : insets.getStableInsetTop();
+            int safeBottom = insets == null ? 0 : insets.getStableInsetBottom();
+            // iOS projects the complete phone result, centered on its visible envelope.
+            float envelopeHeight = outerHeight - 24 - 4.8f;
+            float availableHeight = viewportHeight - (safeTop + safeBottom) / density - 64;
+            unit = .77f * density * Math.max(0, Math.min((viewportWidth - 48) / 390,
+                    availableHeight / (envelopeHeight + 24)));
+            centerY += (safeTop - safeBottom) / 2f - (24 - 4.8f) * unit / 2f;
+        }
+        float top = centerY - outerHeight * unit / 2;
+        float starTop = top + 40 * unit;
+        layoutResultStars(center, starTop, starSize * unit, unit);
+        float titleTop = starTop + (starSize + 64) * unit;
+        inkLine(title, center, titleTop, contentWidth * unit, 56 * unit, 56 * unit);
+        inkLine(status, center, titleTop + 68 * unit, contentWidth * unit, 24 * unit, 18 * unit);
+        layoutActions(tablet ? referenceWidth * unit : width, center, top + (cardHeight + 18) * unit, unit);
+    }
+
+    private void layoutResultStars(float center, float top, float size, float unit) {
+        for (int i = 0; i < stars.length; i++) {
+            float x = center + (i - 1) * (size + 16 * unit);
+            float y = top - (i == 1 ? 16 * unit : 0);
+            place(stars[i], x, y, size, size);
+            place(filled[i], x, y, size, size);
+        }
     }
 
     private void configureJourneyPaper(int width, int height) {
@@ -464,16 +538,10 @@ final class JourneyResultView extends FrameLayout {
         float cardHeight = starSize + 324 * u + titleHeight;
         float buttonHeight = 80.64f * u;
         float top = (height - cardHeight - 30 * u - 2 * buttonHeight) / 2;
+        resultContent.setPivotX(center);
+        resultContent.setPivotY(top + cardHeight / 2);
         float starTop = top + 56 * u;
-        for (int i = 0; i < stars.length; i++) {
-            float x = center + (i - 1) * (starSize + 16 * u);
-            float y = starTop - (i == 1 ? 16 * u : 0);
-            place(stars[i], x, y, starSize, starSize);
-            place(filled[i], x, y, starSize, starSize);
-            float angle = (i - 1) * 8;
-            stars[i].setRotation(angle);
-            filled[i].setRotation(angle);
-        }
+        layoutResultStars(center, starTop, starSize, u);
         float titleTop = starTop + starSize + 48 * u;
         float labelTop = titleTop + titleHeight + 16 * u;
         float scoreTop = labelTop + 40 * u;
@@ -708,22 +776,42 @@ final class JourneyResultView extends FrameLayout {
         AndroidHaptics.impact(this, MEDIUM, false);
         if (ValueAnimator.areAnimatorsEnabled()) {
             rewardAnimating = true;
-            animateFinite(850, ms -> {
+            float subtitleStart = headingDuration(introRewardTitle) * .9f;
+            boolean authored = magicCard.isPrepared();
+            if (authored) {
+                magicCard.setVisibility(VISIBLE);
+                rewardCard.setColorFilter(JourneyMagicCard.LIFT);
+            }
+            int openingDuration = Math.max(JourneyMagicCard.LEAD_MS + JourneyMagicCard.HOLD_MS,
+                    Math.round((subtitleStart + REWARD_CAPTION_DURATION) * 1000));
+            animateFinite(openingDuration, ms -> {
                 playRewardOpeningHaptics(ms);
                 playRewardOpeningAudio(ms);
                 float age = ms / 1000f;
-                enter(rewardTitle, age, 0, .56f, -23);
-                enter(rewardCopy, age, .08f, .56f, -16);
-                enter(rewardCard, age, .12f, .73f, 50);
-                float coverScale = rewardCard.getScaleX() * COVER_SCALE;
-                rewardCard.setScaleX(coverScale);
-                rewardCard.setScaleY(coverScale);
+                introRewardTitle.paint(age, REWARD_GLYPH_STAGGER, true);
+                paintCaption(introRewardCopy, (age - subtitleStart) / REWARD_CAPTION_DURATION);
+                float svgTime = ms - JourneyMagicCard.LEAD_MS;
+                float rebound = (svgTime - JourneyMagicCard.OPEN_MS) / 600f;
+                float scale = rebound < .42f ? 1 + .125f * smooth(rebound / .42f)
+                        : sampleTrack(rebound, CARD_ENTER_TIMES, CARD_ENTER_SCALE, true);
+                if (authored) {
+                    float settled = smooth((svgTime - (JourneyMagicCard.HOLD_MS - 100)) / 100);
+                    magicCard.paint(svgTime, scale);
+                    magicCard.setAlpha(1 - settled);
+                    pose(rewardCard, settled, COVER_SCALE * scale, 0);
+                    paintRewardShake((int) svgTime - JourneyMagicCard.OPEN_MS);
+                } else {
+                    float progress = smooth(svgTime / JourneyMagicCard.OPEN_MS);
+                    pose(rewardCard, progress, COVER_SCALE * progress * scale, 0);
+                }
             }, () -> {
+                magicCard.retire();
                 rewardAnimating = false;
                 AndroidHaptics.impact(this, MEDIUM, false);
                 rewardCard.setEffectActive(hasWindowFocus());
             });
         } else {
+            magicCard.retire();
             pose(rewardCard, 1, COVER_SCALE, 0);
             playRewardOpeningAudio(850);
         }
@@ -751,10 +839,23 @@ final class JourneyResultView extends FrameLayout {
     }
 
     private boolean handleRewardDrag(MotionEvent event) {
-        switch (event.getActionMasked()) {
+        int action = event.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN) {
+            rewardPinchStream = false;
+            if (rewardPinchReturning) {
+                rewardPinchStream = true;
+                return true;
+            }
+        }
+        if (rewardPinchStream) {
+            paintRewardPinch(event, action);
+            return true;
+        }
+        switch (action) {
             case MotionEvent.ACTION_DOWN:
                 if (!revealed || rewardAnimating || !hasWindowFocus()) return false;
                 trackingReward = true;
+                rewardFirstPointer = event.getPointerId(0);
                 dragX = event.getRawX();
                 dragY = event.getRawY();
                 dragAxis = RewardDrag.UNDECIDED;
@@ -769,6 +870,14 @@ final class JourneyResultView extends FrameLayout {
             case MotionEvent.ACTION_POINTER_DOWN:
                 if (!trackingReward) return false;
                 dragAxis = RewardDrag.CANCELLED;
+                int first = event.findPointerIndex(rewardFirstPointer);
+                int second = event.getActionIndex();
+                if (first < 0 || !insideRewardCard(event.getX(second), event.getY(second))) return true;
+                float span = rewardPinchSpan(event, first, second);
+                if (span <= 0) return true;
+                rewardPinchStart = span;
+                rewardSecondPointer = event.getPointerId(second);
+                rewardPinchStream = true;
                 return true;
             case MotionEvent.ACTION_CANCEL:
             case MotionEvent.ACTION_UP:
@@ -789,6 +898,60 @@ final class JourneyResultView extends FrameLayout {
             default:
                 return trackingReward;
         }
+    }
+
+    private boolean insideRewardCard(float x, float y) {
+        return x >= 0 && y >= 0 && x < rewardCard.getWidth() && y < rewardCard.getHeight();
+    }
+
+    private float rewardPinchSpan(MotionEvent event, int first, int second) {
+        // MotionEvent coordinates are inverse-transformed by the view's current zoom.
+        return rewardZoom * (float) Math.hypot(event.getX(first) - event.getX(second),
+                event.getY(first) - event.getY(second));
+    }
+
+    private void paintRewardPinch(MotionEvent event, int action) {
+        if (rewardSecondPointer >= 0) {
+            int first = event.findPointerIndex(rewardFirstPointer);
+            int second = event.findPointerIndex(rewardSecondPointer);
+            boolean lift = action == MotionEvent.ACTION_POINTER_UP
+                    && (event.getActionIndex() == first || event.getActionIndex() == second);
+            if (lift || first < 0 || second < 0 || action == MotionEvent.ACTION_UP
+                    || action == MotionEvent.ACTION_CANCEL) finishRewardPinch();
+            else if (action == MotionEvent.ACTION_MOVE) {
+                setRewardZoom(JourneyStageCardMotion.pinchScale(rewardPinchSpan(event, first, second) / rewardPinchStart));
+            }
+        }
+        // Keep ownership until the last finger lifts so it cannot collect or drag.
+        if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) rewardPinchStream = false;
+    }
+
+    private void finishRewardPinch() {
+        trackingReward = false;
+        rewardSecondPointer = -1;
+        float start = rewardZoom;
+        if (!ValueAnimator.areAnimatorsEnabled() || start == 1) {
+            settleRewardPinch();
+            return;
+        }
+        rewardPinchReturning = true;
+        animateFinite(JourneyStageCardMotion.PINCH_RETURN_MS, ms -> {
+            float progress = PINCH_RETURN_EASE.getInterpolation(ms / (float) JourneyStageCardMotion.PINCH_RETURN_MS);
+            setRewardZoom(1 + (start - 1) * (1 - progress));
+        }, this::settleRewardPinch);
+    }
+
+    private void settleRewardPinch() {
+        rewardPinchReturning = false;
+        setRewardZoom(1);
+        rewardCard.settleDrag();
+        scheduleCollectCoach(2000);
+    }
+
+    private void setRewardZoom(float zoom) {
+        rewardZoom = zoom;
+        rewardCard.setScaleX(REWARD_REVEALED_SCALE * zoom);
+        rewardCard.setScaleY(REWARD_REVEALED_SCALE * zoom);
     }
 
     private void updateRewardDrag(MotionEvent event) {
@@ -833,7 +996,8 @@ final class JourneyResultView extends FrameLayout {
     }
 
     private void advanceReward() {
-        if (!hasWindowFocus() || trackingReward || reward.getVisibility() != VISIBLE) return;
+        if (!hasWindowFocus() || trackingReward || rewardPinchStream || rewardPinchReturning
+                || reward.getVisibility() != VISIBLE) return;
         if (rewardAnimating) {
             if (revealed && rewardArtPainted && !collectPending) collectPending = true;
             return;
@@ -854,9 +1018,11 @@ final class JourneyResultView extends FrameLayout {
             } else {
                 rewardAnimating = true;
                 float titleStart = (REWARD_ART_ENTRY + 300) / 1000f;
-                int glyphs = legendaryReward ? "Legendary!".length() : "Common".length();
-                float copyStart = titleStart + (REWARD_CAPTION_DURATION + (glyphs - 1) * REWARD_GLYPH_STAGGER) * .9f;
-                int revealDuration = Math.round((copyStart + REWARD_CAPTION_DURATION + .08f) * 1000);
+                float copyStart = titleStart + headingDuration(rewardTitle) * .9f;
+                float introStagger = Math.min(REWARD_GLYPH_STAGGER,
+                        (titleStart - REWARD_CAPTION_DURATION) / (introRewardTitle.length() - 1));
+                int revealDuration = Math.round((Math.max(copyStart + REWARD_CAPTION_DURATION,
+                        titleStart + headingDuration(rewardTitle)) + .08f) * 1000);
                 lastRewardHapticMs = -1;
                 animateFinite(revealDuration, ms -> {
                     if (lastRewardHapticMs < REWARD_ART_SETTLED && ms >= REWARD_ART_SETTLED) {
@@ -865,6 +1031,9 @@ final class JourneyResultView extends FrameLayout {
                         AndroidHaptics.impact(this, LIGHT, false);
                     }
                     lastRewardHapticMs = ms;
+                    float age = ms / 1000f;
+                    introRewardTitle.paint(age, introStagger, false);
+                    paintCaption(introRewardCopy, 1 - age / REWARD_CAPTION_DURATION);
                     if (ms < REWARD_ART_ENTRY) {
                         float anticipation = clamp(ms / 180f);
                         float collapse = power((ms - 180) / 191f);
@@ -874,9 +1043,6 @@ final class JourneyResultView extends FrameLayout {
                         rewardCard.setRotation(coverRoll * idleTail);
                         rewardCard.setRotationX(coverPitch * idleTail);
                         rewardCard.paintYaw(coverYaw * idleTail);
-                        float caption = 1 - power(ms / 270f);
-                        rewardTitle.setAlpha(caption);
-                        rewardCopy.setAlpha(caption);
                         return;
                     }
                     if (!rewardArtPainted) paintRevealedReward();
@@ -885,11 +1051,12 @@ final class JourneyResultView extends FrameLayout {
                     rewardCard.setRotation(4 - 1.3f * entry);
                     rewardCard.setRotationX(6 - 4.5f * entry);
                     rewardCard.paintYaw(6 - 3.2f * entry);
-                    enter(rewardTitle, ms / 1000f, titleStart,
-                            REWARD_CAPTION_DURATION + (glyphs - 1) * REWARD_GLYPH_STAGGER, -23);
-                    enter(rewardCopy, ms / 1000f, copyStart, REWARD_CAPTION_DURATION, -16);
+                    rewardTitle.paint(age - titleStart, REWARD_GLYPH_STAGGER, true);
+                    paintCaption(rewardCopy, (age - copyStart) / REWARD_CAPTION_DURATION);
                     paintRewardShake(ms - REWARD_ART_SETTLED);
                 }, () -> {
+                    introRewardTitle.setVisibility(INVISIBLE);
+                    introRewardCopy.setVisibility(INVISIBLE);
                     rewardAnimating = false;
                     if (collectPending) advanceReward();
                     else {
@@ -937,6 +1104,7 @@ final class JourneyResultView extends FrameLayout {
     private void exitRewardCaption(TextView caption, float progress) {
         float rise = clamp(progress / (.18f / .516f));
         float drop = backIn((progress - .18f / .516f) / (.336f / .516f), 1.7f);
+        caption.setPivotY(caption.getHeight() * .54f);
         caption.setScaleX((1 + .18f * rise * rise) * (1 - drop));
         caption.setScaleY((1 + .15f * rise * rise) * (1 - drop));
     }
@@ -966,6 +1134,7 @@ final class JourneyResultView extends FrameLayout {
         AndroidGameAudio.cue(this, "newCardUnlockedEnter");
         AndroidGameAudio.voice(this, legendaryReward ? "reward-legendary" : "reward-common");
         rewardCard.setEffectActive(false);
+        rewardCard.clearColorFilter();
         rewardCard.setFrontArtwork(rewardArt);
         rewardCard.setRestTilt(2.8f);
         rewardCard.setFaceMode(false, legendaryReward);
@@ -975,7 +1144,16 @@ final class JourneyResultView extends FrameLayout {
             rewardCard.paintYaw(2.8f);
         }
         rewardCard.setContentDescription("Collect reward");
-        rewardTitle.setText(legendaryReward ? "Legendary!" : "Common");
+        if (!ValueAnimator.areAnimatorsEnabled()) {
+            introRewardTitle.setVisibility(INVISIBLE);
+            introRewardCopy.setVisibility(INVISIBLE);
+        }
+        rewardTitle.setVisibility(VISIBLE);
+        rewardCopy.setVisibility(VISIBLE);
+        if (ValueAnimator.areAnimatorsEnabled()) {
+            rewardTitle.paint(-1, REWARD_GLYPH_STAGGER, true);
+            paintCaption(rewardCopy, 0);
+        }
         String prefix = "Unlocked ";
         String name = rewardName == null ? "" : rewardName;
         setAccent(rewardCopy, prefix + name, prefix.length(), prefix.length() + name.length());
@@ -1139,10 +1317,67 @@ final class JourneyResultView extends FrameLayout {
         button.setEnabled(age >= .34f);
     }
 
-    private void enter(View view, float time, float start, float length, float shift) {
-        float p = (time - start) / length;
-        float scale = back(p, 1.4f);
-        pose(view, clamp(p * 2), .75f + .25f * scale, shift * (1 - scale));
+    private static float headingDuration(RewardHeading heading) {
+        return REWARD_CAPTION_DURATION + (heading.length() - 1) * REWARD_GLYPH_STAGGER;
+    }
+
+    private static float captionScale(float progress) {
+        float scale = .65f + .35f * back(progress, 1.8f);
+        return scale > 1 ? 1 + (scale - 1) * 1.2f : scale;
+    }
+
+    private void paintCaption(TextView label, float progress) {
+        float rise = back(progress, 1.8f);
+        pose(label, clamp(rise), captionScale(progress), 30 * (1 - rise));
+    }
+
+    /** Draws the flat reward title on its normal baseline, with an independent pose per letter. */
+    private static final class RewardHeading extends TextView {
+        private float age, stagger;
+        private boolean entering = true, animated;
+
+        RewardHeading(Context context) {
+            super(context);
+        }
+
+        void paint(float age, float stagger, boolean entering) {
+            this.age = age;
+            this.stagger = stagger;
+            this.entering = entering;
+            animated = true;
+            invalidate();
+        }
+
+        @Override protected void onDraw(android.graphics.Canvas canvas) {
+            if (!animated || entering && age >= headingDuration(this)) {
+                super.onDraw(canvas);
+                return;
+            }
+            String text = getText().toString();
+            android.text.TextPaint ink = getPaint();
+            int originalColor = ink.getColor();
+            float left = (getWidth() - ink.measureText(text)) / 2;
+            float baseline = getBaseline();
+            float middle = getHeight() / 2f;
+            for (int i = 0; i < text.length(); i++) {
+                int order = entering ? i : text.length() - 1 - i;
+                float progress = (age - stagger * order) / REWARD_CAPTION_DURATION;
+                float pose = entering ? progress : 1 - progress;
+                if (pose <= 0 || text.charAt(i) == ' ') continue;
+                float start = left + ink.measureText(text, 0, i);
+                float center = (start + left + ink.measureText(text, 0, i + 1)) / 2;
+                float rise = back(pose, 1.8f);
+                float scale = captionScale(pose);
+                ink.setColor(getCurrentTextColor());
+                ink.setAlpha(Math.round(clamp(rise) * 255));
+                int saved = canvas.save();
+                canvas.translate(0, 30 * getResources().getDisplayMetrics().density * (1 - rise));
+                canvas.scale(scale, scale, center, middle);
+                canvas.drawText(text, i, i + 1, start, baseline, ink);
+                canvas.restoreToCount(saved);
+            }
+            ink.setColor(originalColor);
+        }
     }
 
     private void pose(View view, float alpha, float scale, float offset) {
@@ -1235,39 +1470,87 @@ final class JourneyResultView extends FrameLayout {
             action.run();
             return;
         }
+        boolean journeyReturn = !arcade && !clickedPrimary;
         float starEnd = earned == 0 ? 0 : .5f + (earned - 1) * .07f;
-        float start = returning ? 0 : Math.max(.38f, starEnd);
-        float collapse = clean ? returning ? Math.max(.645f, starEnd + .22f) : start + .88f : .74f;
-        int duration = clean ? Math.round((collapse + (returning ? .14f : .30f)) * 1000) : 1000;
+        float start = journeyReturn ? 0 : Math.max(.38f, starEnd);
+        float collapse = journeyReturn ? Math.max(.645f, starEnd + .22f) : start + .88f;
+        float fade = journeyReturn ? .14f : .30f;
+        int duration = clean ? Math.round((collapse + fade) * 1000) : 1000;
+        CleanExitField[] fields = clean ? new CleanExitField[]{
+                new CleanExitField(title), new CleanExitField(label), new CleanExitField(score),
+                new CleanExitField(cleanSummary ? bonusGroup : bonus), new CleanExitField(status)
+        } : null;
+        CleanExitField looseBonusLabel = clean && !cleanSummary ? new CleanExitField(bonusLabel) : null;
+        float[] greyStartScale = new float[stars.length];
+        float[] greyStartY = new float[stars.length];
+        float[] goldStartScale = new float[stars.length];
+        for (int i = 0; i < stars.length; i++) {
+            greyStartScale[i] = stars[i].getScaleX();
+            greyStartY[i] = stars[i].getTranslationY() / density;
+            goldStartScale[i] = filled[i].getScaleX();
+        }
+        float entrySeconds = lastPaperAudio;
         animateFinite(duration, ms -> {
             float t = ms / 1000f;
             exitPose(primary, t - (clickedPrimary ? 0 : .07f), .31f, 18, 1.75f);
             exitPose(secondary, t - (clickedPrimary ? .07f : 0), .31f, 18, 1.75f);
             if (clean) {
-                View[] fields = {title, label, score, status};
+                float fieldDuration = journeyReturn ? .42f : .58f;
+                float stagger = journeyReturn ? .045f : .06f;
+                float[] targetScales = CLEAN_EXIT_SCALE;
                 for (int i = 0; i < fields.length; i++) {
-                    exitPose(fields[i], t - start - (i + 1) * (returning ? .045f : .06f),
-                            returning ? .42f : .58f, -22 + i * 4, 1.7f);
-                }
-                for (int i = 0; i < stars.length; i++) {
-                    float age = .5f - Math.max(0, t - (2 - i) * .11f) * 2;
-                    if (i >= earned) pose(stars[i], clamp(age / .12f), back(age / .5f, 1.8f), 0);
-                    else {
-                        float goldAge = t - (earned - 1 - i) * .07f;
-                        float goldScale = goldAge < .1f ? 1 + .22f * back(goldAge / .1f, 2.7f)
-                                : 1.22f * (1 - backIn((goldAge - .1f) / .4f, 1.7f));
-                        pose(filled[i], goldAge < .5f ? 1 : 0, goldScale, 0);
+                    float progress = CLEAN_ENTER.getInterpolation(clamp((t - start - (i + 1) * stagger) / fieldDuration));
+                    float fieldScale = 1 + targetScales[i] * progress;
+                    float fieldY = (-22 + i * 4) * density * progress * fieldScale;
+                    float fieldAlpha = clamp(1 - progress);
+                    if (i == 4) {
+                        // The iOS status caption also inherits the preceding bonus/status carrier.
+                        float parent = CLEAN_ENTER.getInterpolation(clamp((t - start - 4 * stagger) / fieldDuration));
+                        float parentScale = 1 + targetScales[3] * parent;
+                        fieldY = parentScale * (fieldY - 10 * density * parent);
+                        fieldScale *= parentScale;
+                        fieldAlpha *= clamp(1 - parent);
                     }
+                    fields[i].paint(fieldAlpha, fieldScale, fieldY);
+                    if (i == 3 && looseBonusLabel != null) looseBonusLabel.paint(fieldAlpha, fieldScale, fieldY);
                 }
+                float cardStart = journeyReturn ? starEnd : start + .4f;
+                float cardProgress = CLEAN_ENTER.getInterpolation(clamp((t - cardStart) / (journeyReturn ? .22f : .65f)));
+                pose(resultContent, 1 - PAPER_EASE.getInterpolation(clamp((t - collapse) / fade)),
+                        1 - .14f * cardProgress, 0);
             } else {
                 exitPose(title, t - .44f, .28f, -18, 1.7f);
                 exitPose(status, t - .50f, .28f, -10, 1.7f);
             }
-            // Keep the full paper background in place until the authorized
-            // destination transition takes it. Collapse only its contents.
-            float settle = 1 - clamp((t - collapse) / (clean ? .14f : .20f));
-            for (ImageView star : stars) star.setAlpha(Math.min(settle, star.getAlpha()));
+            // Reverse the grey entrance right to left, then retire earned stars in that order.
+            for (int i = stars.length - 1; i >= 0; i--) {
+                if (i >= earned) {
+                    float capturedAge = Math.min(.5f, Math.max(0, entrySeconds - (.52f + i * .22f)));
+                    float age = capturedAge - Math.max(0, t - (stars.length - 1 - i) * .11f) * 2;
+                    float scale = back(age / .5f, 1.8f);
+                    pose(stars[i], clamp(age / .12f), scale, greyStartY[i] + 10 * (greyStartScale[i] - scale));
+                } else {
+                    float age = t - (stars.length - earned) * .11f - (earned - 1 - i) * .07f;
+                    float scale = age < .1f
+                            ? goldStartScale[i] + (1.22f - goldStartScale[i]) * back(age / .1f, 2.7f)
+                            : 1.22f * (1 - backIn((age - .1f) / .4f, 1.7f));
+                    pose(filled[i], age < .5f ? 1 : 0, scale, 0);
+                }
+            }
         }, action);
+    }
+
+    private record CleanExitField(View view, float alpha, float scaleX, float scaleY, float y) {
+        CleanExitField(View view) {
+            this(view, view.getAlpha(), view.getScaleX(), view.getScaleY(), view.getTranslationY());
+        }
+
+        void paint(float opacity, float scale, float offset) {
+            view.setAlpha(alpha * opacity);
+            view.setScaleX(scaleX * scale);
+            view.setScaleY(scaleY * scale);
+            view.setTranslationY(y + offset);
+        }
     }
 
     private void exitPose(View view, float age, float duration, float shift, float strength) {
@@ -1300,12 +1583,17 @@ final class JourneyResultView extends FrameLayout {
     void setActive(boolean active) {
         rewardCard.setEffectActive(active && reward.getVisibility() == VISIBLE && !rewardAnimating);
         if (!active) {
+            rewardPinchStream = false;
+            if (rewardSecondPointer >= 0) {
+                rewardSecondPointer = -1;
+                setRewardZoom(1);
+            }
             if (trackingReward) {
                 trackingReward = false;
                 rewardCard.settleDrag();
             }
             hideCollectCoach();
-        } else if (revealed && !rewardAnimating && reward.getVisibility() == VISIBLE) {
+        } else if (revealed && !rewardAnimating && !rewardPinchReturning && reward.getVisibility() == VISIBLE) {
             scheduleCollectCoach(1000);
         }
         if (clock == null) return;
@@ -1314,7 +1602,11 @@ final class JourneyResultView extends FrameLayout {
     }
 
     void dispose() {
+        magicCard.retire();
         trackingReward = false;
+        rewardPinchStream = false;
+        rewardPinchReturning = false;
+        rewardSecondPointer = -1;
         hideCollectCoach();
         AndroidGameAudio audio = AndroidGameAudio.from(this);
         if (audio != null) audio.stopOwner(this);

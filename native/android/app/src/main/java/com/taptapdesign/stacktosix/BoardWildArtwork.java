@@ -4,6 +4,7 @@ import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.Matrix;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -15,6 +16,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -85,6 +87,7 @@ final class BoardWildArtwork {
             .625, .665771484375, .702734375, .732080078125, .75, .767919921875, .797265625, .834228515625,
             .875, .915771484375, .952734375, .982080078125};
     private static final double[] CUBERO_FRAME_STARTS = {0, .09, .18, .27, .36, .54, .63, .72, .81, .9, 1};
+    private static final int[] BEE_COLLECTION_ORDER = {0, 1, 3, 2};
     private static final int[] CUBERO_FRAME_ORDER = {0, 1, 2, 3, 4, 3, 2, 1, 5, 6, 0};
 
     private static int frameIndex(double time, double[] starts) {
@@ -93,11 +96,14 @@ final class BoardWildArtwork {
         return i;
     }
 
-    private record Art(Bitmap fallback, Bitmap atlas, Bitmap[] frames) {}
+    private record Art(Bitmap fallback, Bitmap atlas, Bitmap[] frames,
+                       RectF stillInk, RectF[] frameInk, RectF[] atlasInk) {}
     record Pose(float x, float y, float rotation, float scaleX, float scaleY) {
         private static final Pose REST = new Pose(0, 0, 0, 1, 1);
     }
 
+    private final boolean collectionDetail;
+    private final Matrix collectionBodyPose = new Matrix();
     private final AssetManager assets;
     private final Runnable repaint;
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -115,17 +121,29 @@ final class BoardWildArtwork {
     // At most three overlapping emissions, including the short double.
     private static final double[] KANTA_BUBBLE_BIRTH = {0, .85, 1.73, 2.61, 2.73};
     private boolean closed;
+    private BoardJuiceIdleFizz collectionFizz;
+    private LaserIdleCycle[] collectionLaserRoute;
     private BoardLaserRelay.Art laserArt;
     private BoardMagnetShimmer magnetShimmer;
 
     BoardWildArtwork(AssetManager assets, Runnable repaint) {
+        this(assets, repaint, false);
+    }
+
+    BoardWildArtwork(AssetManager assets, Runnable repaint, boolean collectionDetail) {
+        this.collectionDetail = collectionDetail;
         this.assets = assets;
         this.repaint = repaint;
     }
 
     void retain(Set<String> live) {
         if (closed) return;
-        if (!live.contains("laser-gun")) laserArt = null;
+        if (!live.contains("laser-gun")) {
+            laserArt = null;
+            collectionLaserRoute = null;
+        } else if (collectionDetail && collectionLaserRoute == null) {
+            collectionLaserRoute = prepareCollectionLaserRoute();
+        }
         if (!live.contains("wild-magnet")) magnetShimmer = null;
         artwork.keySet().retainAll(live);
         pending.entrySet().removeIf(entry -> {
@@ -179,15 +197,16 @@ final class BoardWildArtwork {
         BoardMagnetShimmer preparedMagnet = "wild-magnet".equals(id) && fallback != null
                 ? new BoardMagnetShimmer(fallback) : null;
         BoardLaserRelay.Art preparedLaser = laser;
+        RectF stillInk = collectionDetail ? measureStill(fallback) : null;
         main.post(() -> {
             if (pending.get(id) != ticket) return;
             if (preparedLaser != null && preparedLaser.ready()) laserArt = preparedLaser;
             if (preparedMagnet != null) magnetShimmer = preparedMagnet;
-            artwork.put(id, new Art(fallback, null, null));
+            artwork.put(id, new Art(fallback, null, null, stillInk, null, null));
             if (!SHEETS.containsKey(id) && !id.equals("bee") && !id.equals("spaceship") && !id.equals("flower") && !id.equals("honey") && !id.equals("kanta")) {
                 pending.remove(id);
             } else {
-                decoder.execute(() -> prepareMotion(id, ticket, fallback));
+                decoder.execute(() -> prepareMotion(id, ticket, fallback, stillInk));
             }
             repaint.run();
         });
@@ -195,11 +214,13 @@ final class BoardWildArtwork {
 
     BoardLaserRelay.Art laserArt() { return laserArt; }
 
-    private void prepareMotion(String id, Ticket ticket, Bitmap fallback) {
+    private void prepareMotion(String id, Ticket ticket, Bitmap fallback, RectF stillInk) {
         if (ticket.cancelled) return;
         Sheet sheet = SHEETS.get(id);
-        Bitmap atlas = sheet == null ? null : sheet.path().endsWith(".svg")
-                ? BoardEmbeddedArtwork.load(assets, sheet.path()) : decode(sheet.path());
+        String path = sheet == null ? null : collectionDetail && id.equals("cubero")
+                ? SHOP + "cubero/cubero-animation.svg" : sheet.path();
+        Bitmap atlas = path == null ? null : path.endsWith(".svg")
+                ? BoardEmbeddedArtwork.load(assets, path) : decode(path);
         Bitmap[] frames = null;
         if (id.equals("bee") || id.equals("spaceship")) {
             frames = new Bitmap[4];
@@ -220,13 +241,121 @@ final class BoardWildArtwork {
             default -> { }
         }
         if (ticket.cancelled || Thread.currentThread().isInterrupted()) return;
+        RectF[] atlasInk = collectionDetail ? measureAtlas(atlas, sheet, ticket) : null;
+        RectF[] frameInk = collectionDetail && frames != null ? new RectF[frames.length] : null;
+        if (frameInk != null) {
+            for (int i = 0; i < frames.length && !ticket.cancelled; i++) {
+                if (id.equals("bee") || id.equals("spaceship") || id.equals("flower")) {
+                    frameInk[i] = measureStill(frames[i]);
+                }
+            }
+        }
         Bitmap[] completedFrames = frames;
         main.post(() -> {
             if (pending.get(id) != ticket) return;
             pending.remove(id);
-            artwork.put(id, new Art(fallback, atlas, completedFrames));
+            artwork.put(id, new Art(fallback, atlas, completedFrames, stillInk, frameInk, atlasInk));
             repaint.run();
         });
+    }
+
+    private static RectF measureStill(Bitmap bitmap) {
+        if (bitmap == null) return null;
+        int width = bitmap.getWidth(), height = bitmap.getHeight();
+        return measureBody(bitmap, 0, 0, width, height, new int[width * height]);
+    }
+
+    private static RectF[] measureAtlas(Bitmap atlas, Sheet sheet, Ticket ticket) {
+        if (atlas == null) return null;
+        int width = sheet.width(), height = sheet.height();
+        int[] pixels = new int[width * height];
+        RectF[] frames = new RectF[sheet.count()];
+        for (int i = 0; i < frames.length && !ticket.cancelled; i++) {
+            int x = i % sheet.columns() * width, y = i / sheet.columns() * height;
+            if (x + width <= atlas.getWidth() && y + height <= atlas.getHeight()) {
+                frames[i] = measureBody(atlas, x, y, width, height, pixels);
+            }
+        }
+        return frames;
+    }
+
+    private static RectF measureBody(Bitmap bitmap, int left, int top, int width, int height, int[] pixels) {
+        bitmap.getPixels(pixels, 0, width, left, top, width, height);
+        int x0 = width, y0 = height, x1 = -1, y1 = -1;
+        for (int y = 0; y < height; y++) {
+            int row = y * width;
+            int first = 0;
+            while (first < width && (pixels[row + first] >>> 24) <= 8) first++;
+            if (first == width) continue;
+            int last = width - 1;
+            while (last > first && (pixels[row + last] >>> 24) <= 8) last--;
+            x0 = Math.min(x0, first);
+            y0 = Math.min(y0, y);
+            x1 = Math.max(x1, last);
+            y1 = y;
+        }
+        return x1 < 0 ? null : new RectF((float) x0 / width, (float) y0 / height,
+                (float) (x1 + 1) / width, (float) (y1 + 1) / height);
+    }
+
+    /** Body ink at a 128px draw size. Effect layers and particles are excluded. */
+    boolean collectionBodyBounds(String id, double seconds, boolean animate, Matrix projection, RectF bounds) {
+        Art art = artwork.get(id);
+        if (art == null || art.stillInk() == null) return false;
+        Pose pose = collectionPose(id, art, seconds, animate);
+        Sheet sheet = SHEETS.get(id);
+        RectF ink = art.stillInk();
+        float width = 128, height = 128, anchorX = .5f, anchorY = .5f;
+        if (animate && art.atlasInk() != null) {
+            ink = art.atlasInk()[collectionAtlasFrame(id, sheet, seconds)];
+            if (ink == null) return false;
+            width = sheet.width() * sheet.scale();
+            height = sheet.height() * sheet.scale();
+            anchorX = sheet.anchorX();
+            anchorY = sheet.anchorY();
+        } else {
+            switch (id) {
+                case "wild-magnet" -> width = height = 122.88f;
+                case "kanta" -> width = 128f * 128 / 171;
+                case "laser-gun" -> width = height = 184.32f;
+                case "spaceship" -> width = height = 147.456f;
+                case "barell" -> { width = 160.2f; height = 207.9f; anchorY = 221f / 351; }
+                case "cubero" -> width = 170;
+                default -> { }
+            }
+            if (animate && art.frameInk() != null) {
+                int frame = switch (id) {
+                    case "bee" -> BEE_COLLECTION_ORDER[(int) (seconds * .4356 / .04) % art.frameInk().length];
+                    case "spaceship" -> (int) (seconds / .18) % art.frameInk().length;
+                    default -> 0;
+                };
+                if (art.frameInk()[frame] != null) ink = art.frameInk()[frame];
+            }
+        }
+        bounds.set((ink.left - anchorX) * width, (ink.top - anchorY) * height,
+                (ink.right - anchorX) * width, (ink.bottom - anchorY) * height);
+        collectionBodyPose.setTranslate(pose.x(), pose.y());
+        collectionBodyPose.preRotate(pose.rotation());
+        collectionBodyPose.preScale(pose.scaleX(), pose.scaleY());
+        if (id.equals("kanta")) {
+            float correction = -(8 - width * .25f) * .5f;
+            float pivot = height / 2;
+            if (projection == null) bounds.offset(8 + correction, 0);
+            else {
+                BoardWildMotion.kanta(seconds, 0, kantaScales);
+                float bodyX = 8 + correction + bounds.centerX() * kantaScales[0];
+                float bodyY = pivot + (bounds.bottom - pivot) * kantaScales[1];
+                bounds.set(bodyX, bodyY, bodyX, bodyY);
+            }
+        }
+        if (projection != null) collectionBodyPose.postConcat(projection);
+        collectionBodyPose.mapRect(bounds);
+        return true;
+    }
+
+    float collectionVerticalOffset(String id, double seconds) {
+        Art art = artwork.get(id);
+        return art == null ? 0 : collectionPose(id, art, seconds, true).y();
     }
 
     boolean needsFrame(String id) {
@@ -316,6 +445,8 @@ final class BoardWildArtwork {
         boolean delivery = surface == Surface.DELIVERY;
         boolean board = surface == Surface.BOARD || delivery;
         boolean collection = surface == Surface.COLLECTION;
+        double collectionSeconds = seconds;
+        if (collection && id.equals("bee")) seconds *= .4356;
         float boardScale = board ? switch (id) {
             case "beach-ball" -> .90f;
             case "honey", "coconut", "cubero" -> .95f;
@@ -325,23 +456,25 @@ final class BoardWildArtwork {
         boolean boardCoconut = board && id.equals("coconut");
         float scale = side / 128 * boardScale;
         boolean embeddedPoseReady = !(id.equals("cubero") || id.equals("fish")) || art.atlas() != null;
-        Pose pose = animate && embeddedPoseReady
+        Pose pose = collection ? collectionPose(id, art, collectionSeconds, animate)
+                : animate && embeddedPoseReady
                 && (!moving || id.equals("cubero") || id.equals("fish") || id.equals("spaceship"))
                 ? pose(id, seconds) : Pose.REST;
-        if (animate && id.equals("bloob-ball") && art.atlas() != null) {
+        if (!collection && animate && id.equals("bloob-ball") && art.atlas() != null) {
             var gas = BoardGasIdleMotion.sample(seconds, board && (!moving || delivery));
             pose = new Pose(gas.x(), gas.y(), gas.rotation(), gas.scaleX(), gas.scaleY());
         }
+        if (collection && animate) drawCollectionEffects(canvas, brush.getAlpha(), id, scale, collectionSeconds, true);
         canvas.translate(pose.x() * scale, (pose.y() + (board && id.equals("baloon") ? 4 : 0)) * scale);
         canvas.rotate(pose.rotation());
         canvas.scale(pose.scaleX() * (faceLeft && !id.equals("kanta") ? -1 : 1), pose.scaleY());
-        if (board && animate && !moving && id.equals("mushroom")) {
+        if ((board || collection) && animate && !moving && id.equals("mushroom")) {
             drawMushroomSmoke(canvas, brush.getAlpha(), scale, seconds);
         }
         Sheet sheet = SHEETS.get(id);
         if (art.atlas() != null && (boardCoconut || animate && (delivery || !moving || sheet.drag()))) {
             double phase = seconds % sheet.cycle() / sheet.cycle();
-            int frame = switch (id) {
+            int frame = collection ? collectionAtlasFrame(id, sheet, collectionSeconds) : switch (id) {
                 case "coconut" -> boardCoconut && (moving || !animate) ? 0 : sheet.frame(seconds);
                 case "bloob" -> frameIndex(phase, BLOOB_FRAME_STARTS);
                 case "bloob-ball" -> frameIndex(phase, ORB_FRAME_STARTS);
@@ -367,7 +500,9 @@ final class BoardWildArtwork {
             Bitmap face = art.fallback();
             if (animate && art.frames() != null && (id.equals("bee") || id.equals("spaceship"))) {
                 double period = id.equals("bee") ? (moving ? .032 : .04) : .18;
-                Bitmap sample = art.frames()[(int) (seconds / period) % art.frames().length];
+                int frame = (int) (seconds / period) % art.frames().length;
+                if (collection && id.equals("bee")) frame = BEE_COLLECTION_ORDER[frame];
+                Bitmap sample = art.frames()[frame];
                 if (sample != null) face = sample;
             }
             if (animate && !moving && id.equals("flower") && art.frames() != null && art.frames()[0] != null) {
@@ -434,7 +569,62 @@ final class BoardWildArtwork {
             if (!collection && animate && !moving && id.equals("wild-tnt")) drawFuse(canvas, brush, scale, seconds);
         }
         canvas.restoreToCount(saved);
+        if (collection && animate) drawCollectionEffects(canvas, brush.getAlpha(), id, scale, collectionSeconds, false);
         return true;
+    }
+
+    private static final int[] POLLEN_COLORS = {0xfffff16b, 0xffffe246, 0xffffce34};
+
+    private void drawCollectionEffects(Canvas canvas, int opacity, String id, float scale, double seconds, boolean behind) {
+        if (id.equals("fish") || id.equals("bottle") || BoardJuiceIdleFizz.supports(id)) {
+            if (collectionFizz == null) collectionFizz = new BoardJuiceIdleFizz(id.hashCode(), id.equals("bottle"));
+            int layer = canvas.save();
+            canvas.scale(scale, scale);
+            collectionFizz.drawCollection(canvas, effects, opacity, seconds, behind);
+            canvas.restoreToCount(layer);
+        } else if (id.equals("honey")) {
+            int slot = behind ? 0 : 1;
+            double age = (seconds + slot * 2.4) % 4.8;
+            double progress = age / 4.8;
+            double travel = 1 - (1 - progress) * (1 - progress);
+            double alpha = .65 * (1 - Math.pow(Math.max(0, (progress - .6) / .4), 3));
+            double growth = BoardCoreFinaleMotion.cubicOut(progress / .3);
+            double wave = Math.sin(age * Math.PI * 3.2) * Math.min(1, age / .12);
+            double spring = 1 + .12 * Math.exp(-3.5 * age) * Math.sin(age * Math.PI * 5);
+            float x = (float) BoardCoreFinaleMotion.mix(slot * 8 - 4, behind ? -12 : 14, travel);
+            float y = (float) (BoardCoreFinaleMotion.mix(64, 4, travel) - 108 - 2.2 * wave);
+            float radius = behind ? 7 : 9;
+            int layer = canvas.save();
+            canvas.translate(x * scale, y * scale);
+            canvas.scale((float) (BoardCoreFinaleMotion.mix(.2, .8, growth) * (1 + .14 * wave) * spring),
+                    (float) (BoardCoreFinaleMotion.mix(.2, .9, growth) / (1 + .14 * wave) * spring));
+            effects.setColor(0xfff7d58a);
+            effects.setAlpha((int) Math.round(opacity * .6 * alpha));
+            canvas.drawCircle(0, 0, radius * scale, effects);
+            effects.setStyle(Paint.Style.STROKE);
+            effects.setStrokeWidth(scale);
+            effects.setAlpha((int) Math.round(opacity * .4 * alpha));
+            canvas.drawCircle(0, 0, radius * scale, effects);
+            effects.setStyle(Paint.Style.FILL);
+            canvas.restoreToCount(layer);
+        } else if (id.equals("flower") && !behind) {
+            for (int index = 0; index < 12; index++) {
+                double age = (seconds - index / 4 * .76) % 2.28;
+                if (age < 0 || age >= 2) continue;
+                double p = age / 2;
+                double side = index % 4 - 1.5;
+                double arc = Math.sin(Math.PI * p);
+                float x = (float) (side * 22 * p + Math.sin(p * 2 * Math.PI + index) * 8 * arc);
+                float y = (float) -(2 + 16 * arc - side * 6 * p);
+                effects.setColor(POLLEN_COLORS[index % POLLEN_COLORS.length]);
+                effects.setAlpha((int) Math.round(opacity * .8 * Math.min(1, p / .16) * Math.min(1, (1 - p) / .28)));
+                int grain = canvas.save();
+                canvas.translate(x * scale, y * scale);
+                canvas.rotate((float) -Math.toDegrees(side * (.4 + p)));
+                canvas.drawOval(-4 * scale, -2 * scale, 4 * scale, 2 * scale, effects);
+                canvas.restoreToCount(grain);
+            }
+        }
     }
 
     private void drawSpaceshipEngine(Canvas canvas, int opacity, float scale, double time) {
@@ -681,6 +871,138 @@ final class BoardWildArtwork {
 
     private static float sine(double phase) {
         return (float) Math.sin(phase);
+    }
+
+    private Pose collectionPose(String id, Art art, double seconds, boolean animate) {
+        if (!animate || ((id.equals("cubero") || id.equals("fish")) && art.atlas() == null)) return Pose.REST;
+        return switch (id) {
+            case "kite" -> Pose.REST;
+            case "bee" -> pose(id, seconds * .4356);
+            case "fish" -> pose(id, seconds * 1.625);
+            case "laser-gun" -> collectionLaserPose(seconds);
+            case "wild-tnt", "wild-magnet" -> collectionSpring(seconds % 2.52, 1, -1,
+                    -4 * sine(seconds * Math.PI * 2 / 3));
+            case "honey", "spaceship" -> {
+                Pose body = pose(id, seconds);
+                Pose spring = collectionSpring(seconds % 2.32, .5f, -.5f, 0);
+                yield new Pose(body.x(), body.y(), body.rotation() + spring.rotation(),
+                        body.scaleX() * spring.scaleX(), body.scaleY() * spring.scaleY());
+            }
+            case "bottle" -> {
+                Pose rock = bottleRock(seconds, true);
+                yield new Pose(rock.x(), rock.y() - 4 * sine(seconds * Math.PI * 2 / 3),
+                        rock.rotation(), 1, 1);
+            }
+            case "bloob-ball" -> {
+                var gas = BoardGasIdleMotion.sample(seconds, false);
+                yield new Pose(gas.x(), gas.y(), gas.rotation(), gas.scaleX(), gas.scaleY());
+            }
+            default -> pose(id, seconds);
+        };
+    }
+
+    private static final float[] SPRING_SCALE_X = {1, .97f, 1.085f, .99f, 1};
+    private static final float[] SPRING_SCALE_Y = {1, 1.035f, .975f, 1.02f, 1};
+    private static final float[] SPRING_STRETCH_X = {1, 1.035f, .975f, 1.02f, 1};
+    private static final float[] SPRING_STRETCH_Y = {1, .97f, 1.085f, .99f, 1};
+    private static final float[] SPRING_ROTATION = {0, 1.35f, -.432f, 0, 0};
+    private static final double[] SPRING_TIMES = {0, .09, .23, .35, .52};
+
+    private static Pose collectionSpring(double elapsed, float strength, float tiltStrength, float y) {
+        return collectionSpring(elapsed, strength, tiltStrength, y, true);
+    }
+
+    private static Pose collectionSpring(double elapsed, float strength, float tiltStrength, float y, boolean squash) {
+        if (elapsed >= SPRING_TIMES[4]) return new Pose(0, y, 0, 1, 1);
+        int leg = frameIndex(elapsed, SPRING_TIMES);
+        double p = (elapsed - SPRING_TIMES[leg]) / (SPRING_TIMES[leg + 1] - SPRING_TIMES[leg]);
+        double remaining = p - 1;
+        double rebound = leg == 1 ? 1.65 : 1.9;
+        float eased = (float) (leg % 2 == 0 ? 1 - remaining * remaining
+                : 1 + (rebound + 1) * remaining * remaining * remaining + rebound * remaining * remaining);
+        float[] x = squash ? SPRING_SCALE_X : SPRING_STRETCH_X;
+        float[] scaleY = squash ? SPRING_SCALE_Y : SPRING_STRETCH_Y;
+        return new Pose(0, y, ForestDragMotion.mix(SPRING_ROTATION[leg], SPRING_ROTATION[leg + 1], eased) * tiltStrength,
+                1 + (ForestDragMotion.mix(x[leg], x[leg + 1], eased) - 1) * strength,
+                1 + (ForestDragMotion.mix(scaleY[leg], scaleY[leg + 1], eased) - 1) * strength);
+    }
+
+    private record LaserIdleCycle(double start, double end, boolean squash, float tiltStrength) {}
+
+    private static LaserIdleCycle[] prepareCollectionLaserRoute() {
+        var random = new Random();
+        var route = new LaserIdleCycle[24];
+        double start = 0;
+        for (int i = 0; i < route.length; i++) {
+            boolean squash = random.nextBoolean();
+            float direction = random.nextBoolean() ? 1 : -1;
+            float tiltStrength = .6f * direction * (.82f + random.nextFloat() * .36f);
+            double end = start + 2 + random.nextDouble() * 2;
+            route[i] = new LaserIdleCycle(start, end, squash, tiltStrength);
+            start = end;
+        }
+        return route;
+    }
+
+    private Pose collectionLaserPose(double seconds) {
+        if (seconds < 4 || collectionLaserRoute == null) return Pose.REST;
+        double time = (seconds - 4) % collectionLaserRoute[collectionLaserRoute.length - 1].end();
+        for (LaserIdleCycle cycle : collectionLaserRoute) {
+            if (time < cycle.end()) {
+                return collectionSpring(time - cycle.start(), 1, cycle.tiltStrength(), 0, cycle.squash());
+            }
+        }
+        return Pose.REST;
+    }
+
+    private record BloobSegment(double from, double to, double end) {}
+    private BloobSegment[] collectionBloobRoute;
+
+    private double collectionBloobSourceTime(double clock, double cycle) {
+        if (collectionBloobRoute == null) {
+            var random = new Random();
+            collectionBloobRoute = new BloobSegment[16];
+            double from = 0;
+            double end = 0;
+            for (int i = 0; i < collectionBloobRoute.length; i++) {
+                double fraction = switch (i % 4) {
+                    case 0 -> 1;
+                    case 1 -> random.nextDouble() * .35;
+                    case 2 -> .65 + random.nextDouble() * .35;
+                    default -> 0;
+                };
+                double to = fraction * cycle;
+                end += Math.abs(to - from);
+                collectionBloobRoute[i] = new BloobSegment(from, to, end);
+                from = to;
+            }
+        }
+        double local = clock % collectionBloobRoute[collectionBloobRoute.length - 1].end();
+        double begin = 0;
+        for (BloobSegment segment : collectionBloobRoute) {
+            if (local < segment.end()) {
+                double sourceTime = segment.from() + Math.copySign(local - begin, segment.to() - segment.from());
+                return Math.max(0, Math.min(Math.nextDown(cycle), sourceTime));
+            }
+            begin = segment.end();
+        }
+        return 0;
+    }
+
+    private int collectionAtlasFrame(String id, Sheet sheet, double seconds) {
+        return switch (id) {
+            case "bloob" -> {
+                double boosted = Math.max(0, seconds - 2);
+                double phase = boosted % 2;
+                double clock = Math.min(seconds, 2) + Math.floor(boosted / 2) * 2.7
+                        + Math.min(phase, 1) * 1.7 + Math.max(0, phase - 1);
+                yield frameIndex(collectionBloobSourceTime(clock, sheet.cycle()) / sheet.cycle(), BLOOB_FRAME_STARTS);
+            }
+            case "bloob-ball" -> frameIndex(seconds % sheet.cycle() / sheet.cycle(), ORB_FRAME_STARTS);
+            case "cubero" -> CUBERO_FRAME_ORDER[frameIndex(seconds % sheet.cycle() / sheet.cycle(), CUBERO_FRAME_STARTS)];
+            case "fish" -> sheet.frame(seconds * 1.625);
+            default -> sheet.frame(seconds);
+        };
     }
 
     private static Pose pose(String id, double time) {

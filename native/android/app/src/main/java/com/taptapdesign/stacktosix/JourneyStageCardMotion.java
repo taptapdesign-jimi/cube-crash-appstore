@@ -5,6 +5,7 @@ final class JourneyStageCardMotion {
     static final int FLIGHT_MS = 531;
     static final int MANUAL_FLIP_MS = 460;
     static final int RETURN_SETTLE_MS = 180;
+    static final int PINCH_RETURN_MS = 360;
     static final int CLOSE_POP_MS = 396;
     static final int GAMEPLAY_LAUNCH_MS = 102;
     static final int GAMEPLAY_TRAVEL_MS = 510;
@@ -165,6 +166,13 @@ final class JourneyStageCardMotion {
         boolean back = isInfo(angle);
         float neutral = 360f * Math.round((angle + (back ? 180 : 0)) / 360);
         return frontDrag ? angle : back ? neutral : neutral - 360;
+    }
+
+    static float pinchScale(float spanRatio) {
+        float raw = Math.max(1, spanRatio);
+        if (raw <= 1.2f) return raw;
+        float overshoot = (raw - 1.2f) * .9f;
+        return 1.2f + .24f * overshoot / (.24f + overshoot);
     }
 
     static float scrubHorizontal(float dx, float width) {

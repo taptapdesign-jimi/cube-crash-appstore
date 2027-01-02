@@ -565,7 +565,8 @@ final class ReleaseWorldView extends FrameLayout {
                     List<JourneyStageCardView.HistoryPoint> combos = history == null ? List.of()
                             : historyRows(history.getJSONArray("combos"));
                     JourneyStageCardView.Stage detail = new JourneyStageCardView.Stage(stage,
-                            unit.getInt("stars"), highScore, longestCombo, resumeBoards.contains(board), scores, combos);
+                            unit.getInt("stars"), highScore, longestCombo, resumeBoards.contains(board),
+                            "legendary".equals(unit.optString("cardRarity")), scores, combos);
                     actions.put(index + 1, new StageAction(board, interim, detail, unit.optString("cardArt2x")));
                 }
                 boolean tablet = width / density >= 600 && height / density >= 850 && height > width;

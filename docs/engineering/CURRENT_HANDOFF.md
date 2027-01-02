@@ -1,3 +1,424 @@
+## 2027-01-02 · iOS and Android Version 1.0 Git checkpoint
+
+The annotated tags `stack-to-six-ios-v1.0` and
+`stack-to-six-android-v1.0` designate the same Native source commit.
+Both Settings screens use Version 1.0. iOS already used marketing
+version 1.0. Android now uses versionName 1.0 and keeps versionCode 1.
+The historical `v1` tag stays at `0bedfe73`.
+
+Full deterministic QA, Android assembleRelease and lintRelease passed.
+The unsigned APK manifest
+reports versionName 1.0 and versionCode 1. This is a Git source checkpoint.
+Installed apps retain the builds recorded below.
+
+## 2027-01-02 · Box and Backpack detail motion parity
+
+Reviewed all 22 Arcade Box details against the iPhone Simulator. Android
+uses detail-specific motion and artwork layers in Box, Backpack and gameplay
+detail previews. Barrel and Cubero ground shadows sample the artwork pose.
+Kite retains the original green artwork with an 8% horizontal taper and a
+single 3.6-second glide. The floor shadow follows the lateral glide and
+becomes smaller and lighter with lift across every cycle.
+
+PASS: focused iOS Kite test, Native Debug build, in-place Simulator install
+and normal launch on Stack to Six Release · iPhone 13 with Silent Mode on.
+The focused test and live capture sample the shadow past the former
+six-second cutoff. Kite is open in Box on the Simulator.
+PASS: full deterministic QA for the Box parity pass and feature-runtime QA
+for the continuous shadow revision. PASS: Android Release assembly and lint,
+signed install and normal launch on emulator-5556, and mounted artwork samples
+for all 22 Box previews. The signed
+`Stack-to-Six-Android-Collection-Detail-Parity-Release.apk` has SHA-256
+`4280d656866b769ba0e72d089a8335414145aef2ccdbd42e154da54ef7ad40ca`.
+PASS: Samsung Galaxy S20 FE Work profile in-place update and normal launch.
+The installed APK hash matches the emulator and signed artifact. Work-profile
+app data inode and first-install time match the pre-update receipts.
+NEEDS PHYSICAL TEST for motion on Samsung. Review files are in
+`review-archives/collection-detail-parity` on Transformer.
+
+## 2027-01-02 · Android Clean Board exit choreography
+
+The clean result uses the iOS sequence for its headline, score label,
+score, bonus/status carrier and status caption. World return uses the
+45 ms stagger; replay and Arcade use the 60 ms stagger after the CTA
+and star lead. The content group finishes with the iOS scale and fade
+curve against the retained paper backing. The right-to-left star exit
+continues on its existing track.
+
+PASS: Android Release assembly, lint and full QA. Emulator probes sampled the
+CTA lead, star stagger, score-label/value ordering, late status and
+content collapse, and destination handoff on Journey and Arcade result
+variants. The signed `Stack-to-Six-Android-Clean-Board-Exit-Release.apk`,
+SHA-256 `7392dc2af017c58da709c146d077e558cfc16cf0632f6b20e5a254c6173d5289`,
+is running on emulator-5556. Captures and receipts are in
+`review-archives/clean-board-exit`. NEEDS PHYSICAL TEST on Samsung.
+
+## 2027-01-02 · Android New Reward unfurl and Fishy bubble origin
+
+New Reward now plays the original iOS magic-card SVG opening through the
+nine parchment poses, dust and smoke, then hands off to the held interim
+cover. The existing selected-artwork worker prepares the finite Canvas
+source for the result and developer routes. The reward clock owns playback
+and retirement. Reduced Motion presents the settled cover. Android still
+uses its existing separate reveal-out transition after the interim tap.
+
+Fishy uses the existing Android bubble SVG on the existing finale clock
+with its authored birth point at the viewport midpoint. The iOS HEVC
+source was sampled for reference. On Android the rendered early bubble
+field was sampled near the center at 160 ms.
+
+PASS: Android Release assembly, lint, full QA, feature admission, original SVG
+byte identity, emulator folded/part-open/open/held captures, Common
+natural settle, Legendary reveal/collect and Fishy renderer sampling.
+The signed `Stack-to-Six-Android-Interim-Card-Unfurl-Release.apk`,
+SHA-256 `d478bd47e7e99ddea0fb57858fffcd86bf7bb8867fc9dbdac9e4c2f5b7ca40d8`,
+is running on emulator-5556. Captures and receipts are in
+`review-archives/interim-card-unfurl`. NEEDS PHYSICAL TEST on Samsung.
+
+## 2027-01-02 · Android hub island tap clipping
+
+Journey and Arcade now fit the transformed island artwork to the hub
+viewport during contact. The finite exit or contact owner admits the
+bounds check and clears it on completion or detach. The artwork moves
+inward as needed while the authored enlargement and collapse run. A
+uniform fit applies only if the enlarged art exceeds the viewport.
+Journey also fits nearby islands already visible during the cascade.
+
+PASS: Android Release assembly, lint and full QA. Emulator checks sampled
+the enlarged bottom Beach and Slow Burn islands, verified the painted
+bounds and confirmed normal handoff. The signed
+`Stack-to-Six-Android-Hub-Island-Contact-Bounds-Release.apk`,
+SHA-256 `53c7d36f59a80a18e264c514a50dae9c19cf1a5c57a4df6a95c5359f715e4852`,
+is installed on emulator-5556. Captures and receipts are in
+`review-archives/hub-island-contact-bounds`. The same APK updated the Samsung
+Work profile in place. Its installed hash matched and the app data directory
+was retained. Android accepted launch; the display initially showed the
+screensaver. See `hub-island-contact-bounds/samsung-install.log`.
+NEEDS PHYSICAL TEST for clipping on Samsung.
+
+## 2027-01-02 · Android result star exit stagger
+
+Journey and Arcade result paper now share the right-to-left star exit for
+Play again and Exit. Grey stars reverse their entrance at twice speed,
+starting 110 ms apart. Earned gold stars collapse from their captured
+scale, starting 70 ms apart. In mixed rows the earned stars start after
+the grey onsets so two stars never start together. The existing result
+clock, paper and destination handoff remain in use.
+
+PASS: Android Release assembly, lint and full QA. The emulator sampled separate
+star onsets on failed and clean Journey and Arcade result paper,
+including mixed rows and both buttons. Captured failure frames show the
+right star gone while the center and left remain, then the left alone.
+The signed `Stack-to-Six-Android-Result-Star-Exit-Release.apk`,
+SHA-256 `9ebb887afed647dd8e19b66ab314950f3cce77115b23621746bd59c4d23b2894`,
+is running on emulator-5556. Receipts and captures are in
+`review-archives/result-star-exit`. NEEDS PHYSICAL TEST on Samsung.
+
+## 2027-01-02 · Android Google Play release bundle
+
+Android compiles and targets API 36 for Google Play submission, with minimum
+API 28. The signed Samsung review APK remains the previous local installation.
+The new release bundle is unsigned because no Play upload key is configured.
+
+The 492,982,137-byte `Stack-to-Six-Android-0.1.0-API36-Release-unsigned.aab`
+is in Transformer’s Android builds directory, SHA-256
+`e3bd5e6bfd309f26676f12dfd6f7b08ecfba1b2217846dab321cb26c4fb75455`.
+Bundletool validation passed. Estimated compressed base delivery is
+492,890,757 bytes for Samsung and 492,889,100–492,890,757 bytes across
+bundletool configurations. Play Console remains authoritative. No asset
+pack or media changes. The bundle requests 16 KB APK alignment and all
+18 ARM64 ELF libraries passed 16 KB segment alignment.
+
+PASS: Release bundle, lint, full QA and the API 36 emulator split install.
+Stack to Six cold-launched to foreground and retained its app data directory.
+Measurements and receipts are in `review-archives/google-play-bundle`.
+Play upload signing and Console validation remain pending.
+
+## 2027-01-02 · Android Arcade hub perspective correction
+
+Arcade and Journey now share the iOS island projection and 50% / 54%
+artwork pivot, with the same affine fallback on Android 9. Arcade keeps
+its authored float, mirrored art and mode-card contact tracks.
+
+PASS: Android Release assembly, lint and full QA. On the emulator the projected
+Endurance left/right edge-height difference dropped from 31.9% to 5.3%.
+All three Arcade islands floated with bounded perspective. The moving
+Endurance island opened its mode card, and idle resumed after closing.
+The Journey regression probe passed for all three worlds.
+The signed `Stack-to-Six-Android-Arcade-Hub-Perspective-Release.apk`,
+SHA-256 `0cb9c14edd73a36643f3df70707e0ceb9d2311dcfb552fc10bd8d6a423a5f8dc`,
+is installed on emulator-5556. Captures and receipts are under
+`review-archives/arcade-hub-perspective`. The same APK updated the Samsung
+Work profile in place. Its installed hash matched, the app data directory
+was retained, and the app cold-launched to foreground. See
+`arcade-hub-perspective/samsung-install.log`. NEEDS PHYSICAL TEST for motion feel.
+
+## 2027-01-02 · Android Journey hub perspective correction
+
+Journey island idle now projects the iOS 720-point camera matrix at the
+same 50% / 54% artwork pivot. Android 9 uses an affine tilt fallback.
+Forest, Area 55 and Beach retain their float timing and flag movement.
+Arcade still uses its existing camera.
+
+PASS: Android Release assembly, lint and full QA. The peak Forest projection
+matched the iOS Core Animation coefficients. On the Android emulator
+the previous camera had a 29.5% difference in projected left/right
+edge height at peak tilt. The new Forest track peaked at 4.9%.
+All three worlds floated, their flags drifted, idle paused and resumed,
+and tapping the moving Area 55 still opened it. The signed
+`Stack-to-Six-Android-Journey-Hub-Perspective-Release.apk`,
+SHA-256 `c4bdf86164bd57b99449a7912830445d60a5048495ad0ee5d2a022d2b2c42f20`,
+was installed on emulator-5556 and relaunched normally. Receipts and
+captures are in `review-archives/journey-hub-perspective`.
+The same APK updated the Samsung Work profile in place. The installed
+hash matched, the app data directory was retained, and the app cold-launched
+to foreground. See `journey-hub-perspective/samsung-install.log`.
+NEEDS PHYSICAL TEST for motion feel.
+
+## 2027-01-02 · Android Journey hub island idle
+
+Forest, Area 55 and Beach now borrow the iOS island float and 3D tilt
+profile on nested artwork layers: 8 dp lift, 1.8% scale, 0.7° roll and
+separate tilt timing for each world. The progress flags use the iOS
+angle and vertical drift keyframes. This reuses the already-mounted
+Arcade motion sampler and the Journey hub’s existing idle lifecycle.
+
+PASS: Android Release assembly, lint and full QA. The emulator sampled lift,
+yaw and flag drift for all three worlds, verified pause/resume and
+opened Area 55 while the island was moving. Normal launch restored
+the app after the probe. The signed
+`Stack-to-Six-Android-Journey-Hub-Idle-Release.apk` on Transformer,
+SHA-256 `b622fb9e3e51a504301b0d39a1d5b088e7c14837554bee774a9f3a50cb1e21b3`,
+is installed on emulator-5556. Captures and receipts are under
+`review-archives/journey-hub-idle`. The same APK updated the Samsung Work
+profile in place via streamed install. Its installed hash matched, the
+app data directory was retained, and the app cold-launched to foreground.
+See `journey-hub-idle/samsung-install.log`. NEEDS PHYSICAL TEST for motion feel.
+
+## 2027-01-02 · Android post-level reward captions and pinch zoom
+
+The Android Journey result reward uses the iOS letter-by-letter caption
+rise for New Reward, Common and Legendary, the delayed subtitle rise,
+the reverse-letter intro exit, and the 80 ms title-to-copy collect
+stagger. The interim card uses a centered unfold and rebound with its
+existing Android art. Exact playback of the original iOS interim SVG
+remains open in the Android parity roadmap.
+
+Once revealed, either reward rarity accepts centered pinch zoom with
+the Journey World card's resistance and 360 ms return. Remaining fingers
+cannot collect after a pinch. A separate tap or vertical swipe still
+collects through the existing result owner.
+
+PASS: Android Release assembly and lint, fast and full deterministic QA,
+and an emulator probe sampling caption entry, reverse exit, reveal and
+collect on both Honey Splat rarities. Injected two-finger gestures zoomed
+both cards, returned to 1× and did not collect on release. The signed
+`Stack-to-Six-Android-Journey-Reward-Motion-Release.apk` is installed on
+emulator-5556 with matching SHA-256
+`37873c0f62e00ca32dec40fb8c1743056a8c3ec50ba871b714d094a2c0253b83`.
+Stack to Six was relaunched normally. Captures and receipts are in
+`review-archives/journey-reward-motion`. NEEDS PHYSICAL TEST on Samsung.
+
+## 2027-01-02 · Android Journey card pinch zoom
+
+Opened Journey cards now pinch on either face, including the Legendary
+artwork. Android matches the existing iOS centered zoom, resistance above
+1.2× and 360 ms return. The two-finger gesture consumes its remaining
+touches so a release cannot flip the card or activate its controls.
+
+PASS: Release assembly, lint, fast and full deterministic QA, and emulator touch
+injection on Area 55 Stage 01 Bibi-Ribi. The info and art faces zoomed
+and returned to 1×. A separate single-finger swipe flipped the card.
+The signed `Stack-to-Six-Android-Journey-Card-Pinch-Release.apk` on
+Transformer is installed and running on emulator-5556. Both retained save
+slots matched byte-for-byte. APK SHA-256
+`fa17e618efee7e31acb4335b3480e552558ec5a5d8f7b30e2fe87c869b35be47`.
+Captures and probe log are in `review-archives/journey-card-pinch`.
+The same APK updated the Samsung Work profile in place. Its installed hash
+matched, its app data directory was retained, and the app cold-launched to
+the foreground. See `journey-card-pinch/samsung-install.log`.
+NEEDS PHYSICAL TEST: pinch feel on Samsung.
+
+## 2027-01-02 · Legendary card clear settle on iOS and Android
+
+The World card foil now starts from a clear first frame, fades in over
+740 ms and fades out over 540 ms inside the existing 6.8-second pass.
+The idle gold and rainbow bands are lighter and narrower. They retain
+their travel and alpha mask, and finger tilt uses the original stronger
+reflection. iOS also reduces the extra Legendary white sheen and gives
+it a slower attack. Common cards retain their own white sheen settings.
+
+The Android Wee Bee flip was recorded before and after the change,
+including the clear settled frame, gradual shimmer and held tilt.
+The signed APK is `Stack-to-Six-Android-Legendary-Clear-Settle-Release.apk`
+on Transformer, SHA-256
+`854dd86162814215f4cba9cee249174847d2748540cc8aca0985fa1a8cb5d83c`.
+Release assembly, lint and package checks passed. The emulator launched
+the matching APK and restored both retained save slots byte-for-byte.
+
+The iOS focused mounted Wee Bee fixture passed the transparent first and
+last opacity samples, soft attack and full drag reflection. Normal iPhone 13
+Debug was rebuilt and installed over the retained Simulator app. Both
+canonical save hashes matched and Silent Mode was on after normal launch.
+Full deterministic QA passed. Captures and receipts are under
+`review-archives/legendary-clear-settle` on Transformer. Physical visual
+review remains pending.
+
+## 2027-01-02 · Android Legendary World card foil
+
+The earned Journey card opened from the World map now uses the canonical
+card rarity to admit the iOS gold and rainbow bands on its Legendary front.
+The mounted card artwork supplies the alpha mask. The existing paper idle
+clock samples the finite 6.8-second shimmer, and horizontal finger drag
+moves the bands using the live rotor angle. The info side, reduced motion,
+suspension and retirement clear the coat. The World card tilt is a touch
+gesture in the iOS reference.
+
+Forest Stage 01 Wee Bee was captured on the Android emulator before and after
+the change, including the settled front, a held horizontal tilt and return
+to the info face. Original artwork and the separate reward reveal retain
+their existing owners. Evidence is under
+`review-archives/legendary-world-foil` on Transformer.
+
+The signed Release APK is `Stack-to-Six-Android-Legendary-World-Foil-Release.apk`,
+SHA-256 `783b7fe0fef2e1747250f50da0678b09da813695c39dda5ab7022c9115a5c17b`.
+Release assembly, lint, signature/alignment, the feature gate and full QA
+passed. Common and reduced-motion face captures confirmed the effect gates.
+The emulator launched the matching APK, restored the animator setting and
+retained both original save slots byte-for-byte. Samsung visual review
+remains pending.
+
+## 2027-01-02 · Gameplay history immediate HUD return
+
+This supersedes the earlier 80% rule. Once a gameplay High Score or Combo
+sheet starts closing, the live HUD regions can accept Trophy, Combo,
+Backpack/Box, or Exit. A valid tap finishes that dismissal immediately,
+then dispatches through the normal owner after the old sheet detaches.
+A dismissal without a HUD selection keeps the full paper exit. Stage-card
+history has its existing timing.
+
+Both previews passed rapid Score to Combo, Combo reopen, and Combo to
+Backpack. iOS also verified Score to the gameplay Exit confirmation.
+Android trace samples measured 230–321 ms from the X cue to the next HUD
+cue with a 120 ms scripted pause before the follow-up input. Both retained
+emulator save slots matched after the fixture, and both iPhone Simulator
+save hashes matched across the in-place Debug install. The iPhone 13
+Simulator runs the normal app with actual Silent Mode On.
+
+The signed Android Release APK is
+`Stack-to-Six-Android-History-Quick-Return-Release.apk` on Transformer,
+SHA-256 `559f56c872fd4312458c28978f6fc1b601ecb5cedb40b3ddfc8b3c527b9ed511`.
+Android lint, APK signing/alignment, iOS identity/asset QA, and full
+deterministic QA passed. Captures and logs are under
+`review-archives/history-quick-return`.
+The same APK updated the Samsung Work profile in place. Its installed hash
+matched and Stack to Six cold-launched to foreground. See
+`history-quick-return/samsung-install.log`. Physical touch review remains
+pending.
+
+## 2027-01-02 · Gameplay history HUD return at 80% on iOS and Android
+
+Gameplay High Score and Combo reopen eligibility starts at 80% of the
+650 ms paper exit. The closing sheet can retain one tap on the live Trophy,
+Combo, Backpack/Box or Exit hit regions. Dispatch follows removal of the old
+sheet and still uses the normal HUD admission. The board remains paused until
+dismissal and taps before the milestone stay blocked. iOS samples the existing
+pauseable layer clock and Android samples its existing paper animator.
+Stage-card history keeps its own return timing.
+
+Timed emulator tests covered Score to Combo, same-stat reopen, Backpack, and a
+tap before the cutoff on both platforms. iPhone 13 Debug built, installed over
+`com.taptapdesign.stacktosix.native` and launched normally on the retained
+device. Both canonical save hashes matched across installation and SpringBoard
+reported Silent Mode On. The Android emulator restored its fixture saves and
+launched the matching signed Release APK. The same build updated the
+Samsung Work profile in place. The installed APK hash matched and the app
+cold-launched to foreground. See `history-exit-80/samsung-install.log`.
+Physical touch review remains pending.
+
+Android APK `Stack-to-Six-Android-History-Exit-80-Release.apk` on Transformer,
+SHA-256 `ca31e6a5e10aea1826e07b3d79427f4b81178a781adf0d183ff175724764ce6b`.
+Review evidence is in `review-archives/history-exit-80` on Transformer and
+`history-exit-ios` on the external build volume. Android lint, signature and
+alignment passed. Native iOS identity/asset QA, the feature audit and full
+deterministic QA passed.
+
+## 2027-01-02 · Android gameplay HUD first-tap audit
+
+The same short post-move window that dropped High Score and Combo could
+also drop Exit and the collection shortcut. The Android Stage now shares
+one pending action across those controls, including system Back. Existing
+move/return and endgame callbacks drain the selection. A newer accepted
+action supersedes it and an accepted die pickup, focus loss or board removal
+clears it. The original tutorial, modal and terminal admission checks are
+rechecked at dispatch.
+
+The previous APK dropped one tap on both Exit and Backpack after separate
+ordinary stacks on Area 55 Stage 03. The updated APK opened each sheet from
+the same single taps. Arcade One Lucky Drop also opened Box and Exit from
+one press after each stack. Journey/Arcade collection entry and visible Back
+during collection return already use their own admission paths. Evidence is under `review-archives/hud-action-audit`.
+
+The signed `Stack-to-Six-Android-HUD-First-Tap-Release.apk` is on Transformer,
+SHA-256 `facc9e9ce1bdf6765d4764561873e54f86ed349d16916ade115ce14fddb90894`.
+Release assembly, lint, signing and full deterministic QA passed. The
+emulator launched the matching APK and both save slots matched their
+retained bytes after the probes. The same APK updated the Samsung Work
+profile in place. Its installed hash matched and the app cold-launched in
+foreground. Receipt is under `hud-action-audit/samsung-install.log`. The
+existing Pixel emulator was restarted with a visible Mac window and the
+same Stack to Six build launched for review.
+
+## 2027-01-02 · Android gameplay HUD history first tap
+
+High Score and Combo previously dropped taps received while the board owned
+a move, return animation or pending stack endgame check. The shared Android
+stage now retains the latest accepted history selection and opens it once
+the existing board completion callbacks release ownership. A new accepted
+die pickup, competing navigation, focus loss or board removal clears the
+selection. Terminal and tutorial checks still decide whether the sheet can open.
+
+Area 55 Stage 03 reproduced both dropped taps on the Samsung's current APK
+in the emulator. On the new build each sheet reopened from one tap after its
+preceding stack, with the updated current row visible. The signed
+`Stack-to-Six-Android-HUD-History-Reopen-Release.apk` is on Transformer,
+SHA-256 `5750b52ca9e642af8daa9756e2b0d6d9744181389c56bf6e071737af62689506`.
+The terminal fixture showed the failure result when tapped during the final
+move. Release assembly, lint, signing and full deterministic QA passed.
+Captures and receipts are under `review-archives/hud-history-reopen`. The
+emulator launched the matching APK and both retained save slots matched
+their original bytes after review. Samsung review remains pending.
+
+## 2027-01-02 · Android stage stats, failure layout and contact audio
+
+Both stats on a settled Journey stage card play the iOS Poping and Wood Click
+pair immediately on an accepted tap. The history sheet still owns its reveal
+and voice. The Android failure result uses the iOS title/status line boxes
+and centered content geometry. On the 1080 × 2400 emulator, Area 55 Stage 03
+moved the top of the Oops headline from y=1108 to y=1039.
+
+The shared Android contact pool predecodes nine original short cues used by
+navigation, cards, modals, sliders and failure feedback. Pool dispatch removes
+per-tap MediaPlayer preparation for loaded samples. The ordinary board queues
+the decoded stack and Merge 6 attacks ahead of the companion tempo layers at
+the accepted die contact. Longer speech and timed cues retain their existing
+owners. In the repeated stage-card test, each tap played one pair with 0 ms
+logged app dispatch delay. The modal layer went from 114–121 ms late to 0–1 ms.
+These traces measure app dispatch. Speaker onset and remaining perceived
+latency on Samsung need physical validation.
+
+The signed Release APK is
+`Stack-to-Six-Android-Stat-Result-Contact-Release.apk` on Transformer, SHA-256
+`884f0654d888bb1448d8900be10eba67deaec4b279bf7264541253d753000ce2`.
+Release assembly, lint, signature/alignment, the packaged audio catalog audit
+and deterministic QA passed. Captures and audio logs are under
+`review-archives/stat-result-contact`. The emulator installed and launched
+the matching APK. Area 55 Stage 03 exercised ordinary stack and Merge 6 with
+the decoded attacks first. Both emulator save slots matched their retained
+bytes after review. The same signed APK updated the Samsung Work profile in
+place. The installed hash matched and Android accepted the launch request.
+The phone lock screen held focus. Receipt: `samsung-install.log`.
+
 ## 2027-01-02 · Android Journey flag counter alignment
 
 The Forest, Area 55, and Beach progress counters sit higher within the

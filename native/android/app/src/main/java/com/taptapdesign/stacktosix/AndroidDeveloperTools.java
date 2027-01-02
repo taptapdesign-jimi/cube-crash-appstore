@@ -129,6 +129,7 @@ final class AndroidDeveloperTools {
                 if (bitmap == null && path.endsWith("@2x.png")) bitmap = decodeCard(path.replace("@2x.png", ".png"));
                 Bitmap prepared = bitmap;
                 if (prepared != null) prepared.prepareToDraw();
+                JourneyMagicCard.Source interim = prepared == null ? null : JourneyMagicCard.prepare(activity);
                 if (Thread.currentThread().isInterrupted()) return null;
                 content.post(() -> {
                     if (active != dialog || !dialog.isShowing()) return;
@@ -142,6 +143,7 @@ final class AndroidDeveloperTools {
                             board, 0, 0, 0, 0, stars, false, prepared, name, "", "",
                             dialog::dismiss, dialog::dismiss, dialog::dismiss, () -> true,
                             ignored -> {}, 0, 0, null, () -> false);
+                    preview.setInterimArtwork(interim);
                     dialog.preview = preview;
                     content.addView(preview, 0, new FrameLayout.LayoutParams(-1, -1));
                     dialog.resumePreview();

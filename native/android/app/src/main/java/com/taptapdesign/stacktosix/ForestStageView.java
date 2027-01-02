@@ -106,6 +106,7 @@ final class ForestStageView extends FrameLayout {
     private String resultReward, resultRewardName;
     private int resultRewardStars;
     private Bitmap preparedResultReward;
+    private JourneyMagicCard.Source preparedInterimReward;
     private FutureTask<Void> resultRewardLoad;
     private boolean resultRewardPrepared, awaitingResultReward;
     private Runnable prepareResultWorld = () -> {};
@@ -141,6 +142,8 @@ final class ForestStageView extends FrameLayout {
     private Bitmap exitPaper;
     private BoardExitConfirmationView exitConfirmation;
     private JourneyHistoryView historySheet;
+    private Runnable pendingHudAction;
+    private boolean historyReturnHudTouch;
     private final Runnable onClose;
     private final Runnable onRestart;
     private final java.util.function.IntConsumer onContinue;
@@ -709,7 +712,10 @@ final class ForestStageView extends FrameLayout {
         reconcileComboExpiry();
         if (focused && ready) ordinarySound.prepare();
         else ordinarySound.stop();
-        if (!focused) stopBackpackLanding();
+        if (!focused) {
+            pendingHudAction = null;
+            stopBackpackLanding();
+        }
         grid.onInteractionFocus(focused && exitConfirmation == null && historySheet == null && backpackSheet == null);
         if (focused && awaitingPaint) grid.invalidate();
         if (resultView != null) resultView.setActive(focused);
@@ -740,11 +746,40 @@ final class ForestStageView extends FrameLayout {
 
     }
 
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent event) {
+        int action = event.getActionMasked();
+        if (action == android.view.MotionEvent.ACTION_DOWN) {
+            historyReturnHudTouch = historySheet != null && historySheet.acceptsReturningHudTouch()
+                    && hasWindowFocus() && hud.hitsAction(event.getX() - hud.getX(), event.getY() - hud.getY());
+        }
+        if (!historyReturnHudTouch) return super.dispatchTouchEvent(event);
+        android.view.MotionEvent forwarded = android.view.MotionEvent.obtain(event);
+        forwarded.offsetLocation(-hud.getX(), -hud.getY());
+        try {
+            hud.dispatchTouchEvent(forwarded);
+        } finally {
+            forwarded.recycle();
+        }
+        if (action == android.view.MotionEvent.ACTION_UP || action == android.view.MotionEvent.ACTION_CANCEL) {
+            historyReturnHudTouch = false;
+        }
+        return true;
+    }
+
+    private boolean finishHistoryForHudAction(Runnable action) {
+        if (historySheet == null || !historySheet.acceptsReturningHudTouch() || !hasWindowFocus()) return false;
+        pendingHudAction = action;
+        clearHistory(true);
+        return true;
+    }
+
     void openExitConfirmation() {
         openExitConfirmation(false);
     }
 
     private void openExitConfirmation(boolean hudContact) {
+        if (hudContact && finishHistoryForHudAction(() -> openExitConfirmation(true))) return;
+        pendingHudAction = null;
         if (exitConfirmation != null || historySheet != null) return;
         if (fixture != 0) {
             if (hudContact) AndroidGameAudio.cue(this, "back");
@@ -753,8 +788,11 @@ final class ForestStageView extends FrameLayout {
         }
         if (!ready || !hasWindowFocus() || terminalKind != null || backpackSheet != null
                 || sheetMotion != null || deliveryMotion != null || deliveryPrompt || meterOpenPending
-                || grid.dragging != null || grid.returning != null || grid.feedbackOwnsMove
-                || !grid.postcheckDeadlines.isEmpty()) return;
+                || grid.dragging != null) return;
+        if (hudWaitsForBoard()) {
+            pendingHudAction = () -> openExitConfirmation(hudContact);
+            return;
+        }
         if (tutorialRun) {
             if (hudContact) {
                 AndroidGameAudio.cue(this, "back");
@@ -815,11 +853,18 @@ final class ForestStageView extends FrameLayout {
     }
 
     private void openHistory(boolean combo) {
+        if (finishHistoryForHudAction(() -> openHistory(combo))) return;
+        pendingHudAction = null;
         if (historySheet != null || exitConfirmation != null || backpackSheet != null || !ready
                 || !acknowledged || !hasWindowFocus() || exitPaper == null || terminalKind != null
-                || sheetMotion != null || deliveryMotion != null || deliveryPrompt || meterOpenPending
-                || grid.dragging != null || grid.returning != null || grid.feedbackOwnsMove
-                || !grid.postcheckDeadlines.isEmpty()) return;
+                || tutorialActive || sheetMotion != null || deliveryMotion != null || deliveryPrompt
+                || meterOpenPending || grid.dragging != null) return;
+        // A visible counter can be tapped while the previous move still owns the board.
+        // Consume one selection when that move and its endgame check release ownership.
+        if (hudWaitsForBoard()) {
+            pendingHudAction = () -> openHistory(combo);
+            return;
+        }
         String projection = project(session, combo ? 13 : 12);
         if (projection == null) return;
         try {
@@ -850,6 +895,17 @@ final class ForestStageView extends FrameLayout {
         }
     }
 
+    private boolean hudWaitsForBoard() {
+        return grid.returning != null || grid.feedbackOwnsMove || !grid.postcheckDeadlines.isEmpty();
+    }
+
+    private void runPendingHudActionIfReady() {
+        if (pendingHudAction == null || historySheet != null || hudWaitsForBoard()) return;
+        Runnable action = pendingHudAction;
+        pendingHudAction = null;
+        action.run();
+    }
+
     boolean dismissHistory() {
         if (historySheet == null) return false;
         historySheet.requestClose();
@@ -864,7 +920,10 @@ final class ForestStageView extends FrameLayout {
         obscuredAccessibility.clear();
         updateHud();
         coinFlights.setActive(ready && hasWindowFocus());
-        if (resumeBoard) grid.onInteractionFocus(hasWindowFocus());
+        if (resumeBoard) {
+            grid.onInteractionFocus(hasWindowFocus());
+            runPendingHudActionIfReady();
+        }
     }
 
     private static void lifecycle(Animator motion, boolean focused) {
@@ -1307,10 +1366,13 @@ final class ForestStageView extends FrameLayout {
             if (Thread.currentThread().isInterrupted()) return null;
             if (selected != null) selected.prepareToDraw();
             Bitmap prepared = selected;
+            JourneyMagicCard.Source interim = selected == null ? null : JourneyMagicCard.prepare(getContext());
+            if (Thread.currentThread().isInterrupted()) return null;
             artworkDelivery.post(() -> {
                 if (resultRewardLoad == null || !isAttachedToWindow()) return;
                 resultRewardLoad = null;
                 preparedResultReward = prepared;
+                preparedInterimReward = interim;
                 resultRewardPrepared = true;
                 if (awaitingResultReward && hasWindowFocus()) showJourneyResult();
             });
@@ -1362,6 +1424,8 @@ final class ForestStageView extends FrameLayout {
                             : elapsed / 1000f;
                     paintBoardDeparture(departureCells, elapsed / 1000f, chromeAge, nextArcadeRound);
                 }, diceExitDuration, failedDepartureMs, coinFlights, () -> resultNewRecord);
+        resultView.setInterimArtwork(preparedInterimReward);
+        preparedInterimReward = null;
         resultView.setRewardRarity(resultRewardStars == 3);
         resultView.setPrepareWorldReturn(prepareResultWorld);
         addView(resultView, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
@@ -1460,11 +1524,17 @@ final class ForestStageView extends FrameLayout {
     }
 
     private void openCollection(boolean hudContact) {
+        if (hudContact && finishHistoryForHudAction(() -> openCollection(true))) return;
+        pendingHudAction = null;
         if (backpackSheet != null || sheetMotion != null || deliveryMotion != null
                 || historySheet != null || exitConfirmation != null
                 || tutorialActive || terminalKind != null || !ready
-                || grid.dragging != null || grid.feedbackOwnsMove) return;
-        if (!readBackpack()) return;
+                || grid.dragging != null) return;
+        if (hudContact && hudWaitsForBoard()) {
+            pendingHudAction = () -> openCollection(true);
+            return;
+        }
+        if (grid.feedbackOwnsMove || !readBackpack()) return;
         if (collectionLesson) AndroidGameAudio.cue(this, "cta");
         else if (hudContact) AndroidGameAudio.cue(this, "tab");
         if (hudContact) AndroidHaptics.contact(this);
@@ -2048,7 +2118,7 @@ final class ForestStageView extends FrameLayout {
             super.onAttachedToWindow();
             boolean animated = ValueAnimator.areAnimatorsEnabled();
             if (!animated && !"honey".equals(artworkId())) return;
-            artwork = new BoardWildArtwork(getContext().getAssets(), this::invalidate);
+            artwork = new BoardWildArtwork(getContext().getAssets(), this::invalidate, true);
             artwork.retain(java.util.Set.of(artworkId()));
             if (!animated) {
                 seconds = .55f;
@@ -2329,6 +2399,7 @@ final class ForestStageView extends FrameLayout {
     }
 
     void prepareForRemoval() {
+        pendingHudAction = null;
         AndroidGameAudio audio = AndroidGameAudio.from(this);
         if (audio != null) audio.stopOwner(this);
         coinFlights.retire();
@@ -2337,6 +2408,7 @@ final class ForestStageView extends FrameLayout {
         resultRewardLoad = null;
         if (abandonedReward != null) abandonedReward.cancel(true);
         preparedResultReward = null;
+        preparedInterimReward = null;
         ordinarySound.stop();
         ready = false;
         hud.setBackpackAlertActive(false);
@@ -2923,6 +2995,7 @@ final class ForestStageView extends FrameLayout {
                     if (!arrivalUsable(tile)) return false;
                     int finger = event.getPointerId(0);
                     if (!gesture(session, 0, column, row, finger, 0)) return false;
+                    pendingHudAction = null;
                     // The last stack can be picked up while its contact animation is still running.
                     // Retire that stack's smoke before the receiver leaves its painted cell.
                     if (contactProjected && !mergeSix && !wildContact
@@ -3504,6 +3577,7 @@ final class ForestStageView extends FrameLayout {
                     }
                     retireImpact();
                     schedulePostcheck();
+                    runPendingHudActionIfReady();
                     scheduleOrdinaryIdle(4000);
                     idlePrompt.reconcile();
                 }
@@ -4060,6 +4134,7 @@ final class ForestStageView extends FrameLayout {
             }
             if (!feedbackOwnsMove) showResolvedBoundary();
             schedulePostcheck();
+            runPendingHudActionIfReady();
         }
 
         private void showResolvedBoundary() {
@@ -4071,6 +4146,7 @@ final class ForestStageView extends FrameLayout {
             if (!feedbackOwnsMove || !contactProjected || !gesture(session, 4, 0, 0, 0, 0)) return;
             feedbackOwnsMove = false;
             if (!refresh || read(0)) onAcceptedMove();
+            runPendingHudActionIfReady();
         }
 
         private void stageDirectFinale(BoardWildFinale selected) {

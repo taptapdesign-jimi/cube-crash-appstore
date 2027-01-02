@@ -52,6 +52,7 @@ import StackToSixGameplay
         }
     }
     private var shadowSample:(time:Double,pose:ShadowPose)?
+    static let kiteWidthFactor:CGFloat=0.92
     private var shadowSlot:CGRect?
     private var disposed=false,active=false,lastTime:TimeInterval?,bodyRect=CGRect(x:-64,y:-64,width:128,height:128)
     private let resourceRoot:URL
@@ -138,6 +139,7 @@ import StackToSixGameplay
     private func finishPreparation(_ node:NativeDiceNode){
         guard !disposed,preparationForeground,dieNode === node else{return}
         node.configureCollectionBubbles()
+        if identity.id=="kite" {node.configureCollectionKite()}
         node.setSourceIdleDeferred(false)
         if identity.id=="honey" {node.configureCollectionHoney()}
         if identity.id=="fish" {node.prepareFishMediaPhase()}
@@ -200,7 +202,8 @@ import StackToSixGameplay
         let targetHeight=max(0,slot.height)
         let scale=targetHeight/presentationRect.height
         node.setScale(scale)
-        node.position=CGPoint(x:slot.midX-bodyRect.midX*scale,y:bounds.height-slot.midY-presentationRect.midY*scale)
+        let bodyScaleX=scale*(identity.id=="kite" ? Self.kiteWidthFactor:1)
+        node.position=CGPoint(x:slot.midX-bodyRect.midX*bodyScaleX,y:bounds.height-slot.midY-presentationRect.midY*scale)
         layoutNodePosition=node.position;layoutNodeScale=scale
         paintSelectedBounce(seconds:previewElapsed)
         fishOwner?.frame=bounds;paintFish(force:true)
@@ -224,10 +227,13 @@ import StackToSixGameplay
         let slot=artworkFrame ?? bounds.insetBy(dx:0,dy:48)
         guard !slot.isNull,!slot.isInfinite,slot.width>0,slot.height>0,bounds.height>0 else{return}
         if identity.id=="kite" {
-            // Two slow three-second pulses on the existing modal clock only.
-            // Animated silhouette/rotation/float never feeds this grounded shadow.
-            let t=max(0,seconds),pulse:CGFloat=t<6 ? CGFloat(pow(sin(.pi*t/3),2)):0
-            let pose=ShadowPose(x:slot.midX,sx:1+0.04*pulse,sy:1+0.03*pulse,alpha:0.92+0.06*pulse)
+            // Keep the shadow on the floor and follow the glide for as long as Kite is open.
+            let phase = Self.kiteGlidePhase(seconds)
+            let lift = CGFloat((1 - cos(phase)) / 2)
+            let sway = CGFloat(sin(phase))
+            let pose = ShadowPose(x: slot.midX + 4 * sway,
+                                  sx: 1 - 0.18 * lift, sy: 1 - 0.12 * lift,
+                                  alpha: 0.96 - 0.32 * lift)
             guard shadowSample?.pose != pose else{return}
             shadowSample=(seconds,pose)
             shadow.layer.position=CGPoint(x:pose.x,y:shadowFloorCenter(slot:slot,height:shadow.bounds.height))
@@ -295,6 +301,10 @@ import StackToSixGameplay
         }
     }
     override func layoutSubviews(){super.layoutSubviews();layoutArtwork()}
+    private static func kiteGlidePhase(_ seconds: Double) -> Double {
+        max(0, seconds).truncatingRemainder(dividingBy: 3.6) / 3.6 * 2 * .pi
+    }
+
     /// Selected-only whole-body float; authored inner artwork keeps its own motion.
     func paintSelectedBounce(seconds:Double){
         guard !disposed,let node=dieNode else{return}
@@ -327,7 +337,16 @@ import StackToSixGameplay
             node.zRotation=CGFloat(sin(phase)*5*Double.pi/180)
             return
         }
-        if ["kanta","tnt","wild-magnet","bottle","kite"].contains(identity.id) {
+        if identity.id=="kite" {
+            let phase = Self.kiteGlidePhase(seconds)
+            let sway=CGFloat(sin(phase))
+            node.position=CGPoint(x:layoutNodePosition.x+6*sway,
+                                  y:layoutNodePosition.y+CGFloat(6*(1-cos(phase))))
+            node.xScale=layoutNodeScale*Self.kiteWidthFactor;node.yScale=layoutNodeScale
+            node.zRotation=8*sway*CGFloat.pi/180
+            return
+        }
+        if ["kanta","tnt","wild-magnet","bottle"].contains(identity.id) {
             let phase=max(0,seconds).truncatingRemainder(dividingBy:3.6)/3.6*2*Double.pi
             node.position=CGPoint(x:layoutNodePosition.x,y:layoutNodePosition.y+CGFloat(10*(1-cos(phase))))
             node.xScale=layoutNodeScale;node.yScale=layoutNodeScale

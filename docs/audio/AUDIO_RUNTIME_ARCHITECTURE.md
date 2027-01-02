@@ -328,8 +328,17 @@ During the cold studio intro, its existing serial worker opens the selected
 audio assets and prepares their players. The Activity transport keeps cue
 admission, starts and logical retirement on the UI clock. Player release
 runs on the studio worker, including late arrivals after suspension or
-retirement. The worker drains those releases before it shuts down. General
-navigation and failure contacts prepare one at a time after Home settles.
+retirement. The worker drains those releases before it shuts down.
+
+The Activity predecodes the short navigation click pair, Back, stage-card
+plop, modal layers, slider swoosh, CTA bounce, and NO Moves cue in a shared
+SoundPool. Cold launch begins loading after Home settles. Accepted contacts
+dispatch loaded samples immediately, including overlapping repeats, with a
+12-stream ceiling. The existing transient MediaPlayer path covers unready
+or unavailable samples and retains the authored timing for delayed, rate
+adjusted and finite envelope cues. Sounds and focus release the pool.
+Mounted owners can retire their own streams, and navigation-surface contacts
+may finish across view replacement.
 
 Accepted modal closes use the Activity navigation surface for the authored
 Back click and the modal exit whoosh. The dismissal can remove its own view
@@ -345,9 +354,10 @@ policy continue to supply the normal playback levels.
 
 Board contact owns its own mix. Ordinary stack and Merge 6 always use the
 iOS gains. Three fixed, asynchronously prepared MediaPlayers speed up
-wood, primary and crash with unity pitch. The other contact layers use
-SoundPool at their authored rate. Repeated contacts replace the matching
-logical voice, and board focus loss releases both transports.
+wood, primary and crash with unity pitch. At the same visible contact,
+the decoded stack and boom layers dispatch through SoundPool before the
+tempo players receive their commands. Repeated contacts replace the
+matching logical voice, and board focus loss releases both transports.
 
 ### Android finite navigation and result tails
 

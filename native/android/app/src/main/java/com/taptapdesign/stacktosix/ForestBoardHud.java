@@ -78,6 +78,17 @@ final class ForestBoardHud extends FrameLayout {
         backpack.setEnabled(allowActions && allowBackpack);
     }
 
+    boolean hitsAction(float x, float y) {
+        return hits(close, x, y) || hits(score, x, y) || hits(combo, x, y)
+                || backpack.isEnabled() && hits(backpackGroup, x, y);
+    }
+
+    private static boolean hits(View action, float x, float y) {
+        return action.getVisibility() == VISIBLE && action.isEnabled()
+                && x >= action.getX() && x < action.getX() + action.getWidth()
+                && y >= action.getY() && y < action.getY() + action.getHeight();
+    }
+
     android.graphics.PointF trophyCenter() {
         return new android.graphics.PointF(getX() + score.getX() + score.iconCenterX(),
                 getY() + score.getY() + score.getHeight() / 2f);

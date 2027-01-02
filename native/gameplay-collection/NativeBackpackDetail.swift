@@ -91,7 +91,8 @@ final class NativeBackpackDetail:UIViewController {
         let envelopeRatio=preview?.presentationHeightRatio ?? 1
         let artworkScale:CGFloat=die.id=="cubero" ? 1.33:die.id=="wild-magnet" ? 0.8:die.id=="laser-gun" ? 1.15:(11...20).contains(die.board) ? 0.9:1
         let artworkHeight=min(min(180*textScale*artworkScale,artworkSpace/envelopeRatio)/artworkVisibleBounds.height,(contentWidth-40*scale)*artworkScale/artworkAspect)
-        hero.bounds=CGRect(x:0,y:0,width:artworkHeight*artworkAspect,height:artworkHeight)
+        let artworkWidthFactor:CGFloat=die.id=="kite" ? NativeBackpackDicePreview.kiteWidthFactor:1
+        hero.bounds=CGRect(x:0,y:0,width:artworkHeight*artworkAspect*artworkWidthFactor,height:artworkHeight)
         let visibleHeight=hero.bounds.height*artworkVisibleBounds.height
         let envelopeHeight=visibleHeight*envelopeRatio
         let artworkTop=copy.frame.maxY+subtitleGap+artworkOffset

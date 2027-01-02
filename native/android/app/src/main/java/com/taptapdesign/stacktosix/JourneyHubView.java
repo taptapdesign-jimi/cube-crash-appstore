@@ -2,13 +2,18 @@ package com.taptapdesign.stacktosix;
 
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
+import android.animation.AnimatorSet;
 import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.Matrix;
+import android.graphics.RectF;
+import android.os.Build;
 
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewTreeObserver;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.ScrollView;
@@ -26,6 +31,9 @@ final class JourneyHubView extends FrameLayout {
     private final java.util.function.IntConsumer onArcadePlay;
     private ArcadeModeCard modeCard;
     private Animator islandContact;
+    private Animator viewportContact;
+    private ViewTreeObserver.OnPreDrawListener viewportReceipt;
+    private final boolean[] contactVisible = new boolean[WORLDS.length];
     private final ReleaseNavigationHeader header;
     private final ScrollView scroll;
     private final FrameLayout islands;
@@ -33,8 +41,9 @@ final class JourneyHubView extends FrameLayout {
     private final FrameLayout[] banners = new FrameLayout[WORLDS.length];
     private final float[] bannerOffset = new float[WORLDS.length];
     private final ImageView[] art = new ImageView[WORLDS.length];
-    private final FrameLayout[] arcadeFloat = new FrameLayout[WORLDS.length];
-    private final FrameLayout[] arcadeTilt = new FrameLayout[WORLDS.length];
+    private final FrameLayout[] contactFit = new FrameLayout[WORLDS.length];
+    private final FrameLayout[] islandFloat = new FrameLayout[WORLDS.length];
+    private final FrameLayout[] islandTilt = new FrameLayout[WORLDS.length];
     private final FrameLayout[] flags = new FrameLayout[WORLDS.length];
     private final TextView[] counters = new TextView[WORLDS.length];
     private record Cloud(int artwork, int x, int y, int width, float alpha,
@@ -57,17 +66,18 @@ final class JourneyHubView extends FrameLayout {
     private final ImageView[] clouds = new ImageView[CLOUD_PLAN.length];
     private static final int[] WORLD_IDS = {1, 3, 2};
     private static final long ARCADE_CONTACT_MS = 480;
-    private static final float[] ARCADE_TILT_TIMES = {0, .28f, .58f, .78f, 1};
-    private static final float[] ARCADE_TILT_X = {0, -2.1f, 1.55f, -.35f, 0};
-    private static final float[] ARCADE_TILT_Y = {0, 7.2f, -6.4f, 2, 0};
-    private static final float[] ARCADE_TILT_Z = {-.35f, .9f, -.8f, .2f, -.35f};
-    private static final float[] ARCADE_TILT_DEPTH = {0, 10, 7, 3, 0};
-    private static final float[] ARCADE_TILT_SCALE = {1, 1.012f, 1.008f, 1.004f, 1};
-    private static final float ARCADE_CAMERA_DISTANCE = 720;
+    private static final float[] ISLAND_TILT_TIMES = {0, .28f, .58f, .78f, 1};
+    private static final float[] ISLAND_TILT_X = {0, -2.1f, 1.55f, -.35f, 0};
+    private static final float[] ISLAND_TILT_Y = {0, 7.2f, -6.4f, 2, 0};
+    private static final float[] ISLAND_TILT_Z = {-.35f, .9f, -.8f, .2f, -.35f};
+    private static final float[] ISLAND_TILT_DEPTH = {0, 10, 7, 3, 0};
+    private static final float[] ISLAND_TILT_SCALE = {1, 1.012f, 1.008f, 1.004f, 1};
+    private static final float ISLAND_CAMERA_DISTANCE = 720;
 
     private static final float[] FLAG_ANGLE = {-15, 2, 0};
     private static final float[] FLAG_TIMES = {0,.14f,.29f,.46f,.61f,.76f,.9f,1};
     private static final float[] FLAG_SWING = {0,1,-1.7f,2.5f,-.65f,-2.1f,1.25f,0};
+    private static final float[] FLAG_Y = {0,-1.3f,1.7f,-2.1f,.8f,1.9f,-1.45f,0};
     private int selectedIsland = -1;
     private final String saveDirectory;
     private Thread progressReader;
@@ -145,20 +155,19 @@ final class JourneyHubView extends FrameLayout {
                     openWorld.accept(world);
                 }
             });
-            if (arcade) {
-                FrameLayout floating = new FrameLayout(context);
-                FrameLayout tilt = new FrameLayout(context);
-                floating.setClipChildren(false);
-                tilt.setClipChildren(false);
-                tilt.setCameraDistance(ARCADE_CAMERA_DISTANCE * getResources().getDisplayMetrics().density);
-                arcadeFloat[index] = floating;
-                arcadeTilt[index] = tilt;
-                unit.addView(floating, new LayoutParams(-1, -1));
-                floating.addView(tilt, new LayoutParams(-1, -1));
-                tilt.addView(art[index]);
-            } else {
-                unit.addView(art[index]);
-            }
+            FrameLayout floating = new FrameLayout(context);
+            FrameLayout tilt = new FrameLayout(context);
+            floating.setClipChildren(false);
+            tilt.setClipChildren(false);
+            islandFloat[index] = floating;
+            islandTilt[index] = tilt;
+            FrameLayout fit = new FrameLayout(context);
+            fit.setClipChildren(false);
+            contactFit[index] = fit;
+            unit.addView(fit, new LayoutParams(-1, -1));
+            fit.addView(floating, new LayoutParams(-1, -1));
+            floating.addView(tilt, new LayoutParams(-1, -1));
+            tilt.addView(art[index]);
         }
 
         header = new ReleaseNavigationHeader(context, arcade ? R.string.arcade : R.string.journey,
@@ -186,47 +195,41 @@ final class JourneyHubView extends FrameLayout {
             resetIdle(art[index], 0);
             art[index].setScaleX(artDirection(index));
             resetIdle(flags[index], flagAngle(index));
-            if (arcade) {
-                resetIdle(arcadeFloat[index], 0);
-                resetIdle(arcadeTilt[index], 0);
-            }
+            resetIdle(islandFloat[index], 0);
+            resetIdle(islandTilt[index], 0);
+            if (Build.VERSION.SDK_INT >= 29) islandTilt[index].setAnimationMatrix(null);
         }
         if (!active || !android.animation.ValueAnimator.areAnimatorsEnabled()) return;
         float density = getResources().getDisplayMetrics().density;
+        float cloudTravelX = !arcade && tabletLayout() ? 2.8f : 2;
         for (int index = 0; index < clouds.length; index++) {
             Cloud cloud = CLOUD_PLAN[index];
             idle.add(ReleaseMotion.idlePose(clouds[index], cloud.period(), .5f,
-                    2 * cloud.dx() * density, 2 * cloud.dy() * density, 0, cloud.grow(), 0, 0, 1));
+                    cloudTravelX * cloud.dx() * density, 2 * cloud.dy() * density, 0, cloud.grow(), 0, 0, 1));
         }
         for (int index = 0; index < art.length; index++) {
             int id = WORLD_IDS[index];
-            if (arcade) {
-                idle.add(arcadeIslandIdle(index, id, density));
-                continue;
-            }
-            ImageView island = art[index];
+            idle.add(islandIdle(index, id, density));
+            if (arcade) continue;
             FrameLayout flag = flags[index];
             float rest = flagAngle(index);
-            long floatTime = id == 1 ? 5200 : id == 2 ? 5700 : 6100;
-            idle.add(ReleaseMotion.idleClock(floatTime, clock -> {
-                float lift = -3 * density * ReleaseMotion.idlePeak((float) clock.getAnimatedValue(), .5f);
-                island.setTranslationY(lift);
-                flag.setTranslationY(lift);
-            }));
             idle.add(ReleaseMotion.idleClock(id == 1 ? 7600 : id == 2 ? 8350 : 7900, clock -> {
                 float phase = (float) clock.getAnimatedValue();
-                flag.setRotation(rest + .30f * ReleaseMotion.idleSample(phase, FLAG_TIMES, FLAG_SWING));
+                flag.setRotation(rest + ReleaseMotion.idleSample(phase, FLAG_TIMES, FLAG_SWING));
+                flag.setTranslationY(density * ReleaseMotion.idleSample(phase, FLAG_TIMES, FLAG_Y));
             }));
         }
         idle.add(header.backpackIdle());
         for (Animator animation : idle) animation.start();
     }
 
-    private Animator arcadeIslandIdle(int index, int id, float density) {
-        FrameLayout floating = arcadeFloat[index];
-        FrameLayout tilt = arcadeTilt[index];
+    private Animator islandIdle(int index, int id, float density) {
+        FrameLayout floating = islandFloat[index];
+        FrameLayout tilt = islandTilt[index];
         long floatPeriod = id == 1 ? 4400 : id == 2 ? 4850 : 5200;
         long tiltPeriod = 4550 + (id - 1) * 720;
+        Matrix projection = new Matrix();
+        float[] values = new float[9];
         return ReleaseMotion.idleClock(floatPeriod, clock -> {
             float lift = ReleaseMotion.idlePeak((float) clock.getAnimatedValue(), .5f);
             floating.setTranslationY(-8 * density * lift);
@@ -235,15 +238,46 @@ final class JourneyHubView extends FrameLayout {
             floating.setScaleY(1 + .018f * lift);
 
             float phase = (clock.getCurrentPlayTime() % tiltPeriod) / (float) tiltPeriod;
-            tilt.setRotationX(ReleaseMotion.idleSample(phase, ARCADE_TILT_TIMES, ARCADE_TILT_X));
-            tilt.setRotationY(ReleaseMotion.idleSample(phase, ARCADE_TILT_TIMES, ARCADE_TILT_Y));
-            tilt.setRotation(ReleaseMotion.idleSample(phase, ARCADE_TILT_TIMES, ARCADE_TILT_Z));
-            float depth = ReleaseMotion.idleSample(phase, ARCADE_TILT_TIMES, ARCADE_TILT_DEPTH);
-            float scale = ReleaseMotion.idleSample(phase, ARCADE_TILT_TIMES, ARCADE_TILT_SCALE)
-                    * ARCADE_CAMERA_DISTANCE / (ARCADE_CAMERA_DISTANCE - depth);
-            tilt.setScaleX(scale);
-            tilt.setScaleY(scale);
+            float x = ReleaseMotion.idleSample(phase, ISLAND_TILT_TIMES, ISLAND_TILT_X);
+            float y = ReleaseMotion.idleSample(phase, ISLAND_TILT_TIMES, ISLAND_TILT_Y);
+            float z = ReleaseMotion.idleSample(phase, ISLAND_TILT_TIMES, ISLAND_TILT_Z);
+            float depth = ReleaseMotion.idleSample(phase, ISLAND_TILT_TIMES, ISLAND_TILT_DEPTH);
+            float scale = ReleaseMotion.idleSample(phase, ISLAND_TILT_TIMES, ISLAND_TILT_SCALE);
+            if (Build.VERSION.SDK_INT >= 29) {
+                projectIsland(tilt, projection, values, x, y, z, depth * density, scale, density);
+            } else {
+                // Android 9 has no View animation matrix. Keep its slight foreshortening affine.
+                float projectedScale = scale * ISLAND_CAMERA_DISTANCE / (ISLAND_CAMERA_DISTANCE - depth);
+                tilt.setRotation(z);
+                tilt.setScaleX(projectedScale * (float) Math.cos(Math.toRadians(y)));
+                tilt.setScaleY(projectedScale);
+            }
         });
+    }
+
+    /** Core Animation's Rx × Ry × Rz face transform in screen pixels. */
+    @android.annotation.TargetApi(29)
+    private static void projectIsland(View tilt, Matrix projection, float[] values,
+                                             float x, float y, float z, float depth, float scale, float density) {
+        float sinX = (float) Math.sin(Math.toRadians(x)), cosX = (float) Math.cos(Math.toRadians(x));
+        float sinY = (float) Math.sin(Math.toRadians(y)), cosY = (float) Math.cos(Math.toRadians(y));
+        float sinZ = (float) Math.sin(Math.toRadians(z)), cosZ = (float) Math.cos(Math.toRadians(z));
+        float distance = ISLAND_CAMERA_DISTANCE * density;
+        values[Matrix.MSCALE_X] = scale * cosY * cosZ;
+        values[Matrix.MSKEW_X] = -scale * cosY * sinZ;
+        values[Matrix.MTRANS_X] = depth * sinY;
+        values[Matrix.MSKEW_Y] = scale * (cosX * sinZ + sinX * sinY * cosZ);
+        values[Matrix.MSCALE_Y] = scale * (cosX * cosZ - sinX * sinY * sinZ);
+        values[Matrix.MTRANS_Y] = -depth * sinX * cosY;
+        values[Matrix.MPERSP_0] = -scale * (sinX * sinZ - cosX * sinY * cosZ) / distance;
+        values[Matrix.MPERSP_1] = -scale * (sinX * cosZ + cosX * sinY * sinZ) / distance;
+        values[Matrix.MPERSP_2] = 1 - depth * cosX * cosY / distance;
+        float centerX = tilt.getWidth() * .5f;
+        float centerY = tilt.getHeight() * .54f;
+        projection.setValues(values);
+        projection.preTranslate(-centerX, -centerY);
+        projection.postTranslate(centerX, centerY);
+        tilt.setAnimationMatrix(projection);
     }
 
     void pauseIdle() {
@@ -300,6 +334,7 @@ final class JourneyHubView extends FrameLayout {
 
     @Override protected void onDetachedFromWindow() {
         if (islandContact != null) islandContact.cancel();
+        clearContactViewport();
         modeCard = null;
         Thread reader = progressReader;
         progressReader = null;
@@ -350,6 +385,12 @@ final class JourneyHubView extends FrameLayout {
                 contact.setDuration(580);
                 motions.add(contact);
             }
+        }
+        if (!arcade && !entering && !reduced && selectedIsland >= 0) {
+            AnimatorSet exit = new AnimatorSet();
+            exit.playTogether(motions);
+            protectContactViewport(exit, selectedIsland);
+            return java.util.List.of(exit);
         }
         return motions;
     }
@@ -434,7 +475,8 @@ final class JourneyHubView extends FrameLayout {
             place(units[index], unitX, rowTop[index], unitWidth, artSide);
             units[index].setPivotX(unitWidth * .5f);
             units[index].setPivotY(artSide * .54f);
-            place(art[index], x - unitX, 0, artSide, artSide);
+            place(islandFloat[index], x - unitX, 0, artSide, artSide);
+            place(art[index], 0, 0, artSide, artSide);
             place(banners[index], flagX - unitX, flagTop, flagWidth, flagHeight);
             banners[index].setTranslationX(bannerOffset[index] * flagWidth);
             flags[index].setPivotX(right ? flagWidth : 0);
@@ -534,6 +576,108 @@ final class JourneyHubView extends FrameLayout {
         }
     }
 
+    private void protectContactViewport(Animator contact, int index) {
+        contact.addListener(new AnimatorListenerAdapter() {
+            @Override public void onAnimationStart(Animator animation) {
+                clearContactViewport();
+                viewportContact = animation;
+                // The selected art can overflow the scroll content's own layout bounds.
+                // Keep its painted quad inside the actual available viewport instead.
+                scroll.setClipChildren(false);
+                scroll.setClipToPadding(false);
+                Matrix projection = new Matrix();
+                RectF bounds = new RectF();
+                float[] center = new float[2];
+                for (int i = 0; i < art.length; i++) {
+                    paintedContactBounds(i, projection, bounds);
+                    contactVisible[i] = i == index || !arcade
+                            && bounds.centerY() >= scroll.getTop() && bounds.centerY() <= scroll.getBottom();
+                }
+                viewportReceipt = () -> {
+                    for (int i = 0; i < art.length; i++) {
+                        if (contactVisible[i]) fitContactArtwork(i, projection, bounds, center);
+                    }
+                    return true;
+                };
+                getViewTreeObserver().addOnPreDrawListener(viewportReceipt);
+            }
+
+            @Override public void onAnimationEnd(Animator animation) {
+                if (viewportContact == animation) clearContactViewport();
+            }
+        });
+    }
+
+    private void fitContactArtwork(int index, Matrix projection, RectF bounds, float[] center) {
+        FrameLayout unit = units[index];
+        FrameLayout fit = contactFit[index];
+        paintedContactBounds(index, projection, bounds);
+        float margin = dp(2);
+        float top = scroll.getTop() + margin;
+        float bottom = Math.min(scroll.getBottom(), getHeight()) - margin;
+        float width = getWidth() - 2 * margin;
+        float priorScale = fit.getScaleX();
+        if (bounds.isEmpty() || width <= 0 || bottom <= top) return;
+
+        // Only a viewport too small for the full peak needs uniform scaling.
+        float scale = Math.min(1, priorScale * Math.min(width / bounds.width(), (bottom - top) / bounds.height()));
+        if (Math.abs(scale - priorScale) > .0001f) {
+            center[0] = fit.getPivotX();
+            center[1] = fit.getPivotY();
+            projection.reset();
+            mapToHub(fit, projection);
+            projection.mapPoints(center);
+            float ratio = scale / priorScale;
+            bounds.set(center[0] + (bounds.left - center[0]) * ratio,
+                    center[1] + (bounds.top - center[1]) * ratio,
+                    center[0] + (bounds.right - center[0]) * ratio,
+                    center[1] + (bounds.bottom - center[1]) * ratio);
+            fit.setScaleX(scale);
+            fit.setScaleY(scale);
+        }
+        bounds.offset(-unit.getTranslationX(), -unit.getTranslationY());
+        unit.setTranslationX(fitAxis(bounds.left, bounds.right, margin, getWidth() - margin));
+        unit.setTranslationY(fitAxis(bounds.top, bounds.bottom, top, bottom));
+    }
+
+    private void paintedContactBounds(int index, Matrix projection, RectF bounds) {
+        ImageView image = art[index];
+        bounds.set(image.getDrawable().getBounds());
+        projection.set(image.getImageMatrix());
+        mapToHub(image, projection);
+        projection.mapRect(bounds);
+    }
+
+    private void mapToHub(View child, Matrix projection) {
+        while (child != this) {
+            View parent = (View) child.getParent();
+            projection.postConcat(child.getMatrix());
+            projection.postTranslate(child.getLeft() - parent.getScrollX(), child.getTop() - parent.getScrollY());
+            child = parent;
+        }
+    }
+
+    private static float fitAxis(float start, float end, float visibleStart, float visibleEnd) {
+        return Math.max(visibleStart - start, Math.min(0, visibleEnd - end));
+    }
+
+    private void clearContactViewport() {
+        if (viewportReceipt == null) return;
+        getViewTreeObserver().removeOnPreDrawListener(viewportReceipt);
+        viewportReceipt = null;
+        viewportContact = null;
+        for (int i = 0; i < art.length; i++) {
+            if (!contactVisible[i]) continue;
+            contactVisible[i] = false;
+            units[i].setTranslationX(0);
+            units[i].setTranslationY(0);
+            contactFit[i].setScaleX(1);
+            contactFit[i].setScaleY(1);
+        }
+        scroll.setClipChildren(true);
+        scroll.setClipToPadding(true);
+    }
+
     private void openArcadeMode(int index) {
         if (modeCard != null || !hasWindowFocus()) return;
         pauseIdle();
@@ -549,6 +693,7 @@ final class JourneyHubView extends FrameLayout {
             });
             contact.setDuration(ARCADE_CONTACT_MS);
             islandContact = contact;
+            protectContactViewport(contact, index);
             contact.addListener(new AnimatorListenerAdapter() {
                 @Override public void onAnimationEnd(Animator animation) {
                     if (islandContact == animation) islandContact = null;

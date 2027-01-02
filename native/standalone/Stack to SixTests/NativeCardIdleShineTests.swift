@@ -11,6 +11,32 @@ import UIKit
         front.frame=CGRect(x:35,y:150,width:320,height:474);controller.view.addSubview(front)
         return(window,front,prior)
     }
+    func testLegendaryWorldFoilStartsClearAndKeepsDragReflection() async throws {
+        let (window,front,prior)=try mount()
+        let art=JimiV9Artwork(resourceRoot:NativeTestResources.root)
+        front.image=art.image("assets/colelctibles/Forest/legendary/03-gold@2x.png")
+        let host=try XCTUnwrap(window.rootViewController?.view)
+        let effects=JimiNativeWorldCardEffects(front:front,impact:host,overlay:host,assets:art,rarity:"legendary")
+        defer{effects.cleanup();window.isHidden=true;window.rootViewController=nil;prior?.makeKeyAndVisible()}
+        effects.present(frontFacing:true)
+        let foil=try XCTUnwrap(front.layer.sublayers?.first{$0.name=="modal.legendary.foil"})
+        let opacity=try XCTUnwrap(foil.animation(forKey:"modal.holo.alpha") as? CAKeyframeAnimation)
+        XCTAssertEqual(opacity.duration,6.8)
+        let samples=try XCTUnwrap(opacity.values as? [Double])
+        XCTAssertEqual(samples.first,0)
+        XCTAssertEqual(samples.last,0)
+        XCTAssertLessThan(samples.dropFirst().first ?? 1,0.01)
+        XCTAssertLessThan(samples.max() ?? 1,0.21)
+        try await Task.sleep(for:.milliseconds(560))
+        let image=UIGraphicsImageRenderer(bounds:window.bounds).image { _ in
+            window.drawHierarchy(in:window.bounds,afterScreenUpdates:true)
+        }
+        let attachment=XCTAttachment(image:image)
+        attachment.name="Legendary-Wee-Bee-soft-settle";attachment.lifetime = .keepAlways;add(attachment)
+        effects.dragReflection(angle:24)
+        XCTAssertNil(foil.animation(forKey:"modal.holo.alpha"))
+        XCTAssertGreaterThan(foil.opacity,0.4)
+    }
     func testExactRewardRecipeVisibleOnlyOnIllustratedFaceAndCancelReleasesPixels()async throws {
         let (window,front,prior)=try mount();defer{window.isHidden=true;window.rootViewController=nil;prior?.makeKeyAndVisible()}
         let shine=NativeCardIdleShine(front:front,reducedMotion:{false});defer{shine.dispose()}

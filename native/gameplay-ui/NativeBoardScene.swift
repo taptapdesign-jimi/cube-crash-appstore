@@ -7885,6 +7885,19 @@ final class NativeBoardScene: SKScene {
             return rect.intersection(CGRect(x:left,y:rect.minY,width:max(0,right-left),height:rect.height))
         }
     }
+    /// Map an exiting history sheet's touch through the same mounted render host.
+    func historyReturnHUDPoint(_ point:CGPoint,from source:UIView)->CGPoint? {
+        guard let window=source.window,!disposed,inputAdmitted,!navigationLocked else{return nil}
+        let scenePoint:CGPoint
+        if let host=ownedRenderHost,host.renderView.window === window {
+            scenePoint=host.viewPointToScene(source.convert(point,to:host.renderView),scene:self)
+        } else if let view,view.window === window {
+            scenePoint=convertPoint(fromView:source.convert(point,to:view))
+        } else {return nil}
+        let hudPoint=hud.convert(scenePoint,from:self)
+        return preloadHUDHitRects().contains(where:{$0.contains(hudPoint)}) ? scenePoint:nil
+    }
+
     /// Shared real pointer dispatch; admission remains identical for every HUD route.
     @discardableResult func handleHUDContact(at point:CGPoint)->Bool {
         guard !disposed,!suspended else{return false}
