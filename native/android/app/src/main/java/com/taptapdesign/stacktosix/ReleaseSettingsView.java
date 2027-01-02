@@ -3,7 +3,6 @@ package com.taptapdesign.stacktosix;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
-import android.app.Dialog;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -57,10 +56,8 @@ final class ReleaseSettingsView extends FrameLayout {
     private static final float[] ROW_TILT = {.31f, -.36f, .24f};
     private ValueAnimator idle;
     private boolean idleRequested;
-    private Dialog sheet;
-    private Animator sheetMotion;
+    private ReleasePrivacyView privacy;
     private ReleaseStoryView story;
-    private boolean privacyClosing;
     private int storyHeaderAccessibility;
     private int storyScrollAccessibility;
     private ImageView creatorHeart;
@@ -247,7 +244,7 @@ final class ReleaseSettingsView extends FrameLayout {
     }
 
     private void openStory() {
-        if (story != null || sheet != null || !isAttachedToWindow()) return;
+        if (story != null || privacy != null || !isAttachedToWindow()) return;
         stopIdle();
         storyHeaderAccessibility = header.getImportantForAccessibility();
         storyScrollAccessibility = scroll.getImportantForAccessibility();
@@ -267,8 +264,10 @@ final class ReleaseSettingsView extends FrameLayout {
         header.playTrailingContact();
     }
 
-    boolean hasPrivacyDialog() {
-        return sheet != null && sheet.isShowing();
+    boolean dismissPrivacy() {
+        if (privacy == null) return false;
+        privacy.requestClose();
+        return true;
     }
 
     boolean dismissStory() {
@@ -287,182 +286,23 @@ final class ReleaseSettingsView extends FrameLayout {
     }
 
     private void openPrivacy() {
-        showPrivacySheet(new int[] {
-                R.string.settings_privacy_data, R.string.settings_privacy_local,
-                R.string.settings_privacy_services, R.string.settings_privacy_deleting,
-                R.string.settings_privacy_contact, R.string.settings_privacy_effective
-        });
-    }
-
-    private void showPrivacySheet(int[] paragraphs) {
-        if (story != null || sheet != null || !isAttachedToWindow()) return;
+        if (story != null || privacy != null || !isAttachedToWindow()) return;
         stopIdle();
-        Dialog modal = new Dialog(getContext());
-        modal.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
-        modal.setCanceledOnTouchOutside(true);
-        sheet = modal;
-        privacyClosing = false;
-        JourneyPaperMotion.Idle privacyIdle = new JourneyPaperMotion.Idle();
-        class PrivacyPaperHost extends FrameLayout {
-            ModalVerticalDrag pan;
-
-            PrivacyPaperHost() {
-                super(ReleaseSettingsView.this.getContext());
-                setClipChildren(false);
-                setClipToPadding(false);
-            }
-
-            @Override public boolean dispatchTouchEvent(android.view.MotionEvent event) {
-                return pan.dispatch(event, super::dispatchTouchEvent);
-            }
-
-            @Override public void onWindowFocusChanged(boolean focused) {
-                super.onWindowFocusChanged(focused);
-                if (!focused) pan.cancel(false);
-            }
-
-            @Override protected void onDetachedFromWindow() {
-                pan.cancel(true);
-                super.onDetachedFromWindow();
-            }
-        }
-        PrivacyPaperHost host = new PrivacyPaperHost();
-        FrameLayout card = new FrameLayout(getContext()) {
-            @Override public void onWindowFocusChanged(boolean focused) {
-                super.onWindowFocusChanged(focused);
-                privacyIdle.setForeground(focused);
-            }
-
-            @Override protected void onDetachedFromWindow() {
-                privacyIdle.stop();
-                super.onDetachedFromWindow();
-            }
-        };
-        card.setClickable(true);
-        card.setSoundEffectsEnabled(false);
-        card.setBackground(rowPaper == null ? rounded(0xfffdf8f0, 24)
-                : new WrinkledPaper(rowPaper, dp(24), dp(1), .5f, true));
-        ScrollView body = new ScrollView(getContext());
-        body.setVerticalScrollBarEnabled(false);
-        LayoutParams bodyPosition = new LayoutParams(-1, -1);
-        bodyPosition.topMargin = dp(48);
-        bodyPosition.bottomMargin = dp(18);
-        card.addView(body, bodyPosition);
-        LinearLayout content = new LinearLayout(getContext());
-        content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(dp(24), 0, dp(24), dp(14));
-        body.addView(content, new ScrollView.LayoutParams(-1, -2));
-        TextView heading = text(28, true, 0xffbe7c59);
-        heading.setText(R.string.settings_privacy);
-        heading.setGravity(Gravity.CENTER);
-        content.addView(heading);
-        for (int paragraph : paragraphs) {
-            TextView copy = text(18, false, BROWN);
-            copy.setText(paragraph);
-            LinearLayout.LayoutParams position = new LinearLayout.LayoutParams(-1, -2);
-            position.topMargin = dp(12);
-            content.addView(copy, position);
-        }
-        TextView link = text(16, true, ORANGE);
-        link.setText(R.string.settings_privacy_read);
-        link.setGravity(Gravity.CENTER);
-        link.setFocusable(true);
-        link.setOnClickListener(view -> openPolicyLink());
-        content.addView(link, new LinearLayout.LayoutParams(-1, dp(48)));
-
-        IconTapFeedback.Image close = new IconTapFeedback.Image(getContext());
-        close.setImageResource(R.drawable.settings_dismiss);
-        close.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        ReleaseMotion.filter(close.getDrawable());
-        close.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
-        close.setContentDescription(getResources().getString(R.string.settings_close_sheet));
-        close.setPadding(dp(11), dp(11), dp(11), dp(11));
-        close.setFocusable(true);
-        Runnable closePrivacy = () -> {
-            host.pan.cancel(true);
-            privacyIdle.stop();
-            if (privacyClosing) return;
-            privacyClosing = true;
-            AndroidHaptics.contact(host);
-            AndroidGameAudio.modalClose(this);
-            dismissPaperSheet(modal, card);
-        };
-        close.contact.bind(close, true, closePrivacy);
-        LayoutParams closePosition = new LayoutParams(dp(48), dp(48), Gravity.TOP | Gravity.START);
-        closePosition.leftMargin = dp(8);
-        closePosition.topMargin = dp(2);
-        card.addView(close, closePosition);
-        host.addView(card, new LayoutParams(-1, -1));
-        host.pan = new ModalVerticalDrag(host, card,
-                () -> sheet == modal && !privacyClosing && sheetMotion == null && host.hasWindowFocus(),
-                event -> ModalVerticalDrag.hits(close, event) || ModalVerticalDrag.hits(link, event)
-                        || ModalVerticalDrag.hits(body, event)
-                            && (body.canScrollVertically(-1) || body.canScrollVertically(1)),
-                active -> privacyIdle.setForeground(!active && host.hasWindowFocus()), closePrivacy);
-        modal.setContentView(host);
-        modal.setOnDismissListener(dialog -> settleDismissal(modal));
-        modal.setOnCancelListener(dialog -> {
-            if (!privacyClosing) {
-                AndroidHaptics.contact(host);
-                AndroidGameAudio.modalClose(this);
-            }
+        int headerAccessibility = header.getImportantForAccessibility();
+        int scrollAccessibility = scroll.getImportantForAccessibility();
+        header.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        scroll.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        privacy = new ReleasePrivacyView(getContext(), this::openPolicyLink, () -> {
+            ReleasePrivacyView closed = privacy;
+            privacy = null;
+            removeView(closed);
+            header.setImportantForAccessibility(headerAccessibility);
+            scroll.setImportantForAccessibility(scrollAccessibility);
+            if (idleRequested) startIdle();
         });
-        AndroidHaptics.contact(this);
-        modal.show();
-        AndroidGameAudio.cue(this, "cta");
-        AndroidGameAudio.cue(this, "modalWhoosh");
-        android.view.Window window = modal.getWindow();
-        if (window != null) {
-            window.setBackgroundDrawableResource(android.R.color.transparent);
-            window.setDimAmount(.32f);
-            window.setWindowAnimations(0);
-            window.setLayout(Math.min(getWidth() - dp(44), dp(470)), Math.min(getHeight() - dp(104),
-                    dp(510)));
-        }
-        if (ValueAnimator.areAnimatorsEnabled()) {
-            Animator entry = ReleaseMotion.spring(card, true, .86f, dp(18), 430, 0, 1.5f);
-            sheetMotion = entry;
-            entry.addListener(new AnimatorListenerAdapter() {
-                @Override public void onAnimationEnd(Animator animation) {
-                    if (sheetMotion == animation && sheet == modal) {
-                        sheetMotion = null;
-                        privacyIdle.start(card, JourneyPaperMotion.IDLE_MS,
-                                getResources().getDisplayMetrics().density, false, false);
-                    }
-                }
-            });
-            entry.start();
-        }
-    }
-
-    private void settleDismissal(Dialog modal) {
-        if (sheet != modal) return;
-        sheet = null;
-        cancelSheetMotion();
-        if (idleRequested && hasWindowFocus()) startIdle();
-    }
-
-    private void dismissPaperSheet(Dialog modal, View card) {
-        if (sheet != modal) return;
-        cancelSheetMotion();
-        if (!ValueAnimator.areAnimatorsEnabled()) {
-            modal.dismiss();
-            return;
-        }
-        Animator exit = ReleaseMotion.spring(card, false, .86f, dp(18), 235, 0, 1.4f);
-        sheetMotion = exit;
-        exit.addListener(new AnimatorListenerAdapter() {
-            @Override public void onAnimationEnd(Animator animation) {
-                if (sheetMotion == animation && sheet == modal) modal.dismiss();
-            }
-        });
-        exit.start();
-    }
-
-    private void cancelSheetMotion() {
-        Animator previous = sheetMotion;
-        sheetMotion = null;
-        if (previous != null) previous.cancel();
+        addView(privacy, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+        privacy.requestApplyInsets();
+        privacy.enter();
     }
 
     private void openPolicyLink() {
@@ -607,7 +447,7 @@ final class ReleaseSettingsView extends FrameLayout {
     }
 
     private void startIdle() {
-        if (developer || idle != null || story != null || sheet != null || !isAttachedToWindow()
+        if (developer || idle != null || story != null || privacy != null || !isAttachedToWindow()
                 || !hasWindowFocus() || !ValueAnimator.areAnimatorsEnabled()) return;
         idle = ReleaseMotion.idleClock(60000, clock -> {
             long time = clock.getCurrentPlayTime();
@@ -658,8 +498,6 @@ final class ReleaseSettingsView extends FrameLayout {
     @Override protected void onDetachedFromWindow() {
         idleRequested = false;
         if (idle != null) stopIdle();
-        cancelSheetMotion();
-        if (sheet != null) sheet.dismiss();
         super.onDetachedFromWindow();
     }
 

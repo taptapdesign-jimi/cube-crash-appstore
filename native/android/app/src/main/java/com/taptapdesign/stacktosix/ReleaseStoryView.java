@@ -41,6 +41,8 @@ final class ReleaseStoryView extends FrameLayout {
     private final TextView second;
     private final FrameLayout fact;
     private final ImageView star;
+    private BoardWildArtwork starArtwork;
+    private double starSeconds;
     private final View divider;
     private final TextView factCopy;
     private final Runnable dismissed;
@@ -106,7 +108,18 @@ final class ReleaseStoryView extends FrameLayout {
         fact.setOutlineAmbientShadowColor(0xffad6633);
         fact.setOutlineSpotShadowColor(0xffad6633);
         card.addView(fact, new LayoutParams(1, 1));
-        star = image(R.drawable.settings_story_star);
+        star = new ImageView(context) {
+            private final android.graphics.Paint ink = new android.graphics.Paint(
+                    android.graphics.Paint.ANTI_ALIAS_FLAG | android.graphics.Paint.FILTER_BITMAP_FLAG);
+
+            @Override protected void onDraw(Canvas canvas) {
+                if (starArtwork == null
+                        || !starArtwork.drawStoryStar(canvas, ink, getWidth(), starSeconds)) super.onDraw(canvas);
+            }
+        };
+        star.setImageResource(R.drawable.settings_story_star);
+        star.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        ReleaseMotion.filter(star.getDrawable());
         fact.addView(star, new LayoutParams(1, 1));
         divider = new View(context);
         divider.setBackgroundColor(0x59cf9373);
@@ -245,6 +258,8 @@ final class ReleaseStoryView extends FrameLayout {
     }
 
     void enter() {
+        starArtwork = new BoardWildArtwork(getContext().getAssets(), star::invalidate);
+        starArtwork.retain(java.util.Set.of("wild"));
         AndroidHaptics.contact(this);
         AndroidGameAudio.cue(this, "cta");
         AndroidGameAudio.cue(this, "modalWhoosh");
@@ -262,7 +277,10 @@ final class ReleaseStoryView extends FrameLayout {
         }, () -> {
             ready = true;
             close.setEnabled(true);
-            idle.start(card, JourneyPaperMotion.IDLE_MS, dp(1), false, true);
+            idle.start(card, JourneyPaperMotion.IDLE_MS, dp(1), false, true, elapsed -> {
+                starSeconds = elapsed / 1000.0;
+                star.invalidate();
+            });
         });
     }
 
@@ -359,6 +377,9 @@ final class ReleaseStoryView extends FrameLayout {
     @Override protected void onDetachedFromWindow() {
         drag.cancel(true);
         idle.stop();
+        if (starArtwork != null) starArtwork.close();
+        starArtwork = null;
+        starSeconds = 0;
         ValueAnimator retired = clock;
         clock = null;
         if (retired != null) retired.cancel();

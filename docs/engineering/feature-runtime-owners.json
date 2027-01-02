@@ -347,6 +347,26 @@
       "physicalAcceptance": "Check picker navigation, reward reveal and collect, and the isolated final merge return on a physical Android device."
     },
     {
+      "id": "android-settings-paper-modals",
+      "surfaces": [
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ReleaseSettingsView.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ReleasePrivacyView.java",
+        "native/android/app/src/main/java/com/taptapdesign/stacktosix/ReleaseStoryView.java"
+      ],
+      "entryOwner": "Settings mounts one foreground Privacy or Story paper. The shared finite paper and Close entry admits further input at settle. Privacy retains one early close through that completion.",
+      "exitOwner": "Privacy Close, system Back, backdrop and vertical dismissal use one departure. Ready and closing guards protect Settings accessibility restoration. Detachment cancels animation, drag and Story asset preparation.",
+      "resourcePolicy": "Privacy reuses existing Settings paper and the joined Close material. Story borrows the packaged 4077 by 735 Star atlas through the existing cancellable artwork decoder, at most about 12 MB decoded per open Story, then retires it on detach.",
+      "animationPolicy": "Privacy uses shared JourneyPaperMotion and ModalVerticalDrag. The Story Star samples the existing paper idle clock at its authored two-second cycle. No independent Star clock.",
+      "audioPolicy": "Existing CTA, modal whoosh and modal close cues use their current Android transport.",
+      "hapticPolicy": "Accepted modal open and close use the existing Settings-gated Android contact haptic.",
+      "visibilityPolicy": "The foreground paper owns touch and accessibility. Focus loss parks motion and detachment retires it. Reduced motion keeps the paper still and displays Star frame zero.",
+      "savePolicy": "Read-only Settings information and existing external Privacy Policy link.",
+      "tests": [
+        "native/android/scripts/check-release-home.py"
+      ],
+      "physicalAcceptance": "Check the close tab, body scroll, paper drag and Story Star visibility on a physical Android device."
+    },
+    {
       "id": "android-journey-gameplay-history",
       "surfaces": [
         "native/android/app/src/main/java/com/taptapdesign/stacktosix/ForestBoardHud.java",

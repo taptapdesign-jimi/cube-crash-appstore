@@ -23,6 +23,7 @@
     <string name="settings_privacy">Privacy Policy</string>
     <string name="settings_privacy_read">Read Privacy Policy</string>
     <string name="settings_close_sheet">Close</string>
+    <string name="settings_close_privacy">Close Privacy Policy</string>
     <string name="settings_story">The story</string>
     <string name="settings_story_first">Hi, I’m Igor “Jimi” Ivankovic, a designer from Croatia. That’s me with my trusty companion Nala, my dog and supervisor. She mostly sleeps on the job.</string>
     <string name="settings_story_second">I first had the idea for this game nearly ten years ago. Bringing it to life took a year of late nights and endless tweaks. What a journey it’s been!</string>

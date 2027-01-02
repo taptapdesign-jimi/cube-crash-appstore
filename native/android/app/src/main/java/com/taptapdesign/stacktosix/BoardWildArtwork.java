@@ -239,6 +239,19 @@ final class BoardWildArtwork {
                 };
     }
 
+    boolean drawStoryStar(Canvas canvas, Paint brush, int size, double seconds) {
+        Art star = artwork.get("wild");
+        if (star == null || star.atlas() == null) return false;
+        Sheet sheet = SHEETS.get("wild");
+        int frame = sheet.frame(seconds);
+        int left = frame % sheet.columns() * sheet.width();
+        int top = frame / sheet.columns() * sheet.height();
+        source.set(left, top, left + sheet.width(), top + sheet.height());
+        target.set(0, 0, size, size);
+        canvas.drawBitmap(star.atlas(), source, target, brush);
+        return true;
+    }
+
     Bitmap plainStarHaloTexture() {
         Art star = artwork.get("wild");
         return star == null || star.frames() == null ? null : star.frames()[0];

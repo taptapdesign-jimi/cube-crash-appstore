@@ -66,6 +66,11 @@ final class JourneyPaperMotion {
         private ValueAnimator clock;
 
         void start(View paper, int duration, float travel, boolean rigid, boolean bounce) {
+            start(paper, duration, travel, rigid, bounce, null);
+        }
+
+        void start(View paper, int duration, float travel, boolean rigid, boolean bounce,
+                   java.util.function.LongConsumer onFrame) {
             if (clock != null || !paper.isAttachedToWindow() || !ValueAnimator.areAnimatorsEnabled()) return;
             float baseY = paper.getTranslationY();
             float baseScaleX = paper.getScaleX(), baseScaleY = paper.getScaleY();
@@ -77,6 +82,7 @@ final class JourneyPaperMotion {
                 paper.setTranslationY(baseY + idleY(phase) * travel);
                 paper.setScaleX(baseScaleX * scale);
                 paper.setScaleY(baseScaleY * scale);
+                if (onFrame != null) onFrame.accept(elapsed);
             });
             clock.start();
             setForeground(paper.hasWindowFocus());

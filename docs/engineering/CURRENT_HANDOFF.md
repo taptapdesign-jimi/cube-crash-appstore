@@ -1,11 +1,33 @@
+## 2027-01-02 · Android Settings Privacy and Story Star
+
+Privacy Policy now mounts on Settings as a full-viewport warm paper
+presentation, following the iOS card fit, typography, upper-right joined
+Close tab, backdrop, and shared paper motion. Close, Android Back, backdrop
+and accepted paper drags share the same exit. Copy scrolls on compact
+screens and retains the existing external policy link.
+
+The Story's inline Star draws the original 120-frame atlas on the existing
+two-second sampling cycle. The paper idle clock owns its frame time, so
+focus loss and drag pause it, and Reduced Motion holds frame zero. Closing
+retires its artwork lease on detach.
+
+Release build, lint, feature ownership and full deterministic QA passed.
+The emulator verified Privacy Close, reopen, system Back and backdrop,
+plus the animated and Reduced Motion Story Star and asset retirement.
+Screenshots and test receipts are under `review-archives/privacy-story-parity`
+on Transformer. The final signed APK updated the Samsung Work profile in
+place. The installed hash matched, and Stack to Six cold-launched and held
+window focus. Physical presentation review remains open.
+
 ## 2027-01-02 · Android final v1 Git checkpoint
 
 The release checkpoint is tagged `stack-to-six-android-v1-final`. It
 captures the Android source for the verified Samsung Work profile build,
-including haptics, detail artwork drag, first-tap collection admission and
-the Back chevron during collection return. The signed phone APK is
-`Stack-to-Six-Android-Collection-Return-Back-Release.apk` on Transformer
-with SHA-256 `eff961b8f3d3a949cdb22ddafde7708d57785396188f488778f255e64a3d5b15`.
+including haptics, detail artwork drag, first-tap collection admission,
+the Back chevron during collection return and the two Settings fixes.
+The signed phone APK is `Stack-to-Six-Android-V1-Final-Release.apk` on
+Transformer with SHA-256
+`18c8b6d69aa31d4b733b1ecc03cae2b2592ef153e59a5a816ac47ea5652a957d`.
 The original `v1` tag continues to identify the iOS checkpoint at
 `0bedfe73`.
 

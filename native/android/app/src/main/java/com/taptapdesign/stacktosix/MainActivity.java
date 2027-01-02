@@ -887,7 +887,7 @@ public final class MainActivity extends Activity {
         if (route == DEVELOPER) {
             navigate(SETTINGS);
         } else if (route == SETTINGS) {
-            if (surface instanceof ReleaseSettingsView settings && settings.dismissStory()) return;
+            if (surface instanceof ReleaseSettingsView settings && (settings.dismissPrivacy() || settings.dismissStory())) return;
             navigate(HOME);
         } else if (route == STAGE) {
             if (surface instanceof ForestStageView stage && stage.dismissJourneyResult()) return;
@@ -963,10 +963,9 @@ public final class MainActivity extends Activity {
     }
 
     void refreshDialogAudioFocus() {
-        boolean privacyFocused = surface instanceof ReleaseSettingsView settings && settings.hasPrivacyDialog();
         boolean rewardFocused = developerTools != null && developerTools.hasFocusedReward();
         if (gameAudio != null)
-            gameAudio.setForeground(resumed && (hasWindowFocus() || privacyFocused || rewardFocused));
+            gameAudio.setForeground(resumed && (hasWindowFocus() || rewardFocused));
     }
 
     @Override
