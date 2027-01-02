@@ -1,3 +1,18 @@
+## 2027-01-02 · Android Journey flag counter alignment
+
+The Forest, Area 55, and Beach progress counters sit higher within the
+existing flag cloth. Android removes its extra 5 design-unit vertical
+offset so the digits are optically centered. The flag artwork, island
+placement and motion keep their existing owners.
+
+Release build, lint, signing and full QA passed. The emulator showed all three
+progress labels centered on their flags, including mirrored Area 55.
+The capture is under `review-archives/world-flag-centering` on Transformer.
+The signed APK is `Stack-to-Six-Android-World-Flag-Centers-Release.apk`.
+It updated the Samsung Work profile in place. The installed SHA-256
+matched `91118c3b3f0e1170aaab3bcbe865bbe1f0e425ca4565abc94b24e9a5ad5cdb60`,
+and Stack to Six cold-launched and held focus.
+
 ## 2027-01-02 · Android Privacy straight bottom edge
 
 Privacy uses a straight bottom edge between rounded corners, matching
@@ -40,11 +55,10 @@ window focus. Physical presentation review remains open.
 
 The release checkpoint is tagged `stack-to-six-android-v1-final`. It
 captures the Android source for the verified Samsung Work profile build,
-including haptics, detail artwork drag, first-tap collection admission,
-the Back chevron during collection return, the two Settings fixes and the
-straight Privacy paper edge. The current signed phone APK is
-`Stack-to-Six-Android-Privacy-Flat-Edge-Release.apk` on Transformer with
-SHA-256 `57f2df8c70ec6098c2ad6ffe595e79357ffeb511d5f12998e7ccedeeb861a47f`.
+including the centered Journey World flag counters and the earlier
+navigation, haptics and Settings fixes. The current signed phone APK is
+`Stack-to-Six-Android-World-Flag-Centers-Release.apk` on Transformer with
+SHA-256 `91118c3b3f0e1170aaab3bcbe865bbe1f0e425ca4565abc94b24e9a5ad5cdb60`.
 The original `v1` tag continues to identify the iOS checkpoint at
 `0bedfe73`.
 

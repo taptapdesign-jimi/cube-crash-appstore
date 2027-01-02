@@ -444,7 +444,7 @@ final class JourneyHubView extends FrameLayout {
             boolean tablet = tabletLayout();
             int counterWidth = Math.round(flagWidth * 0.48f);
             int counterX = Math.round(right ? 3 * flagScale : flagWidth * 0.52f - 3 * flagScale);
-            int centerY = Math.round(flagHeight * 0.57f + 5 * flagScale);
+            int centerY = Math.round(flagHeight * 0.57f);
             int counterHeight = Math.round((tablet ? 28 : 19) * flagScale);
             counters[index].setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, (tablet ? 24 : 18) * flagScale);
             place(counters[index], counterX, centerY - counterHeight / 2, counterWidth, counterHeight);
